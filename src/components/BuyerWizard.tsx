@@ -1,7 +1,7 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
 import cryptImg from "@/assets/property-types/mausoleum.png";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useCemeteryRegistry, REGISTRY_REGIONS, type RegistryCemetery } from "@/hooks/useCemeteryRegistry";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { MAX_BUYER_CEMETERIES } from "../../supabase/functions/_shared/cemeteryMatching";
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -85,7 +86,6 @@ const BuyerWizard = ({
     budget: "",
     quantity: "1",
     region: "",
-    cemetery: "",
     name: "",
     phone: "",
     email: "",
@@ -95,6 +95,11 @@ const BuyerWizard = ({
   // The registry — identical to what the seller form and the admin panel show.
   const { cemeteries, loading: loadingCemeteries } = useCemeteryRegistry();
   const [cemeteryQuery, setCemeteryQuery] = useState("");
+  // A buyer can ask about several cemeteries at once; the order they pick them in is kept.
+  const [chosenCemeteries, setChosenCemeteries] = useState<string[]>([]);
+  const atCemeteryLimit = chosenCemeteries.length >= MAX_BUYER_CEMETERIES;
+  const toggleCemetery = (name: string) => setChosenCemeteries(prev =>
+    prev.includes(name) ? prev.filter(n => n !== name) : prev.length >= MAX_BUYER_CEMETERIES ? prev : [...prev, name]);
 
   // Pre-fill from query params (e.g. ?cemetery=...&region=...) — set on first load.
   useEffect(() => {
@@ -103,9 +108,9 @@ const BuyerWizard = ({
     if (cemParam || regionParam) {
       // If passed a cemetery, look up its region from the registry so both align.
       const match = cemParam ? cemeteries.find(c => c.name.toLowerCase() === cemParam.toLowerCase()) : null;
+      if (cemParam) setChosenCemeteries(prev => (prev.includes(cemParam) ? prev : [cemParam, ...prev].slice(0, MAX_BUYER_CEMETERIES)));
       setSelections(prev => ({
         ...prev,
-        cemetery: cemParam || prev.cemetery,
         region: match?.region || regionParam || prev.region,
       }));
     }
@@ -224,7 +229,7 @@ const BuyerWizard = ({
     1: "Pick one — we'll tailor the options to suit.",
     2: "This helps us prioritize what to show you.",
     3: "Choose a comfortable range — we’ll find options to match.",
-    4: "Find your area or use your location.",
+    4: "Find your area, then choose one or more cemeteries.",
     5: "Your phone number and email.",
   };
 
@@ -241,7 +246,7 @@ const BuyerWizard = ({
       `Budget: ${budgetLabel}`,
       `Plots wanted: ${selections.quantity || "1"}`,
       `Region: ${selections.region || "—"}`,
-      selections.cemetery ? `Cemetery: ${selections.cemetery}` : null,
+      chosenCemeteries.length ? `${chosenCemeteries.length > 1 ? "Cemeteries" : "Cemetery"}: ${chosenCemeteries.join("; ")}` : null,
       selections.note.trim() ? `\nMessage from buyer:\n${selections.note.trim()}` : null,
     ].filter(Boolean).join("\n");
 
@@ -259,7 +264,8 @@ const BuyerWizard = ({
       timeline: timelineLabel,
       budget: budgetLabel,
       region: selections.region,
-      cemetery: selections.cemetery || null,
+      cemetery: chosenCemeteries[0] || null,
+      other_cemeteries: chosenCemeteries.slice(1),
       details,
       message: details,
       created_at: new Date().toISOString(),
@@ -489,7 +495,7 @@ const BuyerWizard = ({
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
                       <span className="uppercase tracking-wider">{filteredCemeteries.length} options</span>
                       <button
-                        onClick={() => { update("region", ""); update("cemetery", ""); setCemeteryQuery(""); }}
+                        onClick={() => { update("region", ""); setChosenCemeteries([]); setCemeteryQuery(""); }}
                         className="text-primary hover:underline"
                       >
                         Change region
@@ -498,8 +504,8 @@ const BuyerWizard = ({
                   </div>
 
                   <button
-                    onClick={() => pick("cemetery", "", 5)}
-                    className={`${cardBase} w-full p-4 mb-4 text-left flex items-center justify-between gap-3 ${selections.cemetery === "" ? cardActive : cardIdle}`}
+                    onClick={() => { setChosenCemeteries([]); setTimeout(() => setStep(5), 180); }}
+                    className={`${cardBase} w-full p-4 mb-4 text-left flex items-center justify-between gap-3 ${chosenCemeteries.length === 0 ? cardActive : cardIdle}`}
                   >
                     <span>
                       <span className="block font-display text-sm text-foreground">Any cemetery in {selections.region}</span>
@@ -507,6 +513,38 @@ const BuyerWizard = ({
                     </span>
                     <span className="text-[11px] text-primary shrink-0">Continue →</span>
                   </button>
+
+                  <p className="text-[11px] text-muted-foreground mb-3" aria-live="polite">
+                    {atCemeteryLimit
+                      ? `You've chosen ${MAX_BUYER_CEMETERIES} cemeteries — remove one to pick another.`
+                      : `Or choose the cemeteries you'd like us to check — up to ${MAX_BUYER_CEMETERIES}.`}
+                  </p>
+
+                  {chosenCemeteries.length > 0 && (
+                    <div className="mb-4 rounded-2xl border border-primary/20 bg-primary/5 p-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {chosenCemeteries.map(name => (
+                          <button
+                            key={name}
+                            type="button"
+                            onClick={() => toggleCemetery(name)}
+                            aria-label={`Remove ${name}`}
+                            className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-[11px] text-foreground hover:border-primary/50"
+                          >
+                            <span className="truncate">{name}</span>
+                            <X className="h-3 w-3 shrink-0 text-muted-foreground" />
+                          </button>
+                        ))}
+                      </div>
+                      <Button
+                        type="button"
+                        onClick={() => setStep(5)}
+                        className="mt-3 w-full rounded-full sm:w-auto"
+                      >
+                        Continue with {chosenCemeteries.length} {chosenCemeteries.length === 1 ? "cemetery" : "cemeteries"} →
+                      </Button>
+                    </div>
+                  )}
 
                   <div className="max-h-[52vh] overflow-y-auto pr-1 space-y-5">
                     {loadingCemeteries && (
@@ -523,22 +561,34 @@ const BuyerWizard = ({
                           <MapPin className="w-3 h-3" /> {city} <span className="opacity-60">· {list.length}</span>
                         </p>
                         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                          {list.map(c => (
-                            <button
-                              key={`${c.id ?? c.name}`}
-                              onClick={() => pick("cemetery", c.name, 5)}
-                              className={`${cardBase} p-3 text-left ${selections.cemetery === c.name ? cardActive : cardIdle}`}
-                            >
-                              <h3 className="font-display text-sm text-foreground leading-snug">{c.name}</h3>
-                              {c.address && (
-                                <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{c.address}</p>
-                              )}
-                            </button>
-                          ))}
+                          {list.map(c => {
+                            const chosen = chosenCemeteries.includes(c.name);
+                            return (
+                              <button
+                                key={`${c.id ?? c.name}`}
+                                type="button"
+                                aria-pressed={chosen}
+                                disabled={!chosen && atCemeteryLimit}
+                                onClick={() => toggleCemetery(c.name)}
+                                className={`${cardBase} p-3 text-left flex items-start justify-between gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${chosen ? cardActive : cardIdle}`}
+                              >
+                                <span className="min-w-0">
+                                  <span className="block font-display text-sm text-foreground leading-snug">{c.name}</span>
+                                  {c.address && (
+                                    <span className="block text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{c.address}</span>
+                                  )}
+                                </span>
+                                <span aria-hidden className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${chosen ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+                                  {chosen && <CheckCircle className="h-3.5 w-3.5" />}
+                                </span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     ))}
                   </div>
+
                 </>
               )}
 
@@ -559,7 +609,7 @@ const BuyerWizard = ({
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Timeline</span><span className="text-foreground font-medium text-right">{timelines.find(t => t.id === selections.timeline)?.label || "—"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Budget</span><span className="text-foreground font-medium text-right">{budgets.find(b => b.id === selections.budget)?.label || "—"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Plots</span><span className="text-foreground font-medium text-right">{selections.quantity || "1"}</span></div>
-                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Location</span><span className="text-foreground font-medium text-right truncate max-w-[60%]">{selections.cemetery || selections.region || "—"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Location</span><span className="text-foreground font-medium text-right max-w-[60%]">{chosenCemeteries.length ? chosenCemeteries.join(", ") : selections.region || "—"}</span></div>
                   </div>
                 </div>
                 <a

@@ -5,7 +5,7 @@ import { aiFetch } from "../_shared/aiRunLabel.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3";
-import { resolveBuyerCemetery, cemeteryNameKey } from "../_shared/cemeteryMatching.ts";
+import { resolveBuyerCemetery, cemeteryNameKey, buyerCemeteryNames } from "../_shared/cemeteryMatching.ts";
 import { quoteFigures, normalizeBuyerFees } from "../_shared/quoteFigures.ts";
 import { kindOf, looseCandidate, newestText, roundDown } from "./logic.ts";
 import { runAgent } from "../_shared/recordAgent.ts";
@@ -59,7 +59,7 @@ const EXTRACT = `You track what a cemetery-plot BUYER is still waiting for, for 
 You get: their original enquiry, the broker's last email to them, the buyer's newest reply, and the current note (if any).
 Return JSON only:
 {"status":"waiting"|"done"|"none","summary":"one or two plain sentences a salesperson reads, e.g. 'Wants 2 side-by-side burial spaces at Restland or nearby, ideally under $5,000; happy to wait.'",
- "cemeteries":["names they would accept"],"area":"city/region if they named one or null","anywhere_nearby":true|false (true ONLY if they said nearby/other cemeteries are fine; false if they want a specific cemetery),
+ "cemeteries":["every cemetery they would accept — keep all the ones they chose on the enquiry unless they dropped one, and add any new ones they name"],"area":"city/region if they named one or null","anywhere_nearby":true|false (true ONLY if they said nearby/other cemeteries are fine; false if they want a specific cemetery),
  "type":"burial"|"niche"|"crypt"|"any","spaces":number|null,"max_price":number|null,"price_firm":true|false,
  "timing":"short text or null","avoid":"what they rejected and why, or null","buyer_words":"short exact quote from their reply that shows this","confidence":"high"|"low"}
 status: "waiting" = they want something we did not have or they want us to tell them when something comes up / are open to other options later.
@@ -84,7 +84,7 @@ async function extract(db: any, apiKey: string, buyer: any, inbound: any, existi
     .eq("matched_submission_id", buyer.id).or(OURS).lt("received_at", inbound.received_at).is("deleted_at", null)
     .order("received_at", { ascending: false }).limit(1);
   const user = [
-    `ORIGINAL ENQUIRY: cemetery=${buyer.cemetery ?? "-"}; city=${buyer.cemetery_city ?? "-"}; type=${buyer.property_type ?? "-"}; spaces=${buyer.spaces ?? "-"}; budget=${buyer.budget ?? "-"}; timeline=${buyer.timeline ?? "-"}; message=${String(buyer.message ?? "").slice(0, 600)}`,
+    `ORIGINAL ENQUIRY: cemeteries chosen=${buyerCemeteryNames(buyer).join(" / ") || "-"}; city=${buyer.cemetery_city ?? "-"}; type=${buyer.property_type ?? "-"}; spaces=${buyer.spaces ?? "-"}; budget=${buyer.budget ?? "-"}; timeline=${buyer.timeline ?? "-"}; message=${String(buyer.message ?? "").slice(0, 600)}`,
     `OUR LAST EMAIL: ${newestText(lastOut?.[0]?.body_text || lastOut?.[0]?.snippet, 1500) || "(none found)"}`,
     `BUYER'S NEWEST REPLY: ${newestText(inbound.body_text || inbound.snippet)}`,
     `CURRENT NOTE: ${existing ? `${existing.status}: ${existing.summary}` : "(none)"}`,
@@ -119,7 +119,7 @@ async function readReplies(db: any, apiKey: string, limit = 15, onlyId?: string)
   for (let i = 0; i < ids.length; i += 200) {
     const part = ids.slice(i, i + 200);
     const [{ data: s }, { data: w }] = await Promise.all([
-      db.from("contact_submissions").select("id,name,email,cemetery,cemetery_city,property_type,spaces,budget,timeline,message,customer_kind,source,sold_at,deleted_at").in("id", part).is("deleted_at", null),
+      db.from("contact_submissions").select("id,name,email,cemetery,other_cemeteries,cemetery_city,property_type,spaces,budget,timeline,message,customer_kind,source,sold_at,deleted_at").in("id", part).is("deleted_at", null),
       db.from("buyer_wants").select("*").in("submission_id", part).is("deleted_at", null),
     ]);
     subs.push(...(s ?? [])); wants.push(...(w ?? []));

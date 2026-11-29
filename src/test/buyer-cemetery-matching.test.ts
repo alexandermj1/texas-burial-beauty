@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveBuyerCemetery } from "../../supabase/functions/buyer-agent/cemeteryMatching";
+import { resolveBuyerCemetery, buyerCemeteryNames, MAX_BUYER_CEMETERIES } from "../../supabase/functions/buyer-agent/cemeteryMatching";
 
 const bluebonnet = { name: "Bluebonnet Hills Memorial Park", city: "Colleyville", region: "Dallas–Fort Worth" };
 const directory = [bluebonnet, { name: "Forest Park East", city: "Houston" }, { name: "Forest Park West", city: "Houston" }];
@@ -27,5 +27,15 @@ describe("buyer cemetery identity", () => {
     const sameNames = [{ name: "Oak Hill Cemetery", city: "Austin" }, { name: "Oak Hill Cemetery", city: "Dallas" }];
     expect(resolveBuyerCemetery("Oak Hill Cemetery", sameNames)).toBeNull();
     expect(resolveBuyerCemetery("Oak Hill Cemetery", sameNames, "Dallas")?.city).toBe("Dallas");
+  });
+  it("reads every cemetery a buyer chose, first choice first, without repeats", () => {
+    expect(buyerCemeteryNames({ cemetery: "Restland Memorial Park", other_cemeteries: ["Sparkman-Hillcrest Memorial Park", "restland memorial park", " "] }))
+      .toEqual(["Restland Memorial Park", "Sparkman-Hillcrest Memorial Park"]);
+    expect(buyerCemeteryNames({ cemetery: "Restland Memorial Park" })).toEqual(["Restland Memorial Park"]);
+    expect(buyerCemeteryNames({ cemetery: null, other_cemeteries: null })).toEqual([]);
+  });
+  it("considers at most five cemeteries per buyer", () => {
+    expect(MAX_BUYER_CEMETERIES).toBe(5);
+    expect(buyerCemeteryNames({ cemetery: "A1", other_cemeteries: ["B2", "C3", "D4", "E5", "F6", "G7"] })).toEqual(["A1", "B2", "C3", "D4", "E5"]);
   });
 });

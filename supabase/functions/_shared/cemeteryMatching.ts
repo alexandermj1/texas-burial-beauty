@@ -43,3 +43,16 @@ export function resolveBuyerCemetery<T extends CemeteryEntry>(raw: unknown, dire
   const close = ranked.filter(r => r.error < best.error + 0.12);
   return unique(close.map(r => r.c));
 }
+/** A buyer may ask about several cemeteries: the first sits in `cemetery`, the rest in `other_cemeteries`. */
+export const MAX_BUYER_CEMETERIES = 5;
+export function buyerCemeteryNames(buyer: { cemetery?: unknown; other_cemeteries?: unknown } | null | undefined): string[] {
+  const out: string[] = [], seen = new Set<string>();
+  const extra = Array.isArray(buyer?.other_cemeteries) ? buyer!.other_cemeteries as unknown[] : [];
+  for (const raw of [buyer?.cemetery, ...extra]) {
+    const name = String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, 200), key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key); out.push(name);
+    if (out.length >= MAX_BUYER_CEMETERIES) break;
+  }
+  return out;
+}

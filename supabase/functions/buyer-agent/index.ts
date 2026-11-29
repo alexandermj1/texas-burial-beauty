@@ -13,7 +13,7 @@ import { automaticReplyTiming, BUYER_REPLY_MIN_DELAY_MS } from "./replyTiming.ts
 import { buyerReplyAllowed } from "./autoReplyPreference.ts";
 import { buyerDocumentReadiness, countBuyerDocuments } from "./documentReadiness.ts";
 import { requestedSpaces } from "./requestedSpaces.ts";
-import { resolveBuyerCemetery } from "./cemeteryMatching.ts";
+import { resolveBuyerCemetery, buyerCemeteryNames } from "./cemeteryMatching.ts";
 import { category, openToOtherCemeteries, missingOwnOptions } from "./inventoryPolicy.ts";
 
 const MODEL = "openai/gpt-6-astra";
@@ -119,25 +119,42 @@ async function inventory(db: any, buyer: any, exclude: string[] = [], directory?
 // No cemetery named: find cemeteries in the area they mention (region, city or county) where we hold matching spaces.
 const areaOf = (b: any) => String(`${b.details ?? ""}\n${b.message ?? ""}`.match(/(?:region|city|area|location)\s*:\s*([^\n]+)/i)?.[1] ?? b.cemetery_city ?? "").replace(/^greater\s+/i, "").replace(/[,.]?\s*(tx|texas)\b.*$/i, "").trim();
 async function matches(db: any, buyer: any, exclude: string[] = []) {
-  if (canon(buyer.cemetery)) {
+  const names = buyerCemeteryNames(buyer);
+  if (names.some((n) => canon(n))) {
     const all = await cemeteryDirectory(db);
-    const me = resolveBuyerCemetery(buyer.cemetery, all ?? [], buyer.cemetery_city || areaOf(buyer));
-    if (!me) throw new Error("Cemetery name is unrecognised or ambiguous. Staff must confirm it before a no-inventory reply can be drafted.");
-    buyer.cemetery = me.name; // In-memory only: retain the buyer's original submission and sent email.
-    const own = await inventory(db, buyer, exclude, all ?? []);
+    // Every cemetery the buyer picked must be identified before anything is said about stock there.
+    const wanted: any[] = [];
+    for (const n of names.filter((n) => canon(n))) {
+      const m = resolveBuyerCemetery(n, all ?? [], buyer.cemetery_city || areaOf(buyer));
+      if (!m) throw new Error("Cemetery name is unrecognised or ambiguous. Staff must confirm it before a no-inventory reply can be drafted.");
+      if (!wanted.some((w) => w.name === m.name)) wanted.push(m);
+    }
+    const multi = wanted.length > 1;
+    // In-memory only: retain the buyer's original submission and sent email.
+    buyer.cemetery = wanted[0].name; buyer.other_cemeteries = wanted.slice(1).map((w) => w.name);
+    let own: { kind: string; items: any[]; requested_cemeteries?: string[]; requested_without_options?: string[] } = { kind: "any", items: [] };
+    const empty: string[] = [];
+    for (const w of wanted) {
+      const r = await inventory(db, { ...buyer, cemetery: w.name }, exclude, all ?? []);
+      if (!r.items.length) empty.push(w.name);
+      own = { kind: r.kind, items: [...own.items, ...(multi ? r.items.map((x: any) => ({ ...x, cemetery: w.name, requested_cemetery: true })) : r.items)] };
+    }
+    if (multi) { own.requested_cemeteries = wanted.map((w) => w.name); own.requested_without_options = empty; }
     if (!openToOtherCemeteries(buyer)) return { ...own, area: null as string | null };
     // Look at nearby cemeteries we serve too: as the main options when nothing is at
-    // their cemetery, or as a couple of extra choices (within ~25 miles) when there is.
-    if (!me) return { ...own, area: null as string | null };
-    const miles = (a: any) => {
+    // their cemeteries, or as a couple of extra choices (within ~25 miles) when there is.
+    const milesFrom = (me: any, a: any) => {
       if (me.latitude == null || me.longitude == null || a.latitude == null || a.longitude == null) return 9999;
       const rad = Math.PI / 180, dLat = (a.latitude - me.latitude) * rad, dLng = (a.longitude - me.longitude) * rad;
       const h = Math.sin(dLat / 2) ** 2 + Math.cos(me.latitude * rad) * Math.cos(a.latitude * rad) * Math.sin(dLng / 2) ** 2;
       return 3959 * 2 * Math.asin(Math.sqrt(h));
     };
-    const rank = (c: any) => (me.city && c.city === me.city ? 0 : me.region && c.region === me.region ? 1 : 2);
+    // Distance and closeness are measured from the nearest of the cemeteries they asked for.
+    const miles = (a: any) => Math.min(...wanted.map((me) => milesFrom(me, a)));
+    const rank = (c: any) => Math.min(...wanted.map((me) => (me.city && c.city === me.city ? 0 : me.region && c.region === me.region ? 1 : 2)));
+    const wantedKeys = new Set(wanted.map((w) => canon(w.name)));
     const hasOwn = own.items.length > 0;
-    const near = (all ?? []).filter((c: any) => canon(c.name) !== canon(me.name) && (!hasOwn || miles(c) <= 25))
+    const near = (all ?? []).filter((c: any) => !wantedKeys.has(canon(c.name)) && (!hasOwn || miles(c) <= 25))
       .sort((a: any, b: any) => (hasOwn ? 0 : rank(a) - rank(b)) || miles(a) - miles(b) || a.name.localeCompare(b.name));
     const alt: any[] = [];
     const cap = hasOwn ? 2 : 4;
@@ -148,7 +165,7 @@ async function matches(db: any, buyer: any, exclude: string[] = []) {
     }
     if (hasOwn) return { ...own, items: [...own.items, ...alt.slice(0, cap)], area: null as string | null };
     const kept = alt.slice(0, 4);
-    return { kind: own.kind, items: kept, area: null, nearest_miles_away: kept.length ? Math.min(...kept.map((x: any) => x.miles_away ?? 9999)) : null };
+    return { ...own, items: kept, area: null, nearest_miles_away: kept.length ? Math.min(...kept.map((x: any) => x.miles_away ?? 9999)) : null };
   }
   const area = areaOf(buyer), kind = (category(buyer.property_type) !== "any" ? category(buyer.property_type) : category(buyer.message));
   if (area.length < 3) return { kind, items: [] as any[], area: null };
@@ -199,9 +216,9 @@ async function searchTool(db: any, buyer: any, exclude: string[], args: any) {
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLng / 2) ** 2;
     return Math.round(3959 * 2 * Math.asin(Math.sqrt(h)));
   };
-  const requested = canon(buyer.cemetery) ? find(String(buyer.cemetery)) : null;
-  if (requested && !openToOtherCemeteries(buyer) && (!args.cemetery || find(String(args.cemetery))?.name !== requested.name)) {
-    return { error: "The buyer named a cemetery and has not invited alternatives. Search their requested cemetery, not other locations.", items: [] };
+  const requested = buyerCemeteryNames(buyer).filter((n) => canon(n)).map((n) => find(n)).filter(Boolean) as any[];
+  if (requested.length && !openToOtherCemeteries(buyer) && (!args.cemetery || !requested.some((r) => r.name === find(String(args.cemetery))?.name))) {
+    return { error: "The buyer named the cemeteries they want and has not invited alternatives. Search only their requested cemeteries, not other locations.", items: [] };
   }
   let targets: any[] = [];
   let origin: any = null;
@@ -263,7 +280,7 @@ async function recordContext(db: any, items: any[]) {
   return out;
 }
 
-async function model(apiKey: string, buyer: any, items: any[], kind: string, feedback?: string | null, ctx: any = { playbook: "", emails: [], notes: [] }, records: Record<string, any> = {}, lastContact: string | null = null, area: string | null = null, location: { nearest_miles_away?: number | null; area_widened?: boolean } = {}, tool?: { db: any; exclude: string[]; found: Map<string, any> }) {
+async function model(apiKey: string, buyer: any, items: any[], kind: string, feedback?: string | null, ctx: any = { playbook: "", emails: [], notes: [] }, records: Record<string, any> = {}, lastContact: string | null = null, area: string | null = null, location: { nearest_miles_away?: number | null; area_widened?: boolean; requested_cemeteries?: string[]; requested_without_options?: string[] } = {}, tool?: { db: any; exclude: string[]; found: Map<string, any> }) {
   const preneed = isPreneed(buyer);
   const instructions = `${ctx.playbook ? `HOUSE PLAYBOOK (shared with our seller AI — follow its tone, politeness, voice and sign-off rules; seller-only procedures like quotes, listing agreements and paperwork do not apply to buyers):\n${ctx.playbook}\n\nBUYER REPLY RULES (these override the playbook for buyers):\n` : ""}Think like an experienced, gracious broker writing personally to this buyer. Understand what they actually want from their form, emails and notes, decide which options genuinely suit them and in what order, and write a natural email a person would send — not a template. You draft one warm, concise email from Texas Cemetery Brokers to a cemetery-property buyer. A staff member reviews it before sending.
 Rules: use only the supplied facts. Match ${kind === "any" ? "the requested property" : kind} type. Do not focus on or mention their budget/price range. For each option state garden, number of spaces, cemetery retail and our price exactly as supplied. The retail_total and our_total figures are the exact price for all spaces in that option and must always be stated. The retail_per_space and our_price_per_space figures are what those totals work out to per space: state one plainly when it multiplied by the number of spaces equals the total, otherwise introduce it with "about". Never multiply per-space figures together to reach a different total. Never give lot, block, row, grave, crypt, niche or space identifiers. Do not invent features, availability or fees.
@@ -274,6 +291,7 @@ retail_total and our_total cover ALL spaces in that option — label them as tot
 TIMING (inquiry_age_days = days since they wrote): if more than 2 days, open with a sincere apology for the slow reply because we have been extremely busy, then answer fully. If more than about 21 days, also say politely that someone may already have replied to them but it is not showing on our records, and if so to please excuse the repeat; still offer the options. Always gracious, never defensive.
 Work out what the buyer really needs by reading everything they wrote, not just the form fields. The form's space count and property type are often filled in carelessly — if their message says something different (e.g. the form says 1 plot but they describe a family estate, four family members, or "plots for my whole family"), trust the message and reason about the true number of spaces and kind of property. Any partial_offer figure is computed from the form's space count, so ignore it when the message shows they need a different number. Think like an experienced broker, not a rule-follower. Match quality matters more than having something to say. Never present an option that is clearly far off what they asked for — for example a single space for someone who asked for four, or an ordinary plot for someone who asked for a private or family estate. If they ask for something we do not currently have (such as a private estate, a family estate, or a specific large grouping), acknowledge exactly what they are looking for, say honestly that we do not have one available right now, and promise that we will keep an eye out and reach out to them first — that they will be first in line — the moment something like it comes in. You may then mention any genuinely close alternatives, but only if they are close; if nothing is close, the first-in-line promise is the whole answer and that is fine.
 REQUESTED CEMETERY FIRST: assess EVERY supplied option at the cemetery the buyer asked for. Present ALL genuinely suitable properties there, not just one favourite; larger groups may supply the requested number. Include double-depth lawn crypts as in-ground burial options, not mausoleum crypts. Do not omit suitable own-cemetery properties just to keep the email short or favour another cemetery. For every own-cemetery listing not chosen, return omitted_options with its listing_id and a concrete evidence-based reason (e.g. seller withdrew, incompatible type or configuration verified in the record). Missing garden names, budget, accepted-quote status or incomplete documents alone are not reasons to omit; use honest readiness wording. Never assume adjacency or double-depth capability without record evidence. If the buyer named a cemetery and did not explicitly invite other locations, do not search, recommend or mention other cemeteries: discuss their requested cemetery and its waitlist only. If they are open to alternatives, present every suitable own-cemetery option FIRST and only then relevant alternatives, with their names and distances.
+SEVERAL REQUESTED CEMETERIES: when requested_cemeteries lists more than one name, the buyer chose all of them on our form and every one of them is "the cemetery they asked for". Options marked requested_cemetery each carry their own cemetery: present them grouped by cemetery, naming each cemetery once as you introduce its options, and apply every REQUESTED CEMETERY FIRST rule to each of those cemeteries. Do not rank their choices or suggest one of their cemeteries over another. requested_cemeteries_without_options lists the chosen cemeteries where we have nothing matching right now: say so plainly in one sentence naming them together, and offer to add them to the waitlist for those cemeteries (never say they are already added). If none of their cemeteries has an option, name all of them in that one sentence. Cemeteries outside requested_cemeteries are still "other cemeteries" and follow the alternative-location rules above. If a later email from the buyer names further cemeteries, treat those as requested too, and use search_inventory with cemetery for each before answering.
 If there are no options, say we currently have no matching space at that cemetery, we keep a waitlist, and ask whether they would like us to add them for that cemetery. Never say they are already added. Write like a thoughtful, courteous person who has actually read their inquiry and any prior emails/notes: greet them by first name, thank them for reaching out, briefly reflect what they asked for (cemetery, type, number of spaces, timing) in natural words, then present the options.
 Each option includes private_seller_record: the full seller record (record fields, deed/document scans, staff notes, seller emails), just as our seller AI reads it. Use it to understand the plot: when garden is null or unclear, work out the real garden, lawn or section name from the deed, notes or emails and use that broad name (e.g. "Masters Lawn", "Section 28"). Never reveal anything else from it: no seller names, owner names, lot, block, row, grave, crypt, niche or space identifiers, personal circumstances, or prices other than those supplied. If you genuinely cannot tell the garden, describe the option naturally (e.g. "a two-space burial option") without naming one. The buyer already knows which cemetery we are discussing: name it once early on, never repeat it for each option, and never use the cemetery name as a garden. Never say "other sizes", "larger groupings" or comment on how options differ from their request at the start; simply present them as our best current matches, stating each option's number of spaces plainly.
 Close politely: say these are our best current matches at that cemetery, and that if none of these quite fit, or they are looking for something else (a different number of spaces, location or timing), they should simply let us know and we will be glad to help. Do not just ask "which option would you like to learn about". Sign off warmly from Simon, as: "Warm regards,\nSimon\nTexas Cemetery Brokers\nMy personal cell: (310) 804-9586", and in the closing paragraph have Simon say they are welcome to call or text him on his personal cell, "this is my personal phone number".
@@ -286,7 +304,7 @@ If staff_feedback_on_previous_draft is present, a staff member declined the last
   const gateway = createLovableAiGatewayRunIdFetch();
   const tools = tool ? [{ type: "function", name: "search_inventory", description: "Search our live cemetery property inventory. Provide exactly one of cemetery, near_cemetery (with max_miles) or area (city/region/county text).", strict: false, parameters: { type: "object", properties: { cemetery: { type: "string" }, near_cemetery: { type: "string" }, max_miles: { type: "number" }, area: { type: "string" }, property_type: { type: "string", description: "burial, niche, crypt, etc. Omit to use the buyer's" } } } }] : undefined;
   for (const it of items) tool?.found.set(it.listing_id, it);
-  const input: any[] = [{ role: "user", content: JSON.stringify({ buyer: { first_name: String(buyer.name ?? "").split(/\s+/)[0] || "there", cemetery: buyer.cemetery, type: buyer.property_type, spaces: buyer.spaces, timeline: buyer.timeline, message: buyer.message, details: buyer.details }, prior_emails: ctx.emails, staff_notes: ctx.notes, options: items.map(({ seller_name, ...o }: any) => ({ ...o, private_seller_record: records[o.listing_id] ?? null })), staff_feedback_on_previous_draft: feedback ?? null, last_contact_at: lastContact, searched_area: area, nearest_miles_away: location.nearest_miles_away ?? null, area_widened: !!location.area_widened, inquiry_age_days: Math.floor((Date.now() - new Date(buyer.created_at).getTime()) / 86400000) }) }];
+  const input: any[] = [{ role: "user", content: JSON.stringify({ buyer: { first_name: String(buyer.name ?? "").split(/\s+/)[0] || "there", cemetery: buyer.cemetery, type: buyer.property_type, spaces: buyer.spaces, timeline: buyer.timeline, message: buyer.message, details: buyer.details }, prior_emails: ctx.emails, staff_notes: ctx.notes, options: items.map(({ seller_name, ...o }: any) => ({ ...o, private_seller_record: records[o.listing_id] ?? null })), staff_feedback_on_previous_draft: feedback ?? null, last_contact_at: lastContact, requested_cemeteries: location.requested_cemeteries ?? null, requested_cemeteries_without_options: location.requested_without_options ?? null, searched_area: area, nearest_miles_away: location.nearest_miles_away ?? null, area_widened: !!location.area_widened, inquiry_age_days: Math.floor((Date.now() - new Date(buyer.created_at).getTime()) / 86400000) }) }];
   for (let round = 0; round < 6; round++) {
     const res = await aiFetch(`Buyer AI — finding options and drafting reply to ${String(buyer.name ?? "buyer")}`, GATEWAY, { method: "POST", headers: { "Content-Type": "application/json", "Lovable-API-Key": apiKey, "X-Lovable-AIG-SDK": "fetch" }, body: JSON.stringify({
       model: MODEL, instructions, stream: true, store: false, reasoning: { effort: "high", summary: "auto" }, include: ["reasoning.encrypted_content"], input,
@@ -342,7 +360,7 @@ async function draft(db: any, apiKey: string, id: string, force: boolean) {
   const { data: claimed, error } = old ? await db.from("buyer_ai_drafts").update(row).eq("id", old.id).or(`status.neq.processing,updated_at.lt.${staleBefore}`).select("id").maybeSingle() : await db.from("buyer_ai_drafts").insert(row).select("id").maybeSingle();
   if (error || !claimed) return { status: "skipped", reason: "Draft already in progress" };
   try {
-    const { kind, items, area, nearest_miles_away, area_widened } = await matches(db, buyer, old?.excluded_listing_ids ?? []);
+    const { kind, items, area, nearest_miles_away, area_widened, requested_cemeteries, requested_without_options } = await matches(db, buyer, old?.excluded_listing_ids ?? []) as any;
     // Already contacted: only write again for a space that became available after the last contact.
     if (lastContact && !items.some((x: any) => x.listed_at && x.listed_at > String(lastContact).slice(0, 10))) {
       await db.from("buyer_ai_drafts").update({ status: "held", reason: "Already contacted by our team and no new matching space has come up since, so no email was drafted.", inventory_snapshot: items, updated_at: new Date().toISOString() }).eq("id", claimed.id);
@@ -350,7 +368,7 @@ async function draft(db: any, apiKey: string, id: string, force: boolean) {
     }
     const found = new Map<string, any>();
     for (const item of items) found.set(item.listing_id, item);
-    const r = await model(apiKey, buyer, items, kind, old?.status === "rejected" ? old.decision_reason : null, await sharedContext(db, buyer), await recordContext(db, items), lastContact, area, { nearest_miles_away, area_widened }, { db, exclude: old?.excluded_listing_ids ?? [], found });
+    const r = await model(apiKey, buyer, items, kind, old?.status === "rejected" ? old.decision_reason : null, await sharedContext(db, buyer), await recordContext(db, items), lastContact, area, { nearest_miles_away, area_widened, requested_cemeteries, requested_without_options }, { db, exclude: old?.excluded_listing_ids ?? [], found });
     const chosen = (r.chosen_listing_ids ?? []).map((lid: string) => found.get(lid)).filter(Boolean);
     if (!r.should_send) {
       await db.from("buyer_ai_drafts").update({ status: "held", reason: r.reason, inventory_snapshot: items, updated_at: new Date().toISOString() }).eq("id", claimed.id);
@@ -444,7 +462,7 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
     const snap = (d.inventory_snapshot as any[]) ?? [];
     const pricingError = buyerQuoteTextError(text_, snap);
     if (pricingError) return fail(pricingError, 409);
-    if (automatic && canon(s.cemetery) && !openToOtherCemeteries(s) && snap.some((x: any) => x.nearby_alternative || x.also_nearby || (x.cemetery && canon(x.cemetery) !== canon(s.cemetery)))) {
+    if (automatic && canon(s.cemetery) && !openToOtherCemeteries(s) && snap.some((x: any) => x.nearby_alternative || x.also_nearby || (x.cemetery && !x.requested_cemetery && !buyerCemeteryNames(s).some((n) => canon(n) === canon(x.cemetery))))) {
       return fail("Buyer has not requested other cemeteries. Review and draft requested-cemetery options first.", 409);
     }
     // A zero-option draft must not automatically make a no-stock claim while own-cemetery stock exists.
@@ -477,7 +495,7 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
     // Internal copy for the owners: a separate summary email (not a BCC), so it is clear who the AI replied to.
     try {
       const fmt = (v: string) => new Date(v).toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" }) + " (Texas time)";
-      const cem = [s.cemetery, s.cemetery_city].filter(Boolean).join(", ") || "No cemetery given";
+      const cem = [buyerCemeteryNames(s).join(" / "), s.cemetery_city].filter(Boolean).join(", ") || "No cemetery given";
       const summary = `AI reply sent to a buyer\n\nBuyer: ${s.name || "(no name)"} <${s.email}>\nInquired: ${fmt(s.created_at)}\nCemetery: ${cem}\nReplied: ${fmt(new Date().toISOString())}\n\n---------- What the AI sent them ----------\nSubject: ${subject}\n\n${text_}`;
       const esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
       const internalHtml = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#2d2a26;"><p style="font-size:16px;margin:0 0 12px"><b>AI reply sent to a buyer</b></p><table style="border-collapse:collapse;margin-bottom:16px"><tr><td style="padding:2px 12px 2px 0;color:#777">Buyer</td><td><b>${esc(s.name || "(no name)")}</b> &lt;${esc(s.email)}&gt;</td></tr><tr><td style="padding:2px 12px 2px 0;color:#777">Inquired</td><td>${esc(fmt(s.created_at))}</td></tr><tr><td style="padding:2px 12px 2px 0;color:#777">Cemetery</td><td>${esc(cem)}</td></tr><tr><td style="padding:2px 12px 2px 0;color:#777">Replied</td><td>${esc(fmt(new Date().toISOString()))}</td></tr></table><p style="margin:0 0 6px;color:#777">What the AI sent them — Subject: <b>${esc(subject)}</b></p><div style="border-left:3px solid #c9b48a;padding:8px 14px;background:#faf7f0">${esc(text_)}</div></div>`;

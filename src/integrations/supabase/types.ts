@@ -1341,6 +1341,7 @@ export type Database = {
           multi_owner_perm_signed_at: string | null
           name: string | null
           needs_quote: boolean
+          other_cemeteries: string[]
           ownership_answers: Json
           ownership_reviewed_at: string | null
           ownership_roster: Json
@@ -1470,6 +1471,7 @@ export type Database = {
           multi_owner_perm_signed_at?: string | null
           name?: string | null
           needs_quote?: boolean
+          other_cemeteries?: string[]
           ownership_answers?: Json
           ownership_reviewed_at?: string | null
           ownership_roster?: Json
@@ -1599,6 +1601,7 @@ export type Database = {
           multi_owner_perm_signed_at?: string | null
           name?: string | null
           needs_quote?: boolean
+          other_cemeteries?: string[]
           ownership_answers?: Json
           ownership_reviewed_at?: string | null
           ownership_roster?: Json

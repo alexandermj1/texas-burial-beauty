@@ -102,6 +102,7 @@ Deno.serve(async (req) => {
       ["Source", s.source],
       ["Inquiry channel", s.inquiry_channel],
       ["Cemetery", s.cemetery],
+      ["Also interested in", Array.isArray(s.other_cemeteries) && s.other_cemeteries.length ? s.other_cemeteries.join("; ") : null],
       ["Section", s.section],
       ["Lot", s.lot],
       ["Property type", s.property_type],
