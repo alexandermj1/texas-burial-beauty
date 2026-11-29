@@ -42,4 +42,3 @@
 - Reuse SellerVsl for seller films, with an embedded article variant and one mounted player per page — why: shared accessibility, media and playback stay consistent across mobile placements and guides.
 - Films track views/watch time via useFilmTracking — why: one queryable record.
 - Price sheet uses Buyer AI pricing; staff Complete stays green with separate checklist flags — why: stage parity without rewriting history or receipt counts.
-- Buyer inquiries keep the first chosen cemetery in cemetery and further choices in other_cemeteries; read them only through cemeteryMatching.buyerCemeteryNames (form, buyer-agent, buyer-watch, notifications) — why: existing single-cemetery filters and counts keep working while every chosen cemetery is treated as requested.
