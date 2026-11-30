@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { CAMPAIGN_START, CAMPAIGN_END, CAMPAIGN_EXCLUDED, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,6 +16,7 @@ const DEFAULT_QUERY = "-in:draft";
 const FETCH_BATCH_SIZE = 10;
 
 const BodySchema = z.object({
+  campaignCleanupLimit: z.number().int().min(0).max(100).optional().default(25),
   pageToken: z.string().min(1).max(500).optional(),
   maxResults: z.number().int().min(1).max(500).optional().default(100),
   query: z.string().max(500).optional().default(DEFAULT_QUERY),
@@ -323,6 +325,7 @@ Deno.serve(async (req) => {
     const { data: submissions } = await admin
       .from("contact_submissions")
       .select("id, name, email, source, cemetery, message, created_at")
+      .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(1000);
     const subs: SubmissionLite[] = (submissions ?? []) as SubmissionLite[];
@@ -334,10 +337,148 @@ Deno.serve(async (req) => {
     let totalRematched = 0;
     let totalBayerCreated = 0;
     let totalAutoCreated = 0;
+    let marketingHidden = 0;
     let lastNextPageToken: string | null = null;
     let aggregateResultSize = 0;
 
     for (const gmailKey of gmailKeys) {
+    // Complete Gmail threads, not the order of a mailbox page, determine who
+    // initiated a conversation. Share these reads with thread expansion below.
+    const threadCache = new Map<string, Promise<GmailMessage[] | null>>();
+    const campaignCache = new Map<string, Promise<boolean | null>>();
+    const loadThread = (tid: string): Promise<GmailMessage[] | null> => {
+      const cached = threadCache.get(tid);
+      if (cached) return cached;
+      if (threadCache.size >= 100) return Promise.resolve(null);
+      const task = (async () => {
+        try {
+          const response = await fetch(`${GMAIL_GATEWAY}/users/me/threads/${tid}?format=full`, {
+            headers: gmailHeaders(lovableKey, gmailKey),
+          });
+          if (!response.ok) {
+            console.warn(`Campaign thread read failed: ${response.status}`);
+            return null;
+          }
+          const thread = await response.json() as { messages?: GmailMessage[] };
+          return thread.messages?.length ? thread.messages : null;
+        } catch { return null; }
+      })();
+      threadCache.set(tid, task);
+      return task;
+    };
+    const campaignStatus = (tid: string | null): Promise<boolean | null> => {
+      if (!tid) return Promise.resolve(null);
+      const cached = campaignCache.get(tid);
+      if (cached) return cached;
+      const task = (async () => {
+        const { data: excluded, error: exclusionError } = await admin.from("email_messages")
+          .select("id").eq("gmail_thread_id", tid).eq("match_confidence", CAMPAIGN_EXCLUDED).limit(1);
+        if (exclusionError) return null;
+        if (excluded?.length) return true;
+        const messages = await loadThread(tid);
+        if (!messages) return null; // Unknown origin: defer promotion, never guess.
+        const timeline = messages.map(message => {
+          const headers = message.payload?.headers ?? [];
+          const from = parseFromHeader(header(headers, "From")).email;
+          return { from, to: header(headers, "To"), at: Number(message.internalDate ?? NaN) };
+        });
+        const addresses = campaignParticipants(timeline);
+        // Vacation responders sometimes create a new Gmail thread without
+        // References. Link only explicit auto-replies with the same reply
+        // subject and recipient to a separately verified outbound campaign.
+        let automaticCampaign = false;
+        const first = [...messages].sort((a, b) => Number(a.internalDate) - Number(b.internalDate))[0];
+        const firstHeaders = first?.payload?.headers ?? [];
+        const autoSubmitted = header(firstHeaders, "Auto-Submitted").toLowerCase();
+        const subject = header(firstHeaders, "Subject").match(/\b(?:re|fwd?|automatic reply|auto(?:matic)?[- ]response):\s*(.+)$/i)?.[1]?.trim();
+        if (["auto-replied", "auto-generated"].includes(autoSubmitted) && subject && first) {
+          const sender = parseFromHeader(header(firstHeaders, "From")).email;
+          const { data: related, error } = await admin.from("email_messages")
+            .select("gmail_thread_id,from_email,subject").ilike("to_email", `%${sender}%`)
+            .lte("received_at", new Date(Number(first.internalDate)).toISOString())
+            .order("received_at", { ascending: false }).limit(30);
+          if (error) return null;
+          for (const mail of related ?? []) {
+            const relatedSubject = (mail.subject ?? "").replace(/^(?:(?:re|fwd?):\s*)+/i, "").trim();
+            if (mail.gmail_thread_id === tid || !isOurAddress(mail.from_email ?? "") || relatedSubject.toLowerCase() !== subject.toLowerCase()) continue;
+            const status = await campaignStatus(mail.gmail_thread_id);
+            if (status === null) return null;
+            if (status) { automaticCampaign = true; break; }
+          }
+          // The original sent message may not yet be cached. Look it up in
+          // Gmail, requiring the same recipient and exact subject afterward.
+          if (!automaticCampaign) {
+            const escapedSubject = subject.replace(/["\\]/g, " ");
+            const query = new URLSearchParams({ maxResults: "10", q: `in:sent to:${sender} subject:"${escapedSubject}" after:2026/11/26 before:2026/11/30` });
+            const response = await fetch(`${GMAIL_GATEWAY}/users/me/messages?${query}`, { headers: gmailHeaders(lovableKey, gmailKey) });
+            if (!response.ok) return null;
+            const found = await response.json() as { messages?: { threadId: string }[] };
+            for (const candidate of found.messages ?? []) {
+              if (candidate.threadId === tid) continue;
+              const candidateMessages = await loadThread(candidate.threadId);
+              if (!candidateMessages) return null;
+              const candidateFirst = [...candidateMessages].sort((a, b) => Number(a.internalDate) - Number(b.internalDate))[0];
+              const candidateHeaders = candidateFirst?.payload?.headers ?? [];
+              if (header(candidateHeaders, "Subject").trim().toLowerCase() !== subject.toLowerCase()) continue;
+              if (await campaignStatus(candidate.threadId) === true) { automaticCampaign = true; break; }
+            }
+          }
+        }
+        if (!automaticCampaign && !excludeOutboundCampaign(timeline)) return false;
+        const { data: prior, error } = await admin.from("contact_submissions")
+          .select("created_at").in("email", [...addresses]).is("deleted_at", null);
+        if (error) return null;
+        const priorDates = (prior ?? []).map((sub: any) => Date.parse(sub.created_at));
+        const excludedCampaign = automaticCampaign
+          ? !priorDates.some((at: number) => at < Date.parse(CAMPAIGN_START))
+          : excludeOutboundCampaign(timeline, priorDates);
+        if (excludedCampaign) {
+          const { error: updateError } = await admin.from("email_messages")
+            .update({ matched_submission_id: null, match_confidence: CAMPAIGN_EXCLUDED }).eq("gmail_thread_id", tid);
+          if (updateError) return null;
+        }
+        return excludedCampaign;
+      })();
+      campaignCache.set(tid, task);
+      return task;
+    };
+
+    // Reversible cleanup of email-only records already made from this outreach.
+    // Forms, seller/buyer records and records with another inbound chain survive.
+    const { data: cleanup } = await admin.from("contact_submissions")
+      .select("id, source_email_id").eq("source", "contact").eq("inquiry_channel", "email_inbound")
+      .is("deleted_at", null).is("customer_kind", null).is("cemetery", null)
+      .gte("created_at", CAMPAIGN_START).order("created_at", { ascending: false })
+      .limit(body.campaignCleanupLimit);
+    for (const sub of cleanup ?? []) {
+      const { data: origin } = await admin.from("email_messages").select("gmail_thread_id")
+        .eq("id", sub.source_email_id).maybeSingle();
+      const tid = origin?.gmail_thread_id;
+      if (!tid) continue;
+      // Check before campaignStatus detaches this thread's links.
+      const { data: otherMail, error: otherError } = await admin.from("email_messages")
+        .select("from_email,gmail_thread_id").eq("matched_submission_id", sub.id).neq("gmail_thread_id", tid).is("deleted_at", null);
+      if (otherError) continue;
+      if (await campaignStatus(tid) !== true) continue;
+      let hasGenuineInbound = false;
+      for (const mail of otherMail ?? []) {
+        if (!isOurAddress(mail.from_email ?? "") && await campaignStatus(mail.gmail_thread_id) !== true) {
+          hasGenuineInbound = true;
+          break;
+        }
+      }
+      if (hasGenuineInbound) continue;
+      const { data: hidden, error } = await admin.from("contact_submissions")
+        .update({ deleted_at: new Date().toISOString(), deleted_by: user.id })
+        .eq("id", sub.id).eq("source", "contact").eq("inquiry_channel", "email_inbound")
+        .eq("source_email_id", sub.source_email_id).is("deleted_at", null).select("id");
+      if (error) throw new Error(`Marketing exclusion failed: ${error.message}`);
+      if (hidden?.length) {
+        marketingHidden++;
+        const index = subs.findIndex(item => item.id === sub.id);
+        if (index >= 0) subs.splice(index, 1);
+      }
+    }
     const params = new URLSearchParams({ maxResults: String(body.maxResults), q: body.query });
     if (body.pageToken) params.set("pageToken", body.pageToken);
 
@@ -364,7 +505,7 @@ Deno.serve(async (req) => {
 
     const { data: existing } = await admin
       .from("email_messages")
-      .select("id, gmail_message_id, from_email, from_name, to_email, matched_submission_id, match_confidence")
+      .select("id, gmail_message_id, gmail_thread_id, from_email, from_name, to_email, matched_submission_id, match_confidence")
       .in("gmail_message_id", ids.length ? ids : ["__none__"]);
 
     const existingIds = new Set((existing ?? []).map((r: any) => r.gmail_message_id));
@@ -376,7 +517,8 @@ Deno.serve(async (req) => {
     let rematchedCount = 0;
     for (const row of (existing ?? []) as any[]) {
       if (row.matched_submission_id) continue;
-      if (row.match_confidence === "excluded") continue;
+      if (row.match_confidence === "excluded" || row.match_confidence === CAMPAIGN_EXCLUDED) continue;
+      if (await campaignStatus(row.gmail_thread_id) !== false) continue;
       const outgoing = isInternalRematch(row.from_email ?? "");
       const matchEmail = outgoing ? parseFromHeader(row.to_email ?? "").email : (row.from_email ?? "");
       const matchName = outgoing ? parseFromHeader(row.to_email ?? "").name : row.from_name;
@@ -421,7 +563,11 @@ Deno.serve(async (req) => {
     const INTERNAL_DOMAINS_INSERT = ["texascemeterybrokers.com", "bayercemeterybrokers.com"];
     const isInternalAddr = (e: string) =>
       INTERNAL_DOMAINS_INSERT.some((d) => (e || "").toLowerCase().endsWith("@" + d)) || ["texascemeterybrokers@gmail.com"].includes((e || "").toLowerCase().trim());
-    const rows = fetched.map((msg) => {
+    const fetchedThreads = [...new Set(fetched.map(msg => msg.threadId))];
+    for (let i = 0; i < fetchedThreads.length; i += 5) {
+      await Promise.all(fetchedThreads.slice(i, i + 5).map(tid => campaignStatus(tid)));
+    }
+    const rows = await Promise.all(fetched.map(async (msg) => {
       const headers = msg.payload?.headers ?? [];
       const fromRaw = header(headers, "From");
       const { email: fromEmail, name: fromName } = parseFromHeader(fromRaw);
@@ -440,7 +586,8 @@ Deno.serve(async (req) => {
       // of the submission thread so records don't all open with our own email.
       // Any reply from the customer is unmarked and still attaches normally.
       const autoMarker = header(headers, "X-TCB-Auto");
-      const match = autoMarker ? null : matchSubmission(matchEmail, matchName, subs);
+      const campaign = await campaignStatus(msg.threadId);
+      const match = autoMarker || campaign !== false ? null : matchSubmission(matchEmail, matchName, subs);
 
       return {
         gmail_message_id: msg.id,
@@ -459,18 +606,19 @@ Deno.serve(async (req) => {
         ai_draft_reply: null,
         ai_analyzed_at: null,
         matched_submission_id: match?.id ?? null,
-        match_confidence: autoMarker ? "excluded" : (match?.confidence ?? "none"),
+        match_confidence: campaign === true ? CAMPAIGN_EXCLUDED : autoMarker ? "excluded" : campaign === null ? "pending_thread_origin" : (match?.confidence ?? "none"),
       };
-    }).filter((r): r is NonNullable<typeof r> => !!r);
+    }));
+    const validRows = rows.filter((r): r is NonNullable<typeof r> => !!r);
 
     let insertedCount = 0;
     let bayerCreated = 0;
     let inserted: any[] | null = null;
-    if (rows.length > 0) {
+    if (validRows.length > 0) {
       const { data: insertedData, error: insertError } = await admin
         .from("email_messages")
-        .insert(rows)
-        .select("id, gmail_message_id, subject, from_email, from_name, body_text, received_at, matched_submission_id");
+        .insert(validRows)
+        .select("id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, body_text, received_at, matched_submission_id, match_confidence");
       if (insertError) {
         console.error("Email insert failed", insertError);
         return json({ error: `Email insert failed: ${insertError.message}` }, 500);
@@ -556,6 +704,7 @@ Deno.serve(async (req) => {
       for (const em of (inserted ?? []) as any[]) {
         try {
           if (em.matched_submission_id) continue;
+          if (em.match_confidence === "excluded" || await campaignStatus(em.gmail_thread_id) !== false) continue;
           const fromEmail = (em.from_email ?? "").toLowerCase();
           if (!fromEmail || fromEmail === "unknown@unknown.local") continue;
           if (isInternalSenderProm(fromEmail)) continue;
@@ -623,8 +772,9 @@ Deno.serve(async (req) => {
       // logic existed, or that failed to match earlier). =====
       const { data: backlog } = await admin
         .from("email_messages")
-        .select("id, from_email, from_name, subject, body_text, received_at")
+        .select("id, gmail_thread_id, from_email, from_name, subject, body_text, received_at, match_confidence")
         .is("matched_submission_id", null)
+        .or(`match_confidence.is.null,and(match_confidence.neq.${CAMPAIGN_EXCLUDED},match_confidence.neq.excluded)`)
         .order("received_at", { ascending: false })
         .limit(500);
       for (const em of (backlog ?? []) as any[]) {
@@ -632,6 +782,7 @@ Deno.serve(async (req) => {
           const fromEmail = (em.from_email ?? "").toLowerCase();
           if (!fromEmail || fromEmail === "unknown@unknown.local") continue;
           if (isInternalSenderProm(fromEmail)) continue;
+          if (Date.parse(em.received_at) >= Date.parse(CAMPAIGN_START) && await campaignStatus(em.gmail_thread_id) !== false) continue;
 
           const { data: existsSub } = await admin
             .from("contact_submissions")
@@ -866,15 +1017,9 @@ Deno.serve(async (req) => {
         const chunk = cappedThreads.slice(i, i + THREAD_CONCURRENCY);
         await Promise.all(chunk.map(async (tid) => {
           try {
-            const r = await fetch(`${GMAIL_GATEWAY}/users/me/threads/${tid}?format=full`, {
-              headers: gmailHeaders(lovableKey, gmailKey),
-            });
-            if (!r.ok) {
-              if (r.status !== 404) console.warn(`thread fetch failed ${r.status}`);
-              return;
-            }
-            const thread = await r.json() as { messages?: GmailMessage[] };
-            const msgs = thread.messages ?? [];
+            const msgs = await loadThread(tid);
+            if (!msgs) return;
+            const campaign = await campaignStatus(tid);
             if (msgs.length === 0) return;
             const msgIds = msgs.map((m) => m.id);
             const { data: alreadyHave } = await admin
@@ -899,7 +1044,8 @@ Deno.serve(async (req) => {
               const isOutgoing = isInternal(fromEmail);
               const matchEmail = isOutgoing ? parseFromHeader(toEmail).email : fromEmail;
               const matchName = isOutgoing ? parseFromHeader(toEmail).name : fromName;
-              const match = matchSubmission(matchEmail, matchName, subs);
+              const autoMarker = header(headers, "X-TCB-Auto");
+              const match = autoMarker || campaign !== false ? null : matchSubmission(matchEmail, matchName, subs);
               return {
                 gmail_message_id: msg.id,
                 gmail_thread_id: msg.threadId,
@@ -917,7 +1063,7 @@ Deno.serve(async (req) => {
                 ai_draft_reply: null,
                 ai_analyzed_at: null,
                 matched_submission_id: match?.id ?? null,
-                match_confidence: match?.confidence ?? "none",
+                match_confidence: campaign === true ? CAMPAIGN_EXCLUDED : autoMarker ? "excluded" : campaign === null ? "pending_thread_origin" : (match?.confidence ?? "none"),
               };
             });
             const { error: insErr } = await admin.from("email_messages").insert(newRows);
@@ -960,6 +1106,8 @@ Deno.serve(async (req) => {
       result_size_estimate: aggregateResultSize,
       bayer_imported: totalBayerCreated,
       auto_created_submissions: totalAutoCreated,
+      marketing_submissions_hidden: marketingHidden,
+      excluded_outreach_window: { start: CAMPAIGN_START, end: CAMPAIGN_END },
     });
   } catch (e) {
     console.error("sync-inbox error", e);

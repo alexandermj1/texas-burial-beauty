@@ -1,0 +1,1 @@
+- Classify outreach from complete Gmail thread origins before matching, promotion, backlog and expansion; persist exclusions on saved emails and soft-hide only email-only campaign records — why: late and separately threaded automatic replies must not recreate marketing enquiries or remove genuine customer records.
