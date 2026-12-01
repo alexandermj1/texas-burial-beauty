@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { category, missingOwnOptions, openToOtherCemeteries } from "../../supabase/functions/buyer-agent/inventoryPolicy";
+import { category, missingOwnOptions, offersNoOwnStock, openToOtherCemeteries } from "../../supabase/functions/buyer-agent/inventoryPolicy";
 
 describe("requested-cemetery coverage", () => {
   it("includes Ileana Billington's Double depth Lawn Crypt in burial searches", () => {
@@ -24,5 +24,12 @@ describe("requested-cemetery coverage", () => {
   });
   it("does not accept blank omission reasons or require unrelated alternatives", () => {
     expect(missingOwnOptions([{ listing_id: "ileana" }, { listing_id: "nearby", also_nearby: true }], [], [{ listing_id: "ileana", reason: " " }])).toEqual(["ileana"]);
+  });
+  it("never accepts a reply offering nothing while we hold stock at the buyer's cemetery", () => {
+    const own = [{ listing_id: "fountain-of-life" }, { listing_id: "section-h" }];
+    expect(offersNoOwnStock(own, [])).toBe(true);
+    expect(offersNoOwnStock(own, ["section-h"])).toBe(false);
+    expect(offersNoOwnStock([{ listing_id: "elsewhere", nearby_alternative: true }], [])).toBe(false);
+    expect(offersNoOwnStock([], [])).toBe(false);
   });
 });

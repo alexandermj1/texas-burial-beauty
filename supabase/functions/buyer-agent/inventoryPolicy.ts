@@ -20,3 +20,10 @@ export function missingOwnOptions(options: Option[], chosen: string[], omitted: 
   const accounted = new Set([...chosen, ...omitted.filter((x) => x.reason.trim().length > 0).map((x) => x.listing_id)]);
   return options.filter((x) => !x.nearby_alternative && !x.also_nearby && !accounted.has(x.listing_id)).map((x) => x.listing_id);
 }
+
+// Baseline rule: a reply must offer something whenever we hold stock at the cemetery the buyer asked for.
+export function offersNoOwnStock(options: Option[], chosen: string[]): boolean {
+  const own = options.filter((x) => !x.nearby_alternative && !x.also_nearby);
+  return own.length > 0 && !own.some((x) => chosen.includes(x.listing_id));
+}
+export const OFFER_OWN_STOCK_FEEDBACK = "The previous draft offered none of the properties we hold at the cemetery the buyer asked for. That is not acceptable: follow ALWAYS OFFER SOMETHING and present every available property there with its figures, being honest about anything the record does not confirm (such as a religious section) and saying we are confirming it with the cemetery. Leave an option out only if its record shows the seller has withdrawn or it is the wrong property type altogether.";
