@@ -118,26 +118,6 @@ export const HELP = [
 export const OWN_FEE_DISCLOSURE =
   "We charge a one-time listing fee and a commission when a sale closes, so we have a commercial interest in families choosing a broker over a subscription listing. Ask us the same questions.";
 
-export const SHARE_ROLES = [
-  ["selling", "Selling cemetery property"],
-  ["buying", "Buying cemetery property"],
-  ["helping", "Helping a parent or relative"],
-] as const;
-export type ShareRole = (typeof SHARE_ROLES)[number][0];
-
-/** Cleans a visitor's account for storage; returns null when there is nothing worth saving. */
-export function prepareScamReport(input: { role: ShareRole; company: string; story: string; email: string; consent: boolean }) {
-  const story = input.story.trim();
-  if (story.length < 10) return null;
-  return {
-    role: input.role,
-    company: input.company.trim().slice(0, 200) || null,
-    story: story.slice(0, 5000),
-    email: input.email.trim().slice(0, 255) || null,
-    consent_publish: input.consent,
-  };
-}
-
 /** The link to share: it opens the homepage with the warning directly under the map. */
 export const SCAM_ALERT_LINK = "/?view=scam-alert#scam-guide";
 export const isScamAlertVisit = (search: string) => new URLSearchParams(search).get("view") === "scam-alert";

@@ -4,7 +4,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
 import ScamGuideIntro from "@/components/scam-guide/ScamGuideIntro";
-import ScamShareForm from "@/components/scam-guide/ScamShareForm";
 import {
   BUYING_STEPS,
   CHECKLIST,
@@ -209,19 +208,23 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
           </div>
         </section>
 
-        <section id="share" className="sg-sand sg-noprint">
+        <section id="share" className="sg-sand">
           <div className="sg-wrap sg-sec">
             <div className="sg-grid" style={{ ["--min" as string]: "calc(var(--u) * 20)" }}>
               <div className="sg-stack" style={{ gap: "calc(var(--u) * 0.9)" }}>
-                <h2 className="sg-h2">Tell us what happened to you</h2>
-                <p>There is no public place to compare experiences of buying or selling cemetery property in Texas. We are starting one, and it covers every company, including ours.</p>
-                <ul className="sg-dots">
-                  <li>Names and contact details are removed before anything is published.</li>
-                  <li>The company named is invited to respond.</li>
-                  <li>Good experiences are welcome too.</li>
+                <h2 className="sg-h2">Not sure about a message or an offer?</h2>
+                <p>Call or email us before you reply or pay. We will tell you what we think, at no charge, whether or not you sell or buy through us.</p>
+                <p className="sg-soft">To report a scam, or if you have lost money, contact the organisations listed here as well.</p>
+              </div>
+              <div className="sg-formbox">
+                <ul className="sg-rows">
+                  <li><strong>Texas Cemetery Brokers</strong><br /><a href="tel:+12142304740">(214) 230-4740</a> · <a href="mailto:info@texascemeterybrokers.com">info@texascemeterybrokers.com</a></li>
+                  <li><strong>AARP Fraud Watch Network Helpline</strong><br /><a href="tel:+18779083360">877-908-3360</a>, free and open to everyone</li>
+                  {HELP.filter((h) => "href" in h).map((h) => (
+                    <li key={h.name}><strong>{h.name}</strong><br />{"href" in h && <Out href={h.href}>{h.label}</Out>}</li>
+                  ))}
                 </ul>
               </div>
-              <div className="sg-formbox"><ScamShareForm /></div>
             </div>
           </div>
         </section>

@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { isScamAlertVisit, SCAM_ALERT_LINK, EXAMPLE_MONTHLY_FEE, OWN_FEE_DISCLOSURE, prepareScamReport, recurringListingCost } from "@/data/scamGuide";
+import { isScamAlertVisit, SCAM_ALERT_LINK, EXAMPLE_MONTHLY_FEE, OWN_FEE_DISCLOSURE, recurringListingCost } from "@/data/scamGuide";
 
-const FILES = ["src/data/scamGuide.ts", "src/pages/GuideCemeteryPlotScams.tsx", "src/components/ScamGuideHomeSection.tsx", "src/components/scam-guide/ScamGuideIntro.tsx", "src/components/scam-guide/ScamShareForm.tsx"];
+const FILES = ["src/data/scamGuide.ts", "src/pages/GuideCemeteryPlotScams.tsx", "src/components/ScamGuideHomeSection.tsx", "src/components/scam-guide/ScamGuideIntro.tsx"];
 const published = FILES.map((f) => readFileSync(f, "utf8")).join("\n");
 
 describe("cemetery property scam warning", () => {
@@ -26,13 +26,6 @@ describe("cemetery property scam warning", () => {
     expect(OWN_FEE_DISCLOSURE).toMatch(/one-time listing fee/);
     expect(OWN_FEE_DISCLOSURE).toMatch(/commission/);
     expect(published).not.toMatch(/We are paid a commission when a sale closes/);
-  });
-
-  it("saves a visitor's account only when they wrote something, and never publishes without consent", () => {
-    expect(prepareScamReport({ role: "selling", company: "", story: "   ", email: "", consent: true })).toBeNull();
-    expect(prepareScamReport({ role: "buying", company: " ", story: " A stranger sent me a check for too much. ", email: "", consent: false })).toEqual({
-      role: "buying", company: null, story: "A stranger sent me a check for too much.", email: null, consent_publish: false,
-    });
   });
 
   it("moves the warning under the map only for visitors arriving by the shared alert link", () => {
