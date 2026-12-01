@@ -21,6 +21,7 @@ const otherGuides = [
   { to: "/guides/planning-a-funeral-in-texas", num: "00", title: "Planning a Funeral in Texas" },
   { to: "/cemetery-plots-for-sale-texas", num: "02", title: "Cemetery Plots for Sale" },
   { to: "/cemetery-plot-cost-texas", num: "03", title: "What a Plot Costs in Texas" },
+  { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
 ];
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean }) => {

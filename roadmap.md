@@ -264,3 +264,9 @@
 - [x] Seller AI autopilot: adaptive check-backs, full rescan on any meaningful record change
 - [x] Autopilot memory: change-only reviews from saved record memory; full review when much changed or a problem is suspected
 - [x] Switch seller autopilot fully on (all sellers, Sonnet 5): carries out its own server steps then replies with natural delay; Documents-panel steps/failures go to yellow "Staff needed" boxes at the top of the list; AI writes each record's list sentence; on/off switch + reply log on AI page. Trial on AI TEST 2 ran on Sonnet, note auto-applied, list sentence replaced.
+
+## Scam guide for seniors (Dec 1 2026)
+- [x] Build /cemetery-plot-scams with custom illustrations, sources, checker, fee calculator, print card
+- [x] Add placeholder seller stories (owner will replace with real ones) — shown as illustrative examples
+- [x] Phone layout check, tests, commit
+- [x] Homepage scam-guide section with anchor link (/#scam-guide), placed lower on the page

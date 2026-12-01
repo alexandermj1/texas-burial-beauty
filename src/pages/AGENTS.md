@@ -1,0 +1,2 @@
+- The scam guide's homepage section (ScamGuideHomeSection, id `scam-guide`) is a summary that links into the full guide; ScrollToTop honours URL hashes so section links land on their section — why: shareable anchors without duplicating the guide's content.
+- Stories in scamGuide `OWN_STORIES` with `real: false` always render with an "Illustrative example" label — why: placeholder wording must never read as a real person's testimony.

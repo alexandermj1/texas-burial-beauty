@@ -58,6 +58,16 @@ interface Guide {
 
 export const guides: Guide[] = [
   {
+    slug: "cemetery-plot-scams",
+    issue: "Issue N°08", num: "08",
+    kicker: "The Safety Edition",
+    title: "Spot the Scam Before", titleAccent: "It Costs You",
+    dek: "A plain-English guide for older adults and their families: fake checks, buyers who will not call, fees that keep running, and the free helplines to ring.",
+    status: "live", meta: "7 chapters · 12 min read",
+    panel: "bg-primary", panelInk: "text-primary-foreground", rule: "bg-primary-foreground/40",
+    hero: FLORAL.pinkBranch, accent: FOLIAGE.banana,
+  },
+  {
     slug: "guides/what-does-a-cemetery-broker-do",
     issue: "Issue N°07", num: "07",
     kicker: "The Brokerage Edition",

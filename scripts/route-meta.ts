@@ -3,6 +3,7 @@
 // and Open Graph tags — for social unfurl crawlers and non-JS bots.
 
 import { COST_GUIDE_SEO, DIRECTORY_SEO, TRANSFER_GUIDE_SEO } from "../src/data/publicSeoUpgrades";
+import { SCAM_GUIDE_PATH, SCAM_GUIDE_SEO } from "../src/data/scamGuide";
 
 export interface RouteMeta {
   path: string; // url path, e.g. "/buy"
@@ -138,6 +139,11 @@ export const STATIC_ROUTES: RouteMeta[] = [
     title: "Planning a Funeral in Texas: Where to Start | TCB",
     description:
       "Just lost someone and don't know what to do first? A plain-English Texas guide: your rights, real DFW prices, phone scripts, and where families overspend.",
+    type: "article",
+  },
+  {
+    path: SCAM_GUIDE_PATH,
+    ...SCAM_GUIDE_SEO,
     type: "article",
   },
   {

@@ -26,6 +26,7 @@ import Seo from "@/components/Seo";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { guides as guideEntries } from "@/pages/Guides";
 import GuidesCarousel from "@/components/GuidesCarousel";
+import ScamGuideHomeSection from "@/components/ScamGuideHomeSection";
 import hibiscusFlower from "@/assets/flowers/hibiscus-red.png.asset.json";
 import monsteraLeaf from "@/assets/flowers/monstera.png.asset.json";
 
@@ -144,6 +145,7 @@ const Index = () => {
 
 
       <WhyUsSection />
+      <ScamGuideHomeSection />
       <GuidesCarousel />
       <TestimonialsSection />
 
