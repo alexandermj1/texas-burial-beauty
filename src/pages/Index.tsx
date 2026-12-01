@@ -115,7 +115,6 @@ const Index = () => {
         variant="split"
       />
 
-      {!scamAlertVisit && <ScamGuideHomeSection />}
       <AboutSeoSection />
       <BuyerPromoAnimation />
 
@@ -152,6 +151,7 @@ const Index = () => {
 
 
       <WhyUsSection />
+      {!scamAlertVisit && <ScamGuideHomeSection />}
       <GuidesCarousel />
       <TestimonialsSection />
 
