@@ -35,3 +35,12 @@ describe("year comparison", () => {
     expect(totalThroughMonth(y2026, 11)).toBe(2);
   });
 });
+
+describe("year comparison averages", () => {
+  it("shows average profit per sale for the month and for the year so far", () => {
+    const [y2025] = buildYearSeries(rows, "avgProfit", new Date(2026, 5, 20));
+    expect(y2025.monthly[0]).toBe(250); // (400 + 100) / 2 sales
+    expect(y2025.cumulative[2]).toBeCloseTo(1400 / 3);
+    expect(y2025.total).toBe(1450 / 4);
+  });
+});

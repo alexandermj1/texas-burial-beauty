@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { buildYearSeries, totalThroughMonth, type YearComparisonRow, type YearMetric } from "@/lib/yearComparison";
+import { buildYearSeries, isAverageMetric, totalThroughMonth, type YearComparisonRow, type YearMetric } from "@/lib/yearComparison";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const METRICS: { key: YearMetric; label: string }[] = [
   { key: "profit", label: "Profit" },
   { key: "revenue", label: "Revenue" },
   { key: "sales", label: "Number of sales" },
+  { key: "avgProfit", label: "Avg profit per sale" },
+  { key: "avgSale", label: "Avg sale price" },
 ];
 // Newest year first: brand green, then terracotta, then quieter tones for older years.
 const LINE_COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--muted-foreground))", "hsl(var(--foreground))"];
@@ -85,7 +87,7 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
           <h3 className="font-display text-xl text-foreground">Year against year</h3>
           <p className="text-sm text-muted-foreground">All years on one chart, January to December.</p>
         </div>
-        <div className="flex gap-1 bg-muted/50 rounded-full p-1 ml-auto">
+        <div className="flex flex-wrap gap-1 bg-muted/50 rounded-2xl p-1 ml-auto">
           {METRICS.map((m) => (
             <button
               key={m.key}
@@ -134,8 +136,10 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
 
       <div className="grid xl:grid-cols-2 gap-6">
         <div>
-          <h4 className="text-sm font-semibold text-foreground">Running total through the year</h4>
-          <p className="text-xs text-muted-foreground mb-2">A steeper line means a faster stretch; a flat line means a slow one.</p>
+          <h4 className="text-sm font-semibold text-foreground">{isAverageMetric(metric) ? "Average so far through the year" : "Running total through the year"}</h4>
+          <p className="text-xs text-muted-foreground mb-2">
+            {isAverageMetric(metric) ? "The average across every sale from January up to that month." : "A steeper line means a faster stretch; a flat line means a slow one."}
+          </p>
           {chart("c")}
         </div>
         <div>
