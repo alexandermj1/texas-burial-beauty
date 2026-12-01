@@ -270,3 +270,6 @@
 - [x] Add placeholder seller stories (owner will replace with real ones) — shown as illustrative examples
 - [x] Phone layout check, tests, commit
 - [x] Homepage scam-guide section with anchor link (/#scam-guide), placed lower on the page
+- [x] Homepage scam guide becomes a compartment: compact while scrolling, full guide when opened or reached by /#scam-guide
+- [x] Scam guide artwork: redo in the cleaner property-type illustration style and use far fewer pictures
+- [x] Scam guide: make the opening more attention-grabbing

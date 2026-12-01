@@ -29,4 +29,12 @@ describe("cemetery plot scam guide", () => {
     expect(published).toContain("Illustrative example");
     for (const story of written) expect(story.who).not.toMatch(/[A-Z][a-z]+ [A-Z]\./);
   });
+
+  it("opens the homepage compartment for a shared guide link and keeps the full guide out of the closed homepage", () => {
+    const home = readFileSync("src/components/ScamGuideHomeSection.tsx", "utf8");
+    expect(home).toContain('const GUIDE_ANCHORS = ["scam-guide"');
+    expect(home).toContain("GUIDE_ANCHORS.includes(decodeURIComponent(hash.slice(1)))) setOpen(true)");
+    expect(home).toMatch(/\{open && \([\s\S]*<ScamGuideBody embedded \/>/);
+    expect(home).toContain("useState(false)");
+  });
 });

@@ -681,6 +681,8 @@
 /* Scam guide: "Print this card" prints only the phone card. */
 @media print {
   body.sg-print-card .sg-screen { display: none !important; }
+  /* Print only the card, wherever the guide is shown (its own page or the homepage). */
+  body.sg-print-card *:not(:has(.sg-card)):not(.sg-card):not(.sg-card *) { display: none !important; }
   body.sg-print-card #phone-card { padding: 0 !important; max-width: none !important; }
   body.sg-print-card .sg-card { max-width: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
