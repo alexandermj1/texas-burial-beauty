@@ -1,43 +1,37 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { OWN_STORIES, checkerAdvice, recurringListingCost } from "@/data/scamGuide";
+import { EXAMPLE_MONTHLY_FEE, OWN_FEE_DISCLOSURE, prepareScamReport, recurringListingCost } from "@/data/scamGuide";
 
-const published = ["src/data/scamGuide.ts", "src/pages/GuideCemeteryPlotScams.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
+const FILES = ["src/data/scamGuide.ts", "src/pages/GuideCemeteryPlotScams.tsx", "src/components/ScamGuideHomeSection.tsx", "src/components/scam-guide/ScamGuideIntro.tsx", "src/components/scam-guide/ScamShareForm.tsx"];
+const published = FILES.map((f) => readFileSync(f, "utf8")).join("\n");
 
-describe("cemetery plot scam guide", () => {
-  it("adds up a repeating listing fee over the time a plot is listed", () => {
-    expect(recurringListingCost(25, "month", 36)).toBe(900);
+describe("cemetery property scam warning", () => {
+  it("adds up the $15 a month subscription example to $180, $540 and $900", () => {
+    expect(EXAMPLE_MONTHLY_FEE).toBe(15);
+    expect(recurringListingCost(15, "month", 12)).toBe(180);
+    expect(recurringListingCost(15, "month", 36)).toBe(540);
+    expect(recurringListingCost(15, "month", 60)).toBe(900);
     expect(recurringListingCost(120, "year", 36)).toBe(360);
     expect(recurringListingCost(0, "month", 36)).toBe(0);
   });
 
-  it("names The Cemetery Exchange and Grave Solutions without linking to them, and names no other listing company", () => {
-    const all = published + readFileSync("src/components/ScamEvidence.tsx", "utf8") + readFileSync("src/components/ScamGuideHomeSection.tsx", "utf8");
-    expect(all).toContain("Grave Solutions");
-    expect(all).not.toMatch(/gravesolutions\.com/i);
-    expect(all).not.toMatch(/href=\{SOURCES\.cemeteryExchange\}/);
-    expect(all).not.toMatch(/href="https?:\/\/(www\.)?thecemeteryexchange/i);
-    for (const name of [/plot\s*brokers/i, /gravesales/i, /plotshopper/i, /final\s*arrangements/i]) expect(all).not.toMatch(name);
+  it("credits The Cemetery Exchange in words without linking to it, and names no other listing company", () => {
+    expect(published).toContain("The Cemetery Exchange");
+    expect(published).not.toMatch(/https?:\/\/(www\.)?thecemeteryexchange/i);
+    expect(published).not.toMatch(/href=[^>]*TCE_PAGE/);
+    for (const name of [/grave\s*solutions/i, /plot\s*brokers/i, /gravesales/i, /plotshopper/i, /final\s*arrangements/i]) expect(published).not.toMatch(name);
   });
 
-  it("tells a reader to stop once two warning signs are ticked", () => {
-    expect(checkerAdvice(0).level).toBe("none");
-    expect(checkerAdvice(1).level).toBe("pause");
-    expect(checkerAdvice(2).level).toBe("stop");
+  it("says we charge a listing fee as well as a commission wherever it describes how we are paid", () => {
+    expect(OWN_FEE_DISCLOSURE).toMatch(/one-time listing fee/);
+    expect(OWN_FEE_DISCLOSURE).toMatch(/commission/);
+    expect(published).not.toMatch(/We are paid a commission when a sale closes/);
   });
 
-  it("labels every story we wrote ourselves as an example, never as a real person's words", () => {
-    const written = OWN_STORIES.filter((story) => !story.real);
-    expect(published).toContain("{!story.real && <span");
-    expect(published).toContain("Illustrative example");
-    for (const story of written) expect(story.who).not.toMatch(/[A-Z][a-z]+ [A-Z]\./);
-  });
-
-  it("opens the homepage compartment for a shared guide link and keeps the full guide out of the closed homepage", () => {
-    const home = readFileSync("src/components/ScamGuideHomeSection.tsx", "utf8");
-    expect(home).toContain('const GUIDE_ANCHORS = ["scam-guide"');
-    expect(home).toContain("GUIDE_ANCHORS.includes(decodeURIComponent(hash.slice(1)))) setOpen(true)");
-    expect(home).toMatch(/\{open && \([\s\S]*<ScamGuideBody embedded \/>/);
-    expect(home).toContain("useState(false)");
+  it("saves a visitor's account only when they wrote something, and never publishes without consent", () => {
+    expect(prepareScamReport({ role: "selling", company: "", story: "   ", email: "", consent: true })).toBeNull();
+    expect(prepareScamReport({ role: "buying", company: " ", story: " A stranger sent me a check for too much. ", email: "", consent: false })).toEqual({
+      role: "buying", company: null, story: "A stranger sent me a check for too much.", email: null, consent_publish: false,
+    });
   });
 });

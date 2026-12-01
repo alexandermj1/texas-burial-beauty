@@ -3329,6 +3329,39 @@ export type Database = {
           },
         ]
       }
+      scam_experience_reports: {
+        Row: {
+          company: string | null
+          consent_publish: boolean
+          created_at: string
+          deleted_at: string | null
+          email: string | null
+          id: string
+          role: string
+          story: string
+        }
+        Insert: {
+          company?: string | null
+          consent_publish?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          email?: string | null
+          id?: string
+          role: string
+          story: string
+        }
+        Update: {
+          company?: string | null
+          consent_publish?: boolean
+          created_at?: string
+          deleted_at?: string | null
+          email?: string | null
+          id?: string
+          role?: string
+          story?: string
+        }
+        Relationships: []
+      }
       submission_documents: {
         Row: {
           created_at: string

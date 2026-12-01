@@ -282,3 +282,9 @@
 - [x] Clean up the confusing screenshotted section(s)
 - [x] Add evidence from The Cemetery Exchange page (their screenshots + examples), credited; include one in the homepage section
 - [x] One alignment throughout: centred; better hero and overall page design in brand style
+
+## Scam guide round 4 (Dec 1 2026, 01:59) — copy the uploaded design
+- [x] Guide page rebuilt to the uploaded design
+- [x] Homepage section rebuilt to the uploaded design
+- [x] Share form saves accounts
+- [ ] Owner to confirm how the guide should describe our own listing fee

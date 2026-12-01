@@ -1,106 +1,76 @@
-// Content and small rules for the cemetery plot scam guide.
-// Seller accounts are quoted verbatim from The Cemetery Exchange's public
-// scam alert list; alleged scammers are never named here.
+// Content and small rules for the cemetery property scam warning.
+// Seller reports are summarised from The Cemetery Exchange's public scam alert
+// list; names, phone numbers and account details are never repeated here.
 
 export const SCAM_GUIDE_PATH = "/cemetery-plot-scams";
+export const SCAM_GUIDE_UPDATED = "December 2026";
 
 export const SCAM_GUIDE_SEO = {
-  title: "Cemetery Plot Scams: A Guide for Seniors & Families",
+  title: "Texas Cemetery Property Scam Warning",
   description:
-    "How cemetery plot scams work, in plain English: fake checks, text-only buyers, fees that keep running, and who to call. Free to print and share.",
+    "Upfront fees, listing subscriptions that never end, and fake buyers: how each cemetery plot scam works in Texas, and what to ask before you pay. Free to reprint.",
 };
 
 export const SOURCES = {
-  cemeteryExchange: "https://thecemeteryexchange.com/scamalerts.htm",
-  ftcFakeChecks: "https://consumer.ftc.gov/articles/how-spot-avoid-and-report-fake-check-scams",
-  ftcOlderAdults:
-    "https://www.ftc.gov/news-events/news/press-releases/2026/10/ftc-issues-annual-report-congress-agencys-actions-protect-older-adults",
-  ftcSpamTexts: "https://consumer.ftc.gov/articles/how-recognize-and-report-spam-text-messages",
-  ftcReport: "https://reportfraud.ftc.gov/",
   aarpHelpline: "https://www.aarp.org/money/scams-fraud/helpline/",
-  aarpSelling: "https://www.aarp.org/money/personal-finance/how-to-sell-uneeded-burial-plot/",
-  elderHotline: "https://ovc.ojp.gov/program/stop-elder-fraud/providing-help-restoring-hope",
-  texasAg: "https://www.texasattorneygeneral.gov/consumer-protection/file-consumer-complaint",
-  texasBanking: "https://www.dob.texas.gov/cemetery-prepaid-funeral-services/how-file-complaint",
-  ic3: "https://www.ic3.gov/",
-  texasCemeteryLaw: "https://statutes.capitol.texas.gov/Docs/HS/htm/HS.711.htm#711.0381",
+  texasChapter711: "https://tcss.legis.texas.gov/resources/HS/htm/HS.711.htm",
+  texasSb614: "https://capitol.texas.gov/tlodocs/86R/analysis/pdf/SB00614S.pdf",
+  ftcReport: "https://reportfraud.ftc.gov",
+  usFunerals: "https://us-funerals.com/cemetery-plot-buying-and-selling/",
+  fca: "https://fcaga.org/pricing/cutting-costs/cemetery-savings/plot-resales/",
+  texasAg: "https://www.texasattorneygeneral.gov/consumer-protection",
+  texasBanking: "https://www.dob.texas.gov",
 } as const;
 
-export interface SellerReport {
-  quote: string;
-  context: string;
-}
+/** The Cemetery Exchange is credited in words; its address is shown as text, never as a link. */
+export const TCE_PAGE = "thecemeteryexchange.com/scamalerts.htm";
 
-/** Verbatim excerpts from seller reports published on The Cemetery Exchange's scam alert list. */
-export const SELLER_REPORTS = {
-  overpaidCheck: {
-    quote:
-      "I received the cashier's check on 4/20/26 by USPS Priority Mail that was $1950 more than my asking price for the plot and he said he made an error that the amount was to be separate as the amount to be paid to the funeral director.",
-    context: "A seller with a plot at a Dallas cemetery, April 2026",
-  },
-  bankAdvice: {
-    quote:
-      "I received the cashier's check and took it to the bank on 4/21/26 and explained the situation. The bank advised me to tear up the check since it is more than the amount I have requested, that this is a scam where the person collects the difference of the money and the cashier's check will not clear.",
-    context: "The same seller, the next day",
-  },
-  foundTooLate: {
-    quote:
-      "I was unaware of it at first, but after receiving a check and it turned out to be fraudulent I googled the number and found their number on your suspect list.",
-    context: "A seller who was contacted by text",
-  },
-  textOnly: {
-    quote:
-      "He would only communicate with me by text, even though I asked him several times to call me. He claims he is out of town on a business trip and that we can meet when he returns. He just wants to bury his mom.",
-    context: "A seller with a plot at a Dallas cemetery, April 2026",
-  },
-  considerItSold: {
-    quote:
-      "She stated to consider the plot sold and not to bother with other buyers (which was odd) I several times repeated the asking price. She stated she would have her secretary send a Cashiers check.",
-    context: "A seller told the buyer was hard of hearing and could not use the phone",
-  },
-  takeItToTheCemetery: {
-    quote:
-      "I never gave him my address. Once I told him to take the cashier's check to the cemetery, he disconnected his phone and didn't email anymore.",
-    context: "A seller who asked for the payment to go through the cemetery",
-  },
-} satisfies Record<string, SellerReport>;
-
-/** Wording taken from messages sellers reported; each line shows one warning sign. */
-export const MESSAGE_ANATOMY = [
-  {
-    text: "I am highly and urgently interested in your Cemetery plot you have for sale. Please confirm if the plot is still available and ready for transfer.",
-    flag: "Urgent, and no questions",
-    note: "A real buyer asks where the space is, who it is next to and what the cemetery charges. This message could be sent to anyone.",
-  },
-  {
-    text: "I'm currently outside the country, but I'm able to complete the transaction remotely and provide all required documents.",
-    flag: "Cannot meet or call",
-    note: "There is always a reason they cannot speak by phone or come to the cemetery office.",
-  },
-  {
-    text: "Will be needing your full name, address, bank name, phone number and memo for it.",
-    flag: "Asks for your bank",
-    note: "Nobody needs the name of your bank to write you a check.",
-  },
-  {
-    text: "Please deposit everything and removed what we agreed on then you'd please help me send the rest for coffin burial service fee and all.",
-    flag: "Send back the difference",
-    note: "This is the whole purpose of the scam. The check is worthless; the money you send back is real.",
-  },
+export const KEY_POINTS = [
+  ["Don’t pay to list.", "A fee to list, register or market a plot is money you may never see again. A broker should be paid out of the sale."],
+  ["Call the cemetery.", "Only the cemetery office can confirm who owns a plot and record a sale. Call before you sign or pay."],
+  ["Look them up.", "No reviews and no street address means nowhere to complain. Use someone else."],
 ] as const;
 
-export const WARNING_SIGNS = [
-  "They contacted me only by text or email and will not speak on the phone.",
-  "They say they are out of town, overseas, or cannot come to the cemetery.",
-  "They agreed to my price straight away without asking about the plot.",
-  "They want to send a check for more than the price.",
-  "They asked me to send some money back, or pass it on to someone else.",
-  "They asked for my bank's name, my Social Security number or a copy of my deed.",
-  "They told me not to involve the cemetery, or said they would handle the transfer later.",
-  "They asked me to pay by wire, gift card, cryptocurrency or a payment app.",
-  "They called me out of the blue saying a buyer is already waiting.",
-  "They are pressing me to decide today.",
+export const EXAMPLES = [
+  { key: "text", title: "The text message", note: "The buyer is away on business. He offers to pay now and sort out the transfer with the cemetery later.", alt: "Text message from a stranger offering to pay for a burial space now and deal with the cemetery later", width: 439, height: 809 },
+  { key: "check", title: "The cashier’s check", note: "It looks real and is made out for more than the asking price. The seller’s bank said to destroy it.", alt: "Cashier's check for $5,250 sent to a plot seller", width: 730, height: 262 },
+  { key: "email", title: "The email", note: "The buyer accepts the price without a question, will pay only by cashier’s check, and wants the seller’s name, address and phone number.", alt: "Email accepting a $7,000 asking price and asking for the seller's name, address and phone number so a cashier's check can be mailed", width: 554, height: 809 },
 ] as const;
+
+export const DALLAS_WEEK = [
+  ["April 14", "A seller with a plot at Restland in Dallas gets a text from a buyer. He says he is away on business and will meet when he returns. Asked several times to phone, he only texts."],
+  ["April 20", "A cashier’s check arrives by Priority Mail for $1,950 more than the asking price. The buyer says the extra is for his funeral director and that he will collect it later."],
+  ["April 21", "The seller takes the check and the texts to the bank. The bank calls it a scam and says to tear the check up."],
+  ["April 22", "The seller reports it to The Cemetery Exchange, which adds it to the list. The same phone numbers were still being reported on September 28."],
+] as const;
+
+export const IN_COMMON = [
+  "The buyer texts or emails and will not phone.",
+  "He is out of town, out of the country, or says he cannot hear well enough to call.",
+  "He accepts the price without a question, or offers more.",
+  "He asks for your full name, home address and sometimes the name of your bank so a check can be mailed.",
+  "The check is for more than agreed. He wants the difference sent on, often to a funeral director or casket supplier.",
+  "He says the cemetery does not need to be involved yet.",
+] as const;
+
+export const PATTERNS = [
+  { title: "“A buyer is waiting”", targets: "Targets sellers", how: "A caller says a buyer is ready, often at a price above what you expected. Before the sale can go ahead you must pay a listing, registration, appraisal or “title” fee.", sign: "Money is due before any sale, and the buyer is never named.", todo: "Decline. Ask for the offer in writing and say you will confirm it with the cemetery office." },
+  { title: "The listing that never ends", targets: "Targets sellers", how: "A listing website charges a monthly or yearly fee to advertise your property. The fee renews automatically, and cancelling takes a letter, a call during limited hours, or a notice period.", sign: "The company is paid whether or not the property sells, and is paid for longer the longer it does not.", todo: "Before signing, ask for the total cost over three years, the cancellation steps in writing, and how many properties in your cemetery the service sold last year." },
+  { title: "The overpaying buyer", targets: "Targets sellers", how: "A buyer accepts your price without questions and sends a check for more than the amount, then asks you to send back the difference. The check later fails.", sign: "An overpayment, a hurry, and a request to pass money on to someone else.", todo: "Never refund an overpayment. Wait until your bank confirms the funds have fully cleared, and complete the transfer at the cemetery office." },
+  { title: "The seller who does not own it", targets: "Targets buyers", how: "An advertisement offers a plot far below the cemetery’s price. The seller wants payment by wire, gift card or payment app and promises to mail the deed.", sign: "The seller will not meet at the cemetery office or let you confirm ownership there.", todo: "Call the cemetery with the owner’s name and the property description. Pay only when the cemetery is ready to record the transfer in your name." },
+  { title: "Pressure at the worst moment", targets: "Targets grieving families", how: "After a death, a family is told a price is good only today, or that the last spaces in a section are about to go.", sign: "A deadline measured in hours, and reluctance to put the offer in writing.", todo: "Ask for the offer in writing and take one day. Read it with a relative or your funeral director." },
+  { title: "The company nobody can review", targets: "Targets buyers and sellers", how: "The business has a website and a toll-free number, but no street address, no Google Business Profile and no reviews anywhere. Complaints have nowhere to go, so no one sees them.", sign: "You cannot find one account from a past customer that the company did not publish itself.", todo: "Search the company name with the words “complaint” and “review”. Ask the cemetery office whether it has completed transfers with this company." },
+] as const;
+
+export const PAY_MODELS = [
+  { name: "Listing subscription", paid: "Every month or year, from the day you sign.", unsold: "The company keeps collecting.", leave: "Read the cancellation terms. Many renew automatically.", ask: "“What is my total cost if this takes three years?”" },
+  { name: "Upfront marketing fee", paid: "In full, before any work is done.", unsold: "The fee has already been spent.", leave: "There is nothing to cancel and rarely a refund.", ask: "“Will you take your fee from the sale instead?”" },
+  { name: "Broker paid at closing", paid: "A commission, once the cemetery records the sale.", unsold: "The broker earns nothing.", leave: "Check whether the agreement is exclusive and when it ends.", ask: "“What do I receive after your commission and the transfer fee?”" },
+] as const;
+
+/** The worked subscription example: dollars a month, and the years shown. */
+export const EXAMPLE_MONTHLY_FEE = 15;
+export const EXAMPLE_YEARS = [1, 3, 5] as const;
 
 export type FeePeriod = "month" | "year";
 
@@ -111,106 +81,59 @@ export function recurringListingCost(fee: number, period: FeePeriod, monthsListe
   return Math.round(fee * charges * 100) / 100;
 }
 
-export function checkerAdvice(ticked: number): { level: "none" | "pause" | "stop"; headline: string; body: string } {
-  if (ticked <= 0)
-    return {
-      level: "none",
-      headline: "Tick anything that sounds familiar.",
-      body: "Even if nothing here applies, finish the sale at the cemetery office and wait for the cemetery to record it.",
-    };
-  if (ticked === 1)
-    return {
-      level: "pause",
-      headline: "Pause before you go any further.",
-      body: "One sign alone does not prove a scam, but it is reason enough to slow down. Send no money and share no details until you have spoken with the cemetery office or someone you trust.",
-    };
+export const SELLING_STEPS = [
+  "Find your certificate of ownership or deed. If it is in the name of a late spouse or parent, ask the cemetery what it needs to update the record.",
+  "Call the cemetery office. Ask whether it will buy the plot back, what its transfer fee is, and whether it has rules on private resale.",
+  "Ask what the cemetery charges today for a similar space. Expect a resale price well below that.",
+  "Choose how to sell, and get the fee terms in writing before you pay or sign anything.",
+  "Complete the sale at the cemetery office. Sign the transfer only after your bank confirms the payment has cleared.",
+] as const;
+
+export const BUYING_STEPS = [
+  "Get the owner’s name and the exact section, lot and space.",
+  "Call the cemetery and confirm that this person owns the property and may sell it.",
+  "Ask the cemetery for its transfer fee and any other charges, such as opening and closing the grave.",
+  "Pay when the cemetery is ready to record the transfer in your name. Do not send a wire, gift card or app payment to someone you have not verified.",
+] as const;
+
+export const CHECKLIST = [
+  "Is any money due before the sale is complete?",
+  "What is my total cost, in dollars, if this takes three years?",
+  "How do I cancel, and may I have that in writing?",
+  "What is your street address, and may I visit?",
+  "Where can I read reviews you did not publish yourself?",
+  "Has the cemetery office completed transfers with you before?",
+  "Will the cemetery record the transfer in my name when I pay?",
+  "May I take the agreement home and read it with someone I trust?",
+] as const;
+
+export const HELP = [
+  { name: "Your bank or card issuer", text: "Call the number on your card or statement straight away. Ask whether the payment can be stopped or disputed, and cancel any recurring charge." },
+  { name: "Federal Trade Commission", text: "Report any scam or unfair business practice to the national database used by law enforcement.", href: SOURCES.ftcReport, label: "ReportFraud.ftc.gov" },
+  { name: "Texas Attorney General", text: "The Consumer Protection Division accepts complaints about businesses operating in Texas.", href: SOURCES.texasAg, label: "texasattorneygeneral.gov" },
+  { name: "Texas Department of Banking", text: "Oversees perpetual care cemeteries in Texas. Contact it when the complaint is about the cemetery itself.", href: SOURCES.texasBanking, label: "dob.texas.gov" },
+] as const;
+
+/** How we are paid, stated in full wherever the guide describes its author. */
+export const OWN_FEE_DISCLOSURE =
+  "We charge a one-time listing fee and a commission when a sale closes, so we have a commercial interest in families choosing a broker over a subscription listing. Ask us the same questions.";
+
+export const SHARE_ROLES = [
+  ["selling", "Selling cemetery property"],
+  ["buying", "Buying cemetery property"],
+  ["helping", "Helping a parent or relative"],
+] as const;
+export type ShareRole = (typeof SHARE_ROLES)[number][0];
+
+/** Cleans a visitor's account for storage; returns null when there is nothing worth saving. */
+export function prepareScamReport(input: { role: ShareRole; company: string; story: string; email: string; consent: boolean }) {
+  const story = input.story.trim();
+  if (story.length < 10) return null;
   return {
-    level: "stop",
-    headline: "Stop. This matches the pattern of a scam.",
-    body: "Do not deposit a check, do not send money and do not share any more details. Call one of the free helplines below and talk it through before you reply.",
+    role: input.role,
+    company: input.company.trim().slice(0, 200) || null,
+    story: story.slice(0, 5000),
+    email: input.email.trim().slice(0, 255) || null,
+    consent_publish: input.consent,
   };
 }
-
-export const SCAM_FAQS = [
-  {
-    q: "How do I know if a cemetery plot buyer is genuine?",
-    a: "A genuine buyer will speak with you by phone, ask ordinary questions about the plot, pay the agreed price and no more, and complete the transfer at or through the cemetery office. A buyer who will only text, cannot meet, sends too much money or wants to leave the cemetery out of it is showing the usual signs of a scam.",
-  },
-  {
-    q: "The bank says the check has cleared. Is it safe to send money back?",
-    a: "No. The Federal Trade Commission explains that banks must make deposited funds available quickly, but a fake check can take weeks to be discovered. If the check is later returned, the bank takes the money back from you, including anything you sent on to someone else.",
-  },
-  {
-    q: "Is it a scam if a company charges a fee to list my plot?",
-    a: "Not by itself. Many honest listing websites and brokers charge a fee, and Texas Cemetery Brokers charges a one-time listing fee too. What matters is that you understand what you pay, whether the fee repeats, what happens if the plot does not sell and how you cancel. Be far more careful with anyone who calls you unexpectedly claiming a buyer is waiting and asks for payment by wire, gift card or cryptocurrency.",
-  },
-  {
-    q: "Who can I call for free advice about a possible scam?",
-    a: "The AARP Fraud Watch Network Helpline is 877-908-3360, Monday to Friday, 8 a.m. to 8 p.m. Eastern. The U.S. Department of Justice's National Elder Fraud Hotline is 833-372-8311, Monday to Friday, 10 a.m. to 6 p.m. Eastern. In Texas, the Attorney General's Consumer Protection Hotline is 800-621-0508.",
-  },
-  {
-    q: "I already sent money. What should I do?",
-    a: "Call your bank straight away using the number on the back of your card and tell them it was a scam. Then report it at ReportFraud.ftc.gov and to your local police. Acting quickly gives the best chance of stopping a payment. It can happen to anyone, and reporting it helps protect the next person.",
-  },
-  {
-    q: "May I print or share this guide?",
-    a: "Yes. This guide is free to print, share, quote and link to. Senior centers, congregations, libraries and newsletters are welcome to use it with credit to Texas Cemetery Brokers.",
-  },
-] as const;
-
-
-/**
- * PLACEHOLDER stories written by us until the owner supplies real accounts.
- * They are shown with an "Illustrative example" label. When a real account
- * replaces one, set `real: true` and fill in who said it.
- */
-export const OWN_STORIES = [
-  {
-    real: false,
-    who: "A retired teacher selling two spaces in Dallas",
-    title: "The check that was $2,400 too generous",
-    quote:
-      "He never once asked which garden the spaces were in. He just said yes to the price and told me a check was on its way. When it came it was for far more than we agreed, and he wanted the extra sent to his 'shipping agent'. My daughter said, Mom, why would a grave need a shipping agent? That was the end of that.",
-  },
-  {
-    real: false,
-    who: "A widower in Houston who inherited his parents' plots",
-    title: "Three years of small payments",
-    quote:
-      "Nobody cheated me. I signed up, I paid every month, and every month I told myself this might be the one. It was only when I added it up at the kitchen table that I saw I had spent more on the listing than I was likely to clear on the plot.",
-  },
-  {
-    real: false,
-    who: "A daughter helping her mother in San Antonio",
-    title: "The buyer who could not come to the office",
-    quote:
-      "I told him we would be glad to sell and that the cemetery office was open Tuesday to Saturday. He had four different reasons why that would not work. A real family would have been relieved to do it properly.",
-  },
-] as const;
-
-/** Credit line for material taken from The Cemetery Exchange's public scam alert list. Named, not linked. */
-export const EVIDENCE_CREDIT = "Published by The Cemetery Exchange on its public scam alert list (thecemeteryexchange.com)";
-
-/** Real scam material sellers sent to The Cemetery Exchange. Private names, numbers and account details are covered in the images. */
-export const EVIDENCE = [
-  {
-    key: "text",
-    title: "The text message",
-    note: "Out of town on business, and wants to pay now and “follow up with the cemetery later”.",
-    alt: "Screenshot of a text message from a stranger who says he is out of town and asks to pay for a burial space before any deed transfer at the cemetery. The sender's number and name are covered.",
-  },
-  {
-    key: "check",
-    title: "The cashier’s check",
-    note: "It looks genuine. It was written for more than the seller’s asking price, and the seller’s bank said to tear it up.",
-    alt: "Photograph of a counterfeit cashier's check for $5,250.00. The payee, check number and signature are covered.",
-  },
-  {
-    key: "email",
-    title: "The email",
-    note: "Agrees to the price at once, will pay only by cashier’s check, and asks for the seller’s full details.",
-    alt: "Screenshot of an email accepting a $7,000 asking price, offering a cashier's check and asking for the seller's name, address and cell phone. The sender's name is covered.",
-  },
-] as const;
-
-export type EvidenceKey = (typeof EVIDENCE)[number]["key"];
