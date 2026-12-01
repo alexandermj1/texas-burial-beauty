@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { TrendingUp, Award, Calendar, DollarSign, Building2, Search, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, parseISO } from "date-fns";
+import { mortuaryBrand, sellerDisplayName } from "@/data/mortuaryPartners";
 
 interface SaleRow {
   id: string;
@@ -78,14 +79,22 @@ const AgentPerformancePanel = () => {
     return Array.from(map.values()).sort((a, b) => b.totalProfit - a.totalProfit);
   }, [filtered]);
 
-  const visible = byAgent.filter((a) => a.name.toLowerCase().includes(search.toLowerCase()));
+  const q = search.trim().toLowerCase();
+  const visible = byAgent.filter((a) => a.name.toLowerCase().includes(q) || sellerDisplayName(a.name).toLowerCase().includes(q));
+  const visibleMortuaries = visible.filter((a) => a.isMortuary);
+  const visibleAgents = visible.filter((a) => !a.isMortuary);
+  const sumUp = (list: typeof visible) => ({
+    count: list.reduce((s, a) => s + a.count, 0),
+    profit: list.reduce((s, a) => s + a.totalProfit, 0),
+  });
 
   const totals = useMemo(
     () => ({
       sales: filtered.length,
       revenue: filtered.reduce((s, r) => s + (r.sale_amount ?? 0), 0),
       profit: filtered.reduce((s, r) => s + (r.profit ?? 0), 0),
-      agents: byAgent.length,
+      agents: byAgent.filter((a) => !a.isMortuary).length,
+      mortuaries: byAgent.filter((a) => a.isMortuary).length,
     }),
     [filtered, byAgent]
   );
@@ -129,8 +138,8 @@ const AgentPerformancePanel = () => {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search agent…"
-            className="bg-background border border-border rounded-full pl-9 pr-4 py-1.5 text-sm w-48"
+            placeholder="Search agent or mortuary…"
+            className="bg-background border border-border rounded-full pl-9 pr-4 py-1.5 text-sm w-56"
           />
         </div>
       </div>
@@ -140,64 +149,51 @@ const AgentPerformancePanel = () => {
         <StatCard icon={TrendingUp} label="Sales" value={totals.sales.toString()} />
         <StatCard icon={DollarSign} label="Revenue" value={fmtMoney(totals.revenue)} />
         <StatCard icon={Trophy} label="Profit" value={fmtMoney(totals.profit)} accent />
-        <StatCard icon={Award} label="Active Agents" value={totals.agents.toString()} />
+        <StatCard icon={Award} label="Agents · Mortuaries" value={`${totals.agents} · ${totals.mortuaries}`} />
       </div>
 
-      {/* Agents grid */}
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {visible.map((a, idx) => (
-          <motion.button
-            key={a.name}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.02 }}
-            onClick={() => setSelectedAgent(a.name)}
-            className="text-left bg-card rounded-2xl p-5 shadow-soft hover:shadow-md transition-all border border-transparent hover:border-primary/30"
-          >
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="font-display text-lg text-foreground">{a.name}</h3>
-                  {idx === 0 && range !== "all" && <Trophy className="w-4 h-4 text-amber-500" />}
-                </div>
-                <span className={`inline-block mt-1 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full ${a.isMortuary ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
-                  {a.isMortuary ? "Mortuary" : "Agent"}
-                </span>
-              </div>
-              <div className="text-right">
-                <div className="text-2xl font-display text-foreground">{a.count}</div>
-                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">sales</div>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-sm">
-              <Field label="Revenue" value={fmtMoney(a.totalSale)} />
-              <Field label="Profit" value={fmtMoney(a.totalProfit)} highlight />
-              <Field label="Avg sale" value={fmtMoney(a.totalSale / Math.max(1, a.count))} />
-              <Field label="Last sale" value={format(parseISO(a.lastSale), "MMM d, yyyy")} />
-            </div>
-            {a.cemeteries.size > 0 && (
-              <div className="mt-3 pt-3 border-t border-border flex items-center gap-1 text-xs text-muted-foreground truncate">
-                <Building2 className="w-3 h-3 flex-shrink-0" />
-                Top: {Array.from(a.cemeteries.entries()).sort((x, y) => y[1] - x[1])[0][0]}
-              </div>
-            )}
-          </motion.button>
-        ))}
-        {visible.length === 0 && (
-          <div className="md:col-span-2 xl:col-span-3 text-center text-muted-foreground py-12">
-            No sales for this period.
+      {/* Mortuary partners */}
+      {visibleMortuaries.length > 0 && (
+        <section className="space-y-3">
+          <SectionHeading title="Mortuary partners" sellers={visibleMortuaries.length} noun="mortuaries" {...sumUp(visibleMortuaries)} />
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {visibleMortuaries.map((a, idx) => (
+              <SellerCard key={a.name} a={a} idx={idx} onOpen={() => setSelectedAgent(a.name)} />
+            ))}
           </div>
-        )}
-      </div>
+        </section>
+      )}
+
+      {/* Agents */}
+      {visibleAgents.length > 0 && (
+        <section className="space-y-3">
+          <SectionHeading title="Agents" sellers={visibleAgents.length} noun="agents" {...sumUp(visibleAgents)} />
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {visibleAgents.map((a, idx) => (
+              <SellerCard key={a.name} a={a} idx={idx} top={idx === 0 && range !== "all"} onOpen={() => setSelectedAgent(a.name)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {visible.length === 0 && (
+        <div className="text-center text-muted-foreground py-12">No sales for this period.</div>
+      )}
 
       {/* Agent detail modal */}
       {selected && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setSelectedAgent(null)}>
           <div onClick={(e) => e.stopPropagation()} className="bg-card rounded-2xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto">
             <div className="sticky top-0 bg-card border-b border-border p-5 flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-2xl text-foreground">{selected.name}</h2>
-                <p className="text-sm text-muted-foreground">{selected.count} sales · {fmtMoney(selected.totalProfit)} profit</p>
+              <div className="flex items-center gap-3 min-w-0">
+                {selected.isMortuary && <BrandTile name={selected.name} />}
+                <div className="min-w-0">
+                  <h2 className="font-display text-2xl text-foreground">{sellerDisplayName(selected.name)}</h2>
+                  <p className="text-sm text-muted-foreground">
+                    {selected.isMortuary ? "Mortuary partner · " : ""}
+                    {selected.count} sales · {fmtMoney(selected.totalProfit)} profit
+                  </p>
+                </div>
               </div>
               <button onClick={() => setSelectedAgent(null)} className="text-muted-foreground hover:text-foreground">✕</button>
             </div>
@@ -221,6 +217,100 @@ const AgentPerformancePanel = () => {
         </div>
       )}
     </div>
+  );
+};
+
+interface SellerSummary {
+  name: string;
+  isMortuary: boolean;
+  count: number;
+  totalSale: number;
+  totalProfit: number;
+  lastSale: string;
+  cemeteries: Map<string, number>;
+}
+
+/** Brand tile for a mortuary: its logo, its wordmark, or a plain building mark. */
+const BrandTile = ({ name }: { name: string }) => {
+  const brand = mortuaryBrand(name);
+  if (!brand) {
+    return (
+      <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+        <Building2 className="w-6 h-6" />
+      </div>
+    );
+  }
+  if (brand.logoUrl) {
+    return (
+      <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-background border border-border flex items-center justify-center overflow-hidden p-1">
+        <img src={brand.logoUrl} alt={`${brand.displayName} logo`} className="max-w-full max-h-full object-contain" />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`w-14 h-14 flex-shrink-0 rounded-xl flex items-center justify-center text-center leading-none px-1 ${brand.serif ? "font-display text-[13px]" : "font-semibold text-lg tracking-wide"}`}
+      style={{ backgroundColor: brand.tileBg, color: brand.tileFg }}
+      aria-label={`${brand.displayName} logo`}
+    >
+      {brand.mark}
+    </div>
+  );
+};
+
+const SectionHeading = ({ title, sellers, noun, count, profit }: { title: string; sellers: number; noun: string; count: number; profit: number }) => (
+  <div className="flex items-baseline justify-between gap-3 px-1">
+    <h3 className="font-display text-xl text-foreground">{title}</h3>
+    <p className="text-xs text-muted-foreground">
+      {sellers} {noun} · {count} sales · {fmtMoney(profit)} profit
+    </p>
+  </div>
+);
+
+const SellerCard = ({ a, idx, top, onOpen }: { a: SellerSummary; idx: number; top?: boolean; onOpen: () => void }) => {
+  const brand = a.isMortuary ? mortuaryBrand(a.name) : undefined;
+  return (
+    <motion.button
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(idx, 20) * 0.02 }}
+      onClick={onOpen}
+      className={`text-left bg-card rounded-2xl p-5 shadow-soft hover:shadow-md transition-all border ${a.isMortuary ? "border-amber-200 hover:border-amber-400" : "border-transparent hover:border-primary/30"}`}
+    >
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <div className="flex items-start gap-3 min-w-0">
+          {a.isMortuary && <BrandTile name={a.name} />}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="font-display text-lg text-foreground leading-tight">{sellerDisplayName(a.name)}</h3>
+              {top && <Trophy className="w-4 h-4 text-amber-500 flex-shrink-0" />}
+            </div>
+            <span className={`inline-block mt-1 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full ${a.isMortuary ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
+              {a.isMortuary ? "Mortuary partner" : "Agent"}
+            </span>
+            {brand && brand.displayName !== a.name && (
+              <div className="mt-1 text-[11px] text-muted-foreground">On the sales sheet as {a.name}</div>
+            )}
+          </div>
+        </div>
+        <div className="text-right flex-shrink-0">
+          <div className="text-2xl font-display text-foreground">{a.count}</div>
+          <div className="text-[10px] uppercase tracking-wide text-muted-foreground">sales</div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 text-sm">
+        <Field label="Revenue" value={fmtMoney(a.totalSale)} />
+        <Field label="Profit" value={fmtMoney(a.totalProfit)} highlight />
+        <Field label="Avg sale" value={fmtMoney(a.totalSale / Math.max(1, a.count))} />
+        <Field label="Last sale" value={format(parseISO(a.lastSale), "MMM d, yyyy")} />
+      </div>
+      {a.cemeteries.size > 0 && (
+        <div className="mt-3 pt-3 border-t border-border flex items-center gap-1 text-xs text-muted-foreground truncate">
+          <Building2 className="w-3 h-3 flex-shrink-0" />
+          Top: {Array.from(a.cemeteries.entries()).sort((x, y) => y[1] - x[1])[0][0]}
+        </div>
+      )}
+    </motion.button>
   );
 };
 
