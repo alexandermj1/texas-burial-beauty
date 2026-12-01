@@ -187,3 +187,30 @@ export const OWN_STORIES = [
       "I told him we would be glad to sell and that the cemetery office was open Tuesday to Saturday. He had four different reasons why that would not work. A real family would have been relieved to do it properly.",
   },
 ] as const;
+
+/** Credit line for material taken from The Cemetery Exchange's public scam alert list. Named, not linked. */
+export const EVIDENCE_CREDIT = "Published by The Cemetery Exchange on its public scam alert list (thecemeteryexchange.com)";
+
+/** Real scam material sellers sent to The Cemetery Exchange. Private names, numbers and account details are covered in the images. */
+export const EVIDENCE = [
+  {
+    key: "text",
+    title: "The text message",
+    note: "Out of town on business, and wants to pay now and “follow up with the cemetery later”.",
+    alt: "Screenshot of a text message from a stranger who says he is out of town and asks to pay for a burial space before any deed transfer at the cemetery. The sender's number and name are covered.",
+  },
+  {
+    key: "check",
+    title: "The cashier’s check",
+    note: "It looks genuine. It was written for more than the seller’s asking price, and the seller’s bank said to tear it up.",
+    alt: "Photograph of a counterfeit cashier's check for $5,250.00. The payee, check number and signature are covered.",
+  },
+  {
+    key: "email",
+    title: "The email",
+    note: "Agrees to the price at once, will pay only by cashier’s check, and asks for the seller’s full details.",
+    alt: "Screenshot of an email accepting a $7,000 asking price, offering a cashier's check and asking for the seller's name, address and cell phone. The sender's name is covered.",
+  },
+] as const;
+
+export type EvidenceKey = (typeof EVIDENCE)[number]["key"];

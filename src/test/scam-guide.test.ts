@@ -11,10 +11,13 @@ describe("cemetery plot scam guide", () => {
     expect(recurringListingCost(0, "month", 36)).toBe(0);
   });
 
-  it("does not name competing brokers or listing companies in the fee discussion", () => {
-    for (const name of [/grave\s*solutions/i, /plot\s*brokers/i, /gravesales/i, /plotshopper/i, /final\s*arrangements/i]) {
-      expect(published).not.toMatch(name);
-    }
+  it("names The Cemetery Exchange and Grave Solutions without linking to them, and names no other listing company", () => {
+    const all = published + readFileSync("src/components/ScamEvidence.tsx", "utf8") + readFileSync("src/components/ScamGuideHomeSection.tsx", "utf8");
+    expect(all).toContain("Grave Solutions");
+    expect(all).not.toMatch(/gravesolutions\.com/i);
+    expect(all).not.toMatch(/href=\{SOURCES\.cemeteryExchange\}/);
+    expect(all).not.toMatch(/href="https?:\/\/(www\.)?thecemeteryexchange/i);
+    for (const name of [/plot\s*brokers/i, /gravesales/i, /plotshopper/i, /final\s*arrangements/i]) expect(all).not.toMatch(name);
   });
 
   it("tells a reader to stop once two warning signs are ticked", () => {

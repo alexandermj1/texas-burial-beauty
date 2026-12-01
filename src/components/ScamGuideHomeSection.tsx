@@ -2,12 +2,12 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, ChevronUp, Phone } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { SCAM_GUIDE_PATH } from "@/data/scamGuide";
-import checkArt from "@/assets/scam-guide/check-clean.png";
+import ScamEvidence, { ScamPlatformNote } from "@/components/ScamEvidence";
 
 const ScamGuideBody = lazy(() => import("@/pages/GuideCemeteryPlotScams").then((m) => ({ default: m.ScamGuideBody })));
 
 /** Links to any of these open the compartment, so a shared link always shows the whole guide. */
-const GUIDE_ANCHORS = ["scam-guide", "overpayment", "text-only", "your-details", "buyer-waiting", "for-buyers", "listing-fees", "stories", "check-a-message", "get-help", "phone-card", "for-families", "faq"];
+const GUIDE_ANCHORS = ["scam-guide", "overpayment", "text-only", "your-details", "buyer-waiting", "for-buyers", "listing-fees", "listing-sites", "stories", "check-a-message", "get-help", "phone-card", "for-families", "faq"];
 
 const RULES = [
   ["Never send money back.", "No honest buyer pays more than the price and asks for the difference."],
@@ -16,13 +16,13 @@ const RULES = [
 ];
 
 const CHAPTERS = [
-  { n: "01", title: "The buyer who pays too much", hash: "overpayment" },
-  { n: "02", title: "The buyer who will not call", hash: "text-only" },
-  { n: "03", title: "The request for your details", hash: "your-details" },
-  { n: "06", title: "Fees that keep running", hash: "listing-fees" },
+  { title: "The buyer who pays too much", hash: "overpayment" },
+  { title: "The buyer who will not call", hash: "text-only" },
+  { title: "The request for your details", hash: "your-details" },
+  { title: "Fees that keep running", hash: "listing-fees" },
+  { title: "Choosing a listing site", hash: "listing-sites" },
+  { title: "Check a message", hash: "check-a-message" },
 ];
-
-const eyebrow = "text-sm font-semibold";
 
 /**
  * The scam guide as a compartment of the homepage. Closed, it is a short
@@ -54,69 +54,68 @@ const ScamGuideHomeSection = () => {
   };
 
   return (
-  <section id="scam-guide" aria-labelledby="scam-guide-title" className="sg-clean scroll-mt-16 border-y border-foreground/10">
-    <div className="container mx-auto max-w-4xl px-6 pb-10 pt-16 text-center md:pt-24">
-      <p className="text-base font-semibold text-accent">Consumer warning</p>
-      <h2 id="scam-guide-title" className="mt-3 font-display text-[2.6rem] leading-[1.05] text-foreground sm:text-5xl md:text-7xl">Cemetery Property Scam Warning</h2>
-      <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-muted-foreground md:text-2xl">How to spot a fake buyer or seller, what to do, and who to call. A free guide for older adults and their families.</p>
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-        {!open && (
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={false} aria-controls="scam-guide-full" className="inline-flex min-h-14 items-center gap-3 rounded-full bg-primary px-8 text-lg font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">
-            Read the full guide here <ArrowRight aria-hidden className="h-5 w-5" />
-          </button>
-        )}
-        <Link to={{ hash: "#phone-card" }} className="text-lg text-primary underline decoration-primary/40 underline-offset-4">Print the phone card</Link>
-        <Link to={SCAM_GUIDE_PATH} className="text-lg text-primary underline decoration-primary/40 underline-offset-4">Open on its own page</Link>
+  <section id="scam-guide" aria-labelledby="scam-guide-title" className="sg-clean scroll-mt-16 border-y border-foreground/10 py-6 md:py-10">
+    <div className="container mx-auto max-w-[1328px] px-6">
+      <div className="rounded-[2rem] bg-muted px-6 py-14 text-center md:py-20">
+        <p className="mx-auto flex w-fit items-center gap-2 rounded-full bg-accent/10 px-4 py-1.5 text-sm font-semibold text-accent"><AlertTriangle aria-hidden className="h-4 w-4" />Consumer warning</p>
+        <h2 id="scam-guide-title" className="mx-auto mt-5 max-w-4xl font-display text-[2.6rem] leading-[1.05] text-foreground sm:text-5xl md:text-7xl">Cemetery Property Scam Warning</h2>
+        <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-muted-foreground md:text-2xl">How to spot a fake buyer or seller, what to do, and who to call. A free guide for older adults and their families.</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+          {!open && (
+            <button type="button" onClick={() => setOpen(true)} aria-expanded={false} aria-controls="scam-guide-full" className="inline-flex min-h-14 items-center gap-3 rounded-full bg-primary px-8 text-lg font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">
+              Read the full guide here <ArrowRight aria-hidden className="h-5 w-5" />
+            </button>
+          )}
+          <Link to={{ hash: "#phone-card" }} className="text-lg text-primary underline decoration-primary/40 underline-offset-4">Print the phone card</Link>
+          <Link to={SCAM_GUIDE_PATH} className="text-lg text-primary underline decoration-primary/40 underline-offset-4">Open on its own page</Link>
+        </div>
       </div>
-      <img src={checkArt} alt="Illustration of a magnifying glass resting on a check" width={715} height={420} loading="lazy" className="mx-auto mt-10 w-64 md:w-80" />
     </div>
+
     {!open && (
-      <div className="container mx-auto max-w-[1328px] px-6">
-        <Link to={{ hash: "#overpayment" }} className="flex items-center gap-4 rounded-2xl bg-accent/10 px-6 py-5 text-accent">
-          <AlertTriangle aria-hidden className="h-7 w-7 shrink-0" />
+      <div className="container mx-auto max-w-[1328px] px-6 pb-10 pt-4 text-center">
+        <Link to={{ hash: "#overpayment" }} className="flex items-center justify-center gap-4 rounded-3xl bg-accent/10 px-6 py-5 text-accent">
+          <AlertTriangle aria-hidden className="hidden h-7 w-7 shrink-0 sm:block" />
           <span className="text-xl font-semibold leading-snug md:text-2xl">A check for more than your price is not a mistake. Do not deposit it.</span>
-          <ArrowRight aria-hidden className="ml-auto hidden h-6 w-6 shrink-0 sm:block" />
         </Link>
+
+        <div className="mt-10"><ScamPlatformNote /></div>
+
+        <h3 className="mt-16 font-display text-4xl leading-[1.05] text-foreground md:text-5xl">Three rules that stop almost every one</h3>
+        <ol className="mt-8 grid gap-6 md:grid-cols-3">
+          {RULES.map(([title, text], i) => (
+            <li key={title} className="flex flex-col items-center rounded-3xl bg-muted p-8">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary font-display text-2xl text-primary-foreground">{i + 1}</span>
+              <h4 className="mt-5 font-display text-3xl leading-tight text-foreground">{title}</h4>
+              <p className="mt-3 text-lg leading-relaxed text-foreground/80">{text}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-16"><ScamEvidence only={["text", "check"]} headingLevel="h3" /></div>
+
+        <h3 className="mt-16 font-display text-3xl text-foreground md:text-4xl">In the full guide</h3>
+        <nav aria-label="Chapters of the scam guide" className="mx-auto mt-6 flex max-w-4xl flex-wrap justify-center gap-3">
+          {CHAPTERS.map((c) => (
+            <Link key={c.hash} to={{ hash: `#${c.hash}` }} className="inline-flex min-h-12 items-center rounded-full border border-foreground/20 px-5 text-lg text-foreground transition-colors hover:border-primary hover:text-primary">{c.title}</Link>
+          ))}
+        </nav>
+
+        <div className="mx-auto mt-16 max-w-4xl rounded-3xl bg-muted px-6 py-10 md:px-10">
+          <h3 className="font-display text-3xl leading-tight text-foreground md:text-4xl">Worried about a message or a call? Ask first.</h3>
+          <div className="mt-8 grid gap-8 sm:grid-cols-2">
+            {[["AARP Fraud Watch Helpline", "877-908-3360", "Free · Mon–Fri, 8 a.m.–8 p.m. Eastern"], ["National Elder Fraud Hotline", "833-372-8311", "U.S. Department of Justice · Mon–Fri"]].map(([name, number, note]) => (
+              <a key={number} href={`tel:+1${number.replace(/-/g, "")}`} className="block">
+                <span className="block text-sm font-semibold text-primary">{name}</span>
+                <span className="mt-2 flex items-center justify-center gap-3 font-display text-4xl text-foreground"><Phone aria-hidden className="h-6 w-6 shrink-0 text-primary" />{number}</span>
+                <span className="mt-2 block text-base text-foreground/70">{note}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground">Texas Cemetery Brokers is not affiliated with AARP, the Department of Justice or The Cemetery Exchange. The helplines are listed because they are free and independent.</p>
       </div>
     )}
-
-    <div className={`container mx-auto max-w-[1328px] px-6 ${open ? "" : "py-12 md:py-16"}`}>
-      {!open && (<>
-      <ol className="grid gap-10 md:grid-cols-3 md:gap-0">
-        {RULES.map(([title, text], i) => (
-          <li key={title} className={`md:px-8 ${i === 0 ? "md:pl-0" : "md:border-l md:border-foreground/20"}`}>
-            <span className="font-display text-6xl leading-none text-primary">{i + 1}</span>
-            <h3 className="mt-3 font-display text-3xl leading-tight text-foreground">{title}</h3>
-            <p className="mt-3 text-lg leading-relaxed text-foreground/80">{text}</p>
-          </li>
-        ))}
-      </ol>
-
-      <nav aria-label="Chapters of the scam guide" className="mt-14 grid border-t border-foreground/20 sm:grid-cols-2 lg:grid-cols-4">
-        {CHAPTERS.map((c, i) => (
-          <Link key={c.hash} to={{ hash: `#${c.hash}` }} className={`group flex items-baseline gap-5 border-b border-foreground/15 py-5 lg:block lg:border-b-0 lg:px-6 lg:py-8 ${i > 0 ? "lg:border-l lg:border-foreground/15" : "lg:pl-0"}`}>
-            <span className="font-display text-5xl leading-none text-primary/70 lg:text-6xl">{c.n}</span>
-            <span className="flex flex-1 items-center justify-between gap-3 font-display text-2xl leading-snug text-foreground lg:mt-4">
-              {c.title}
-              <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-primary transition-transform motion-safe:group-hover:translate-x-1" />
-            </span>
-          </Link>
-        ))}
-      </nav>
-
-      <div className="mt-12 grid gap-8 bg-foreground p-8 text-background md:grid-cols-[1.2fr_1fr_1fr] md:items-center md:p-10">
-        <p className="font-display text-3xl leading-tight md:text-4xl">Worried about a message or a call? <span>Ask first.</span></p>
-        {[["AARP Fraud Watch Helpline", "877-908-3360", "Free · Mon–Fri, 8 a.m.–8 p.m. Eastern"], ["National Elder Fraud Hotline", "833-372-8311", "U.S. Department of Justice · Mon–Fri"]].map(([name, number, note]) => (
-          <a key={number} href={`tel:+1${number.replace(/-/g, "")}`} className="block border-t border-background/25 pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-            <span className={`${eyebrow} block text-gold`}>{name}</span>
-            <span className="mt-2 flex items-center gap-3 font-display text-4xl"><Phone aria-hidden className="h-6 w-6 shrink-0 text-gold" />{number}</span>
-            <span className="mt-2 block text-base text-background/80">{note}</span>
-          </a>
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-muted-foreground">Texas Cemetery Brokers is not affiliated with AARP or the Department of Justice. Their helplines are listed because they are free and independent.</p>
-      </>)}
-    </div>
 
     {open && (
       <div id="scam-guide-full" ref={fullRef}>

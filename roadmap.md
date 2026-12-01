@@ -275,3 +275,10 @@
 - [x] Scam guide: make the opening more attention-grabbing
 - [x] Scam guide restyle: plain direct title, no brown bands, no magazine styling, clean Apple-like layout (guide page + homepage compartment)
 - [x] Scam guide: keep brand fonts (serif headings, brand body font) within the cleaner layout
+
+## Scam guide round 3 (Dec 1 2026, 01:16)
+- [x] State clearly these scams are not on our platform
+- [x] Recommend classified listing sites run by real people (call first); name The Cemetery Exchange and Grave Solutions, no links to them
+- [x] Clean up the confusing screenshotted section(s)
+- [x] Add evidence from The Cemetery Exchange page (their screenshots + examples), credited; include one in the homepage section
+- [x] One alignment throughout: centred; better hero and overall page design in brand style
