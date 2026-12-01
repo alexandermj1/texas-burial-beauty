@@ -31,7 +31,7 @@ const REVIEWED = "December 2026";
 // Body copy is deliberately large; the "Larger text" switch steps it up again.
 const copy = "text-lg leading-[1.8] text-foreground/85 group-data-[large=true]/sg:text-[1.4rem] group-data-[large=true]/sg:leading-[1.75]";
 const small = "text-base leading-relaxed text-foreground/75 group-data-[large=true]/sg:text-xl";
-const eyebrow = "text-xs font-semibold uppercase tracking-[0.26em]";
+const eyebrow = "text-sm font-semibold";
 
 const P = ({ children, className }: { children: ReactNode; className?: string }) => (
   <p className={cn(copy, "mb-5 last:mb-0", className)}>{children}</p>
@@ -49,11 +49,7 @@ const Chapter = ({ id, number, kicker, title, art, artAlt, children }: { id: str
   <section id={id} className="scroll-mt-28 border-t border-foreground/20 py-12 md:py-16">
     <div className="grid gap-x-12 gap-y-6 lg:grid-cols-12">
       <div className="lg:col-span-8">
-        <p className={cn(eyebrow, "mb-4 flex items-center gap-3 text-accent")}>
-          <span className="font-display text-2xl normal-case italic tracking-normal text-primary">N° {number}</span>
-          <span className="h-px w-10 bg-accent/50" />
-          {kicker}
-        </p>
+        <p className="mb-3 text-base font-semibold text-primary">{Number(number)}. {kicker}</p>
         <h2 className="font-display text-4xl leading-[1.05] text-foreground md:text-6xl">{title}</h2>
       </div>
       {art && (
@@ -67,8 +63,8 @@ const Chapter = ({ id, number, kicker, title, art, artAlt, children }: { id: str
 );
 
 const Report = ({ report }: { report: SellerReport }) => (
-  <figure className="my-8 border-l-2 border-accent pl-6 md:pl-8">
-    <blockquote className="font-display text-2xl italic leading-snug text-foreground md:text-[1.75rem] group-data-[large=true]/sg:text-3xl">“{report.quote}”</blockquote>
+  <figure className="my-8 rounded-2xl bg-muted p-6 md:p-8">
+    <blockquote className="text-xl leading-relaxed text-foreground md:text-2xl group-data-[large=true]/sg:text-3xl">“{report.quote}”</blockquote>
     <figcaption className={cn(small, "mt-4")}>
       {report.context}. Reported to <Ext href={SOURCES.cemeteryExchange}>The Cemetery Exchange scam alert list</Ext>
     </figcaption>
@@ -152,7 +148,7 @@ function FeeCalculator() {
   const total = recurringListingCost(Number(fee), period, years * 12);
   return (
     <div className="mt-10 border border-foreground/20 bg-background p-6 md:p-10">
-      <p className={cn(eyebrow, "text-accent")}>Work it out for yourself</p>
+      <p className={cn(eyebrow, "text-primary")}>Work it out for yourself</p>
       <h3 className="mt-3 font-display text-3xl text-foreground md:text-4xl">What would a repeating fee add up to?</h3>
       <p className={cn(small, "mt-3 max-w-3xl")}>Type in the fee you have been quoted. The figures shown to begin with are only an example, not any company’s price.</p>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
@@ -183,7 +179,7 @@ function FeeCalculator() {
         </div>
         <div aria-live="polite" className="border-t border-foreground/20 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
           <p className={cn(eyebrow, "text-primary")}>Total paid in {years} {years === 1 ? "year" : "years"}</p>
-          <p className="mt-2 font-display text-6xl italic text-primary md:text-7xl">${total.toLocaleString("en-US")}</p>
+          <p className="mt-2 font-display text-6xl text-primary md:text-7xl">${total.toLocaleString("en-US")}</p>
           <p className={cn(small, "mt-2")}>whether or not the plot has sold.</p>
         </div>
       </div>
@@ -244,52 +240,35 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
   const mailHref = `mailto:?subject=${encodeURIComponent("A guide to cemetery plot scams")}&body=${encodeURIComponent(`I thought this was worth reading before selling or buying a cemetery plot:\n\n${FULL}`)}`;
 
   return (
-    <div data-large={large} className={cn("group/sg", !embedded && "flex min-h-screen flex-col bg-sand-light [&>footer]:mt-auto")}>
+    <div data-large={large} className={cn("sg-clean group/sg", !embedded && "flex min-h-screen flex-col [&>footer]:mt-auto")}>
       {!embedded && <Seo {...SCAM_GUIDE_SEO} path={SCAM_GUIDE_PATH} type="article" jsonLd={jsonLd} />}
       {!embedded && <div className="sg-screen"><Navbar forceScrolled /></div>}
 
-      {!embedded && <header className="sg-screen relative overflow-hidden bg-foreground pb-12 pt-24 text-background md:pb-16 md:pt-28">
-        <div className="container relative mx-auto px-6">
-          <div className="mx-auto grid max-w-7xl grid-cols-12 gap-x-6 gap-y-8 md:gap-y-10">
-            <div className="col-span-12">
-              <Button asChild variant="link" className="h-auto p-0 text-sm text-background/70"><Link to="/guides"><ArrowLeft className="mr-2 h-4 w-4" />All guides</Link></Button>
-            </div>
-            <div className="col-span-12 text-left lg:text-center">
-              <p className={cn(eyebrow, "mb-5 text-gold")}>A free consumer guide · For older adults and their families</p>
-              <h1 className="font-display text-[2.75rem] leading-[0.95] text-background sm:text-6xl md:text-7xl lg:text-8xl xl:text-[7.5rem]">
-                <span className="block">Spot the scam</span>
-                <span className="block"><span className="font-medium italic text-gold">before</span> it costs you.</span>
-              </h1>
-            </div>
-            <div className="col-span-12 md:col-span-7 lg:col-span-6 lg:col-start-2">
-              <p className="text-xl font-light leading-relaxed text-background/90 first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:font-display first-letter:text-7xl first-letter:leading-none first-letter:text-gold group-data-[large=true]/sg:text-2xl">
-                Most people sell a cemetery plot once in their lives. The people who try to cheat them do it every day, and they follow a script. This guide sets that script out in plain English, using the words sellers themselves have reported, so that you can recognise it within the first message. It also explains something that is not a scam but is worth understanding before you pay anyone: how the companies that list plots are paid.
-              </p>
-              <div className={cn(eyebrow, "mt-6 flex flex-wrap items-center gap-3 text-background/70")}><span>By Texas Cemetery Brokers</span><span className="h-px w-8 bg-background/30" /><span>Reviewed {REVIEWED}</span><span className="h-px w-8 bg-background/30" /><span>12 minute read</span></div>
-            </div>
-            <aside className="col-span-12 border-background/25 md:col-span-5 md:border-l md:pl-8 lg:col-span-4">
-              <div className="mb-6 flex aspect-[4/3] w-60 items-center justify-center rounded-sm bg-sand-light p-5 md:w-72"><img src={checkArt} alt="Illustration of a magnifying glass resting on a check" width={715} height={420} className="h-full w-full object-contain" /></div>
-              <p className="font-display text-2xl italic leading-snug text-background md:text-[1.7rem]">A genuine buyer pays the price you agreed, speaks to you by phone, and finishes at the cemetery office.</p>
-              <p className={cn(eyebrow, "mt-4 text-background/70")}>The whole guide in one sentence</p>
-            </aside>
-          </div>
-        </div>
-      </header>}
       {!embedded && (
-        <a href="#overpayment" className="sg-screen block bg-accent text-accent-foreground">
-          <span className="container mx-auto flex max-w-[1328px] items-center gap-4 px-6 py-5">
-            <AlertTriangle aria-hidden className="h-8 w-8 shrink-0" />
-            <span className="font-display text-2xl leading-tight md:text-3xl">A check for more than your price is not a mistake. <span className="italic">Do not deposit it.</span></span>
-            <ArrowRight aria-hidden className="ml-auto hidden h-6 w-6 shrink-0 sm:block" />
-          </span>
-        </a>
+        <header className="sg-screen pb-10 pt-28 md:pb-12 md:pt-36">
+          <div className="container mx-auto max-w-4xl px-6 text-center">
+            <Button asChild variant="link" className="h-auto p-0 text-sm text-muted-foreground"><Link to="/guides"><ArrowLeft className="mr-2 h-4 w-4" />All guides</Link></Button>
+            <p className="mt-6 text-base font-semibold text-accent">Consumer warning</p>
+            <h1 className="mt-3 font-display text-[2.6rem] leading-[1.05] text-foreground sm:text-5xl md:text-7xl">Cemetery Property Scam Warning</h1>
+            <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-muted-foreground md:text-2xl group-data-[large=true]/sg:text-3xl">How to spot a fake buyer or seller, what to do, and who to call. A free guide for older adults and their families.</p>
+            <p className="mt-6 text-sm text-muted-foreground">Texas Cemetery Brokers · Reviewed {REVIEWED} · 12 minute read</p>
+            <img src={checkArt} alt="Illustration of a magnifying glass resting on a check" width={715} height={420} className="mx-auto mt-10 w-64 md:w-80" />
+          </div>
+        </header>
       )}
+      <div className="sg-screen container mx-auto max-w-[1328px] px-6 pb-10">
+        <a href="#overpayment" className="flex items-center gap-4 rounded-2xl bg-accent/10 px-6 py-5 text-accent">
+          <AlertTriangle aria-hidden className="h-7 w-7 shrink-0" />
+          <span className="text-xl font-semibold leading-snug md:text-2xl">A check for more than your price is not a mistake. Do not deposit it.</span>
+          <ArrowRight aria-hidden className="ml-auto hidden h-6 w-6 shrink-0 sm:block" />
+        </a>
+      </div>
 
       <Main>
         <div className="sg-screen">
           {/* Facts strip */}
           <div className="container mx-auto max-w-[1328px] px-6">
-            <dl className="grid border-b border-foreground/25 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="grid border-y border-foreground/15 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["$3 billion", "reported lost to fraud by Americans aged 60 and over in 2025"],
                 ["5×", "the amount older adults reported losing in 2020"],
@@ -297,7 +276,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
                 ["Weeks", "how long a fake check can take to be discovered by a bank"],
               ].map(([figure, label], i) => (
                 <div key={figure} className={cn("py-6 sm:px-6", i > 0 && "border-t border-foreground/15 sm:border-t-0", i % 2 === 1 && "sm:border-l sm:border-foreground/15", i >= 2 && "sm:border-t lg:border-t-0", i > 0 && "lg:border-l lg:border-foreground/15")}>
-                  <dt className="font-display text-5xl italic text-primary">{figure}</dt>
+                  <dt className="font-display text-5xl text-primary">{figure}</dt>
                   <dd className={cn(small, "mt-2")}>{label}</dd>
                 </div>
               ))}
@@ -320,8 +299,8 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
 
           {/* Three rules */}
           <section aria-labelledby="three-rules" className="container mx-auto max-w-[1328px] px-6 py-12 md:py-16">
-            <p className={cn(eyebrow, "text-accent")}>If you remember nothing else</p>
-            <h2 id="three-rules" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">Three rules that stop <span className="italic text-primary">almost every one.</span></h2>
+            <p className={cn(eyebrow, "text-primary")}>If you remember nothing else</p>
+            <h2 id="three-rules" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">Three rules that stop <span>almost every one.</span></h2>
             <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-0">
               {[
                 ["Never send money back.", "No honest buyer pays more than the price and asks for the difference. If a check is for too much, it is not a mistake."],
@@ -329,7 +308,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
                 ["Talk to one person first.", "Before money or documents move, tell a family member, your bank or a free helpline. Scams depend on you deciding alone."],
               ].map(([title, text], i) => (
                 <li key={title} className={cn("md:px-8", i === 0 && "md:pl-0", i > 0 && "md:border-l md:border-foreground/20")}>
-                  <span className="font-display text-7xl italic leading-none text-accent">{i + 1}</span>
+                  <span className="font-display text-7xl leading-none text-primary">{i + 1}</span>
                   <h3 className="mt-4 font-display text-3xl leading-tight text-foreground">{title}</h3>
                   <p className={cn(copy, "mt-3")}>{text}</p>
                 </li>
@@ -347,7 +326,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
                 { n: "06", title: "Fees that keep running", href: "#listing-fees" },
               ].map((item, i) => (
                 <a key={item.href} href={item.href} className={cn("group block px-4 py-5 lg:px-8", i > 0 && "border-t border-foreground/15 sm:border-t-0", i % 2 === 1 && "sm:border-l sm:border-foreground/15", i >= 2 && "sm:border-t lg:border-t-0", i > 0 && "lg:border-l lg:border-foreground/15")}>
-                  <span className="flex items-baseline justify-between"><span className="font-display text-6xl italic leading-none text-primary/70">{item.n}</span><ArrowRight aria-hidden className="h-5 w-5 text-primary transition-transform motion-safe:group-hover:translate-x-1" /></span>
+                  <span className="flex items-baseline justify-between"><span className="font-display text-6xl leading-none text-primary/70">{item.n}</span><ArrowRight aria-hidden className="h-5 w-5 text-primary transition-transform motion-safe:group-hover:translate-x-1" /></span>
                   <span className="mt-4 block font-display text-2xl leading-snug text-foreground underline decoration-transparent underline-offset-4 group-hover:decoration-primary/40 lg:text-[1.7rem]">{item.title}</span>
                 </a>
               ))}
@@ -355,7 +334,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
           </div>
 
           <article className="container mx-auto max-w-[1328px] px-6">
-            <Chapter id="overpayment" number="01" kicker="The most common one" title={<>The buyer who pays <span className="italic text-primary">too much.</span></>}>
+            <Chapter id="overpayment" number="01" kicker="The most common one" title={<>The buyer who pays <span>too much.</span></>}>
               <P>A buyer agrees to your price almost at once. A check arrives in the post, often a cashier’s check, and it is made out for more than you asked. There is a reason ready: a secretary’s mistake, money meant for the funeral director, the cost of a casket. You are asked to pay the check in and send the difference back.</P>
               <P>The check is counterfeit. The <Ext href={SOURCES.ftcFakeChecks}>Federal Trade Commission</Ext> explains why this works: by law, banks have to make deposited funds available quickly, so the money shows in your account within a day or two. But a fake check can take weeks to be discovered. When it is, the bank takes the full amount back, and whatever you sent on has gone for good.</P>
               <Report report={SELLER_REPORTS.overpaidCheck} />
@@ -366,7 +345,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
             {/* Check timeline */}
             <section aria-labelledby="check-timeline" className="border-t border-foreground/20 py-12 md:py-14">
               <p className={cn(eyebrow, "text-primary")}>How a fake check takes your money</p>
-              <h3 id="check-timeline" className="mt-3 max-w-4xl font-display text-3xl leading-tight text-foreground md:text-5xl">“The funds are in my account” is <span className="italic text-accent">not</span> the same as “the check is good.”</h3>
+              <h3 id="check-timeline" className="mt-3 max-w-4xl font-display text-3xl leading-tight text-foreground md:text-5xl">“The funds are in my account” is <span>not</span> the same as “the check is good.”</h3>
               <ol className="relative mt-12 grid gap-8 md:grid-cols-5 md:gap-0">
                 <span aria-hidden className="absolute left-[13px] top-2 h-[calc(100%-1rem)] w-px bg-foreground/25 md:left-0 md:top-[13px] md:h-px md:w-full" />
                 {CHECK_STEPS.map((step, i) => {
@@ -389,7 +368,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               ]} />
             </section>
 
-            <Chapter id="text-only" number="02" kicker="There is always a reason" title={<>The buyer who will <span className="italic text-primary">not call.</span></>}>
+            <Chapter id="text-only" number="02" kicker="There is always a reason" title={<>The buyer who will <span>not call.</span></>}>
               <P>The first contact is a text message or an email. The buyer is out of town, overseas, working away, or unable to use the telephone. They cannot meet you at the cemetery, but they are keen, and they would like to settle everything now and “do the transfer later.”</P>
               <Report report={SELLER_REPORTS.textOnly} />
               <P>The Cemetery Exchange, a national listing service that keeps a public list of these approaches, puts it plainly: someone truly interested in your property will give you the courtesy of a phone call. Its owner told <Ext href={SOURCES.aarpSelling}>AARP</Ext> that a long-distance number is a red flag as well, because you would expect a buyer to have a local area code.</P>
@@ -400,7 +379,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
             {/* Anatomy of a message */}
             <section aria-labelledby="anatomy" className="border-t border-foreground/20 py-12 md:py-14">
               <p className={cn(eyebrow, "text-primary")}>Anatomy of a scam message</p>
-              <h3 id="anatomy" className="mt-3 max-w-4xl font-display text-3xl leading-tight text-foreground md:text-5xl">Four messages. <span className="italic text-accent">Four warning signs.</span></h3>
+              <h3 id="anatomy" className="mt-3 max-w-4xl font-display text-3xl leading-tight text-foreground md:text-5xl">Four messages. <span>Four warning signs.</span></h3>
               <p className={cn(small, "mt-4 max-w-3xl")}>The wording below is taken from messages that sellers reported to The Cemetery Exchange’s scam alert list. The spelling and grammar are the senders’ own.</p>
               <ol className="mt-10 space-y-8">
                 {MESSAGE_ANATOMY.map((m, i) => (
@@ -408,7 +387,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
                     <div className="md:col-span-7">
                       <div className="relative rounded-3xl rounded-bl-md border border-foreground/15 bg-background px-6 py-5 shadow-sm">
                         <p className={cn(copy, "text-foreground")}>{m.text}</p>
-                        <span className="absolute -right-3 -top-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent font-display text-xl italic text-accent-foreground">{i + 1}</span>
+                        <span className="absolute -right-3 -top-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent font-display text-xl text-accent-foreground">{i + 1}</span>
                       </div>
                     </div>
                     <div className="border-l-2 border-accent pl-5 md:col-span-5">
@@ -426,7 +405,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               ]} />
             </section>
 
-            <Chapter id="your-details" number="03" kicker="Your papers and your bank" title={<>The request for <span className="italic text-primary">your details.</span></>}>
+            <Chapter id="your-details" number="03" kicker="Your papers and your bank" title={<>The request for <span>your details.</span></>}>
               <P>Some approaches are not after a payment at first. They ask for your full name and address, the name of your bank, part of your Social Security number, or a photograph of your deed “to verify ownership with the cemetery.”</P>
               <P>Nobody needs the name of your bank to write you a check. And a buyer does not need your deed to confirm that you own the plot, because the deed is not the controlling record. The cemetery’s own records are. A buyer who wants to check ownership can telephone the cemetery office, and you can give the office permission to confirm it.</P>
               <Report report={SELLER_REPORTS.considerItSold} />
@@ -438,7 +417,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               ]} />
             </Chapter>
 
-            <Chapter id="buyer-waiting" number="04" kicker="The unexpected telephone call" title={<>The caller who already <span className="italic text-primary">has a buyer.</span></>}>
+            <Chapter id="buyer-waiting" number="04" kicker="The unexpected telephone call" title={<>The caller who already <span>has a buyer.</span></>}>
               <P>This one arrives the other way round. Someone you have never contacted telephones to say they have a buyer ready for your plot, sometimes at a surprisingly good price. All that is needed first is a fee: for a title search, a transfer, taxes or “processing.” They would like it today, by wire, gift card, cryptocurrency or a payment app.</P>
               <P>It is worth being careful with words here, because a fee is not in itself the sign of a scam. Honest listing websites charge fees. So do brokers, and so do we. The warning signs are the ones that surround it: you did not contact them, they promise a buyer or a price before anything is in writing, they press you to decide the same day, and they want to be paid in a way that cannot be traced or reversed.</P>
               <DoInstead items={[
@@ -449,7 +428,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               ]} />
             </Chapter>
 
-            <Chapter id="for-buyers" number="05" kicker="If you are the one buying" title={<>The seller who does not <span className="italic text-primary">own the plot.</span></>}>
+            <Chapter id="for-buyers" number="05" kicker="If you are the one buying" title={<>The seller who does not <span>own the plot.</span></>}>
               <P>Buyers can be cheated too. A plot is advertised privately at an attractive price, the seller is in a hurry, and you are asked for a deposit to “hold” it before you have seen anything from the cemetery.</P>
               <P>When you buy a cemetery plot you are buying the right of burial in that space, and the record of who holds that right is kept by the cemetery, not by the county. That makes the check a simple one: ask the cemetery office, using the telephone number on the cemetery’s own website, whether the person selling is the owner of record and whether the space is unused and free to transfer.</P>
               <DoInstead items={[
@@ -469,7 +448,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               </div>
               <div className="md:col-span-8">
                 <p className={cn(eyebrow, "text-primary-foreground/80")}>The one habit that defeats all five</p>
-                <h2 id="cemetery-office" className="mt-4 font-display text-4xl leading-[1.05] md:text-6xl">Finish it at the <span className="italic">cemetery office.</span></h2>
+                <h2 id="cemetery-office" className="mt-4 font-display text-4xl leading-[1.05] md:text-6xl">Finish it at the <span>cemetery office.</span></h2>
                 <p className="mt-6 max-w-3xl text-xl leading-relaxed text-primary-foreground/90 group-data-[large=true]/sg:text-2xl">Every scam in this guide needs the cemetery to be left out. The fake buyer will “do the transfer later.” The fake seller would rather you did not call. In Texas, a sale of burial rights has to be filed and recorded with the cemetery, and it is the cemetery’s record that decides who owns the space. If both people are willing to sit down at the office, the sale is almost certainly genuine.</p>
                 <p className="mt-5 text-base text-primary-foreground/80">See <a href={SOURCES.texasCemeteryLaw} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Texas Health and Safety Code § 711.0381</a> and our <Link to="/cemetery-transfer-process-texas" className="underline underline-offset-4">guide to the transfer process</Link>.</p>
               </div>
@@ -477,7 +456,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
           </section>
 
           <article className="container mx-auto max-w-[1328px] px-6">
-            <Chapter id="listing-fees" number="06" kicker="Not a scam, but worth understanding" title={<>Fees that keep <span className="italic text-primary">running.</span></>}>
+            <Chapter id="listing-fees" number="06" kicker="Not a scam, but worth understanding" title={<>Fees that keep <span>running.</span></>}>
               <P>Everything above is fraud. This chapter is about something different: ordinary, lawful businesses, and the way they are paid. We include it because an owner can lose money this way too: slowly, a little each month or each year, and without anyone having done anything wrong.</P>
               <P>Listing websites do a real job. For an owner who is comfortable taking calls and handling the sale themselves, a listing can be the right and the cheapest choice, and many are run by people who care about their customers. The Cemetery Exchange’s public scam list, which this guide relies on, is the best resource of its kind we know.</P>
               <P>But it is fair to ask one question of any company before you pay it: <strong className="font-semibold text-foreground">what is this business rewarded for?</strong> Where the fee repeats for as long as the plot is listed, the company earns more the longer your plot stays unsold. That does not make anyone dishonest. It does mean that the company is paid for the listing, not for the sale, and that the cost to you grows quietly with time.</P>
@@ -485,11 +464,11 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
 
             <section aria-label="How listing services are paid" className="border-t border-foreground/20 py-12 md:py-14">
               <p className={cn(eyebrow, "text-primary")}>Four ways of being paid</p>
-              <h3 className="mt-3 max-w-4xl font-display text-3xl leading-tight text-foreground md:text-5xl">How a company is paid tells you <span className="italic text-primary">what it is paid for.</span></h3>
+              <h3 className="mt-3 max-w-4xl font-display text-3xl leading-tight text-foreground md:text-5xl">How a company is paid tells you <span>what it is paid for.</span></h3>
               <div className="mt-10 grid border-t border-foreground/25 md:grid-cols-2 lg:grid-cols-4">
                 {PAY_MODELS.map((m, i) => (
                   <div key={m.name} className={cn("border-b border-foreground/25 py-7 md:px-7", i === 0 && "md:pl-0", i % 2 === 1 && "md:border-l md:border-foreground/15", i === 2 && "lg:border-l lg:border-foreground/15")}>
-                    <p className="font-display text-5xl italic leading-none text-accent">{String.fromCharCode(65 + i)}</p>
+                    <p className="font-display text-5xl leading-none text-primary">{String.fromCharCode(65 + i)}</p>
                     <h4 className="mt-4 font-display text-[1.7rem] leading-tight text-foreground">{m.name}</h4>
                     <p className={cn(small, "mt-3")}>{m.how}</p>
                     <p className={cn(eyebrow, "mt-5 text-foreground/60")}>You pay</p>
@@ -504,12 +483,12 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               <FeeCalculator />
 
               <div className="mt-14">
-                <p className={cn(eyebrow, "text-accent")}>Ask before you pay anyone, including us</p>
+                <p className={cn(eyebrow, "text-primary")}>Ask before you pay anyone, including us</p>
                 <h3 className="mt-3 font-display text-3xl leading-tight text-foreground md:text-5xl">Five questions, and our own answers.</h3>
                 <dl className="mt-8 border-t border-foreground/25">
                   {QUESTIONS.map((item, i) => (
                     <div key={item.q} className="grid gap-3 border-b border-foreground/25 py-7 md:grid-cols-12 md:gap-8">
-                      <dt className="flex gap-4 font-display text-2xl leading-snug text-foreground md:col-span-5 md:text-[1.7rem]"><span className="italic text-accent">{i + 1}.</span>{item.q}</dt>
+                      <dt className="flex gap-4 font-display text-2xl leading-snug text-foreground md:col-span-5 md:text-[1.7rem]"><span>{i + 1}.</span>{item.q}</dt>
                       <dd className="md:col-span-7"><p className={cn(eyebrow, "mb-2 text-primary")}>Texas Cemetery Brokers’ answer</p><p className={copy}>{item.ours}</p></dd>
                     </div>
                   ))}
@@ -520,13 +499,13 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
 
             {/* Stories */}
             <section id="stories" aria-labelledby="stories-title" className="scroll-mt-28 border-t border-foreground/20 py-12 md:py-16">
-              <p className={cn(eyebrow, "text-accent")}>What it sounds like from the other side of the table</p>
-              <h2 id="stories-title" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">Three kitchen-table <span className="italic text-primary">stories.</span></h2>
+              <p className={cn(eyebrow, "text-primary")}>What it sounds like from the other side of the table</p>
+              <h2 id="stories-title" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">Three kitchen-table <span>stories.</span></h2>
               <div className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-0">
                 {OWN_STORIES.map((story, i) => (
                   <figure key={story.title} className={cn("flex flex-col lg:px-8", i === 0 && "lg:pl-0", i > 0 && "border-t border-foreground/20 pt-10 lg:border-l lg:border-t-0 lg:pt-0")}>
                     {!story.real && <span className="mb-5 self-start rounded-full border border-primary/40 px-4 py-1.5 text-sm font-semibold text-primary">Illustrative example</span>}
-                    <span aria-hidden className="font-display text-8xl leading-[0.6] text-accent">“</span>
+                    <span aria-hidden className="font-display text-8xl leading-[0.6] text-foreground/20">“</span>
                     <p className="font-display text-3xl leading-tight text-foreground">{story.title}</p>
                     <blockquote className={cn(copy, "mt-4 flex-1")}>{story.quote}</blockquote>
                     <figcaption className={cn(eyebrow, "mt-6 border-t border-foreground/20 pt-4 text-foreground/70")}>{story.who}</figcaption>
@@ -540,8 +519,8 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
 
             {/* Checker */}
             <section id="check-a-message" aria-labelledby="checker-title" className="scroll-mt-28 border-t border-foreground/20 py-12 md:py-16">
-              <p className={cn(eyebrow, "text-accent")}>A two-minute check</p>
-              <h2 id="checker-title" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">Had a message or a call? <span className="italic text-primary">Check it here.</span></h2>
+              <p className={cn(eyebrow, "text-primary")}>A two-minute check</p>
+              <h2 id="checker-title" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">Had a message or a call? <span>Check it here.</span></h2>
               <p className={cn(copy, "mb-10 mt-5 max-w-3xl")}>Tick every statement that is true of the person who contacted you. Nothing you tick is sent to us or stored anywhere.</p>
               <MessageChecker />
             </section>
@@ -553,7 +532,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
               <div className="grid gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                   <p className={cn(eyebrow, "text-gold")}>If you think it is happening now</p>
-                  <h2 id="help-title" className="mt-4 font-display text-4xl leading-[1.05] md:text-6xl">Stop. Then make <span className="italic text-gold">one call.</span></h2>
+                  <h2 id="help-title" className="mt-4 font-display text-4xl leading-[1.05] md:text-6xl">Stop. Then make <span>one call.</span></h2>
                   <ol className="mt-8 space-y-5">
                     {[
                       "Stop replying. You do not owe a stranger an explanation.",
@@ -562,7 +541,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
                       "Report it at ReportFraud.ftc.gov, and to your local police if you have lost money.",
                       "Forward scam texts to 7726 (SPAM), then block the number.",
                     ].map((text, i) => (
-                      <li key={text} className="flex gap-4 text-lg leading-relaxed text-background/90 group-data-[large=true]/sg:text-[1.4rem]"><span className="font-display text-3xl italic leading-none text-gold">{i + 1}</span><span>{text}</span></li>
+                      <li key={text} className="flex gap-4 text-lg leading-relaxed text-background/90 group-data-[large=true]/sg:text-[1.4rem]"><span className="font-display text-3xl leading-none text-gold">{i + 1}</span><span>{text}</span></li>
                     ))}
                   </ol>
                   <p className="mt-8 text-lg leading-relaxed text-background/80 group-data-[large=true]/sg:text-[1.4rem]">If this has happened to you, you are not foolish and you are not alone. These approaches are written by people who do nothing else, and they catch careful, intelligent people every day. Reporting it is what protects the next person.</p>
@@ -603,8 +582,8 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
             <div className="flex items-end gap-6">
               <img src={phoneArt} alt="" width={730} height={400} loading="lazy" className="hidden w-40 md:block" />
               <div>
-              <p className={cn(eyebrow, "text-accent")}>Print it, cut it out, keep it by the phone</p>
-              <h2 id="card-title" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">The card by <span className="italic text-primary">the telephone.</span></h2>
+              <p className={cn(eyebrow, "text-primary")}>Print it, cut it out, keep it by the phone</p>
+              <h2 id="card-title" className="mt-3 font-display text-4xl leading-[1.05] text-foreground md:text-6xl">The card by <span>the telephone.</span></h2>
             </div>
             </div>
             <Button type="button" size="lg" onClick={printCard} className="min-h-14 rounded-full px-8 text-lg"><Printer aria-hidden className="mr-2 h-5 w-5" /> Print this card</Button>
@@ -646,7 +625,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
 
         <div className="sg-screen">
           <article className="container mx-auto max-w-[1328px] px-6">
-            <Chapter id="for-families" number="07" kicker="For sons, daughters and friends" title={<>How to raise it <span className="italic text-primary">without a lecture.</span></>}>
+            <Chapter id="for-families" number="07" kicker="For sons, daughters and friends" title={<>How to raise it <span>without a lecture.</span></>}>
               <P>If a parent or a friend is selling a plot, the most useful thing you can offer is not a warning. It is company. Scams work by keeping one person alone with a decision and short of time.</P>
               <P>Ask to be told when a buyer turns up, “so we can go to the cemetery together.” Offer to be the second pair of eyes on any check or any message. Agree, in advance and without any drama, that nobody in the family sends money to anyone on the same day they are asked.</P>
               <P>And if something has already gone wrong, begin with the fact that it happens to a great many careful people. Embarrassment is the reason most of these losses are never reported, and the FTC’s own figures on older adults count only the cases that were.</P>

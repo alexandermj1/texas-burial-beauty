@@ -686,3 +686,24 @@
   body.sg-print-card #phone-card { padding: 0 !important; max-width: none !important; }
   body.sg-print-card .sg-card { max-width: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+
+/* Scam guide: a plain, neutral palette scoped to the guide (its own page and
+   the homepage compartment) so it reads as a clear public warning. */
+.sg-clean {
+  --background: 0 0% 100%;
+  --foreground: 220 14% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 14% 11%;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 38%;
+  --border: 220 13% 90%;
+  --sand-light: 220 14% 96%;
+  --primary: 150 42% 28%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 4 74% 44%;
+  --accent-foreground: 0 0% 100%;
+  --gold: 0 0% 100%;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}

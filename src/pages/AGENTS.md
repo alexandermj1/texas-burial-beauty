@@ -1,2 +1,3 @@
 - The scam guide's homepage section (ScamGuideHomeSection, id `scam-guide`) is a compartment: a summary when closed, and the lazily loaded `ScamGuideBody embedded` when opened by its button or a guide anchor in the URL; ScrollToTop honours URL hashes — why: one copy of the guide, shareable on the homepage without the homepage becoming the guide.
 - Stories in scamGuide `OWN_STORIES` with `real: false` always render with an "Illustrative example" label — why: placeholder wording must never read as a real person's testimony.
+- The scam guide's neutral palette is the `.sg-clean` scope in index.css, applied to the guide page root and the homepage compartment; restyle through those variables — why: the guide stays a clear public warning without touching the site's theme.
