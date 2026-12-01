@@ -287,4 +287,5 @@
 - [x] Guide page rebuilt to the uploaded design
 - [x] Homepage section rebuilt to the uploaded design
 - [x] Share form saves accounts
-- [ ] Owner to confirm how the guide should describe our own listing fee
+- [x] Owner confirmed recurring-fee warnings rather than “don’t pay to list”; own listing fee and commission disclosure retained
+- [x] Restored instant homepage expansion from the warning title and opening button, with no loading pause; desktop/phone opening, closing, title click and shared anchor verified; four guide tests pass, build OK

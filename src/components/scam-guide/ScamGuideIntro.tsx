@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import "@/styles/scam-guide.css";
 import { DALLAS_WEEK, EXAMPLES, IN_COMMON, KEY_POINTS, SCAM_GUIDE_UPDATED, TCE_PAGE } from "@/data/scamGuide";
 import textShot from "@/assets/scam-guide/scam-example-text.png.asset.json";
@@ -12,16 +14,19 @@ const JUMPS = [["the scams", "patterns"], ["fees", "fees"], ["questions to ask",
  * The opening of the scam guide: title, three key points and the real examples.
  * `brief` is the homepage summary, which stops after the three pictures.
  */
-const ScamGuideIntro = ({ titleAs: Title = "h1", brief = false }: { titleAs?: "h1" | "h2"; brief?: boolean }) => {
+const ScamGuideIntro = ({ titleAs: Title = "h1", brief = false, onOpen }: { titleAs?: "h1" | "h2"; brief?: boolean; onOpen?: () => void }) => {
   const Sub = Title === "h1" ? "h2" : "h3";
   return (
     <>
       <section className="sg-hero">
         <div>
           <div className="sg-tags"><span>Consumer warning</span><span>Updated {SCAM_GUIDE_UPDATED}</span></div>
-          <Title id="scam-guide-title" className="sg-title">Texas Cemetery Property Scam Warning</Title>
+          <Title id="scam-guide-title" className="sg-title">
+            {onOpen ? <Button variant="ghost" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="h-auto w-full justify-start whitespace-normal rounded-none p-0 text-left text-inherit [font:inherit] hover:bg-transparent">Texas Cemetery Property Scam Warning</Button> : "Texas Cemetery Property Scam Warning"}
+          </Title>
           <span className="sg-hero-rule" />
           <p className="sg-lede">Recurring listing charges can add up, and fake buyers can put your money at risk when you sell a burial plot. This guide explains the warning signs and what to ask before you pay.</p>
+          {onOpen && <Button variant="outline" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-lg mt-5 h-auto whitespace-normal">Read the full guide here <ChevronDown aria-hidden /></Button>}
           <div className="sg-hero-foot">
             <span>Free to reprint with credit</span>
             <span className="sg-noprint">Jump to: {JUMPS.map(([label, hash], i) => (
