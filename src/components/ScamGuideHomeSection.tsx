@@ -49,7 +49,7 @@ const ScamGuideHomeSection = () => {
           <ScamGuideIntro titleAs="h2" brief onOpen={expand} />
           <div className="sg-wrap" style={{ paddingBottom: "clamp(calc(var(--u) * 2.4), 6vw, calc(var(--u) * 4))" }}>
             <div className="sg-more">
-              <Button type="button" onClick={expand} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-solid sg-btn-lg h-auto whitespace-normal">Read the full guide</Button>
+              <Button type="button" onClick={expand} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-solid sg-btn-lg h-auto whitespace-normal">Read full alert</Button>
               <Link to={SCAM_GUIDE_PATH}>Open it on its own page</Link>
               <span className="sg-sm sg-soft">Six scams and bad deals, how companies are paid, questions to ask, and who to call.</span>
             </div>

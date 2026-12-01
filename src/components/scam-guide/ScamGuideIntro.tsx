@@ -26,7 +26,7 @@ const ScamGuideIntro = ({ titleAs: Title = "h1", brief = false, onOpen }: { titl
           </Title>
           <span className="sg-hero-rule" />
           <p className="sg-lede">Recurring listing charges can add up, and fake buyers can put your money at risk when you sell a burial plot. This guide explains the warning signs and what to ask before you pay.</p>
-          {onOpen && <Button variant="outline" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-lg mt-5 h-auto whitespace-normal">Read the full guide here <ChevronDown aria-hidden /></Button>}
+          {onOpen && <Button variant="outline" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-lg mt-5 h-auto whitespace-normal">Read full alert <ChevronDown aria-hidden /></Button>}
           <div className="sg-hero-foot">
             <span>Free to reprint with credit</span>
             <span className="sg-noprint">Jump to: {JUMPS.map(([label, hash], i) => (
