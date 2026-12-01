@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { format, parseISO } from "date-fns";
 import YearComparisonCharts from "./YearComparisonCharts";
 import SalesInsightsCharts from "./SalesInsightsCharts";
+import CemeteryTrendCharts from "./CemeteryTrendCharts";
 import { salesCemeteryName } from "@/data/salesCemeteries";
 import { summarize, type GroupSummary } from "@/lib/salesInsights";
 import { mortuaryBrand, salesAgentKey, sellerDisplayName } from "@/data/mortuaryPartners";
@@ -215,6 +216,7 @@ const AgentPerformancePanel = () => {
       {/* Year-against-year charts: every year, regardless of the date range above */}
       {sections.charts && <YearComparisonCharts rows={chartRows} />}
       {sections.charts && <SalesInsightsCharts rows={filtered} allRows={chartRows} periodLabel={periodLabel} />}
+      {sections.charts && sections.cemeteries && <CemeteryTrendCharts rows={chartRows} />}
 
       {/* Mortuary partners */}
       {sections.mortuaries && visibleMortuaries.length > 0 && (

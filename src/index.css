@@ -283,6 +283,15 @@
   --ring: 204 98% 38%;
   --accent: 215 45% 22%;
   --accent-foreground: 0 0% 100%;
+  /* Lines for following several cemeteries at once: blue and navy first. */
+  --chart-1: 204 98% 38%;
+  --chart-2: 215 45% 22%;
+  --chart-3: 28 90% 52%;
+  --chart-4: 174 62% 38%;
+  --chart-5: 345 65% 50%;
+  --chart-6: 262 45% 55%;
+  --chart-7: 45 85% 45%;
+  --chart-8: 210 12% 55%;
 }
 
 .plot-calculator {
