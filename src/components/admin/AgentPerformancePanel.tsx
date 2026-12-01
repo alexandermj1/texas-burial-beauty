@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { TrendingUp, Award, Calendar, DollarSign, Building2, Search, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, parseISO } from "date-fns";
-import { mortuaryBrand, sellerDisplayName } from "@/data/mortuaryPartners";
+import { mortuaryBrand, salesAgentKey, sellerDisplayName } from "@/data/mortuaryPartners";
 
 interface SaleRow {
   id: string;
@@ -67,7 +67,7 @@ const AgentPerformancePanel = () => {
   const byAgent = useMemo(() => {
     const map = new Map<string, { name: string; isMortuary: boolean; count: number; totalSale: number; totalProfit: number; lastSale: string; cemeteries: Map<string, number> }>();
     for (const r of filtered) {
-      const key = r.agent_name;
+      const key = salesAgentKey(r.agent_name);
       const cur = map.get(key) ?? { name: key, isMortuary: r.is_mortuary, count: 0, totalSale: 0, totalProfit: 0, lastSale: r.sale_date, cemeteries: new Map() };
       cur.count += 1;
       cur.totalSale += r.sale_amount ?? 0;
@@ -100,7 +100,7 @@ const AgentPerformancePanel = () => {
   );
 
   const selected = selectedAgent ? byAgent.find((a) => a.name === selectedAgent) : null;
-  const selectedSales = selectedAgent ? filtered.filter((r) => r.agent_name === selectedAgent).sort((a, b) => b.sale_date.localeCompare(a.sale_date)) : [];
+  const selectedSales = selectedAgent ? filtered.filter((r) => salesAgentKey(r.agent_name) === selectedAgent).sort((a, b) => b.sale_date.localeCompare(a.sale_date)) : [];
 
   if (loading) return <div className="text-center py-12 text-muted-foreground">Loading sales…</div>;
 
@@ -242,7 +242,7 @@ const BrandTile = ({ name }: { name: string }) => {
   }
   if (brand.logoUrl) {
     return (
-      <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-background border border-border flex items-center justify-center overflow-hidden p-1">
+      <div className="w-24 h-14 flex-shrink-0 rounded-lg bg-primary border border-border flex items-center justify-center overflow-hidden p-2">
         <img src={brand.logoUrl} alt={`${brand.displayName} logo`} className="max-w-full max-h-full object-contain" />
       </div>
     );

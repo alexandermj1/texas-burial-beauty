@@ -3,6 +3,8 @@
  * Keyed by the name used in the sales sheet (agent_sales.agent_name).
  * Brand colours here belong to the partner, not to our theme.
  */
+import guerraLogo from "@/assets/mortuary-partners/guerra-gutierrez.png.asset.json";
+
 export interface MortuaryBrand {
   /** Full trading name shown on the card. */
   displayName: string;
@@ -19,8 +21,15 @@ export interface MortuaryBrand {
 
 export const MORTUARY_BRANDS: Record<string, MortuaryBrand> = {
   SCFDI: {
-    displayName: "GG Affordable Mortuary",
+    displayName: "Affordable Mortuary · San Bernardino",
+    mark: "AM",
+    tileBg: "#1f3a5f",
+    tileFg: "#ffffff",
+  },
+  "Gutierrez Mortuary": {
+    displayName: "Guerra Gutierrez Mortuary",
     mark: "GG",
+    logoUrl: guerraLogo.url,
     tileBg: "#1f3a5f",
     tileFg: "#ffffff",
   },
@@ -35,5 +44,9 @@ export const MORTUARY_BRANDS: Record<string, MortuaryBrand> = {
 
 export const mortuaryBrand = (sheetName: string): MortuaryBrand | undefined => MORTUARY_BRANDS[sheetName];
 
+/** Confirmed sheet aliases; preserve the imported name in stored sales. */
+export const salesAgentKey = (sheetName: string): string =>
+  sheetName.trim().toLowerCase() === "joe" ? "Joe Negrete" : sheetName;
+
 /** Name to show for a seller on the Performance tab. */
-export const sellerDisplayName = (sheetName: string): string => MORTUARY_BRANDS[sheetName]?.displayName ?? sheetName;
+export const sellerDisplayName = (sheetName: string): string => MORTUARY_BRANDS[sheetName]?.displayName ?? salesAgentKey(sheetName);
