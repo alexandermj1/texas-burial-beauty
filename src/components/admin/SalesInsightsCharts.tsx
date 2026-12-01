@@ -13,10 +13,11 @@ export interface InsightSaleRow extends InsightRow {
   listing_source: string | null;
 }
 
-type GroupBy = "agent" | "mortuary" | "cemetery" | "source";
+type GroupBy = "seller" | "agent" | "mortuary" | "cemetery" | "source";
 const GROUPS: { key: GroupBy; label: string; noun: string }[] = [
-  { key: "agent", label: "Agents", noun: "agent" },
-  { key: "mortuary", label: "Mortuaries", noun: "mortuary" },
+  { key: "seller", label: "Agents + mortuaries", noun: "agent or mortuary" },
+  { key: "agent", label: "Agents only", noun: "agent" },
+  { key: "mortuary", label: "Mortuaries only", noun: "mortuary" },
   { key: "cemetery", label: "Cemeteries", noun: "cemetery" },
   { key: "source", label: "Lead source", noun: "lead source" },
 ];
@@ -40,7 +41,7 @@ const pill = (on: boolean) =>
   `px-3 py-1.5 rounded-full text-sm font-medium transition-all ${on ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
 
 const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSaleRow[]; allRows: InsightSaleRow[]; periodLabel: string }) => {
-  const [groupBy, setGroupBy] = useState<GroupBy>("agent");
+  const [groupBy, setGroupBy] = useState<GroupBy>("seller");
   const [measure, setMeasure] = useState<Measure>("avgProfit");
   const [minThree, setMinThree] = useState(true);
   const [order, setOrder] = useState<"top" | "bottom">("top");
@@ -55,6 +56,11 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
     return summarize(scoped, (r) => salesAgentKey(r.agent_name), (r) => salesCemeteryName(r.cemetery), sellerDisplayName);
   }, [scoped, groupBy]);
 
+  // Mortuaries get their own colour when ranked alongside agents.
+  const mortuaryKeys = useMemo(
+    () => (groupBy === "seller" ? new Set(scoped.filter((r) => r.is_mortuary).map((r) => salesAgentKey(r.agent_name))) : new Set<string>()),
+    [scoped, groupBy]
+  );
   const eligible = groups.filter((g) => g.count >= (minThree ? 3 : 1));
   const isTotal = measure === "profit" || measure === "sales";
   const average = isTotal ? (eligible.length ? eligible.reduce((s, g) => s + measureValue(g, measure), 0) / eligible.length : 0) : pooled(scoped, measure);
@@ -114,6 +120,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
           <h4 className="text-sm font-semibold text-foreground">{measureLabel} by {noun}</h4>
           <p className="text-xs text-muted-foreground mb-2">
             Green bars are above the {isTotal ? `average ${noun}` : "overall average"} of {fmtMeasure(measure, average)}; grey bars are below it.
+            {mortuaryKeys.size > 0 && " Mortuaries are in terracotta."}
           </p>
           {bars.length === 0 ? (
             <p className="text-sm text-muted-foreground py-10 text-center">Nothing to show for this period.</p>
@@ -122,7 +129,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
               <BarChart data={bars} layout="vertical" margin={{ top: 4, right: 56, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" horizontal={false} />
                 <XAxis type="number" tickFormatter={(n) => fmtMeasure(measure, n, true)} tick={axisTick} tickLine={false} axisLine={false} />
-                <YAxis type="category" dataKey="label" width={150} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(s: string) => (s.length > 21 ? `${s.slice(0, 20)}…` : s)} />
+                <YAxis type="category" dataKey="label" width={200} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(s: string) => (s.length > 34 ? `${s.slice(0, 33)}…` : s)} />
                 <Tooltip
                   cursor={{ fill: "hsl(var(--muted) / 0.4)" }}
                   content={({ active, payload }) => {
@@ -131,6 +138,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                     return (
                       <div className={tooltipBox}>
                         <div className="font-semibold text-foreground text-sm">{g.label}</div>
+                        {mortuaryKeys.has(g.key) && <div className="text-accent">Mortuary partner</div>}
                         <div>{g.count} sales · {money(g.profit)} profit</div>
                         <div>{money(g.avgProfit)} profit per sale · {money(g.avgSale)} avg sale</div>
                         {g.margin != null && <div>{(g.margin * 100).toFixed(0)}% margin</div>}
@@ -142,7 +150,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                 <ReferenceLine x={average} stroke="hsl(var(--accent))" strokeDasharray="4 4" />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} isAnimationActive={false}>
                   {bars.map((g) => (
-                    <Cell key={g.key} fill={g.value >= average ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.45)"} />
+                    <Cell key={g.key} fill={mortuaryKeys.has(g.key) ? "hsl(var(--accent))" : g.value >= average ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.45)"} />
                   ))}
                   <LabelList dataKey="value" position="right" formatter={(n: number) => fmtMeasure(measure, n, true)} style={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
                 </Bar>
@@ -179,6 +187,9 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
               />
               <ReferenceLine y={avgProfitAll} stroke="hsl(var(--accent))" strokeDasharray="4 4" />
               <Scatter data={points} fill="hsl(var(--primary))" fillOpacity={0.55} stroke="hsl(var(--primary))" isAnimationActive={false}>
+                {points.map((g) => (
+                  <Cell key={g.key} fill={mortuaryKeys.has(g.key) ? "hsl(var(--accent))" : "hsl(var(--primary))"} stroke={mortuaryKeys.has(g.key) ? "hsl(var(--accent))" : "hsl(var(--primary))"} />
+                ))}
                 <LabelList dataKey="tag" position="top" style={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
               </Scatter>
             </ScatterChart>
