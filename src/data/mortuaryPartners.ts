@@ -20,7 +20,14 @@ export interface MortuaryBrand {
 }
 
 export const MORTUARY_BRANDS: Record<string, MortuaryBrand> = {
+  // Owner-confirmed: SCFDI is Armando; Affordable Mortuary is entered on the sheet as Billy Pratt.
   SCFDI: {
+    displayName: "SCFDI (Armando)",
+    mark: "SC",
+    tileBg: "#1f3a5f",
+    tileFg: "#ffffff",
+  },
+  "Billy Pratt": {
     displayName: "Affordable Mortuary · San Bernardino",
     mark: "AM",
     tileBg: "#1f3a5f",
