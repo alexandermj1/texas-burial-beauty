@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { TrendingUp, Award, Calendar, DollarSign, Building2, Search, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { format, parseISO } from "date-fns";
+import YearComparisonCharts from "./YearComparisonCharts";
 import { mortuaryBrand, salesAgentKey, sellerDisplayName } from "@/data/mortuaryPartners";
 
 interface SaleRow {
@@ -151,6 +152,9 @@ const AgentPerformancePanel = () => {
         <StatCard icon={Trophy} label="Profit" value={fmtMoney(totals.profit)} accent />
         <StatCard icon={Award} label="Agents · Mortuaries" value={`${totals.agents} · ${totals.mortuaries}`} />
       </div>
+
+      {/* Year-against-year charts: every year, regardless of the date range above */}
+      <YearComparisonCharts rows={showMortuaries ? rows : rows.filter((r) => !r.is_mortuary)} />
 
       {/* Mortuary partners */}
       {visibleMortuaries.length > 0 && (
