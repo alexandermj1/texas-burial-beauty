@@ -113,7 +113,7 @@ export const ScamGuideBody = ({ embedded = false }: { embedded?: boolean }) => {
           <div className="sg-wrap sg-sec">
             <div className="sg-head">
               <h2 className="sg-h2">Ask how the company gets paid</h2>
-              <p>There are three common arrangements. Be careful with any deal where the company earns money while your plot sits unsold.</p>
+              <p>There are three common arrangements. Pay particular attention to monthly or yearly charges that keep renewing while your plot sits unsold. A one-time listing fee is not, by itself, evidence of a scam; ask what it covers and get all fees in writing.</p>
             </div>
             <div className="sg-cards">
               {PAY_MODELS.map((m) => (

@@ -8,7 +8,7 @@ export const SCAM_GUIDE_UPDATED = "December 2026";
 export const SCAM_GUIDE_SEO = {
   title: "Texas Cemetery Property Scam Warning",
   description:
-    "Upfront fees, listing subscriptions that never end, and fake buyers: how each cemetery plot scam works in Texas, and what to ask before you pay. Free to reprint.",
+    "Recurring listing fees, subscriptions that never end, and fake buyers: what to watch for when selling cemetery property in Texas, and what to ask before you pay. Free to reprint.",
 };
 
 export const SOURCES = {
@@ -26,7 +26,7 @@ export const SOURCES = {
 export const TCE_PAGE = "thecemeteryexchange.com/scamalerts.htm";
 
 export const KEY_POINTS = [
-  ["Don’t pay to list.", "A fee to list, register or market a plot is money you may never see again. A broker should be paid out of the sale."],
+  ["Watch for recurring fees.", "Monthly or yearly listing charges can add up while your plot remains unsold. Ask about the total cost, automatic renewals and how to cancel. A one-time listing fee is not, by itself, a sign of a scam."],
   ["Call the cemetery.", "Only the cemetery office can confirm who owns a plot and record a sale. Call before you sign or pay."],
   ["Look them up.", "No reviews and no street address means nowhere to complain. Use someone else."],
 ] as const;
