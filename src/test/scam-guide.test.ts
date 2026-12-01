@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { isScamAlertVisit, SCAM_ALERT_LINK, EXAMPLE_MONTHLY_FEE, OWN_FEE_DISCLOSURE, recurringListingCost } from "@/data/scamGuide";
+import { isScamAlertVisit, showScamGuideUnderMap, SCAM_ALERT_LINK, EXAMPLE_MONTHLY_FEE, OWN_FEE_DISCLOSURE, recurringListingCost } from "@/data/scamGuide";
 
 const FILES = ["src/data/scamGuide.ts", "src/pages/GuideCemeteryPlotScams.tsx", "src/components/ScamGuideHomeSection.tsx", "src/components/scam-guide/ScamGuideIntro.tsx"];
 const published = FILES.map((f) => readFileSync(f, "utf8")).join("\n");
@@ -28,12 +28,23 @@ describe("cemetery property scam warning", () => {
     expect(published).not.toMatch(/We are paid a commission when a sale closes/);
   });
 
-  it("moves the warning under the map only for visitors arriving by the shared alert link", () => {
+  it("recognizes visitors arriving by the shared alert link", () => {
     const url = new URL(SCAM_ALERT_LINK, "https://texascemeterybrokers.com");
     expect(url.pathname).toBe("/");
     expect(url.hash).toBe("#scam-guide");
     expect(isScamAlertVisit(url.search)).toBe(true);
     expect(isScamAlertVisit("")).toBe(false);
     expect(isScamAlertVisit("?view=other")).toBe(false);
+  });
+
+  it("places the warning under the map for ordinary visitors on December 1, 2026 only", () => {
+    expect(showScamGuideUnderMap("", new Date("2026-12-01T18:09:00Z"))).toBe(true);
+    expect(showScamGuideUnderMap("", new Date("2026-12-01T23:59:59Z"))).toBe(true);
+    expect(showScamGuideUnderMap("", new Date("2026-12-02T00:00:00Z"))).toBe(false);
+    expect(showScamGuideUnderMap("", new Date("2026-11-30T23:59:59Z"))).toBe(false);
+  });
+
+  it("keeps shared-link placement under the map after today's promotion expires", () => {
+    expect(showScamGuideUnderMap("?view=scam-alert", new Date("2026-12-02T12:00:00Z"))).toBe(true);
   });
 });

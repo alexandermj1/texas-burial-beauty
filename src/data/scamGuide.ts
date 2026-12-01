@@ -121,3 +121,7 @@ export const OWN_FEE_DISCLOSURE =
 /** The link to share: it opens the homepage with the warning directly under the map. */
 export const SCAM_ALERT_LINK = "/?view=scam-alert#scam-guide";
 export const isScamAlertVisit = (search: string) => new URLSearchParams(search).get("view") === "scam-alert";
+
+/** Today's temporary placement expires automatically; shared links keep their placement. */
+export const showScamGuideUnderMap = (search: string, now = new Date()) =>
+  isScamAlertVisit(search) || now.toISOString().slice(0, 10) === "2026-12-01";

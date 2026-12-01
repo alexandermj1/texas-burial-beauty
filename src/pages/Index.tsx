@@ -27,7 +27,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { guides as guideEntries } from "@/pages/Guides";
 import GuidesCarousel from "@/components/GuidesCarousel";
 import { useLocation } from "react-router-dom";
-import { isScamAlertVisit } from "@/data/scamGuide";
+import { showScamGuideUnderMap } from "@/data/scamGuide";
 import ScamGuideHomeSection from "@/components/ScamGuideHomeSection";
 import hibiscusFlower from "@/assets/flowers/hibiscus-red.png.asset.json";
 import monsteraLeaf from "@/assets/flowers/monstera.png.asset.json";
@@ -81,9 +81,9 @@ const HOME_FAQ_JSONLD = {
 
 const Index = () => {
   const isMobile = useIsMobile();
-  // Visitors arriving by the shared scam alert link see the warning directly under the map.
+  // Today everyone sees the warning under the map; afterward only shared-link visitors do.
   const { search } = useLocation();
-  const scamAlertVisit = isScamAlertVisit(search);
+  const scamAlertVisit = showScamGuideUnderMap(search);
 
   return (
     <div className="min-h-screen bg-background flex flex-col [&>footer]:mt-auto">
