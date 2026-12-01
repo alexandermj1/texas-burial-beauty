@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
 } from "recharts";
+import ExpandableChart from "./ExpandableChart";
 import { salesAgentKey, sellerDisplayName } from "@/data/mortuaryPartners";
 import { salesCemeteryName } from "@/data/salesCemeteries";
 import { measureValue, median, pooled, profitHistogram, seasonality, summarize, type InsightRow, type Measure } from "@/lib/salesInsights";
@@ -68,8 +69,10 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
   const bars = (order === "top" ? ranked.slice(0, 12) : ranked.slice(-12).reverse()).map((g) => ({ ...g, value: measureValue(g, measure) }));
 
   const avgProfitAll = pooled(scoped, "avgProfit");
-  const labelled = new Set([...eligible].sort((a, b) => b.profit - a.profit).slice(0, 6).map((g) => g.key));
-  const points = eligible.map((g) => ({ ...g, x: g.count, y: Math.round(g.avgProfit), z: Math.max(g.profit, 0), tag: labelled.has(g.key) ? g.label : "" }));
+  const byProfit = [...eligible].sort((a, b) => b.profit - a.profit).map((g) => g.key);
+  const labelled = new Set(byProfit.slice(0, 6));
+  const labelledBig = new Set(byProfit.slice(0, 14)); // more names fit once the chart is expanded
+  const points = eligible.map((g) => ({ ...g, x: g.count, y: Math.round(g.avgProfit), z: Math.max(g.profit, 0), tag: labelled.has(g.key) ? g.label : "", bigTag: labelledBig.has(g.key) ? g.label : "" }));
 
   const profits = rows.filter((r) => r.profit != null).map((r) => r.profit as number);
   const bands = useMemo(() => profitHistogram(rows), [rows]);
@@ -125,7 +128,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
           {bars.length === 0 ? (
             <p className="text-sm text-muted-foreground py-10 text-center">Nothing to show for this period.</p>
           ) : (
-            <ResponsiveContainer width="100%" height={bars.length * 30 + 40}>
+            <ExpandableChart title={`${measureLabel} by ${noun}`} note={`${periodLabel}. The dashed line is the average.`}>{(big) => (<ResponsiveContainer width="100%" height={big ?? (bars.length * 30 + 40)}>
               <BarChart data={bars} layout="vertical" margin={{ top: 4, right: 56, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" horizontal={false} />
                 <XAxis type="number" tickFormatter={(n) => fmtMeasure(measure, n, true)} tick={axisTick} tickLine={false} axisLine={false} />
@@ -155,7 +158,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                   <LabelList dataKey="value" position="right" formatter={(n: number) => fmtMeasure(measure, n, true)} style={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>
+            </ResponsiveContainer>)}</ExpandableChart>
           )}
         </div>
 
@@ -165,7 +168,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
           <p className="text-xs text-muted-foreground mb-2">
             Each circle is one {noun}. Further right means more sales, higher means more profit on each one, bigger means more profit in total. The dashed line is the overall average of {money(avgProfitAll)} per sale.
           </p>
-          <ResponsiveContainer width="100%" height={400}>
+          <ExpandableChart title={"Volume against profit per sale"} note={`${periodLabel}. Each circle is one ${noun}: further right is more sales, higher is more profit on each, bigger is more profit in total.`}>{(big) => (<ResponsiveContainer width="100%" height={big ?? (400)}>
             <ScatterChart margin={{ top: 16, right: 24, left: 0, bottom: 16 }}>
               <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" />
               <XAxis type="number" dataKey="x" name="Sales" tick={axisTick} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} allowDecimals={false} label={{ value: "Number of sales", position: "insideBottom", offset: -8, fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
@@ -190,10 +193,10 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                 {points.map((g) => (
                   <Cell key={g.key} fill={mortuaryKeys.has(g.key) ? "hsl(var(--accent))" : "hsl(var(--primary))"} stroke={mortuaryKeys.has(g.key) ? "hsl(var(--accent))" : "hsl(var(--primary))"} />
                 ))}
-                <LabelList dataKey="tag" position="top" style={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
+                <LabelList dataKey={big ? "bigTag" : "tag"} position="top" stroke="none" fill="hsl(var(--foreground))" style={{ fontSize: 11 }} />
               </Scatter>
             </ScatterChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer>)}</ExpandableChart>
         </div>
 
         {/* Spread of profit per sale */}
@@ -202,7 +205,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
           <p className="text-xs text-muted-foreground mb-2">
             Number of sales in each profit band. Average {money(pooled(rows, "avgProfit"))} per sale; the middle sale makes {money(medianProfit)}.
           </p>
-          <ResponsiveContainer width="100%" height={260}>
+          <ExpandableChart title={"How much each sale makes"} note={`${periodLabel}. Number of sales in each profit band.`}>{(big) => (<ResponsiveContainer width="100%" height={big ?? (260)}>
             <BarChart data={bands} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="label" tick={{ ...axisTick, fontSize: 11 }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} interval={0} />
@@ -215,7 +218,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                 <LabelList dataKey="count" position="top" style={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
               </Bar>
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer>)}</ExpandableChart>
         </div>
 
         {/* Typical month */}
@@ -224,7 +227,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
           <p className="text-xs text-muted-foreground mb-2">
             Each month averaged across every year on record, finished months only. Strongest month in green, weakest in terracotta.
           </p>
-          <ResponsiveContainer width="100%" height={260}>
+          <ExpandableChart title={`A typical year: ${measureLabel.toLowerCase()} by month`} note={"Each month averaged across every year on record, finished months only."}>{(big) => (<ResponsiveContainer width="100%" height={big ?? (260)}>
             <BarChart data={typical} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
               <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="month" tick={axisTick} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} />
@@ -236,7 +239,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                 ))}
               </Bar>
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer>)}</ExpandableChart>
         </div>
       </div>
     </section>

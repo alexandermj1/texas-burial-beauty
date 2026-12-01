@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import ExpandableChart from "./ExpandableChart";
 import { buildYearSeries, isAverageMetric, totalThroughMonth, type YearComparisonRow, type YearMetric } from "@/lib/yearComparison";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -47,8 +48,13 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
   const current = series.find((s) => s.year === now.getFullYear());
   const lastMonth = current ? now.getMonth() : 11;
 
+  const metricLabel = METRICS.find((m) => m.key === metric)!.label;
   const chart = (prefix: "c" | "m") => (
-    <ResponsiveContainer width="100%" height={300}>
+    <ExpandableChart
+      title={`${metricLabel}: ${prefix === "m" ? "each month on its own" : isAverageMetric(metric) ? "average so far through the year" : "running total through the year"}`}
+      note="Every year on one chart, January to December."
+    >{(big) => (
+    <ResponsiveContainer width="100%" height={big ?? 300}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
         <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey="month" tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={{ stroke: "hsl(var(--border))" }} />
@@ -77,7 +83,7 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
           );
         })}
       </LineChart>
-    </ResponsiveContainer>
+    </ResponsiveContainer>)}</ExpandableChart>
   );
 
   return (
