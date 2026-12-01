@@ -204,8 +204,8 @@ const HeroSection = () => {
             to="/cemeteries"
             className="group flex items-center justify-between py-9 sm:py-10 pr-4 sm:pr-8 text-primary-foreground"
           >
-            <span className="font-display text-5xl sm:text-5xl md:text-6xl tracking-tight drop-shadow-lg px-3 -mx-3 rounded-md transition-colors group-hover:bg-primary-foreground/10">Buy</span>
-            <ArrowUpRight className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+            <span className="font-display flex flex-wrap items-baseline gap-x-3 text-5xl sm:text-5xl md:text-6xl tracking-tight drop-shadow-lg px-3 -mx-3 rounded-md transition-colors group-hover:bg-primary-foreground/10">Buy <span className="text-xl sm:text-2xl md:text-3xl italic font-light tracking-normal">discounted</span></span>
+            <ArrowUpRight className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
           </Link>
           <Link
             to="/sell"

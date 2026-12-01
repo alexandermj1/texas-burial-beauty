@@ -6,7 +6,7 @@ export const SCAM_GUIDE_PATH = "/cemetery-plot-scams";
 export const SCAM_GUIDE_UPDATED = "December 2026";
 
 export const SCAM_GUIDE_SEO = {
-  title: "Texas Cemetery Property Scam Warning",
+  title: "Texas Online Cemetery Property Scam Warning",
   description:
     "Recurring listing fees, subscriptions that never end, and fake buyers: what to watch for when selling cemetery property in Texas, and what to ask before you pay. Free to reprint.",
 };
@@ -137,3 +137,7 @@ export function prepareScamReport(input: { role: ShareRole; company: string; sto
     consent_publish: input.consent,
   };
 }
+
+/** The link to share: it opens the homepage with the warning directly under the map. */
+export const SCAM_ALERT_LINK = "/?view=scam-alert#scam-guide";
+export const isScamAlertVisit = (search: string) => new URLSearchParams(search).get("view") === "scam-alert";

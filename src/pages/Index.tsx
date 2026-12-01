@@ -26,6 +26,8 @@ import Seo from "@/components/Seo";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { guides as guideEntries } from "@/pages/Guides";
 import GuidesCarousel from "@/components/GuidesCarousel";
+import { useLocation } from "react-router-dom";
+import { isScamAlertVisit } from "@/data/scamGuide";
 import ScamGuideHomeSection from "@/components/ScamGuideHomeSection";
 import hibiscusFlower from "@/assets/flowers/hibiscus-red.png.asset.json";
 import monsteraLeaf from "@/assets/flowers/monstera.png.asset.json";
@@ -79,6 +81,9 @@ const HOME_FAQ_JSONLD = {
 
 const Index = () => {
   const isMobile = useIsMobile();
+  // Visitors arriving by the shared scam alert link see the warning directly under the map.
+  const { search } = useLocation();
+  const scamAlertVisit = isScamAlertVisit(search);
 
   return (
     <div className="min-h-screen bg-background flex flex-col [&>footer]:mt-auto">
@@ -94,6 +99,7 @@ const Index = () => {
       {isMobile && <SellerVsl ctaHref="/sell#quote-form" />}
       {isMobile && <SellerPromoAnimation />}
       <HomeCemeteryMap />
+      {scamAlertVisit && <ScamGuideHomeSection />}
       {!isMobile && <SellerVsl ctaHref="/sell#quote-form" />}
       {homepageSections.featuredShopfronts && <FeaturedPlotShopfronts />}
 
@@ -109,6 +115,7 @@ const Index = () => {
         variant="split"
       />
 
+      {!scamAlertVisit && <ScamGuideHomeSection />}
       <AboutSeoSection />
       <BuyerPromoAnimation />
 
@@ -145,7 +152,6 @@ const Index = () => {
 
 
       <WhyUsSection />
-      <ScamGuideHomeSection />
       <GuidesCarousel />
       <TestimonialsSection />
 

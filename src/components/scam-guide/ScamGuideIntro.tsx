@@ -22,10 +22,10 @@ const ScamGuideIntro = ({ titleAs: Title = "h1", brief = false, onOpen }: { titl
         <div>
           <div className="sg-tags"><span>Consumer warning</span><span>Updated {SCAM_GUIDE_UPDATED}</span></div>
           <Title id="scam-guide-title" className="sg-title">
-            {onOpen ? <Button variant="ghost" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="block h-auto w-full whitespace-normal rounded-none p-0 text-center text-inherit [font:inherit] [text-wrap:balance] hover:bg-transparent">Texas Cemetery Property Scam Warning</Button> : "Texas Cemetery Property Scam Warning"}
+            {onOpen ? <Button variant="ghost" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="block h-auto w-full whitespace-normal rounded-none p-0 text-center text-inherit [font:inherit] [text-wrap:balance] hover:bg-transparent">Texas Online Cemetery Property Scam Warning</Button> : "Texas Online Cemetery Property Scam Warning"}
           </Title>
           <span className="sg-hero-rule" />
-          <p className="sg-lede">Recurring listing charges can add up, and fake buyers can put your money at risk when you sell a burial plot. This guide explains the warning signs and what to ask before you pay.</p>
+          <p className="sg-lede">Recurring listing charges can add up, and fake buyers can put your money at risk when you sell a burial plot. This guide explains the warning signs and what to ask before you pay. The scams described below are ones our customers and partners have notified us of.</p>
           {onOpen && <Button variant="outline" onClick={onOpen} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-lg mt-5 h-auto whitespace-normal">Read full alert <ChevronDown aria-hidden /></Button>}
           <div className="sg-hero-foot">
             <span>Free to reprint with credit</span>
