@@ -150,7 +150,7 @@ const AgentPerformancePanel = () => {
   if (loading) return <div className="text-center py-12 text-muted-foreground">Loading sales…</div>;
 
   return (
-    <div className="space-y-6">
+    <div className="bayer-performance space-y-6">
       {/* Filters */}
       <div className="bg-card rounded-2xl p-4 shadow-soft flex flex-wrap items-center gap-3">
         <div className="flex gap-1 bg-muted/50 rounded-full p-1">
@@ -301,7 +301,7 @@ const AgentPerformancePanel = () => {
                   </div>
                   <div className="flex gap-4">
                     <span className="text-muted-foreground">{fmtMoney(s.sale_amount ?? 0)}</span>
-                    <span className="font-medium text-emerald-700 w-20 text-right">{fmtMoney(s.profit ?? 0)}</span>
+                    <span className="font-medium text-primary w-20 text-right">{fmtMoney(s.profit ?? 0)}</span>
                   </div>
                 </div>
               ))}
@@ -378,7 +378,7 @@ const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: n
               <h3 className="font-display text-lg text-foreground leading-tight">{sellerDisplayName(a.name)}</h3>
               {top && <Trophy className="w-4 h-4 text-amber-500 flex-shrink-0" />}
             </div>
-            <span className={`inline-block mt-1 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full ${a.isMortuary ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
+            <span className={`inline-block mt-1 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full ${a.isMortuary ? "bg-amber-100 text-amber-800" : "bg-primary/10 text-primary"}`}>
               {a.isMortuary ? "Mortuary partner" : "Agent"}
             </span>
             {brand && brand.displayName !== a.name && (
@@ -414,7 +414,7 @@ const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: n
   );
 };
 
-/** Sage tile that marks a card as a cemetery, not a person or a mortuary. */
+/** Tile that marks a card as a cemetery, not a person or a mortuary. */
 const CemeteryTile = () => (
   <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
     <Landmark className="w-6 h-6" />
@@ -478,7 +478,7 @@ const StatCard = ({ icon: Icon, label, value, accent }: { icon: any; label: stri
 const Field = ({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) => (
   <div>
     <div className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
-    <div className={`text-sm ${highlight ? "text-emerald-700 font-medium" : "text-foreground"}`}>{value}</div>
+    <div className={`text-sm ${highlight ? "text-primary font-medium" : "text-foreground"}`}>{value}</div>
   </div>
 );
 

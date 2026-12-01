@@ -12,7 +12,13 @@ const ExpandableChart = ({ title, note, children }: { title: string; note?: Reac
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Keep the page behind still so the wheel scrolls the expanded chart.
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
   }, [open]);
 
   return (
@@ -33,9 +39,9 @@ const ExpandableChart = ({ title, note, children }: { title: string; note?: Reac
             aria-modal="true"
             aria-label={title}
             onClick={(e) => e.stopPropagation()}
-            className="bg-card rounded-2xl shadow-xl w-full max-w-[1500px] max-h-full overflow-y-auto p-5 sm:p-7"
+            className="bg-card rounded-2xl shadow-xl w-full max-w-[1500px] max-h-full flex flex-col overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-4 mb-4">
+            <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-4 border-b border-border flex-shrink-0">
               <div>
                 <h3 className="font-display text-2xl text-foreground">{title}</h3>
                 {note && <p className="text-sm text-muted-foreground mt-1">{note}</p>}
@@ -47,7 +53,9 @@ const ExpandableChart = ({ title, note, children }: { title: string; note?: Reac
                 <X className="w-4 h-4" /> Close
               </button>
             </div>
-            {children(Math.max(380, window.innerHeight - 230))}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 sm:px-7 py-4">
+              {children(Math.max(380, window.innerHeight - 230))}
+            </div>
           </div>
         </div>
       )}

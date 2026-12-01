@@ -275,6 +275,16 @@
   --accent: 16 40% 58%;
 }
 
+/* Sales performance belongs to Bayer Cemetery Brokers: their blue and navy,
+   scoped so the Texas site's sage/terracotta identity stays untouched. */
+.bayer-performance {
+  --primary: 204 98% 38%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 204 98% 38%;
+  --accent: 215 45% 22%;
+  --accent-foreground: 0 0% 100%;
+}
+
 .plot-calculator {
   --background: var(--valuation-paper);
   --foreground: var(--ink);

@@ -11,8 +11,8 @@ const METRICS: { key: YearMetric; label: string }[] = [
   { key: "avgProfit", label: "Avg profit per sale" },
   { key: "avgSale", label: "Avg sale price" },
 ];
-// Newest year first: brand green, then terracotta, then quieter tones for older years.
-const LINE_COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--muted-foreground))", "hsl(var(--foreground))"];
+// Newest year first: Bayer blue, then navy, then quieter tones for older years.
+const LINE_COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--muted-foreground))", "hsl(var(--primary) / 0.45)"];
 
 const money = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const compact = (n: number) => (Math.abs(n) >= 1_000_000 ? `$${(n / 1_000_000).toFixed(1)}M` : Math.abs(n) >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`);

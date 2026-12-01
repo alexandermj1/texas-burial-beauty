@@ -67,6 +67,8 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
   const average = isTotal ? (eligible.length ? eligible.reduce((s, g) => s + measureValue(g, measure), 0) / eligible.length : 0) : pooled(scoped, measure);
   const ranked = [...eligible].sort((a, b) => measureValue(b, measure) - measureValue(a, measure));
   const bars = (order === "top" ? ranked.slice(0, 12) : ranked.slice(-12).reverse()).map((g) => ({ ...g, value: measureValue(g, measure) }));
+  // Expanded, the ranking lists everyone and the window scrolls.
+  const allBars = (order === "top" ? ranked : [...ranked].reverse()).map((g) => ({ ...g, value: measureValue(g, measure) }));
 
   const avgProfitAll = pooled(scoped, "avgProfit");
   const byProfit = [...eligible].sort((a, b) => b.profit - a.profit).map((g) => g.key);
@@ -122,14 +124,14 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
         <div>
           <h4 className="text-sm font-semibold text-foreground">{measureLabel} by {noun}</h4>
           <p className="text-xs text-muted-foreground mb-2">
-            Green bars are above the {isTotal ? `average ${noun}` : "overall average"} of {fmtMeasure(measure, average)}; grey bars are below it.
-            {mortuaryKeys.size > 0 && " Mortuaries are in terracotta."}
+            Blue bars are above the {isTotal ? `average ${noun}` : "overall average"} of {fmtMeasure(measure, average)}; grey bars are below it.
+            {mortuaryKeys.size > 0 && " Mortuaries are in navy."}
           </p>
           {bars.length === 0 ? (
             <p className="text-sm text-muted-foreground py-10 text-center">Nothing to show for this period.</p>
           ) : (
-            <ExpandableChart title={`${measureLabel} by ${noun}`} note={`${periodLabel}. The dashed line is the average.`}>{(big) => (<ResponsiveContainer width="100%" height={big ?? (bars.length * 30 + 40)}>
-              <BarChart data={bars} layout="vertical" margin={{ top: 4, right: 56, left: 0, bottom: 0 }}>
+            <ExpandableChart title={`${measureLabel} by ${noun}`} note={`${periodLabel}. Showing all ${allBars.length}, scroll down to see everyone. The dashed line is the average.`}>{(big) => { const shown = big ? allBars : bars; return (<ResponsiveContainer width="100%" height={shown.length * (big ? 34 : 30) + 40}>
+              <BarChart data={shown} layout="vertical" margin={{ top: 4, right: 56, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" horizontal={false} />
                 <XAxis type="number" tickFormatter={(n) => fmtMeasure(measure, n, true)} tick={axisTick} tickLine={false} axisLine={false} />
                 <YAxis type="category" dataKey="label" width={200} tick={axisTick} tickLine={false} axisLine={false} tickFormatter={(s: string) => (s.length > 34 ? `${s.slice(0, 33)}…` : s)} />
@@ -152,13 +154,13 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
                 />
                 <ReferenceLine x={average} stroke="hsl(var(--accent))" strokeDasharray="4 4" />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} isAnimationActive={false}>
-                  {bars.map((g) => (
+                  {shown.map((g) => (
                     <Cell key={g.key} fill={mortuaryKeys.has(g.key) ? "hsl(var(--accent))" : g.value >= average ? "hsl(var(--primary))" : "hsl(var(--muted-foreground) / 0.45)"} />
                   ))}
                   <LabelList dataKey="value" position="right" formatter={(n: number) => fmtMeasure(measure, n, true)} style={{ fontSize: 11, fill: "hsl(var(--foreground))" }} />
                 </Bar>
               </BarChart>
-            </ResponsiveContainer>)}</ExpandableChart>
+            </ResponsiveContainer>); }}</ExpandableChart>
           )}
         </div>
 
@@ -225,7 +227,7 @@ const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSale
         <div>
           <h4 className="text-sm font-semibold text-foreground">A typical year: {measureLabel.toLowerCase()} by month</h4>
           <p className="text-xs text-muted-foreground mb-2">
-            Each month averaged across every year on record, finished months only. Strongest month in green, weakest in terracotta.
+            Each month averaged across every year on record, finished months only. Strongest month in blue, weakest in navy.
           </p>
           <ExpandableChart title={`A typical year: ${measureLabel.toLowerCase()} by month`} note={"Each month averaged across every year on record, finished months only."}>{(big) => (<ResponsiveContainer width="100%" height={big ?? (260)}>
             <BarChart data={typical} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
