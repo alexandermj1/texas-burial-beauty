@@ -452,7 +452,8 @@ Deno.serve(async (req) => {
     const { data: cleanup } = await admin.from("contact_submissions")
       .select("id, source_email_id").eq("source", "contact").eq("inquiry_channel", "email_inbound")
       .is("deleted_at", null).is("customer_kind", null).is("cemetery", null)
-      .order("created_at", { ascending: false })
+      // Owner: email-made records from before this date stay as they are.
+      .gte("created_at", "2026-11-25T00:00:00.000Z").order("created_at", { ascending: false })
       .limit(body.campaignCleanupLimit);
     for (const sub of cleanup ?? []) {
       const { data: origin } = await admin.from("email_messages").select("gmail_thread_id")
