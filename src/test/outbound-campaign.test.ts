@@ -12,7 +12,7 @@ describe("outbound marketing enquiry exclusion", () => {
       { ...outbound, at: reply.at + 1, to: "simonjamesphd@gmail.com, emmamaclaren@gmail.com" },
     ])).toEqual(["hello@kavodvnichum.org", "sarit@kavodvnichum.org"]);
   });
-  it("excludes a chain started by us during the last three days, regardless of message order", () => {
+  it("excludes a chain started by us regardless of message order", () => {
     expect(excludeOutboundCampaign([reply, outbound])).toBe(true);
     expect(CAMPAIGN_EXCLUDED).toBe("excluded_outbound_campaign");
   });
@@ -23,11 +23,10 @@ describe("outbound marketing enquiry exclusion", () => {
     expect(excludeOutboundCampaign([outbound, reply], [outbound.at - 1])).toBe(false);
     expect(excludeOutboundCampaign([outbound, reply], [reply.at])).toBe(true);
   });
-  it("uses exactly the requested three-day window, not older or future outreach", () => {
-    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2026-11-26T23:52:00Z") }])).toBe(true);
-    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2026-11-26T23:51:59Z") }])).toBe(false);
-    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2026-11-29T23:52:00Z") }])).toBe(true);
-    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2026-11-29T23:52:01Z") }])).toBe(false);
+  it("excludes every chain we started, whenever it was sent", () => {
+    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2026-12-01T18:00:00Z") }, { ...reply, at: Date.parse("2026-12-01T18:14:04Z") }])).toBe(true);
+    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2026-09-01T12:00:00Z") }])).toBe(true);
+    expect(excludeOutboundCampaign([{ ...outbound, at: Date.parse("2027-03-01T12:00:00Z") }])).toBe(true);
   });
   it("still excludes late replies to the same campaign", () => {
     expect(excludeOutboundCampaign([outbound, { ...reply, at: Date.parse("2026-12-10T12:00:00Z") }])).toBe(true);

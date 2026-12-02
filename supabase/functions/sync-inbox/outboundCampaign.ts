@@ -1,7 +1,5 @@
-// The owner's November 29 request covers the preceding three days of outreach.
-// Fixed dates ensure late replies to those campaigns never become new enquiries.
-export const CAMPAIGN_START = "2026-11-26T23:52:00.000Z";
-export const CAMPAIGN_END = "2026-11-29T23:52:00.000Z";
+// Any conversation we opened with someone who had no record beforehand is
+// outreach: it never becomes a submission, whenever it was sent or answered.
 export const CAMPAIGN_EXCLUDED = "excluded_outbound_campaign";
 
 export function isOurAddress(email: string): boolean {
@@ -31,5 +29,5 @@ export function excludeOutboundCampaign(
   if (!first || !isOurAddress(first.from)) return false;
   // A reply to an existing customer's enquiry is not a new marketing lead.
   if (existingEnquiryDates.some(at => Number.isFinite(at) && at <= first.at)) return false;
-  return first.at >= Date.parse(CAMPAIGN_START) && first.at <= Date.parse(CAMPAIGN_END);
+  return true;
 }

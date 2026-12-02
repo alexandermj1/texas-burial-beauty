@@ -137,7 +137,7 @@ Deno.serve(async (req) => {
     const sinceISO = since.toISOString();
 
     const [subsRes, activityRes, profilesRes, allSubsRes, allProfilesRes, notesRes, filesRes, quotesAllRes] = await Promise.all([
-      supabase.from("contact_submissions").select("id,name,email,phone,source,cemetery,property_type,spaces,message,created_at,handled,pipeline_stage_override,quote_sent_at,quote_amount,quote_net_amount,quote_response,quote_responded_at,closed_at,closed_outcome,listing_live_at,listing_url,listing_number").gte("created_at", sinceISO).order("created_at", { ascending: false }),
+      supabase.from("contact_submissions").select("id,name,email,phone,source,cemetery,property_type,spaces,message,created_at,handled,pipeline_stage_override,quote_sent_at,quote_amount,quote_net_amount,quote_response,quote_responded_at,closed_at,closed_outcome,listing_live_at,listing_url,listing_number").is("deleted_at", null).gte("created_at", sinceISO).order("created_at", { ascending: false }),
       supabase.from("customer_activity_log").select("*").gte("created_at", sinceISO).order("created_at", { ascending: false }),
       supabase.from("customer_profiles").select("id,primary_name,primary_email,primary_phone,customer_kind,created_at").gte("created_at", sinceISO),
       supabase.from("contact_submissions").select("*"),

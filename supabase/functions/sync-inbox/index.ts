@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { CAMPAIGN_START, CAMPAIGN_END, CAMPAIGN_EXCLUDED, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
+import { CAMPAIGN_EXCLUDED, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -409,7 +409,7 @@ Deno.serve(async (req) => {
           // Gmail, requiring the same recipient and exact subject afterward.
           if (!automaticCampaign) {
             const escapedSubject = subject.replace(/["\\]/g, " ");
-            const query = new URLSearchParams({ maxResults: "10", q: `in:sent to:${sender} subject:"${escapedSubject}" after:2026/11/26 before:2026/11/30` });
+            const query = new URLSearchParams({ maxResults: "10", q: `in:sent to:${sender} subject:"${escapedSubject}"` });
             const response = await fetch(`${GMAIL_GATEWAY}/users/me/messages?${query}`, { headers: gmailHeaders(lovableKey, gmailKey) });
             if (!response.ok) return null;
             const found = await response.json() as { messages?: { threadId: string }[] };
@@ -426,11 +426,15 @@ Deno.serve(async (req) => {
         }
         if (!automaticCampaign && !excludeOutboundCampaign(timeline)) return false;
         const { data: prior, error } = await admin.from("contact_submissions")
-          .select("created_at").in("email", [...addresses]).is("deleted_at", null);
+          .select("created_at, source, inquiry_channel, customer_kind, cemetery").in("email", [...addresses]).is("deleted_at", null);
         if (error) return null;
-        const priorDates = (prior ?? []).map((sub: any) => Date.parse(sub.created_at));
+        // A form or staff record for this person, whenever it was made, means
+        // the thread is customer correspondence; only email-made records are dated.
+        const priorDates = (prior ?? []).map((sub: any) =>
+          sub.source === "contact" && sub.inquiry_channel === "email_inbound" && !sub.customer_kind && !sub.cemetery
+            ? Date.parse(sub.created_at) : 0);
         const excludedCampaign = automaticCampaign
-          ? !priorDates.some((at: number) => at < Date.parse(CAMPAIGN_START))
+          ? !priorDates.some((at: number) => at < Number(first?.internalDate ?? NaN))
           : excludeOutboundCampaign(timeline, priorDates);
         if (excludedCampaign) {
           const { error: updateError } = await admin.from("email_messages")
@@ -448,7 +452,7 @@ Deno.serve(async (req) => {
     const { data: cleanup } = await admin.from("contact_submissions")
       .select("id, source_email_id").eq("source", "contact").eq("inquiry_channel", "email_inbound")
       .is("deleted_at", null).is("customer_kind", null).is("cemetery", null)
-      .gte("created_at", CAMPAIGN_START).order("created_at", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(body.campaignCleanupLimit);
     for (const sub of cleanup ?? []) {
       const { data: origin } = await admin.from("email_messages").select("gmail_thread_id")
@@ -692,135 +696,55 @@ Deno.serve(async (req) => {
       }
     }
 
-    // ===== Auto-create Texas submissions for unmatched inbound emails =====
-    // If someone emails info@texascemeterybrokers.com and we have no submission
-    // for them yet, spin up a Texas-tagged contact_submission so they show up
-    // in the admin pipeline. Body of the email becomes the "message" field.
-    let autoCreatedSubmissions = 0;
+    // ===== Link unmatched inbound emails to records that already exist =====
+    // An email never creates a submission: only forms and staff do. Mail from
+    // someone with no record (press, charities, replies to our outreach) stays
+    // in the Inbox as unmatched. Mail is tied to a record by the sender's
+    // address, or by a thread already linked to a record (a customer replying
+    // from a second address).
+    const autoCreatedSubmissions = 0;
     {
-      const INTERNAL_DOMAINS_PROMOTE = ["texascemeterybrokers.com", "bayercemeterybrokers.com"];
-      const isInternalSenderProm = (e: string) =>
-        INTERNAL_DOMAINS_PROMOTE.some((d) => (e || "").toLowerCase().endsWith("@" + d)) || ["texascemeterybrokers@gmail.com"].includes((e || "").toLowerCase().trim());
-      for (const em of (inserted ?? []) as any[]) {
-        try {
-          if (em.matched_submission_id) continue;
-          if (em.match_confidence === "excluded" || await campaignStatus(em.gmail_thread_id) !== false) continue;
-          const fromEmail = (em.from_email ?? "").toLowerCase();
-          if (!fromEmail || fromEmail === "unknown@unknown.local") continue;
-          if (isInternalSenderProm(fromEmail)) continue;
-
-          // Re-check directly in case another row in this batch created one,
-          // or a submission exists that didn't load in the initial top-1000 window.
-          const { data: existsSub } = await admin
-            .from("contact_submissions")
-            .select("id, name, email, created_at")
-            .ilike("email", fromEmail)
-            .is("deleted_at", null)
-            .order("created_at", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (existsSub) {
-            await admin.from("email_messages")
-              .update({ matched_submission_id: existsSub.id, match_confidence: "high" })
-              .eq("id", em.id);
-            subs.unshift({
-              id: existsSub.id,
-              name: existsSub.name ?? em.from_name ?? null,
-              email: existsSub.email ?? fromEmail,
-              source: null, cemetery: null, message: null,
-              created_at: existsSub.created_at ?? em.received_at,
-            });
-            continue;
-          }
-
-          const newId = crypto.randomUUID();
-          const { error: subErr } = await admin.from("contact_submissions").insert({
-            id: newId,
-            source: "contact",
-            inquiry_channel: "email_inbound",
-            pipeline_region: "texas",
-            name: em.from_name ?? null,
-            email: fromEmail,
-            message: em.body_text ?? em.subject ?? null,
-            source_email_id: em.id,
-            created_at: em.received_at,
-          });
-          if (subErr) {
-            console.warn("auto-create submission failed", subErr.message);
-            continue;
-          }
-          await admin.from("email_messages")
-            .update({ matched_submission_id: newId, match_confidence: "high" })
-            .eq("id", em.id);
-          subs.unshift({
-            id: newId,
-            name: em.from_name ?? null,
-            email: fromEmail,
-            source: "contact",
-            cemetery: null,
-            message: em.body_text ?? null,
-            created_at: em.received_at,
-          });
-          autoCreatedSubmissions++;
-        } catch (e) {
-          console.warn("auto-promote unmatched email error", e);
-        }
-      }
-
-      // ===== Backlog pass: auto-create submissions for previously cached
-      // unmatched incoming emails (e.g. emails synced before the auto-promote
-      // logic existed, or that failed to match earlier). =====
       const { data: backlog } = await admin
         .from("email_messages")
-        .select("id, gmail_thread_id, from_email, from_name, subject, body_text, received_at, match_confidence")
+        .select("id, gmail_thread_id, from_email, match_confidence")
         .is("matched_submission_id", null)
         .or(`match_confidence.is.null,and(match_confidence.neq.${CAMPAIGN_EXCLUDED},match_confidence.neq.excluded)`)
         .order("received_at", { ascending: false })
         .limit(500);
-      for (const em of (backlog ?? []) as any[]) {
+      const seen = new Set<string>();
+      for (const em of [...((inserted ?? []) as any[]), ...((backlog ?? []) as any[])]) {
         try {
+          if (seen.has(em.id) || em.matched_submission_id) continue;
+          seen.add(em.id);
+          if (em.match_confidence === "excluded" || em.match_confidence === CAMPAIGN_EXCLUDED) continue;
           const fromEmail = (em.from_email ?? "").toLowerCase();
-          if (!fromEmail || fromEmail === "unknown@unknown.local") continue;
-          if (isInternalSenderProm(fromEmail)) continue;
-          if (Date.parse(em.received_at) >= Date.parse(CAMPAIGN_START) && await campaignStatus(em.gmail_thread_id) !== false) continue;
+          if (!fromEmail || fromEmail === "unknown@unknown.local" || isOurAddress(fromEmail)) continue;
 
           const { data: existsSub } = await admin
             .from("contact_submissions")
-            .select("id, name, email, created_at")
+            .select("id")
             .ilike("email", fromEmail)
             .is("deleted_at", null)
             .order("created_at", { ascending: false })
             .limit(1)
             .maybeSingle();
-          if (existsSub) {
-            await admin.from("email_messages")
-              .update({ matched_submission_id: existsSub.id, match_confidence: "high" })
-              .eq("id", em.id);
-            continue;
+          let recordId: string | null = existsSub?.id ?? null;
+          if (!recordId && em.gmail_thread_id) {
+            const { data: siblings } = await admin
+              .from("email_messages")
+              .select("matched_submission_id, contact_submissions!inner(deleted_at)")
+              .eq("gmail_thread_id", em.gmail_thread_id)
+              .not("matched_submission_id", "is", null)
+              .is("contact_submissions.deleted_at", null)
+              .limit(1);
+            recordId = siblings?.[0]?.matched_submission_id ?? null;
           }
-
-          const newId = crypto.randomUUID();
-          const { error: subErr } = await admin.from("contact_submissions").insert({
-            id: newId,
-            source: "contact",
-            inquiry_channel: "email_inbound",
-            pipeline_region: "texas",
-            name: em.from_name ?? null,
-            email: fromEmail,
-            message: em.body_text ?? em.subject ?? null,
-            source_email_id: em.id,
-            created_at: em.received_at,
-          });
-          if (subErr) {
-            console.warn("backlog auto-create failed", subErr.message);
-            continue;
-          }
+          if (!recordId) continue;
           await admin.from("email_messages")
-            .update({ matched_submission_id: newId, match_confidence: "high" })
+            .update({ matched_submission_id: recordId, match_confidence: existsSub ? "high" : "medium" })
             .eq("id", em.id);
-          autoCreatedSubmissions++;
         } catch (e) {
-          console.warn("backlog auto-promote error", e);
+          console.warn("unmatched email linking error", e);
         }
       }
     }
@@ -1107,7 +1031,6 @@ Deno.serve(async (req) => {
       bayer_imported: totalBayerCreated,
       auto_created_submissions: totalAutoCreated,
       marketing_submissions_hidden: marketingHidden,
-      excluded_outreach_window: { start: CAMPAIGN_START, end: CAMPAIGN_END },
     });
   } catch (e) {
     console.error("sync-inbox error", e);
