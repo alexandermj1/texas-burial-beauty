@@ -168,7 +168,7 @@ const TexasCemeteryPlotStatistics = () => (
 
     <header className="relative overflow-hidden pt-24 md:pt-28">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={GRID} />
-      <div className="container relative mx-auto max-w-[1120px] px-6">
+      <div className="container relative mx-auto max-w-[1120px] px-6 xl:max-w-[1240px] 2xl:max-w-[1440px]">
         <Button asChild variant="link" className="h-auto p-0 text-xs text-muted-foreground"><Link to="/guides"><ArrowLeft className="mr-2 h-3.5 w-3.5" />All guides</Link></Button>
         <div className={`mt-8 flex flex-wrap items-center justify-between gap-2 border-b-2 border-foreground pb-3 ${LABEL}`}>
           <span>Texas Cemetery Brokers · Research</span><span>Annual Report · {STATS_EDITION}</span>
@@ -194,7 +194,7 @@ const TexasCemeteryPlotStatistics = () => (
     </header>
 
     <main>
-      <article className="container mx-auto max-w-[1120px] px-6 pb-12">
+      <article className="container mx-auto max-w-[1120px] px-6 xl:max-w-[1240px] 2xl:max-w-[1440px] pb-12">
         <section id="key-statistics" className="scroll-mt-28 py-10 md:py-12">
           <div className="grid gap-10 lg:grid-cols-[2fr_1fr] lg:gap-14">
             <div>
