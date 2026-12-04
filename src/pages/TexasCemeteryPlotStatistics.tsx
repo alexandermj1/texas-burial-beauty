@@ -205,19 +205,6 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </section>
 
-        <section id="commentary" className={SECTION}>
-          <p className={LABEL}>Commentary</p>
-          <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
-            <img src={alexanderPhoto.url} alt="Alexander James of Texas Cemetery Brokers" width={480} height={480} loading="lazy" className="h-28 w-28 rounded-full object-cover md:h-36 md:w-36" />
-            <div className="border-l-2 border-report-navy pl-6">
-              <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl">
-                <p>“This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between.”</p>
-              </blockquote>
-              <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Alexander James</span> · Texas Cemetery Brokers</figcaption>
-            </div>
-          </figure>
-        </section>
-
         <Stat id="price-trend" n={1} eyebrow="Price trend" figure={`Burial plot prices against consumer prices, indexed to ${TREND_BASE_YEAR} = 100.`}
           title="How fast are burial plot prices rising in Texas?"
           answer={<>Texas burial plot prices have risen <strong className="font-semibold text-foreground">{growthPct}% a year since {TREND_BASE_YEAR}</strong>, a total of {TREND_SUMMARY.plotTotal}% by {TREND_LAST_YEAR}. Core consumer prices rose {TREND_SUMMARY.coreTotal}% over the same period, about {TREND_SUMMARY.coreAnnual}% a year. After inflation, a Texas burial plot costs {TREND_SUMMARY.realTotal}% more than it did in {TREND_BASE_YEAR}.</>}
@@ -251,6 +238,19 @@ const TexasCemeteryPlotStatistics = () => (
             </table>
           </div>
         </Stat>
+
+        <section id="commentary" className={SECTION}>
+          <p className={LABEL}>Commentary</p>
+          <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
+            <img src={alexanderPhoto.url} alt="Alexander James, Cemetery Salesperson at Texas Cemetery Brokers" width={480} height={480} loading="lazy" className="h-24 w-24 rounded-full object-cover md:h-28 md:w-28" />
+            <div className="border-l-2 border-report-navy pl-6">
+              <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl">
+                <p>“This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between.”</p>
+              </blockquote>
+              <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Alexander James</span> · Cemetery Salesperson, Texas Cemetery Brokers</figcaption>
+            </div>
+          </figure>
+        </section>
 
         <Stat id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
