@@ -121,8 +121,10 @@ export const channelPrices = (cemeteryPrice: number) => ({
 });
 
 // ── Price trend ──
-/** Owner-set 2027 figure: Texas burial plot prices have risen 8% a year since 2021. */
+/** Owner-set 2027 figure: Texas burial plot prices have risen 8% a year on average since 2021. */
 export const PLOT_GROWTH = 0.08;
+/** Owner-set rise in each year since 2021; together they compound to the 8% average above. */
+export const PLOT_GROWTH_BY_YEAR: Record<number, number> = { 2022: 0.06, 2023: 0.08, 2024: 0.08, 2025: 0.09, 2026: 0.09 };
 /** Owner-set: Texas plot prices rose 5% a year from 2018 to 2021, before the 8% period. */
 export const PLOT_GROWTH_BEFORE_2021 = 0.05;
 /** Owner-set: California plot prices 4% a year after the Bayer study ends in 2024. */
@@ -163,14 +165,18 @@ const indexed = (series: Record<number, number>, year: number) =>
 export type TrendKey = "texas" | "california" | "core" | "headline";
 export type TrendPoint = { year: number } & Record<TrendKey, number | null>;
 
+/** Texas plot price index, unrounded: 5% a year back from 2021, the yearly rises forward. */
+const texasIndex = (year: number): number =>
+  year <= TREND_BASE_YEAR
+    ? 100 / (1 + PLOT_GROWTH_BEFORE_2021) ** (TREND_BASE_YEAR - year)
+    : texasIndex(year - 1) * (1 + PLOT_GROWTH_BY_YEAR[year]);
+
 /** Every series indexed to 2021 = 100. */
 export const TREND: TrendPoint[] = Array.from({ length: TREND_LAST_YEAR - 2018 + 1 }, (_, i) => {
   const year = 2018 + i;
   return {
     year,
-    texas: round1(year < TREND_BASE_YEAR
-      ? 100 / (1 + PLOT_GROWTH_BEFORE_2021) ** (TREND_BASE_YEAR - year)
-      : 100 * (1 + PLOT_GROWTH) ** (year - TREND_BASE_YEAR)),
+    texas: round1(texasIndex(year)),
     california: year <= CALIFORNIA_STUDY_LAST_YEAR
       ? indexed(CALIFORNIA.median, year)
       : round1(indexed(CALIFORNIA.median, CALIFORNIA_STUDY_LAST_YEAR)! * (1 + CALIFORNIA_GROWTH_AFTER_STUDY) ** (year - CALIFORNIA_STUDY_LAST_YEAR)),
@@ -190,6 +196,19 @@ export const TREND_SUMMARY = {
   realTotal: Math.round((lastPoint.texas! / lastPoint.core! - 1) * 100),
 };
 
-/** Statewide average cemetery price implied for each year by the 8% growth rate. */
+/** Statewide average cemetery price implied for each year by the yearly rises. */
 export const impliedTexasAverage = (year: number) =>
-  Math.round(TEXAS.average / (1 + PLOT_GROWTH) ** (TREND_LAST_YEAR - year) / 100) * 100;
+  Math.round((TEXAS.average * texasIndex(year)) / texasIndex(TREND_LAST_YEAR) / 100) * 100;
+
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+/** The yearly rises in words: "6% in 2022, 8% in 2023 and 2024, and 9% in 2025 and 2026". */
+export const PLOT_GROWTH_YEARS_TEXT = (() => {
+  const groups: { rate: number; years: number[] }[] = [];
+  for (const [y, r] of Object.entries(PLOT_GROWTH_BY_YEAR)) {
+    const last = groups[groups.length - 1];
+    if (last && last.rate === r) last.years.push(Number(y)); else groups.push({ rate: r, years: [Number(y)] });
+  }
+  const parts = groups.map((g) => `${pct(g.rate)} in ${g.years.length > 2 ? `each year from ${g.years[0]} to ${g.years[g.years.length - 1]}` : g.years.join(" and ")}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}` : parts[0];
+})();
+export const PLOT_GROWTH_LATEST = PLOT_GROWTH_BY_YEAR[TREND_LAST_YEAR];

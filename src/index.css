@@ -56,6 +56,11 @@
 [data-simon-review]::first-letter { color: hsl(var(--editorial-review)) !important; }
 */
 
+/* Owner rewrite pass on the annual report: paragraphs the owner will rewrite
+   by hand show in red. Delete this rule (keep the markers) when he is done. */
+:root { --report-review: 0 72% 40%; }
+[data-report-review], [data-report-review] * { color: hsl(var(--report-review)) !important; }
+
 /* Emma's editorial additions have been reviewed. Keep their markers for
    traceability, but render them in the same colors as surrounding content. */
 

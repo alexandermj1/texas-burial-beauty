@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TREND, CALIFORNIA, PLOT_GROWTH, channelPrices } from "@/data/texasPlotStatistics";
+import { BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, channelPrices } from "@/data/texasPlotStatistics";
 
 describe("Texas plot statistics page", () => {
   it("puts broker resale at 75% of the cemetery price", () => {
@@ -24,8 +24,14 @@ describe("Texas plot statistics page", () => {
     expect(PLOT_GROWTH).toBe(0.08);
     const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
     expect(texas[2021]).toBe(100);
-    expect(texas[2022]).toBe(108);
     expect(texas[2026]).toBe(146.9);
+  });
+  it("varies the yearly rise: 6% in 2022, 8% in 2023 and 2024, 9% in 2025 and 2026", () => {
+    expect(PLOT_GROWTH_BY_YEAR).toEqual({ 2022: 0.06, 2023: 0.08, 2024: 0.08, 2025: 0.09, 2026: 0.09 });
+    const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
+    expect(texas[2022]).toBe(106);
+    expect(texas[2024]).toBe(123.6);
+    expect(texas[2025]).toBe(134.8);
   });
   it("carries Texas back to 2018 at 5% a year", () => {
     const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
