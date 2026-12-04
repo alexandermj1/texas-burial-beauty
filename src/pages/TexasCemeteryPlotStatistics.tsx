@@ -9,7 +9,7 @@ import {
   AreaPriceChart, ChannelRibbons, PriceBandChart, PropertyTypeChart, SmallSample, SpacesOwnedChart, TransferFeeChart,
 } from "@/components/statistics/StatCharts";
 import alexanderPhoto from "@/assets/alexander-james.jpg.asset.json";
-import simonPhoto from "@/assets/simon-james.jpg.asset.json";
+import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -128,6 +128,22 @@ const Stat = ({ id, n, eyebrow, figure, title, answer, children, source }: { id:
   </section>
 );
 
+/** A quoted comment beside the speaker's round photo. */
+const Commentary = ({ id, photo, zoom, name, role, quote }: { id: string; photo: string; zoom?: boolean; name: string; role: string; quote: string }) => (
+  <section id={id} className={SECTION}>
+    <p className={LABEL}>Commentary</p>
+    <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
+      <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
+        <img src={photo} alt={`${name}, ${role}`} width={480} height={480} loading="lazy" className={`h-full w-full object-cover ${zoom ? "scale-[1.2]" : ""}`} />
+      </span>
+      <div className="border-l-2 border-report-navy pl-6">
+        <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl"><p>“{quote}”</p></blockquote>
+        <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{name}</span> · {role}</figcaption>
+      </div>
+    </figure>
+  </section>
+);
+
 const CiteBox = () => {
   const [copied, setCopied] = useState(false);
   const copy = () => navigator.clipboard?.writeText(CITATION).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => undefined);
@@ -206,6 +222,9 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </section>
 
+        <Commentary id="california-commentary" photo={simonPhoto.url} name="Simon James" role="Chief Executive Officer, Bayer Cemetery Brokers"
+          quote="The trends seen by Texas Cemetery Brokers largely reflect the changes we have seen in our business in California, particularly the price discrepancy between major city metros and more rural areas." />
+
         <Stat id="price-trend" n={1} eyebrow="Price trend" figure={`Burial plot prices against consumer prices, indexed to ${TREND_BASE_YEAR} = 100.`}
           title="How fast are burial plot prices rising in Texas?"
           answer={<>Texas burial plot prices have risen <strong className="font-semibold text-foreground">{growthPct}% a year since {TREND_BASE_YEAR}</strong>, a total of {TREND_SUMMARY.plotTotal}% by {TREND_LAST_YEAR}. Core consumer prices rose {TREND_SUMMARY.coreTotal}% over the same period, about {TREND_SUMMARY.coreAnnual}% a year. After inflation, a Texas burial plot costs {TREND_SUMMARY.realTotal}% more than it did in {TREND_BASE_YEAR}.</>}
@@ -240,23 +259,8 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <section id="commentary" className={SECTION}>
-          <p className={LABEL}>Commentary</p>
-          <div className="mt-6 space-y-10">
-            {[
-              { photo: alexanderPhoto.url, name: "Alexander James", role: "Cemetery Salesperson, Texas Cemetery Brokers", quote: "This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between." },
-              { photo: simonPhoto.url, name: "Simon James", role: "Chief Executive Officer, Bayer Cemetery Brokers", quote: "The trends seen by Texas Cemetery Brokers largely reflect the changes we have seen in our business in California, particularly the price discrepancy between major city metros and more rural areas." },
-            ].map((c) => (
-              <figure key={c.name} className="grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
-                <img src={c.photo} alt={`${c.name}, ${c.role}`} width={480} height={480} loading="lazy" className="h-24 w-24 rounded-full object-cover md:h-28 md:w-28" />
-                <div className="border-l-2 border-report-navy pl-6">
-                  <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl"><p>“{c.quote}”</p></blockquote>
-                  <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{c.name}</span> · {c.role}</figcaption>
-                </div>
-              </figure>
-            ))}
-          </div>
-        </section>
+        <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander James" role="Cemetery Salesperson, Texas Cemetery Brokers"
+          quote="This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between." />
 
         <Stat id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
