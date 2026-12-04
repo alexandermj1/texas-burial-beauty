@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   AreaPriceChart, ChannelRibbons, PriceBandChart, PropertyTypeChart, SmallSample, SpacesOwnedChart, TransferFeeChart,
 } from "@/components/statistics/StatCharts";
+import alexanderPhoto from "@/assets/alexander-james.jpg.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -202,6 +203,19 @@ const TexasCemeteryPlotStatistics = () => (
               </ol>
             </nav>
           </div>
+        </section>
+
+        <section id="commentary" className={SECTION}>
+          <p className={LABEL}>Commentary</p>
+          <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
+            <img src={alexanderPhoto.url} alt="Alexander James of Texas Cemetery Brokers" width={480} height={480} loading="lazy" className="h-28 w-28 rounded-full object-cover md:h-36 md:w-36" />
+            <div className="border-l-2 border-report-navy pl-6">
+              <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl">
+                <p>“This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between.”</p>
+              </blockquote>
+              <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Alexander James</span> · Texas Cemetery Brokers</figcaption>
+            </div>
+          </figure>
         </section>
 
         <Stat id="price-trend" n={1} eyebrow="Price trend" figure={`Burial plot prices against consumer prices, indexed to ${TREND_BASE_YEAR} = 100.`}
