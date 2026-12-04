@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useEffect, useRef } from "react";
+import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
 import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
@@ -24,6 +24,9 @@ const otherGuides = [
   { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
   { to: "/texas-cemetery-plot-statistics", num: "09", title: "2027 Annual Report" },
 ];
+
+// How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
+const PRIMARY_NAV_STYLE = "bar" as "bar" | "pill" | "divider";
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean }) => {
   const computeScrolled = () =>
@@ -75,9 +78,9 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
     { to: "/sell", label: "Sell", desc: "List your plot", Icon: Tag },
     { to: "/cemeteries", label: "Cemeteries", desc: "Find a cemetery near you", Icon: Trees },
     { to: "/guides", label: "Guides", desc: "Plain-English help", Icon: BookOpen },
-    { to: "/texas-cemetery-plot-statistics", label: "2027 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
     { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
+    { to: "/texas-cemetery-plot-statistics", label: "2027 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
   ];
 
@@ -133,10 +136,17 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
           <div className="hidden md:flex items-center gap-2.5 lg:gap-6">
             {links.map(link => {
               const isActive = location.pathname === link.to;
-              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${link.to === "/property-types" || link.to === "/partners" ? "hidden xl:inline" : ""} ${
+              const primary = link.to === "/buy" || link.to === "/sell";
+              const onLight = !dark && (solid || warm);
+              const primaryCls = !primary ? "" : PRIMARY_NAV_STYLE === "bar"
+                ? "relative font-semibold after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-current"
+                : PRIMARY_NAV_STYLE === "pill"
+                  ? `rounded-full px-3.5 py-1.5 font-semibold ${onLight ? "bg-foreground/[0.07] hover:bg-foreground/[0.12]" : "bg-primary-foreground/15 hover:bg-primary-foreground/25"}`
+                  : "font-semibold";
+              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${primaryCls} ${link.to === "/property-types" || link.to === "/partners" ? "hidden xl:inline" : ""} ${
                 dark
-                  ? dkLink(isActive)
-                  : isActive
+                  ? dkLink(isActive || primary)
+                  : isActive || primary
                     ? solid || warm ? "text-foreground font-medium" : "text-primary-foreground font-medium"
                     : solid || warm ? "text-foreground/65 hover:text-foreground" : "text-primary-foreground/70 hover:text-primary-foreground"
               }`;
@@ -144,9 +154,14 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
 
               if (!key) {
                 return (
-                  <Link key={link.to} to={link.to} className={cls} onMouseEnter={closeMenu}>
-                    {link.label}
-                  </Link>
+                  <Fragment key={link.to}>
+                    <Link to={link.to} className={cls} onMouseEnter={closeMenu}>
+                      {link.label}
+                    </Link>
+                    {PRIMARY_NAV_STYLE === "divider" && link.to === "/sell" && (
+                      <span aria-hidden className={`h-5 w-px ${onLight ? "bg-foreground/25" : "bg-primary-foreground/35"}`} />
+                    )}
+                  </Fragment>
                 );
               }
               const isOpen = openMenu === key;
