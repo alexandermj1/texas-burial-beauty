@@ -47,7 +47,7 @@ export const PriceTrendChart = () => {
 
   const compact = width < 560;
   const height = compact ? 300 : 420;
-  const m = { l: 40, r: 22, t: 14, b: 30 };
+  const m = { l: 40, r: 26, t: 14, b: 30 };
   const x = (year: number) => m.l + ((year - from) / (TREND_LAST_YEAR - from)) * (width - m.l - m.r);
   const y = (v: number) => m.t + (1 - (v - lo) / (hi - lo)) * (height - m.t - m.b);
   const active = hover !== null && hover >= from ? hover : TREND_LAST_YEAR;

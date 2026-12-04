@@ -23,10 +23,20 @@ describe("Texas plot statistics page", () => {
   it("shows Texas burial plot prices rising 8% a year since 2021", () => {
     expect(PLOT_GROWTH).toBe(0.08);
     const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
-    expect(texas[2020]).toBeNull();
     expect(texas[2021]).toBe(100);
     expect(texas[2022]).toBe(108);
     expect(texas[2026]).toBe(146.9);
+  });
+  it("carries Texas back to 2018 at 5% a year", () => {
+    const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
+    expect(texas[2020]).toBe(95.2);
+    expect(texas[2018]).toBe(86.4);
+  });
+  it("continues California at 4% a year after the Bayer study ends in 2024", () => {
+    const ca = Object.fromEntries(TREND.map((p) => [p.year, p.california]));
+    expect(ca[2024]).toBe(145.9);
+    expect(ca[2025]).toBe(151.7);
+    expect(ca[2026]).toBe(157.8);
   });
   it("carries the California figures published by Bayer Cemetery Brokers", () => {
     expect(CALIFORNIA.totalGrowth).toBe(65);

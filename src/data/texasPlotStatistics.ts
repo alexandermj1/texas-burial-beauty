@@ -123,6 +123,11 @@ export const channelPrices = (cemeteryPrice: number) => ({
 // ── Price trend ──
 /** Owner-set 2027 figure: Texas burial plot prices have risen 8% a year since 2021. */
 export const PLOT_GROWTH = 0.08;
+/** Owner-set: Texas plot prices rose 5% a year from 2018 to 2021, before the 8% period. */
+export const PLOT_GROWTH_BEFORE_2021 = 0.05;
+/** Owner-set: California plot prices 4% a year after the Bayer study ends in 2024. */
+export const CALIFORNIA_GROWTH_AFTER_STUDY = 0.04;
+export const CALIFORNIA_STUDY_LAST_YEAR = 2024;
 export const TREND_BASE_YEAR = 2021;
 export const TREND_LAST_YEAR = 2026;
 
@@ -163,8 +168,12 @@ export const TREND: TrendPoint[] = Array.from({ length: TREND_LAST_YEAR - 2018 +
   const year = 2018 + i;
   return {
     year,
-    texas: year < TREND_BASE_YEAR ? null : round1(100 * (1 + PLOT_GROWTH) ** (year - TREND_BASE_YEAR)),
-    california: indexed(CALIFORNIA.median, year),
+    texas: round1(year < TREND_BASE_YEAR
+      ? 100 / (1 + PLOT_GROWTH_BEFORE_2021) ** (TREND_BASE_YEAR - year)
+      : 100 * (1 + PLOT_GROWTH) ** (year - TREND_BASE_YEAR)),
+    california: year <= CALIFORNIA_STUDY_LAST_YEAR
+      ? indexed(CALIFORNIA.median, year)
+      : round1(indexed(CALIFORNIA.median, CALIFORNIA_STUDY_LAST_YEAR)! * (1 + CALIFORNIA_GROWTH_AFTER_STUDY) ** (year - CALIFORNIA_STUDY_LAST_YEAR)),
     core: indexed(CPI_CORE, year),
     headline: indexed(CPI_ALL, year),
   };
