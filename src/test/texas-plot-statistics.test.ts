@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, channelPrices } from "@/data/texasPlotStatistics";
+import { AVERAGE_SPACES_OWNED, BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TRANSFER_FEES, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, channelPrices } from "@/data/texasPlotStatistics";
 
 describe("Texas plot statistics page", () => {
   it("puts broker resale at 75% of the cemetery price", () => {
@@ -48,5 +48,17 @@ describe("Texas plot statistics page", () => {
     expect(CALIFORNIA.totalGrowth).toBe(65);
     expect(CALIFORNIA.annual).toEqual({ plots: 10.8, housing: 8.3, inflation: 4.1 });
     expect(CALIFORNIA.sales).toBe(4117);
+  });
+  it("keeps the transfer-fee range and averages used in the report", () => {
+    expect(TRANSFER_FEES.average).toBe(605);
+    expect(TRANSFER_FEES.median).toBe(595);
+    expect(TRANSFER_FEES.highest).toBe(1495);
+    expect(TRANSFER_FEES.lowest).toBe(5);
+  });
+  it("keeps the ownership figures used in the report", () => {
+    expect(AVERAGE_SPACES_OWNED).toBe(2.3);
+    expect(SPACES_OWNED[0].share).toBe(41);
+    expect(SPACES_OWNED[1].share).toBe(37);
+    expect(SPACES_OWNED[2].share + SPACES_OWNED[3].share).toBe(22);
   });
 });

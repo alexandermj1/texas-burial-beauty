@@ -152,7 +152,7 @@ const CiteBox = () => {
     <section id="cite" className={SECTION}>
       <p className={LABEL}>For journalists, researchers and funeral professionals</p>
       <h2 className={`mt-3 ${H2}`}>How to cite this report</h2>
-      <p data-report-review className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80">Every figure and chart in this report may be quoted or reproduced with a credit and a link to this page. Suggested citation:</p>
+      <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80">Every figure and chart in this report may be quoted or reproduced with a credit and a link to this page. Suggested citation:</p>
       <p className="mt-5 border-l-2 border-foreground bg-muted/60 p-5 font-mono text-sm leading-relaxed text-foreground">{CITATION}</p>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <Button type="button" variant="outline" onClick={copy}>{copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied ? "Copied" : "Copy citation"}</Button>
@@ -178,7 +178,7 @@ const TexasCemeteryPlotStatistics = () => (
           <span className="block text-report-navy">{STATS_EDITION} Annual Report</span>
           <span className="block">Texas cemetery plot prices and burial plot costs</span>
         </h1>
-        <p data-report-review className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80 md:text-lg">What a burial plot costs in Texas, what cemetery plots resell for on the secondary market, and what cemeteries charge to transfer them. The figures are confirmed by thousands of plot valuations carried out by Texas Cemetery Brokers.</p>
+        <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80 md:text-lg">Our report shows what a burial plot costs in Texas in {STATS_EDITION}, at retail and in the secondary market. It also shows transaction volumes at different price points and in different metro areas across the state. The figures in this report were collected from thousands of plot valuations and transactions carried out by Texas Cemetery Brokers and by Bayer Cemetery Brokers in California.</p>
         <p className="mt-9 border-t border-foreground/25 pt-4 text-sm leading-relaxed text-foreground/75">Published <time dateTime={STATS_UPDATED}>{STATS_UPDATED_LABEL}</time> by Texas Cemetery Brokers. Covers Texas statewide and by metro area. Based on thousands of plot valuations.</p>
       </div>
     </header>
@@ -215,9 +215,9 @@ const TexasCemeteryPlotStatistics = () => (
         <Commentary id="california-commentary" photo={simonPhoto.url} name="Simon James" role="Chief Executive Officer, Bayer Cemetery Brokers"
           quote="The trends seen by Texas Cemetery Brokers largely reflect the changes we have seen in our business in California, particularly the price discrepancy between major city metros and more rural areas." />
 
-        <Stat id="price-trend" n={1} eyebrow="Price trend" figure={`Burial plot prices against consumer prices, indexed to ${TREND_BASE_YEAR} = 100.`}
+        <Stat ownerWritten id="price-trend" n={1} eyebrow="Price trend" figure={`Burial plot prices against consumer prices, indexed to ${TREND_BASE_YEAR} = 100.`}
           title="How fast are burial plot prices rising in Texas?"
-          answer={<>Texas burial plot prices rose {PLOT_GROWTH_YEARS_TEXT}. That is an average of <strong className="font-semibold text-foreground">{growthPct}% a year since {TREND_BASE_YEAR}</strong> and a total of {TREND_SUMMARY.plotTotal}% by {TREND_LAST_YEAR}. Core consumer prices rose {TREND_SUMMARY.coreTotal}% over the same period, about {TREND_SUMMARY.coreAnnual}% a year. After inflation, a Texas burial plot costs {TREND_SUMMARY.realTotal}% more than it did in {TREND_BASE_YEAR}.</>}
+          answer={<>Texas burial plot prices rose {PLOT_GROWTH_YEARS_TEXT}. That is an average of <strong className="font-semibold text-foreground">{growthPct}% a year since {TREND_BASE_YEAR}</strong> and a total of {TREND_SUMMARY.plotTotal}% by {TREND_LAST_YEAR}. Core consumer prices rose {TREND_SUMMARY.coreTotal}% over the same period, about {TREND_SUMMARY.coreAnnual}% a year. After accounting for inflation, a burial plot in Texas costs the average family {TREND_SUMMARY.realTotal}% more than it would have done five years ago.</>}
           source={`Sources: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report (Texas burial plots: 5% a year from 2018 to ${TREND_BASE_YEAR}, then ${PLOT_GROWTH_YEARS_TEXT}); ${CALIFORNIA.source}, analysis of ${CALIFORNIA.sales.toLocaleString("en-US")} California plot sales, ${CALIFORNIA.period} (mid-year median price, read from the published chart), continued at 4% a year for 2025 and 2026 as a Texas Cemetery Brokers estimate; U.S. Bureau of Labor Statistics, Consumer Price Index for all urban consumers, seasonally adjusted (${TREND_LAST_YEAR} is January to October).`}>
           <PriceTrendChart />
           <div className="mt-10 overflow-x-auto">
@@ -254,9 +254,9 @@ const TexasCemeteryPlotStatistics = () => (
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander James" role="Cemetery Salesperson, Texas Cemetery Brokers"
           quote="This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between." />
 
-        <Stat id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
+        <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
-          answer={<>Burial plot prices have outpaced inflation in both states. In Texas they have risen an average of {growthPct}% a year since {TREND_BASE_YEAR}. In California, <a href={CALIFORNIA.url} className="font-medium text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">{CALIFORNIA.source}' analysis</a> of {CALIFORNIA.sales.toLocaleString("en-US")} plot sales found a {CALIFORNIA.totalGrowth}% rise between 2018 and 2024, an average of {CALIFORNIA.annual.plots}% a year, against {CALIFORNIA.annual.housing}% for house prices and {CALIFORNIA.annual.inflation}% for inflation.</>}
+          answer={<>In both California and Texas, the two largest markets for cemetery property in the United States, burial plot prices have risen sharply since 2021. In Texas, cemetery property inflation has averaged {growthPct}% a year, while in California, <a href={CALIFORNIA.url} className="font-medium text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">{CALIFORNIA.source}' analysis</a> of {CALIFORNIA.sales.toLocaleString("en-US")} plot sales found a {CALIFORNIA.totalGrowth}% rise between 2018 and 2024, an average of {CALIFORNIA.annual.plots}% a year, against {CALIFORNIA.annual.housing}% for house prices and {CALIFORNIA.annual.inflation}% for inflation.</>}
           source={`Sources: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report; ${CALIFORNIA.source}, "Market Analysis of Cemetery Plot and Grave Price Trends," ${CALIFORNIA.sales.toLocaleString("en-US")} California plot sales, ${CALIFORNIA.period}; U.S. Bureau of Labor Statistics. The two studies cover different years. The Texas rates are compound annual rates; the California rates are the study's average annual increases.`}>
           <GrowthComparisonChart />
           <div className="mt-10 overflow-x-auto">
@@ -340,24 +340,24 @@ const TexasCemeteryPlotStatistics = () => (
           <PriceBandChart />
         </Stat>
 
-        <Stat id="property-types" n={6} eyebrow="Property types" figure="Average, median and typical price range by property type."
+        <Stat ownerWritten id="property-types" n={6} eyebrow="Property types" figure="Average, median and typical price range by property type."
           title="How do prices compare for burial plots, crypts and niches?"
-          answer={<>A ground burial plot, the most common property in Texas, averages {usd(ground.average)} per space at the cemetery's price, with a typical range of {usd(ground.low)} to {usd(ground.high)}. Lawn crypts and mausoleum crypts average more; cremation niches average less than half.</>}
+          answer={<>In-ground spaces were the most common property sold on the secondary market, as well as the most common property purchased. The average price for an in-ground space was {usd(ground.average)}, with the majority of spaces falling between {usd(ground.low)} and {usd(ground.high)}. Lawn crypts and mausoleums in particular averaged higher than these values, while niches remained the most affordable option, averaging significantly less.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Columns show the average and the median; the bracket marks the typical range, the middle half of prices. Cemetery's current price per space.`}>
           <PropertyTypeChart />
         </Stat>
 
-        <Stat id="transfer-fees" n={7} eyebrow="Transfer fees" figure="Average recorded cemetery transfer fee, by area."
+        <Stat ownerWritten id="transfer-fees" n={7} eyebrow="Transfer fees" figure="Average recorded cemetery transfer fee, by area."
           title="How much is a cemetery transfer fee in Texas?"
-          answer={<>Texas cemeteries charge an average recorded transfer fee of {usd(TRANSFER_FEES.average)}, with a median of {usd(TRANSFER_FEES.median)}. {topFee.name} averages {usd(topFee.average)}, among the highest in the state, and the highest single fee recorded is {usd(TRANSFER_FEES.highest)}.</>}
+          answer={<>Transfer fees in Texas did not change much compared with last year, with average fees of {usd(TRANSFER_FEES.average)} and a median of {usd(TRANSFER_FEES.median)}. Fees are highest in {topFee.name} at {usd(topFee.average)} on average, which is in alignment with Houston having the highest-priced cemetery property in the state. The largest single fee recorded is {usd(TRANSFER_FEES.highest)} and the lowest is {usd(TRANSFER_FEES.lowest)}.</>}
           source={`Source: Texas Cemetery Brokers transfer-fee directory, ${STATS_EDITION} Annual Report. Average of fees recorded at ${TRANSFER_FEES.recorded} of the ${TRANSFER_FEES.cemeteriesTracked} Texas cemeteries tracked. Fees are set by each cemetery and can change; areas marked "smaller sample" have fewer than 10 recorded fees.`}>
           <TransferFeeChart />
           <p className="mt-8 text-sm text-muted-foreground">Fees for individual cemeteries are listed in the <Link to="/cemetery-transfer-process-texas#cemetery-transfer-fees" className="font-medium text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Texas transfer-fee directory</Link>.</p>
         </Stat>
 
-        <Stat id="ownership" n={8} eyebrow="Ownership" figure="Share of owners by number of spaces held."
+        <Stat ownerWritten id="ownership" n={8} eyebrow="Ownership" figure="Share of owners by number of spaces held."
           title="How many spaces does a Texas plot owner hold?"
-          answer={<>{SPACES_OWNED[0].share}% of owners who ask for a valuation hold a single space and {SPACES_OWNED[1].share}% hold a pair. The average owner holds {AVERAGE_SPACES_OWNED} spaces.</>}
+          answer={<>The average cemetery property owner looking to sell on the secondary market owns {AVERAGE_SPACES_OWNED} spaces, with slightly less than half of all people reselling owning a single space ({SPACES_OWNED[0].share}%) and {SPACES_OWNED[1].share}% owning a pair. {SPACES_OWNED[2].share + SPACES_OWNED[3].share}% of families owned three or more spaces.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations (${SAMPLE.spaces} spaces) by number of spaces held.`}>
           <SpacesOwnedChart />
         </Stat>

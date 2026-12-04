@@ -110,6 +110,7 @@ export const TRANSFER_FEES = {
   average: round5(mean(fees.map((f) => f.transferFee))),
   median: round5(median(fees.map((f) => f.transferFee))),
   highest: Math.max(...fees.map((f) => f.transferFee)),
+  lowest: Math.min(...fees.map((f) => f.transferFee)),
   areas: [...grouped, rest].filter((a) => a.count > 0).sort((a, b) => b.average - a.average),
 };
 
