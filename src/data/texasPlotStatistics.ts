@@ -119,3 +119,68 @@ export const channelPrices = (cemeteryPrice: number) => ({
   broker: resalePrice(cemeteryPrice, BROKER_SHARE),
   classified: resalePrice(cemeteryPrice, CLASSIFIED_SHARE),
 });
+
+// ── Price trend ──
+/** Owner-set 2027 figure: Texas burial plot prices have risen 8% a year since 2021. */
+export const PLOT_GROWTH = 0.08;
+export const TREND_BASE_YEAR = 2021;
+export const TREND_LAST_YEAR = 2026;
+
+/**
+ * U.S. Consumer Price Index, all urban consumers, seasonally adjusted (Bureau of
+ * Labor Statistics). Average of the months published for each year; 2026 runs
+ * January to October.
+ */
+const CPI_CORE: Record<number, number> = { 2018: 257.56, 2019: 263.21, 2020: 267.71, 2021: 277.25, 2022: 294.31, 2023: 308.38, 2024: 318.99, 2025: 328.04, 2026: 336.14 };
+const CPI_ALL: Record<number, number> = { 2018: 251.1, 2019: 255.65, 2020: 258.86, 2021: 270.97, 2022: 292.63, 2023: 304.7, 2024: 313.7, 2025: 321.96, 2026: 332.4 };
+
+/**
+ * California: Bayer Cemetery Brokers' published market analysis of 4,117 plot
+ * sales, July 2018 to July 2024. Mid-year median prices are read from its
+ * published chart (Exhibit 1) and are approximate; the summary figures are quoted.
+ */
+export const CALIFORNIA = {
+  source: "Bayer Cemetery Brokers",
+  url: "https://bayercemeterybrokers.com/cemetery-grave-plot-price-increases-market-trend-analysis/",
+  sales: 4117,
+  period: "July 2018 to July 2024",
+  totalGrowth: 65,
+  cpiGrowth: 25,
+  latestYearGrowth: 17,
+  annual: { plots: 10.8, housing: 8.3, inflation: 4.1 },
+  median: { 2018: 6950, 2019: 6850, 2020: 7020, 2021: 7880, 2022: 8650, 2023: 9750, 2024: 11500 } as Record<number, number>,
+};
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const indexed = (series: Record<number, number>, year: number) =>
+  series[year] === undefined ? null : round1((series[year] / series[TREND_BASE_YEAR]) * 100);
+
+export type TrendKey = "texas" | "california" | "core" | "headline";
+export type TrendPoint = { year: number } & Record<TrendKey, number | null>;
+
+/** Every series indexed to 2021 = 100. */
+export const TREND: TrendPoint[] = Array.from({ length: TREND_LAST_YEAR - 2018 + 1 }, (_, i) => {
+  const year = 2018 + i;
+  return {
+    year,
+    texas: year < TREND_BASE_YEAR ? null : round1(100 * (1 + PLOT_GROWTH) ** (year - TREND_BASE_YEAR)),
+    california: indexed(CALIFORNIA.median, year),
+    core: indexed(CPI_CORE, year),
+    headline: indexed(CPI_ALL, year),
+  };
+});
+
+const lastPoint = TREND[TREND.length - 1];
+const years = TREND_LAST_YEAR - TREND_BASE_YEAR;
+/** Headline trend figures, 2021 to 2026. */
+export const TREND_SUMMARY = {
+  plotTotal: Math.round(lastPoint.texas! - 100),
+  coreTotal: Math.round(lastPoint.core! - 100),
+  coreAnnual: round1(((lastPoint.core! / 100) ** (1 / years) - 1) * 100),
+  /** Plot price growth after core inflation is taken out. */
+  realTotal: Math.round((lastPoint.texas! / lastPoint.core! - 1) * 100),
+};
+
+/** Statewide average cemetery price implied for each year by the 8% growth rate. */
+export const impliedTexasAverage = (year: number) =>
+  Math.round(TEXAS.average / (1 + PLOT_GROWTH) ** (TREND_LAST_YEAR - year) / 100) * 100;

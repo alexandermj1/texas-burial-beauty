@@ -165,6 +165,13 @@
     --valuation-surface: 208 32% 96%;
     --valuation-ink: 210 38% 18%;
     --valuation-paper: 0 0% 100%;
+    /* Annual report charts */
+    --report-navy: 215 48% 20%;
+    --report-blue: 212 52% 42%;
+    --report-sky: 207 44% 66%;
+    --report-teal: 186 46% 32%;
+    --report-gold: 38 62% 46%;
+    --report-slate: 215 12% 52%;
     --shadow-valuation: 0 24px 64px -28px hsl(var(--valuation-blue) / 0.3);
 
     /* Cohesive status palette — all anchored to ~50% saturation, 45-50% lightness

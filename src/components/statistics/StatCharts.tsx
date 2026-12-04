@@ -13,9 +13,9 @@ const inView = { once: true, margin: "-60px" } as const;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 const CHANNELS = [
-  { key: "cemetery", label: "Bought new from the cemetery", short: "Cemetery price", share: 1, dot: "bg-foreground", bar: "bg-foreground", ink: "text-foreground" },
-  { key: "broker", label: "Resold through a cemetery broker", short: "Through a broker", share: BROKER_SHARE, dot: "bg-primary", bar: "bg-primary", ink: "text-primary" },
-  { key: "classified", label: "Resold through online classifieds or eBay", short: "Classifieds or eBay", share: CLASSIFIED_SHARE, dot: "bg-accent", bar: "bg-accent", ink: "text-accent" },
+  { key: "cemetery", label: "Bought new from the cemetery", short: "Cemetery price", share: 1, dot: "bg-report-navy", bar: "bg-report-navy", ink: "text-report-navy" },
+  { key: "broker", label: "Resold through a cemetery broker", short: "Through a broker", share: BROKER_SHARE, dot: "bg-report-blue", bar: "bg-report-blue", ink: "text-report-blue" },
+  { key: "classified", label: "Resold through online classifieds or eBay", short: "Classifieds or eBay", share: CLASSIFIED_SHARE, dot: "bg-report-gold", bar: "bg-report-gold", ink: "text-report-gold" },
 ] as const;
 
 export const SmallSample = () => (
@@ -62,10 +62,10 @@ export const AreaPriceChart = () => {
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
           {[...CHANNELS].reverse().map((c) => <li key={c.key} className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${c.dot}`} />{c.short}</li>)}
         </ul>
-        <div role="group" aria-label="Choose average or median" className="inline-flex rounded-md border border-foreground/20 p-1 text-xs">
+        <div role="group" aria-label="Choose average or median" className="inline-flex border border-foreground/25 text-xs">
           {(["average", "median"] as const).map((m) => (
             <button key={m} type="button" aria-pressed={measure === m} onClick={() => setMeasure(m)}
-              className={`rounded px-4 py-1.5 font-semibold capitalize transition-colors ${measure === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"}`}>{m}</button>
+              className={`px-4 py-1.5 font-semibold capitalize transition-colors ${measure === m ? "bg-report-navy text-background" : "text-muted-foreground hover:text-foreground"}`}>{m}</button>
           ))}
         </div>
       </div>
@@ -81,7 +81,7 @@ export const AreaPriceChart = () => {
             <div key={a.id} id={`price-${a.id}`} className="scroll-mt-28 py-5 md:grid md:grid-cols-[30%_1fr] md:items-center">
               <div className="pr-4">
                 <p className={`text-lg font-semibold tracking-tight text-foreground md:text-xl`}>
-                  {a.link ? <Link to={a.link} className="underline decoration-foreground/15 underline-offset-4 hover:decoration-primary">{a.name}</Link> : a.name}
+                  {a.link ? <Link to={a.link} className="underline decoration-foreground/15 underline-offset-4 hover:decoration-report-navy">{a.name}</Link> : a.name}
                 </p>
                 {a.smallSample && <p className="mt-1"><span className="-ml-2"><SmallSample /></span></p>}
               </div>
@@ -117,60 +117,126 @@ export const AreaPriceChart = () => {
   );
 };
 
-/** Share of plots in each cemetery-price band. */
+/** Share of plots in each cemetery-price band, under the running (cumulative) share. */
 export const PriceBandChart = () => {
   const top = Math.max(...PRICE_BANDS.map((b) => b.share));
+  const axis = 30;
+  const n = PRICE_BANDS.length;
+  const cum = PRICE_BANDS.reduce<number[]>((a, b) => [...a, (a[a.length - 1] ?? 0) + b.share], []);
+  const cx = (i: number) => ((i + 0.5) / n) * 100;
+  const line = cum.map((c, i) => `${cx(i)},${100 - c}`).join(" ");
+  const PANEL = "text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground";
   return (
-    <ol className="grid grid-cols-6 items-end gap-2 md:gap-4" aria-label="Share of Texas plots by cemetery price">
-      {PRICE_BANDS.map((b, i) => (
-        <li key={b.label} className="flex flex-col items-center">
-          <span className={`font-semibold tracking-tight tabular-nums text-2xl md:text-4xl ${b.share === top ? "text-primary" : "text-foreground"}`}>{b.share}%</span>
-          <div className="mt-2 flex h-44 w-full items-end md:h-60">
-            <motion.div
-              className={`w-full origin-bottom rounded-t-sm ${b.share === top ? "bg-primary" : "bg-primary/35"}`}
-              style={{ height: `${(b.share / top) * 100}%` }}
-              initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView}
-              transition={{ duration: 0.9, delay: 0.08 * i, ease: EASE }}
-            />
-          </div>
-          <span className="mt-3 border-t border-foreground/20 pt-2 text-center text-[10px] font-semibold leading-tight text-muted-foreground md:text-xs">{b.label}</span>
-        </li>
-      ))}
-    </ol>
+    <div>
+      <p className={PANEL}><span aria-hidden className="mr-2 inline-block h-0.5 w-5 bg-report-gold align-middle" />Cumulative share of plots at or below each band</p>
+      <div className="relative mt-8 h-28 border-b border-foreground/40">
+        {[25, 50, 75, 100].map((t) => <span key={t} aria-hidden className="absolute inset-x-0 border-t border-foreground/10" style={{ bottom: `${t}%` }} />)}
+        <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon points={`${cx(0)},100 ${line} ${cx(n - 1)},100`} className="fill-report-gold/15" />
+          <polyline points={line} fill="none" className="stroke-report-gold" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+        </svg>
+        {cum.map((c, i) => (
+          <span key={i} className="absolute -ml-4 mb-2.5 w-8 text-center text-xs font-semibold tabular-nums text-foreground" style={{ left: `${cx(i)}%`, bottom: `${c}%` }}>{c}%</span>
+        ))}
+        {cum.map((c, i) => (
+          <span key={i} aria-hidden className="absolute -mb-1.5 -ml-1.5 h-3 w-3 rounded-full border-2 border-background bg-report-gold" style={{ left: `${cx(i)}%`, bottom: `${c}%` }} />
+        ))}
+      </div>
+
+      <p className={`mt-8 ${PANEL}`}><span aria-hidden className="mr-2 inline-block h-2.5 w-2.5 bg-report-navy align-middle" />Share of plots in each band</p>
+      <ol className="relative mt-4 grid grid-cols-6" aria-label="Share of Texas plots by cemetery price">
+        {PRICE_BANDS.map((b, i) => (
+          <li key={b.label} className="flex flex-col items-center px-1 md:px-3">
+            <div className="relative flex h-44 w-full items-end border-b border-foreground/40 md:h-56">
+              {[10, 20, 30].map((t) => <span key={t} aria-hidden className="absolute -inset-x-1 border-t border-foreground/10 md:-inset-x-3" style={{ bottom: `${(t / axis) * 100}%` }} />)}
+              <span className="absolute inset-x-0 mb-1.5 text-center text-base font-semibold tabular-nums text-foreground md:text-2xl" style={{ bottom: `${(b.share / axis) * 100}%` }}>{b.share}%</span>
+              <motion.div
+                className={`relative w-full origin-bottom ${b.share === top ? "bg-report-navy" : "bg-report-blue/55"}`}
+                style={{ height: `${(b.share / axis) * 100}%` }}
+                initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView}
+                transition={{ duration: 0.9, delay: 0.08 * i, ease: EASE }}
+              />
+            </div>
+            <span className="mt-2 text-center text-[10px] font-semibold leading-tight text-muted-foreground md:text-xs">{b.label}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 };
 
-/** Typical range (middle half) with the median marked, by property type. */
+/** Average and median as columns, with the typical range (middle half) as a whisker, by property type. */
 export const PropertyTypeChart = () => {
   const max = 20000;
+  const ticks = [0, 5000, 10000, 15000, 20000];
+  const h = (v: number) => `${(v / max) * 100}%`;
+  const k = (v: number) => `$${(v / 1000).toFixed(1)}k`;
+  const COL = "relative h-full w-5 sm:w-8 md:w-12";
+  const TAG = "absolute -inset-x-3 mb-1 hidden text-center text-[11px] font-semibold tabular-nums text-foreground md:block";
   return (
-    <div className="divide-y divide-foreground/10 border-y border-foreground/20">
-      {PROPERTY_TYPES.map((t, i) => (
-        <div key={t.id} className="grid gap-3 py-5 md:grid-cols-[28%_1fr_auto] md:items-center md:gap-8">
-          <div>
-            <p className="text-lg font-semibold tracking-tight text-foreground md:text-xl">{t.name}{t.smallSample && <SmallSample />}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{t.note}</p>
-          </div>
-          <div className="relative h-8">
-            <div className="absolute inset-x-0 top-1/2 h-px bg-foreground/15" />
-            {/* The wrapper positions the bar; the animation's own transform must not replace that centring. */}
-            <div className="absolute top-1/2 -mt-1.5 h-3" style={{ left: `${(t.low / max) * 100}%`, width: `${((t.high - t.low) / max) * 100}%` }}>
-              <motion.div
-                className="h-full w-full origin-left rounded-sm bg-primary/30"
-                initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={inView}
-                transition={{ duration: 0.9, delay: 0.1 * i, ease: EASE }}
-              />
-            </div>
-            <span aria-hidden className="absolute top-1/2 -ml-0.5 -mt-3 h-6 w-1 rounded-sm bg-primary" style={{ left: `${(t.median / max) * 100}%` }} />
-            <span aria-hidden className="absolute top-1/2 -ml-[7px] -mt-[7px] h-3.5 w-3.5 rounded-full border-2 border-background bg-accent" style={{ left: `${(t.average / max) * 100}%` }} />
-          </div>
-          <dl className="grid grid-cols-3 gap-4 text-sm md:w-[19rem]">
-            <div><dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Average</dt><dd className="font-semibold tracking-tight tabular-nums text-xl text-accent">{usd(t.average)}</dd></div>
-            <div><dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Median</dt><dd className="font-semibold tracking-tight tabular-nums text-xl text-primary">{usd(t.median)}</dd></div>
-            <div><dt className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Typical range</dt><dd className="pt-1 text-foreground/80">{usd(t.low)}–{usd(t.high)}</dd></div>
-          </dl>
+    <div>
+      <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+        <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 bg-report-navy" />Average</li>
+        <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 bg-report-sky" />Median</li>
+        <li className="flex items-center gap-2"><span className="relative h-3 w-2.5 border-y-2 border-foreground"><span className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-foreground" /></span>Typical range (middle half of prices)</li>
+      </ul>
+      <div className="mt-8 flex">
+        <div className="relative h-64 w-9 shrink-0 md:h-80 md:w-11">
+          {ticks.map((t) => <span key={t} className="absolute right-2 -mb-2 text-[11px] leading-4 tabular-nums text-muted-foreground" style={{ bottom: h(t) }}>{t === 0 ? "$0" : `$${t / 1000}k`}</span>)}
         </div>
-      ))}
+        <div className="relative h-64 flex-1 md:h-80">
+          {ticks.map((t) => <span key={t} aria-hidden className={`absolute inset-x-0 border-t ${t === 0 ? "border-foreground/50" : "border-foreground/10"}`} style={{ bottom: h(t) }} />)}
+          <div className="absolute inset-0 grid grid-cols-4">
+            {PROPERTY_TYPES.map((t, i) => (
+              <div key={t.id} className="flex items-end justify-center gap-1 md:gap-2.5">
+                <div className={COL}>
+                  <span className={TAG} style={{ bottom: h(t.average) }}>{k(t.average)}</span>
+                  <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-report-navy" style={{ height: h(t.average) }}
+                    initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView} transition={{ duration: 0.9, delay: 0.1 * i, ease: EASE }} />
+                </div>
+                <div className={COL}>
+                  <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-report-sky" style={{ height: h(t.median) }}
+                    initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView} transition={{ duration: 0.9, delay: 0.1 * i + 0.05, ease: EASE }} />
+                </div>
+                <div aria-hidden className="relative h-full w-3 md:w-4">
+                  <span className="absolute left-1/2 -ml-px w-0.5 bg-foreground" style={{ bottom: h(t.low), height: h(t.high - t.low) }} />
+                  <span className="absolute inset-x-0 -mb-px h-0.5 bg-foreground" style={{ bottom: h(t.low) }} />
+                  <span className="absolute inset-x-0 -mb-px h-0.5 bg-foreground" style={{ bottom: h(t.high) }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex">
+        <div className="w-9 shrink-0 md:w-11" />
+        <ul className="grid flex-1 grid-cols-4 pt-3 text-center text-[11px] font-semibold leading-tight text-foreground md:text-sm">
+          {PROPERTY_TYPES.map((t) => <li key={t.id} className="px-1">{t.name}</li>)}
+        </ul>
+      </div>
+
+      <div className="mt-8 overflow-x-auto">
+        <table className="w-full min-w-[560px] border-collapse text-left text-sm tabular-nums">
+          <thead>
+            <tr className="border-y border-foreground/25 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              <th scope="col" className="py-3 pr-4 font-semibold">Property type</th>
+              <th scope="col" className="py-3 pr-4 font-semibold">Average</th>
+              <th scope="col" className="py-3 pr-4 font-semibold">Median</th>
+              <th scope="col" className="py-3 font-semibold">Typical range</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROPERTY_TYPES.map((t) => (
+              <tr key={t.id} className="border-b border-foreground/10">
+                <th scope="row" className="py-3 pr-4 font-medium text-foreground">{t.name}{t.smallSample && <SmallSample />}<span className="block text-xs font-normal text-muted-foreground">{t.note}</span></th>
+                <td className="py-3 pr-4 text-foreground/85">{usd(t.average)}</td>
+                <td className="py-3 pr-4 text-foreground/85">{usd(t.median)}</td>
+                <td className="py-3 text-foreground/85">{usd(t.low)}–{usd(t.high)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
@@ -188,7 +254,7 @@ export const TransferFeeChart = () => {
           </div>
           <div className="mt-2 h-3 overflow-hidden rounded-sm bg-foreground/10">
             <motion.div
-              className="h-full origin-left rounded-sm bg-primary"
+              className="h-full origin-left bg-report-navy"
               style={{ width: `${(a.average / top) * 100}%` }}
               initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={inView}
               transition={{ duration: 1, delay: 0.08 * i, ease: EASE }}
@@ -202,8 +268,8 @@ export const TransferFeeChart = () => {
 
 /** How many spaces an owner holds, as one divided bar. */
 export const SpacesOwnedChart = () => {
-  const tones = ["bg-primary", "bg-primary/60", "bg-accent", "bg-accent/50"];
-  const inks = ["text-primary-foreground", "text-primary-foreground", "text-accent-foreground", "text-foreground"];
+  const tones = ["bg-report-navy", "bg-report-blue", "bg-report-sky", "bg-report-slate/40"];
+  const inks = ["text-background", "text-background", "text-report-navy", "text-foreground"];
   return (
     <div>
       <motion.div

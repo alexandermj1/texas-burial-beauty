@@ -75,7 +75,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
     { to: "/sell", label: "Sell", desc: "List your plot", Icon: Tag },
     { to: "/cemeteries", label: "Cemeteries", desc: "Find a cemetery near you", Icon: Trees },
     { to: "/guides", label: "Guides", desc: "Plain-English help", Icon: BookOpen },
-    { to: "/texas-cemetery-plot-statistics", label: "2027 Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
+    { to: "/texas-cemetery-plot-statistics", label: "2027 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
     { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
     { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
@@ -125,15 +125,15 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
               <img src={hibiscusLogo.url} alt="" width={32} height={32} className="absolute inset-0 h-8 w-8 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
             </span>
-            <span className={`font-display text-lg sm:text-2xl md:text-lg lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
+            <span className={`font-display text-lg sm:text-2xl md:text-base lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
               Texas Cemetery Brokers
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-3.5 lg:gap-6">
+          <div className="hidden md:flex items-center gap-2.5 lg:gap-6">
             {links.map(link => {
               const isActive = location.pathname === link.to;
-              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${link.to === "/property-types" || link.to === "/partners" ? "hidden lg:inline" : ""} ${
+              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${link.to === "/property-types" || link.to === "/partners" ? "hidden xl:inline" : ""} ${
                 dark
                   ? dkLink(isActive)
                   : isActive
@@ -179,7 +179,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
-              <span className="hidden whitespace-nowrap lg:inline">(214) 230-4740</span>
+              <span className="hidden whitespace-nowrap xl:inline">(214) 230-4740</span>
             </a>
           </div>
 

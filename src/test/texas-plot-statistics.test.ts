@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, channelPrices } from "@/data/texasPlotStatistics";
+import { BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TREND, CALIFORNIA, PLOT_GROWTH, channelPrices } from "@/data/texasPlotStatistics";
 
 describe("Texas plot statistics page", () => {
   it("puts broker resale at 75% of the cemetery price", () => {
@@ -19,5 +19,18 @@ describe("Texas plot statistics page", () => {
   it("keeps every share chart adding up to 100%", () => {
     expect(PRICE_BANDS.reduce((a, b) => a + b.share, 0)).toBe(100);
     expect(SPACES_OWNED.reduce((a, b) => a + b.share, 0)).toBe(100);
+  });
+  it("shows Texas burial plot prices rising 8% a year since 2021", () => {
+    expect(PLOT_GROWTH).toBe(0.08);
+    const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
+    expect(texas[2020]).toBeNull();
+    expect(texas[2021]).toBe(100);
+    expect(texas[2022]).toBe(108);
+    expect(texas[2026]).toBe(146.9);
+  });
+  it("carries the California figures published by Bayer Cemetery Brokers", () => {
+    expect(CALIFORNIA.totalGrowth).toBe(65);
+    expect(CALIFORNIA.annual).toEqual({ plots: 10.8, housing: 8.3, inflation: 4.1 });
+    expect(CALIFORNIA.sales).toBe(4117);
   });
 });

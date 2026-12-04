@@ -65,6 +65,14 @@ export default {
         },
         gold: "hsl(var(--gold))",
         stone: "hsl(var(--stone))",
+        report: {
+          navy: "hsl(var(--report-navy))",
+          blue: "hsl(var(--report-blue))",
+          sky: "hsl(var(--report-sky))",
+          teal: "hsl(var(--report-teal))",
+          gold: "hsl(var(--report-gold))",
+          slate: "hsl(var(--report-slate))",
+        },
         valuation: {
           blue: "hsl(var(--valuation-blue))",
           teal: "hsl(var(--valuation-teal))",
