@@ -134,7 +134,7 @@ const Commentary = ({ id, photo, zoom, name, role, quote }: { id: string; photo:
     <p className={LABEL}>Commentary</p>
     <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
       <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
-        <img src={photo} alt={`${name}, ${role}`} width={480} height={480} loading="lazy" className={`h-full w-full object-cover ${zoom ? "scale-[1.2]" : ""}`} />
+        <img src={photo} alt={`${name}, ${role}`} width={480} height={480} loading="lazy" className={`h-full w-full object-cover ${zoom ? "translate-x-[3%] scale-[1.1]" : ""}`} />
       </span>
       <div className="border-l-2 border-report-navy pl-6">
         <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl"><p>“{quote}”</p></blockquote>
