@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
-import { CAMPAIGN_EXCLUDED, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
+import { CAMPAIGN_EXCLUDED, EMAIL_RECORDS_FROM, emailCreatesRecord, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -697,17 +697,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    // ===== Link unmatched inbound emails to records that already exist =====
-    // An email never creates a submission: only forms and staff do. Mail from
-    // someone with no record (press, charities, replies to our outreach) stays
-    // in the Inbox as unmatched. Mail is tied to a record by the sender's
-    // address, or by a thread already linked to a record (a customer replying
-    // from a second address).
-    const autoCreatedSubmissions = 0;
+    // ===== Link unmatched inbound emails, or open a record for a new sender =====
+    // Mail is tied to a record by the sender's address, or by a thread already
+    // linked to a record (a customer replying from a second address). A new
+    // sender who wrote to us first gets a Texas record (emailCreatesRecord);
+    // replies to threads we opened, and older mail, stay in the Inbox.
+    let autoCreatedSubmissions = 0;
     {
       const { data: backlog } = await admin
         .from("email_messages")
-        .select("id, gmail_thread_id, from_email, match_confidence")
+        .select("id, gmail_thread_id, from_email, from_name, subject, body_text, received_at, match_confidence")
         .is("matched_submission_id", null)
         .or(`match_confidence.is.null,and(match_confidence.neq.${CAMPAIGN_EXCLUDED},match_confidence.neq.excluded)`)
         .order("received_at", { ascending: false })
@@ -740,9 +739,36 @@ Deno.serve(async (req) => {
               .limit(1);
             recordId = siblings?.[0]?.matched_submission_id ?? null;
           }
+          let created = false;
+          if (!recordId && em.gmail_thread_id && Date.parse(em.received_at ?? "") >= Date.parse(EMAIL_RECORDS_FROM)
+            && emailCreatesRecord(em.received_at, await campaignStatus(em.gmail_thread_id))) {
+            const newId = crypto.randomUUID();
+            const { error: subErr } = await admin.from("contact_submissions").insert({
+              id: newId,
+              source: "contact",
+              inquiry_channel: "email_inbound",
+              pipeline_region: "texas",
+              name: em.from_name ?? null,
+              email: fromEmail,
+              message: em.body_text ?? em.subject ?? null,
+              source_email_id: em.id,
+              created_at: em.received_at,
+            });
+            if (subErr) {
+              console.warn("email record creation failed", subErr.message);
+              continue;
+            }
+            recordId = newId;
+            created = true;
+            autoCreatedSubmissions++;
+            subs.unshift({
+              id: newId, name: em.from_name ?? null, email: fromEmail, source: "contact",
+              cemetery: null, message: em.body_text ?? null, created_at: em.received_at,
+            });
+          }
           if (!recordId) continue;
           await admin.from("email_messages")
-            .update({ matched_submission_id: recordId, match_confidence: existsSub ? "high" : "medium" })
+            .update({ matched_submission_id: recordId, match_confidence: existsSub || created ? "high" : "medium" })
             .eq("id", em.id);
         } catch (e) {
           console.warn("unmatched email linking error", e);

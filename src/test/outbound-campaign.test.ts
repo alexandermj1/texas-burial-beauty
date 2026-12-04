@@ -36,3 +36,16 @@ describe("outbound marketing enquiry exclusion", () => {
     expect(excludeOutboundCampaign([{ ...outbound, at: NaN }, reply])).toBe(false);
   });
 });
+describe("email-made records for new senders", () => {
+  it("opens a record when a new sender writes first, from 4 Dec 2026 21:00 UTC on", async () => {
+    const { emailCreatesRecord } = await import("../../supabase/functions/sync-inbox/outboundCampaign");
+    expect(emailCreatesRecord("2026-12-04T21:00:00.000Z", false)).toBe(true);
+    expect(emailCreatesRecord("2026-12-10T09:00:00.000Z", false)).toBe(true);
+  });
+  it("leaves earlier mail, outreach replies and unknown threads in the Inbox", async () => {
+    const { emailCreatesRecord } = await import("../../supabase/functions/sync-inbox/outboundCampaign");
+    expect(emailCreatesRecord("2026-12-04T20:59:59.000Z", false)).toBe(false);
+    expect(emailCreatesRecord("2026-12-10T09:00:00.000Z", true)).toBe(false);
+    expect(emailCreatesRecord("2026-12-10T09:00:00.000Z", null)).toBe(false);
+  });
+});
