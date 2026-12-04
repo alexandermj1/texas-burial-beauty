@@ -43,6 +43,7 @@ const GuideCemeteryPlotCost = lazyPage(() => import("./pages/GuideCemeteryPlotCo
 const GuideCemeteryPlotWorth = lazyPage(() => import("./pages/GuideCemeteryPlotWorth"));
 const GuidePreneedCemeteryPlots = lazyPage(() => import("./pages/GuidePreneedCemeteryPlots"));
 const GuideCemeteryTransferProcess = lazyPage(() => import("./pages/GuideCemeteryTransferProcess"));
+const TexasCemeteryPlotStatistics = lazyPage(() => import("./pages/TexasCemeteryPlotStatistics"));
 const GuidePlanningFuneralTexas = lazyPage(() => import("./pages/GuidePlanningFuneralTexas"));
 const GuideCemeteryPlotScams = lazyPage(() => import("./pages/GuideCemeteryPlotScams"));
 const CityPlotsPage = lazyPage(() => import("./pages/CityPlotsPage"));
@@ -105,6 +106,7 @@ const routeElements = (
                 <Route path="/cemetery-plot-value-calculator" element={<Navigate to="/cemetery-plot-cost-texas#plot-value-calculator" replace />} />
                 <Route path="/preneed-cemetery-plots-texas" element={<GuidePreneedCemeteryPlots />} />
                 <Route path="/cemetery-transfer-process-texas" element={<GuideCemeteryTransferProcess />} />
+                <Route path="/texas-cemetery-plot-statistics" element={<TexasCemeteryPlotStatistics />} />
                 <Route path="/guides/planning-a-funeral-in-texas" element={<GuidePlanningFuneralTexas />} />
                 <Route path="/cemetery-plot-scams" element={<GuideCemeteryPlotScams />} />
                 {CITY_PAGES.map((c) => (

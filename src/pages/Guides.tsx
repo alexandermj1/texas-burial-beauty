@@ -58,6 +58,16 @@ interface Guide {
 
 export const guides: Guide[] = [
   {
+    slug: "texas-cemetery-plot-statistics",
+    issue: "Issue N°09", num: "09",
+    kicker: "The Statistics Edition",
+    title: "Texas Cemetery Plot", titleAccent: "Statistics 2027",
+    dek: "Average plot prices in Houston, Dallas–Fort Worth, Austin and San Antonio, what plots resell for by sales channel, and what cemeteries charge to transfer them.",
+    status: "live", meta: "Six charts · 4 min read",
+    panel: "bg-[hsl(200_28%_34%)]", panelInk: "text-[hsl(40_30%_97%)]", rule: "bg-[hsl(40_45%_82%)]",
+    hero: FLORAL.hibiscus, accent: FOLIAGE.palm,
+  },
+  {
     slug: "cemetery-plot-scams",
     issue: "Issue N°08", num: "08",
     kicker: "The Safety Edition",

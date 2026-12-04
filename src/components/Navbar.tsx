@@ -22,6 +22,7 @@ const otherGuides = [
   { to: "/cemetery-plots-for-sale-texas", num: "02", title: "Cemetery Plots for Sale" },
   { to: "/cemetery-plot-cost-texas", num: "03", title: "What a Plot Costs in Texas" },
   { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
+  { to: "/texas-cemetery-plot-statistics", num: "09", title: "Texas Plot Statistics 2027" },
 ];
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean }) => {
