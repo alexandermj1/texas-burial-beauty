@@ -1,5 +1,5 @@
 import { useState, useLayoutEffect, useEffect, useRef } from "react";
-import { Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2 } from "lucide-react";
+import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
@@ -22,7 +22,7 @@ const otherGuides = [
   { to: "/cemetery-plots-for-sale-texas", num: "02", title: "Cemetery Plots for Sale" },
   { to: "/cemetery-plot-cost-texas", num: "03", title: "What a Plot Costs in Texas" },
   { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
-  { to: "/texas-cemetery-plot-statistics", num: "09", title: "Texas Plot Statistics 2027" },
+  { to: "/texas-cemetery-plot-statistics", num: "09", title: "2027 Annual Report" },
 ];
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean }) => {
@@ -71,10 +71,11 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
   }, [menuOpen]);
 
   const links = [
-    { to: "/buy", label: "Buy Property", desc: "Available listings", Icon: ShoppingBag },
-    { to: "/sell", label: "Sell Property", desc: "List your plot", Icon: Tag },
+    { to: "/buy", label: "Buy", desc: "Available listings", Icon: ShoppingBag },
+    { to: "/sell", label: "Sell", desc: "List your plot", Icon: Tag },
     { to: "/cemeteries", label: "Cemeteries", desc: "Find a cemetery near you", Icon: Trees },
     { to: "/guides", label: "Guides", desc: "Plain-English help", Icon: BookOpen },
+    { to: "/texas-cemetery-plot-statistics", label: "2027 Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
     { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
     { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
@@ -129,10 +130,10 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-4 lg:gap-6">
             {links.map(link => {
               const isActive = location.pathname === link.to;
-              const cls = `text-sm transition-colors duration-300 ${
+              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${link.to === "/property-types" || link.to === "/partners" ? "hidden lg:inline" : ""} ${
                 dark
                   ? dkLink(isActive)
                   : isActive
@@ -168,7 +169,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
 
             <a
               href="tel:+12142304740"
-              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+              aria-label="Call (214) 230-4740"
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 lg:px-4 text-sm font-medium transition-all ${
                 dark
                   ? "bg-[hsl(var(--gold))] text-[hsl(var(--ink))] hover:bg-[hsl(var(--parchment))]"
                     : solid || warm
@@ -177,7 +179,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
-              (214) 230-4740
+              <span className="hidden whitespace-nowrap lg:inline">(214) 230-4740</span>
             </a>
           </div>
 

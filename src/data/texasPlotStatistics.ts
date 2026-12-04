@@ -8,10 +8,13 @@ export const STATS_UPDATED = "2026-12-04";
 export const STATS_UPDATED_LABEL = "December 4, 2026";
 export const STATS_PERIOD = "June–December 2026";
 
+/** The report's formal name, used in the page, citation and structured data. */
+export const STATS_REPORT_TITLE = `Texas Cemetery Plot Prices: ${STATS_EDITION} Annual Report`;
+
 export const STATS_SEO = {
-  title: "Texas Cemetery Plot Statistics 2027: Prices by City",
+  title: "Burial Plot Cost in Texas: 2027 Annual Report",
   description:
-    "2027 Texas cemetery plot statistics: average prices in Houston, Dallas–Fort Worth, Austin and San Antonio, resale prices by sales channel, and transfer fees.",
+    "2027 Annual Report on Texas cemetery plot prices: average burial plot cost in Houston, Dallas, Austin and San Antonio, resale prices and transfer fees.",
 };
 
 /** Owner-set 2027 benchmarks: sale price as a share of the cemetery's current price. */
