@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { SCAM_GUIDE_PATH } from "@/data/scamGuide";
-import ScamGuideIntro from "@/components/scam-guide/ScamGuideIntro";
 import { Button } from "@/components/ui/button";
 import { ScamGuideBody } from "@/pages/GuideCemeteryPlotScams";
 
@@ -11,7 +10,7 @@ export const GUIDE_ANCHORS = ["scam-guide", "patterns", "fees", "checklist", "he
 
 /**
  * The scam guide as a compartment of the homepage. Closed, it is the guide's
- * opening: title, key points and the three real examples. Opened by its
+ * compact external-alert summary. Opened by its
  * button, or by arriving on /#scam-guide, it holds the complete guide.
  */
 const ScamGuideHomeSection = () => {
@@ -45,13 +44,16 @@ const ScamGuideHomeSection = () => {
   return (
     <section id="scam-guide" aria-labelledby="scam-guide-title" className="scroll-mt-16">
       {!open && (
-        <div className="sg-clean sg-guide">
-          <ScamGuideIntro titleAs="h2" brief onOpen={expand} />
-          <div className="sg-wrap" style={{ paddingBottom: "clamp(calc(var(--u) * 2.4), 6vw, calc(var(--u) * 4))" }}>
-            <div className="sg-more">
-              <Button type="button" onClick={expand} aria-expanded={false} aria-controls="scam-guide-full" className="sg-btn sg-btn-solid sg-btn-lg h-auto whitespace-normal">Read full alert</Button>
-              <Link to={SCAM_GUIDE_PATH}>Open it on its own page</Link>
-              <span className="sg-sm sg-soft">Six scams and bad deals, how companies are paid, questions to ask, and who to call.</span>
+        <div className="border-t border-border bg-muted/30 px-6 py-8 md:py-10">
+          <div className="mx-auto max-w-4xl">
+            <div className="flex items-center gap-3">
+              <ShieldAlert aria-hidden className="h-6 w-6 shrink-0 text-primary" />
+              <h2 id="scam-guide-title" className="font-serif text-2xl md:text-3xl">External scam alerts</h2>
+            </div>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">Scams reported to us by customers and our partners, outside Texas Cemetery Brokers. Read the warning signs and find out who to contact before replying or paying.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Button type="button" variant="outline" onClick={expand} aria-expanded={false} aria-controls="scam-guide-full">Read the alerts <ChevronDown aria-hidden className="ml-2 h-4 w-4" /></Button>
+              <Link className="text-sm text-primary underline underline-offset-4" to={SCAM_GUIDE_PATH}>Open the full guide</Link>
             </div>
           </div>
         </div>

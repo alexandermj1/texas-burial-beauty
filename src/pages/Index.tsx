@@ -81,7 +81,7 @@ const HOME_FAQ_JSONLD = {
 
 const Index = () => {
   const isMobile = useIsMobile();
-  // Today everyone sees the warning under the map; afterward only shared-link visitors do.
+  // Shared-link visitors see the alert under the map; everyone else sees it near the footer.
   const { search } = useLocation();
   const scamAlertVisit = showScamGuideUnderMap(search);
 
@@ -151,7 +151,6 @@ const Index = () => {
 
 
       <WhyUsSection />
-      {!scamAlertVisit && <ScamGuideHomeSection />}
       <GuidesCarousel />
       <TestimonialsSection />
 
@@ -168,6 +167,7 @@ const Index = () => {
 
       <FAQSection />
       <ContactSection />
+      {!scamAlertVisit && <ScamGuideHomeSection />}
       <Footer />
     </div>
   );
