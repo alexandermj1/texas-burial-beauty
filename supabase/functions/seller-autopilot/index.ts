@@ -16,6 +16,7 @@ import { humanAttentionEnabled, parseHumanAttention } from "../_shared/humanAtte
 import { legacySuggestionsNeedReview, replacedAutomationBlocker } from "../_shared/sellerBacklog.ts";
 import { shouldAttemptCreditRecovery } from "../_shared/autopilotRecovery.ts";
 import { labelRun } from "../_shared/aiRunLabel.ts";
+import { waitingLoop, lastHumanTouch } from "../_shared/waitingLoop.ts";
 import { GatewayError, generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.11";
 
 import { corsHeaders as sdkCorsHeaders } from "npm:@supabase/supabase-js@2.119.0/cors";
@@ -57,9 +58,9 @@ const AUTOPILOT_ON_SINCE = "2026-11-06T22:00:00Z";
 const eligible = (s: any, mode: string) => s && !s.deleted_at && !s.archived_at && !s.closed_at && !s.sold_at && !s.ai_paused_at && isSeller(s) && (mode === "all" || s.ai_autopilot);
 
 /** Put the record at the top of the staff list with a clear task (autopilot then leaves it alone). */
-async function flagHuman(sub: any, task: string, reason = "The AI autopilot stopped here so a person can take over.", priority: "urgent" | "high" | "normal" | "low" = "high") {
+async function flagHuman(sub: any, task: string, reason = "The AI autopilot stopped here so a person can take over.", priority: "urgent" | "high" | "normal" | "low" = "high", marker: Record<string, unknown> = {}) {
   const attention = { priority, importance: priority === "urgent" ? 90 : priority === "high" ? 70 : priority === "normal" ? 50 : 10, category: "human_task", task, reason, evidence: "AI notes and suggestions on this record" };
-  await db.from("ai_agent_actions").insert({ submission_id: sub.id, action_type: "flag_human", status: "proposed", reason: task, note_body: `Needs a person (${priority} priority): ${task}\n${reason}`, confidence: 1, payload: { source: "autopilot", human_attention: attention } });
+  await db.from("ai_agent_actions").insert({ submission_id: sub.id, action_type: "flag_human", status: "proposed", reason: task, note_body: `Needs a person (${priority} priority): ${task}\n${reason}`, confidence: 1, payload: { source: "autopilot", human_attention: attention, ...marker } });
   await db.from("customer_notes").insert({ submission_id: sub.id, customer_profile_id: sub.customer_profile_id, body: `AI autopilot asked for a person: ${task}`, author_name: "AI agent (autopilot)" });
 }
 
@@ -178,6 +179,20 @@ async function runRecordSteps(sub: any, list: { id: string; action_type: string;
   return done;
 }
 
+/** The AI has already told this seller we are waiting on a colleague and would say it again: stop, so a person replies. */
+async function waitingLoopStop(sub: any, draft: string | null) {
+  const since = new Date(Date.now() - 30 * 86400_000).toISOString();
+  const [sent, notes, mail] = await Promise.all([
+    db.from("ai_agent_actions").select("action_type,email_body,executed_at").eq("submission_id", sub.id).eq("status", "executed").eq("decided_by_name", "AI autopilot").in("action_type", [...SELLER_EMAIL_ACTIONS]).is("deleted_at", null).gte("executed_at", since),
+    db.from("customer_notes").select("created_at").eq("submission_id", sub.id).is("deleted_at", null).not("author_name", "ilike", "AI agent%").order("created_at", { ascending: false }).limit(1),
+    db.from("email_messages").select("from_email,received_at").eq("matched_submission_id", sub.id).is("deleted_at", null).gte("received_at", since).order("received_at", { ascending: false }).limit(60),
+  ]);
+  if (sent.error || notes.error || mail.error) return null; // never block a reply on a failed read
+  const lastHumanAt = lastHumanTouch({ staffNoteAts: (notes.data ?? []).map((n) => n.created_at), ourEmailAts: (mail.data ?? []).filter((m) => sellerMailOutgoing(m.from_email)).map((m) => m.received_at), autopilotSendAts: (sent.data ?? []).map((a) => a.executed_at) });
+  const r = waitingLoop({ draft, sent: (sent.data ?? []).filter((a) => a.action_type === "reply_email").map((a) => ({ body: a.email_body, at: a.executed_at })), lastHumanAt });
+  return r.stop ? r : null;
+}
+
 async function queueReply(sub: any, runId: string) {
   // Claim the review once: the wake call and the stranded-review recovery must never both carry it out.
   const { data: claim } = await db.from("ai_agent_runs").update({ autopilot_processed_at: new Date().toISOString() }).eq("id", runId).is("autopilot_processed_at", null).select("id").maybeSingle();
@@ -192,6 +207,17 @@ async function queueReply(sub: any, runId: string) {
   const reply = candidates.find(a => a.action_type === "reply_email" && !workBlocker(a, list, staffTasks ?? []));
   const primary = reply ?? candidates.find(a => !workBlocker(a, list, staffTasks ?? []));
   if (!primary) return { waiting_for_dependencies: true, done, manual_steps: manual.map(a => a.action_type) };
+  if (reply && primary.id === reply.id) {
+    const loop = await waitingLoopStop(sub, reply.email_body);
+    if (loop) {
+      // The draft stays on the record unsent, for the person to use or rewrite.
+      if (!(staffTasks ?? []).some((t: any) => t.status === "proposed" && t.payload?.waiting_loop)) {
+        const first = String(sub.name ?? "this seller").split(" ")[0];
+        await flagHuman(sub, `Reply to ${first} personally — the AI has stopped emailing them. It has already told them ${loop.already} times that we are waiting on a colleague's confirmation, and they have written again.`, "Another \"we are still waiting\" email does not help the seller. Get the answer they are waiting for, then reply yourself; the AI's unsent draft is on this record. The AI replies again once a person has emailed them or added a note.", "urgent", { waiting_loop: true });
+      }
+      return { held_for_person: "Repeated waiting replies — a person must answer", done };
+    }
+  }
   const { data: mail } = await db.from("email_messages").select("from_email,received_at").eq("matched_submission_id", sub.id).is("deleted_at", null).order("received_at", { ascending: false }).limit(10);
   const seller = (mail ?? []).find((m) => !/texascemeterybrokers/i.test(m.from_email ?? ""));
   const oursBefore = seller ? (mail ?? []).find((m) => /texascemeterybrokers/i.test(m.from_email ?? "") && m.received_at <= seller.received_at) : null;
