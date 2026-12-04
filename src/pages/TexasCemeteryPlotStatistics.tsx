@@ -116,11 +116,11 @@ const GRID = {
 } as const;
 
 /** A numbered section: question heading, a one-sentence answer, the numbered figure, its source note. */
-const Stat = ({ id, n, eyebrow, figure, title, answer, children, source }: { id: string; n: number; eyebrow: string; figure: string; title: string; answer: React.ReactNode; children: React.ReactNode; source: string }) => (
+const Stat = ({ id, n, eyebrow, figure, title, answer, children, source, ownerWritten }: { ownerWritten?: boolean; id: string; n: number; eyebrow: string; figure: string; title: string; answer: React.ReactNode; children: React.ReactNode; source: string }) => (
   <section id={id} className={SECTION}>
     <p className={LABEL}>Section {n} · {eyebrow}</p>
     <h2 className={`mt-3 ${H2}`}>{title}</h2>
-    <p data-report-review className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80 md:text-lg">{answer}</p>
+    <p data-report-review={ownerWritten ? undefined : ""} className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80 md:text-lg">{answer}</p>
     <figure className="mt-8 border border-foreground/20 p-5 md:p-8">
       <p className="mb-7 border-b border-foreground/15 pb-3 text-sm text-foreground"><span className="font-semibold">Figure {n}.</span> {figure}</p>
       {children}
@@ -291,16 +291,16 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <Stat id="resale-price" n={3} eyebrow="Resale prices" figure="Average price of one Texas plot by how it is sold."
+        <Stat ownerWritten id="resale-price" n={3} eyebrow="Resale prices" figure="Average price of one Texas plot by how it is sold."
           title="What does a Texas cemetery plot resell for?"
-          answer={<>A plot sold through a cemetery broker averages <strong className="font-semibold text-foreground">{brokerPct}% of the cemetery's current price</strong>, against <strong className="font-semibold text-foreground">{classifiedPct}%</strong> for a plot sold through online classified listings or eBay. On the average Texas plot, that is {usd(tx.broker)} against {usd(tx.classified)}: a difference of {usd(tx.broker - tx.classified)}.</>}
+          answer={<>Cemetery property sold through a broker sold for an average of <strong className="font-semibold text-foreground">{brokerPct}% of the current cemetery retail price</strong>. This compares with an average of <strong className="font-semibold text-foreground">{classifiedPct}%</strong> when sold through a classified listing service or an online marketplace like eBay or Craigslist. When applied to our average broker sale price of {usd(tx.broker)}, that difference was approximately {usd(tx.broker - tx.classified)} between selling with a broker and selling it online.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Average sale price per space, before commissions, listing fees and cemetery transfer fees. Individual sales vary.`}>
           <ChannelRibbons />
         </Stat>
 
-        <Stat id="price-by-city" n={4} eyebrow="Prices by city" figure="Cemetery price and resale price per space, by area."
+        <Stat ownerWritten id="price-by-city" n={4} eyebrow="Prices by city" figure="Cemetery price and resale price per space, by area."
           title="How much does a burial plot cost in Houston, Dallas, Austin and San Antonio?"
-          answer={<>Greater Houston is the most expensive area in Texas at {usd(houston.cemetery)} per space, ahead of Dallas–Fort Worth at {usd(dallas.cemetery)}, San Antonio and South Texas at {usd(sanAntonio.cemetery)} and Austin and Central Texas at {usd(austin.cemetery)}. The statewide average is {usd(tx.cemetery)}.</>}
+          answer={<>Within Texas, our data points to Houston being the most expensive market for the fifth year in a row. Average cemetery retail prices were {usd(houston.cemetery)}, compared with {usd(dallas.cemetery)} in Dallas. San Antonio and South Texas were {usd(sanAntonio.cemetery)}, and Central Texas and Austin were {usd(austin.cemetery)}, coming in the lowest. The average across the state was {usd(tx.cemetery)}.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Cemetery price is the cemetery's current price per space for plots valued ${STATS_PERIOD}, rounded to the nearest $100. Resale figures apply the ${brokerPct}% and ${classifiedPct}% channel averages. Areas marked "smaller sample" rest on fewer than 30 recorded valuations.`}>
           <AreaPriceChart />
           <div className="mt-10 overflow-x-auto">
@@ -333,9 +333,9 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <Stat id="price-bands" n={5} eyebrow="Price distribution" figure="Distribution of Texas plots by cemetery price, with the cumulative share."
+        <Stat ownerWritten id="price-bands" n={5} eyebrow="Price distribution" figure="Distribution of Texas plots by cemetery price, with the cumulative share."
           title="How are Texas burial plot prices distributed?"
-          answer={<>Half of all Texas plots carry a cemetery price between {usd(TEXAS_MIDDLE_HALF.low)} and {usd(TEXAS_MIDDLE_HALF.high)} per space. {SHARE_AT_OR_ABOVE_15K}% are priced at $15,000 or more, and {PRICE_BANDS[0].share}% are under $5,000.</>}
+          answer={<>Prices of burial plots across the state are fairly evenly distributed, with no band making up more than 30% of the total market. Half of all burial plots were between {usd(TEXAS_MIDDLE_HALF.low)} and {usd(TEXAS_MIDDLE_HALF.high)}, and almost 40% of burial plots have a cemetery retail price of more than $15,000. As of {STATS_EDITION}, about {PRICE_BANDS[0].share}% are under $5,000, excluding church cemeteries and municipal cemeteries.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations by the cemetery's current price per space. The upper panel adds the bands together from the lowest price up.`}>
           <PriceBandChart />
         </Stat>
