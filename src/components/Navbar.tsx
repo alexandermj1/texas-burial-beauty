@@ -26,7 +26,7 @@ const otherGuides = [
 ];
 
 // How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
-const PRIMARY_NAV_STYLE = "bar" as "bar" | "pill" | "divider";
+const PRIMARY_NAV_STYLE = "divider" as "bar" | "pill" | "divider";
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean }) => {
   const computeScrolled = () =>
