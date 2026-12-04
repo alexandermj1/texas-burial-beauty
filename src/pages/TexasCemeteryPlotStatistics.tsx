@@ -9,6 +9,7 @@ import {
   AreaPriceChart, ChannelRibbons, PriceBandChart, PropertyTypeChart, SmallSample, SpacesOwnedChart, TransferFeeChart,
 } from "@/components/statistics/StatCharts";
 import alexanderPhoto from "@/assets/alexander-james.jpg.asset.json";
+import simonPhoto from "@/assets/simon-james.jpg.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -241,15 +242,20 @@ const TexasCemeteryPlotStatistics = () => (
 
         <section id="commentary" className={SECTION}>
           <p className={LABEL}>Commentary</p>
-          <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
-            <img src={alexanderPhoto.url} alt="Alexander James, Cemetery Salesperson at Texas Cemetery Brokers" width={480} height={480} loading="lazy" className="h-24 w-24 rounded-full object-cover md:h-28 md:w-28" />
-            <div className="border-l-2 border-report-navy pl-6">
-              <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl">
-                <p>“This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between.”</p>
-              </blockquote>
-              <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Alexander James</span> · Cemetery Salesperson, Texas Cemetery Brokers</figcaption>
-            </div>
-          </figure>
+          <div className="mt-6 space-y-10">
+            {[
+              { photo: alexanderPhoto.url, name: "Alexander James", role: "Cemetery Salesperson, Texas Cemetery Brokers", quote: "This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between." },
+              { photo: simonPhoto.url, name: "Simon James", role: "Chief Executive Officer, Bayer Cemetery Brokers", quote: "The trends seen by Texas Cemetery Brokers largely reflect the changes we have seen in our business in California, particularly the price discrepancy between major city metros and more rural areas." },
+            ].map((c) => (
+              <figure key={c.name} className="grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
+                <img src={c.photo} alt={`${c.name}, ${c.role}`} width={480} height={480} loading="lazy" className="h-24 w-24 rounded-full object-cover md:h-28 md:w-28" />
+                <div className="border-l-2 border-report-navy pl-6">
+                  <blockquote className="max-w-3xl text-xl font-medium leading-snug tracking-tight text-foreground md:text-2xl"><p>“{c.quote}”</p></blockquote>
+                  <figcaption className="mt-5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">{c.name}</span> · {c.role}</figcaption>
+                </div>
+              </figure>
+            ))}
+          </div>
         </section>
 
         <Stat id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
