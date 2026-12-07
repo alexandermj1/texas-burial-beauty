@@ -194,7 +194,7 @@ const TexasCemeteryPlotStatistics = () => (
           <div className="grid items-center gap-6 border-y-2 border-report-navy py-8 md:grid-cols-[auto_1fr] md:gap-12 md:py-10">
             <p className="font-body text-7xl font-semibold leading-none tracking-tight text-report-navy tabular-nums sm:text-8xl md:text-9xl">{TREND_SUMMARY.plotTotal}%</p>
             <div>
-              <p className={LABEL}>Headline figure · {TREND_BASE_YEAR}–{TREND_LAST_YEAR}</p>
+              <p className={LABEL}>Our primary finding · {TREND_BASE_YEAR}–{TREND_LAST_YEAR}</p>
               <h2 id="headline-figure-title" className="mt-3 max-w-3xl font-body text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[2rem]">Texas burial plot prices rose {TREND_SUMMARY.plotTotal}% between {TREND_BASE_YEAR} and {TREND_LAST_YEAR}, {plotVsCore} the {TREND_SUMMARY.coreTotal}% rise in core consumer prices.</h2>
               <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">Source: Texas Cemetery Brokers, {STATS_EDITION} Annual Report; core CPI from the U.S. Bureau of Labor Statistics. <a href="#price-trend" className="text-foreground/80 underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">See the year-by-year figures</a> · <a href="#cite" className="text-foreground/80 underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Cite this figure</a></p>
             </div>
