@@ -46,7 +46,7 @@ const keyFacts = [
 
 const faqs = [
   { q: "How fast are burial plot prices rising in Texas?", a: `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}. That is an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and a total of ${TREND_SUMMARY.plotTotal}% by ${TREND_LAST_YEAR}. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period, about ${TREND_SUMMARY.coreAnnual}% a year, so plot prices rose ${TREND_SUMMARY.realTotal}% after inflation. In California, ${CALIFORNIA.source} recorded a ${CALIFORNIA.totalGrowth}% rise in plot prices from 2018 to 2024.` },
-  { q: "What is the average cost of a burial plot in Texas in 2027?", a: `${usd(tx.cemetery)} per space when bought new from the cemetery, with a median of ${usd(TEXAS.median)}. Half of all Texas plots fall between ${usd(TEXAS_MIDDLE_HALF.low)} and ${usd(TEXAS_MIDDLE_HALF.high)}. On the secondary market the average sale price is ${usd(tx.broker)} through a cemetery broker and ${usd(tx.classified)} through online classified listings or eBay.` },
+  { q: "What is the average cost of a burial plot in Texas in 2026?", a: `${usd(tx.cemetery)} per space when bought new from the cemetery, with a median of ${usd(TEXAS.median)}. Half of all Texas plots fall between ${usd(TEXAS_MIDDLE_HALF.low)} and ${usd(TEXAS_MIDDLE_HALF.high)}. On the secondary market the average sale price is ${usd(tx.broker)} through a cemetery broker and ${usd(tx.classified)} through online classified listings or eBay.` },
   { q: "How much is a burial plot in Houston?", a: `${usd(houston.cemetery)} per space at the cemetery's current price, the highest of any Texas metro area. Resold, a Houston plot averages ${usd(houston.broker)} through a cemetery broker and ${usd(houston.classified)} through online classifieds or eBay.` },
   { q: "How much is a burial plot in Dallas–Fort Worth?", a: `${usd(dallas.cemetery)} per space at the cemetery's current price. Resold, a Dallas–Fort Worth plot averages ${usd(dallas.broker)} through a cemetery broker and ${usd(dallas.classified)} through online classifieds or eBay.` },
   { q: "How much does a cemetery plot cost in Austin and San Antonio?", a: `Austin and Central Texas average ${usd(austin.cemetery)} per space and San Antonio and South Texas average ${usd(sanAntonio.cemetery)}, at the cemetery's current price. Both figures rest on smaller samples than Houston and Dallas–Fort Worth.` },
@@ -156,7 +156,7 @@ const CiteBox = () => {
       <p className="mt-5 border-l-2 border-foreground bg-muted/60 p-5 font-mono text-sm leading-relaxed text-foreground">{CITATION}</p>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <Button type="button" variant="outline" onClick={copy}>{copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied ? "Copied" : "Copy citation"}</Button>
-        <a href="mailto:info@texascemeterybrokers.com?subject=2027%20Annual%20Report" className="text-sm text-foreground/80 underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Ask for a figure or a comment: info@texascemeterybrokers.com</a>
+        <a href="mailto:info@texascemeterybrokers.com?subject=2026%20Annual%20Report" className="text-sm text-foreground/80 underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Ask for a figure or a comment: info@texascemeterybrokers.com</a>
       </div>
     </section>
   );

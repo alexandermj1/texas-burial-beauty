@@ -61,7 +61,7 @@ export const guides: Guide[] = [
     slug: "texas-cemetery-plot-statistics",
     issue: "Issue N°09", num: "09",
     kicker: "The Annual Report",
-    title: "Texas Cemetery Plot Prices", titleAccent: "2027 Annual Report",
+    title: "Texas Cemetery Plot Prices", titleAccent: "2026 Annual Report",
     dek: "Average plot prices in Houston, Dallas–Fort Worth, Austin and San Antonio, what plots resell for by sales channel, and what cemeteries charge to transfer them.",
     status: "live", meta: "Six charts · 4 min read",
     panel: "bg-[hsl(200_28%_34%)]", panelInk: "text-[hsl(40_30%_97%)]", rule: "bg-[hsl(40_45%_82%)]",

@@ -22,7 +22,7 @@ const otherGuides = [
   { to: "/cemetery-plots-for-sale-texas", num: "02", title: "Cemetery Plots for Sale" },
   { to: "/cemetery-plot-cost-texas", num: "03", title: "What a Plot Costs in Texas" },
   { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
-  { to: "/texas-cemetery-plot-statistics", num: "09", title: "2027 Annual Report" },
+  { to: "/texas-cemetery-plot-statistics", num: "09", title: "2026 Annual Report" },
 ];
 
 // How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
@@ -80,7 +80,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
     { to: "/guides", label: "Guides", desc: "Plain-English help", Icon: BookOpen },
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
     { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
-    { to: "/texas-cemetery-plot-statistics", label: "2027 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
+    { to: "/texas-cemetery-plot-statistics", label: "2026 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
   ];
 

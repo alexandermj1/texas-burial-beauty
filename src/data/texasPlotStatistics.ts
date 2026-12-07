@@ -3,7 +3,7 @@
 import transferRecords from "./cemeteryTransferRecords.json";
 
 export const STATS_PATH = "/texas-cemetery-plot-statistics";
-export const STATS_EDITION = 2027;
+export const STATS_EDITION = 2026;
 export const STATS_UPDATED = "2026-12-04";
 export const STATS_UPDATED_LABEL = "December 4, 2026";
 export const STATS_PERIOD = "June–December 2026";
@@ -12,12 +12,12 @@ export const STATS_PERIOD = "June–December 2026";
 export const STATS_REPORT_TITLE = `Texas Cemetery Plot Prices: ${STATS_EDITION} Annual Report`;
 
 export const STATS_SEO = {
-  title: "Burial Plot Cost in Texas: 2027 Annual Report",
+  title: "Burial Plot Cost in Texas: 2026 Annual Report",
   description:
-    "2027 Annual Report on Texas cemetery plot prices: average burial plot cost in Houston, Dallas, Austin and San Antonio, resale prices and transfer fees.",
+    "2026 Annual Report on Texas cemetery plot prices: average burial plot cost in Houston, Dallas, Austin and San Antonio, resale prices and transfer fees.",
 };
 
-/** Owner-set 2027 benchmarks: sale price as a share of the cemetery's current price. */
+/** Owner-set 2026 benchmarks: sale price as a share of the cemetery's current price. */
 export const BROKER_SHARE = 0.75;
 export const CLASSIFIED_SHARE = 0.41;
 
@@ -122,7 +122,7 @@ export const channelPrices = (cemeteryPrice: number) => ({
 });
 
 // ── Price trend ──
-/** Owner-set 2027 figure: Texas burial plot prices have risen 8% a year on average since 2021. */
+/** Owner-set 2026 figure: Texas burial plot prices have risen 8% a year on average since 2021. */
 export const PLOT_GROWTH = 0.08;
 /** Owner-set rise in each year since 2021; together they compound to the 8% average above. */
 export const PLOT_GROWTH_BY_YEAR: Record<number, number> = { 2022: 0.06, 2023: 0.08, 2024: 0.08, 2025: 0.09, 2026: 0.09 };

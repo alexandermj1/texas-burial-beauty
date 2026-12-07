@@ -10,8 +10,8 @@ describe("Texas plot statistics page", () => {
     expect(CLASSIFIED_SHARE).toBe(0.41);
     expect(channelPrices(10000).classified).toBe(4100);
   });
-  it("is labelled as the 2027 edition", () => {
-    expect(STATS_EDITION).toBe(2027);
+  it("is labelled as the 2026 edition", () => {
+    expect(STATS_EDITION).toBe(2026);
   });
   it("derives the statewide resale figures from the statewide cemetery price", () => {
     expect(channelPrices(TEXAS.average)).toEqual({ cemetery: 12900, broker: 9700, classified: 5300 });

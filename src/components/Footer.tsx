@@ -48,7 +48,7 @@ const Footer = () => {
               <Link to="/cemetery-plots-for-sale-san-antonio" className="block hover:text-foreground transition-colors">San Antonio</Link>
               <Link to="/cemetery-plots-for-sale-texas" className="block hover:text-foreground transition-colors">All of Texas</Link>
               <Link to="/cemetery-plot-cost-texas" className="block hover:text-foreground transition-colors">Plot cost guide</Link>
-              <Link to="/texas-cemetery-plot-statistics" className="block hover:text-foreground transition-colors">2027 Annual Report</Link>
+              <Link to="/texas-cemetery-plot-statistics" className="block hover:text-foreground transition-colors">2026 Annual Report</Link>
             </div>
           </div>
           <div>
