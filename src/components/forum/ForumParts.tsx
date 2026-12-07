@@ -67,8 +67,8 @@ const BOX = "mt-2 w-full resize-y rounded-xl border border-foreground/15 bg-back
 const STAFF_MARK_KEY = "forum-staff-mark";
 
 /** The form for starting a thread or replying in one. Visitors need no account; staff choose whether their post carries the staff mark. */
-export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel, autoFocus }: {
-  mode: "ask" | "answer"; questionId?: string; parentId?: string; staff: ForumStaff; autoFocus?: boolean; onCancel?: () => void;
+export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel, autoFocus, compact }: {
+  mode: "ask" | "answer"; questionId?: string; parentId?: string; staff: ForumStaff; autoFocus?: boolean; compact?: boolean; onCancel?: () => void;
   onPosted: (result: { status: string; question?: ForumQuestion; answer?: ForumAnswer }) => void;
 }) => {
   const uid = useId();
@@ -164,17 +164,20 @@ export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel
   );
 
   if (!ask) {
+    // In the feed the reply box is one line until someone clicks into it.
+    const openReply = !compact || opened || !!body;
     return (
       <form onSubmit={submit} className="relative space-y-5" noValidate>
         <div>
-          <label htmlFor={`${uid}-body`} className={LABEL}>Your reply</label>
-          <textarea id={`${uid}-body`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={FORUM_LIMITS.bodyMax} rows={parentId ? 3 : 5} required autoFocus={autoFocus}
-            placeholder="Share what you know, or ask a follow-up." className={BOX} />
+          <label htmlFor={`${uid}-body`} className={compact ? "sr-only" : LABEL}>Your reply</label>
+          <textarea id={`${uid}-body`} value={body} onChange={(e) => setBody(e.target.value)} onFocus={() => setOpened(true)} maxLength={FORUM_LIMITS.bodyMax}
+            rows={openReply ? (parentId || compact ? 3 : 5) : 1} required autoFocus={autoFocus}
+            placeholder={compact ? "Write a reply…" : "Share what you know, or ask a follow-up."} className={`${BOX} ${compact ? "!mt-0" : ""} ${openReply ? "" : "resize-none"}`} />
         </div>
-        {identity}
+        {openReply && identity}
         {trap}
         {notices}
-        {send}
+        {openReply && send}
       </form>
     );
   }

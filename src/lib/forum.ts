@@ -44,6 +44,15 @@ export async function fetchQuestions(): Promise<ForumQuestion[]> {
   return (data ?? []) as ForumQuestion[];
 }
 
+/** Every reply on the forum, grouped by question, for the feed that shows questions with their answers. */
+export async function fetchAnswers(): Promise<Record<string, ForumAnswer[]>> {
+  const { data, error } = await supabase.from("forum_answers").select(ANSWER_COLS).is("deleted_at", null).order("created_at", { ascending: true }).limit(5000);
+  if (error) throw error;
+  const grouped: Record<string, ForumAnswer[]> = {};
+  for (const a of (data ?? []) as ForumAnswer[]) (grouped[a.question_id] ??= []).push(a);
+  return grouped;
+}
+
 export async function fetchThread(slug: string): Promise<{ question: ForumQuestion; answers: ForumAnswer[] } | null> {
   const { data: question, error } = await supabase.from("forum_questions").select(QUESTION_COLS).eq("slug", slug).is("deleted_at", null).maybeSingle();
   if (error) throw error;

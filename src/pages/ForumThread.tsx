@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, CornerDownRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo, { SITE_URL } from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Byline, Moderation, PostForm, StatusTag } from "@/components/forum/ForumParts";
+import { Prose, ThreadReplies, addPosted } from "@/components/forum/ThreadReplies";
 import { useForumStaff } from "@/hooks/useForumStaff";
 import {
   FORUM_NAME, FORUM_PATH, FORUM_SNAPSHOT_ID, answersLabel, excerpt, fetchQuestions, fetchThread, forumSnapshot, isBuildRender, threadAnswers, topicLabel,
   type ForumAnswer, type ForumQuestion,
 } from "@/lib/forum";
 
-const Prose = ({ text, lead, small }: { text: string; lead?: boolean; small?: boolean }) => (
-  <div className={`space-y-4 leading-relaxed text-foreground/85 ${lead ? "text-lg md:text-xl md:leading-relaxed" : small ? "text-[0.9375rem]" : "text-base md:text-[1.0625rem]"}`}>
-    {text.split(/\n{2,}/).map((p, i) => <p key={i} className="whitespace-pre-line break-words">{p}</p>)}
-  </div>
-);
 
 const Shell = ({ children }: { children: React.ReactNode }) => (
   <div className="flex min-h-screen flex-col bg-background [&>footer]:mt-auto">
@@ -34,7 +30,6 @@ const ForumThread = () => {
   const [question, setQuestion] = useState<ForumQuestion | null>(built);
   const [answers, setAnswers] = useState<ForumAnswer[]>(built ? snap?.answers[built.id] ?? [] : []);
   const [state, setState] = useState<"loading" | "ready" | "missing">(built ? "ready" : "loading");
-  const [replyTo, setReplyTo] = useState<string | null>(null);
   const [related, setRelated] = useState<ForumQuestion[]>(snap?.questions.filter((q) => q.slug !== slug).slice(0, 5) ?? []);
 
   useEffect(() => {
@@ -99,32 +94,8 @@ const ForumThread = () => {
     },
   ];
   const description = excerpt(staffAnswer?.body || question.body || `${question.title} Asked on the Texas Cemetery Brokers community forum.`, 158);
-  const setAnswerStatus = (id: string, status: string) => setAnswers((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
-  const onPosted = (r: { status: string; answer?: ForumAnswer }) => {
-    if (r.answer && (r.status === "published" || staff.isStaff)) setAnswers((prev) => [...prev, r.answer!]);
-    if (r.status === "published") setReplyTo(null);
-  };
+  const onPosted = addPosted(setAnswers, staff);
   const EYEBROW = "text-[10px] font-bold uppercase tracking-[0.3em]";
-  const Post = ({ a, nested }: { a: ForumAnswer; nested?: boolean }) => (
-    <div id={`answer-${a.id}`} className={`scroll-mt-28 ${a.status !== "published" ? "opacity-75" : ""}`}>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <Byline post={a} />
-        <div className="flex flex-wrap items-center gap-4">
-          <StatusTag status={a.status} />
-          {staff.isStaff && <Moderation kind="answer" id={a.id} status={a.status} onChange={(status) => setAnswerStatus(a.id, status)} />}
-        </div>
-      </div>
-      <div className="mt-4 sm:pl-[3.25rem]">
-        <Prose text={a.body} small={nested} />
-        {a.status === "published" && (
-          <button type="button" onClick={() => setReplyTo(replyTo === a.id ? null : a.id)} aria-expanded={replyTo === a.id}
-            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground/60 underline-offset-4 transition-colors hover:text-primary hover:underline">
-            <CornerDownRight className="h-3.5 w-3.5" />Reply
-          </button>
-        )}
-      </div>
-    </div>
-  );
 
   return (
     <Shell>
@@ -155,24 +126,7 @@ const ForumThread = () => {
               <a href="#add-reply" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">Add your reply</a>
             </div>
             {threads.length ? (
-              <ol className="divide-y divide-foreground/10">
-                {threads.map(({ answer: a, replies }) => (
-                  <li key={a.id} className={`py-8 ${a.is_staff ? "relative before:absolute before:-left-4 before:bottom-8 before:top-8 before:w-0.5 before:bg-primary sm:before:-left-6" : ""}`}>
-                    <Post a={a} />
-                    {(replies.length > 0 || replyTo === a.id || replies.some((r) => r.id === replyTo)) && (
-                      <div className="ml-5 mt-7 space-y-7 border-l border-foreground/15 pl-5 sm:pl-8">
-                        {replies.map((r) => <Post key={r.id} a={r} nested />)}
-                        {(replyTo === a.id || replies.some((r) => r.id === replyTo)) && (
-                          <div>
-                            <p className={`${EYEBROW} mb-4 text-accent`}>Replying to {(replies.find((r) => r.id === replyTo) ?? a).author_name}</p>
-                            <PostForm mode="answer" questionId={question.id} parentId={a.id} staff={staff} onPosted={onPosted} onCancel={() => setReplyTo(null)} autoFocus />
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ol>
+              <ThreadReplies questionId={question.id} answers={answers} staff={staff} update={setAnswers} />
             ) : (
               <p className="border-b border-foreground/10 py-10 font-display text-2xl text-foreground/70">Nobody has replied yet. <span className="italic text-primary">If you know, please share.</span></p>
             )}
