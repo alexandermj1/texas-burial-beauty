@@ -293,10 +293,11 @@ const TexasCemeteryPlotStatistics = () => (
             <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
               <a href={WALDEN_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Michael L. Walden, Ph.D.</a>
               <span className="mt-1 block">William Neal Reynolds Distinguished Professor Emeritus · North Carolina State University</span>
+              <span className="mt-2 block">Comments supplied to Texas Cemetery Brokers.</span>
             </figcaption>
             </div>
           </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Walden’s outlook concerns inflation generally, rather than a forecast for Texas cemetery plot prices. It highlights an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments highlight an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
         </section>
 
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
