@@ -268,7 +268,7 @@ const TexasCemeteryPlotStatistics = () => (
         </Stat>
 
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
-          quote={`What stands out to me in the data is the ${TREND_SUMMARY.plotTotal}% rise in plot prices since ${TREND_BASE_YEAR}, against ${TREND_SUMMARY.coreTotal}% in core consumer prices. I think this helps explain the divide I see between buyers seeking a discount and those seeking premium property.`} />
+          quote={`What stands out to me is that burial plots are a commodity I would expect to be relatively insulated from inflationary pressures such as oil price shocks and tariffs. Yet prices have risen ${TREND_SUMMARY.plotTotal}% since ${TREND_BASE_YEAR}, against ${TREND_SUMMARY.coreTotal}% in core consumer prices—far more than I would have expected.`} />
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
