@@ -10,6 +10,7 @@ import {
 } from "@/components/statistics/StatCharts";
 import alexanderPhoto from "@/assets/alexander-james.jpg.asset.json";
 import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
+import emmaPhoto from "@/assets/emma-maclaren-headshot.jpg.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -355,6 +356,9 @@ const TexasCemeteryPlotStatistics = () => (
           <TransferFeeChart />
           <p className="mt-8 text-sm text-muted-foreground">Fees for individual cemeteries are listed in the <Link to="/cemetery-transfer-process-texas#cemetery-transfer-fees" className="font-medium text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Texas transfer-fee directory</Link>.</p>
         </Stat>
+
+        <Commentary id="transfer-fee-commentary" photo={emmaPhoto.url} name="Emma Maclaren" role="SoCal Portfolio Manager, Bayer Cemetery Brokers"
+          quote="In my role matching our rate of seller intake to buyers across Southern California cemeteries, we have had to be increasingly dynamic and adjustable as cemetery transfer fees and endowment care upgrade charges continually change the price sellers can charge and hence the demand buyers have for their plots. In some instances, a cemetery plot can accumulate $4,000 of cemetery fees overnight that it did not have previously." />
 
         <Stat ownerWritten id="ownership" n={8} eyebrow="Ownership" figure="Share of owners by number of spaces held."
           title="How many spaces does a Texas plot owner hold?"
