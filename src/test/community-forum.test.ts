@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slugFor, staffForumName, statusForPost, questionError } from "../../supabase/functions/community-forum/rules";
+import { postsAsStaff, slugFor, staffForumName, statusForPost, questionError } from "../../supabase/functions/community-forum/rules";
 
 describe("Community Forum posting rules", () => {
   it("shows an ordinary visitor post straight away", () => {
@@ -30,5 +30,10 @@ describe("Community Forum posting rules", () => {
   it("asks for a real question", () => {
     expect(questionError("Help", "")).not.toBeNull();
     expect(questionError("What is my plot worth?", "")).toBeNull();
+  });
+  it("lets staff switch the staff mark off, and never gives it to a visitor", () => {
+    expect(postsAsStaff(true, undefined)).toBe(true);
+    expect(postsAsStaff(true, false)).toBe(false);
+    expect(postsAsStaff(false, true)).toBe(false);
   });
 });

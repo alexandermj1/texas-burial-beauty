@@ -12,12 +12,12 @@ export type ForumQuestion = {
   is_staff: boolean; staff_title: string | null; answer_count: number; staff_answered: boolean; last_activity_at: string; created_at: string;
 };
 export type ForumAnswer = {
-  id: string; question_id: string; body: string; author_name: string; status: string; is_staff: boolean; staff_title: string | null; created_at: string;
+  id: string; question_id: string; parent_id: string | null; body: string; author_name: string; status: string; is_staff: boolean; staff_title: string | null; created_at: string;
 };
 export type ForumSnapshot = { questions: ForumQuestion[]; answers: Record<string, ForumAnswer[]> };
 
 const QUESTION_COLS = "id, slug, title, body, author_name, topic, status, is_staff, staff_title, answer_count, staff_answered, last_activity_at, created_at";
-const ANSWER_COLS = "id, question_id, body, author_name, status, is_staff, staff_title, created_at";
+const ANSWER_COLS = "id, question_id, parent_id, body, author_name, status, is_staff, staff_title, created_at";
 export const FORUM_SNAPSHOT_ID = "forum-snapshot";
 
 // Forum posts captured when the site was built. During the build they sit on
@@ -83,7 +83,14 @@ export const excerpt = (text: string, max = 180) => {
   const flat = text.replace(/\s+/g, " ").trim();
   return flat.length > max ? flat.slice(0, max - 1).replace(/\s+\S*$/, "") + "…" : flat;
 };
-export const answersLabel = (n: number) => (n === 1 ? "1 answer" : `${n} answers`);
+export const answersLabel = (n: number) => (n === 1 ? "1 reply" : `${n} replies`);
 /** Staff answers first, then oldest first. */
 export const orderAnswers = (answers: ForumAnswer[]) =>
   [...answers].sort((a, b) => Number(b.is_staff) - Number(a.is_staff) || a.created_at.localeCompare(b.created_at));
+/** Replies to the question (staff first), each with the replies made to it in the order they were written. */
+export const threadAnswers = (answers: ForumAnswer[]) => {
+  return orderAnswers(answers.filter((a) => !a.parent_id)).map((a) => ({
+    answer: a,
+    replies: answers.filter((r) => r.parent_id === a.id).sort((x, y) => x.created_at.localeCompare(y.created_at)),
+  }));
+};

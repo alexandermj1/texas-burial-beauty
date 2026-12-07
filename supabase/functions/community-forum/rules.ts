@@ -2,13 +2,13 @@
 // website and the tests. Pure: no network, no database.
 
 export const FORUM_TOPICS = [
-  { id: "selling", label: "Selling a plot" },
-  { id: "buying", label: "Buying a plot" },
-  { id: "prices", label: "Prices and value" },
-  { id: "transfers", label: "Transfers and paperwork" },
-  { id: "inherited", label: "Inherited plots" },
-  { id: "scams", label: "Scams and safety" },
-  { id: "general", label: "General" },
+  { id: "selling", label: "Selling a plot", blurb: "Listing a plot, finding a buyer and how long a sale takes." },
+  { id: "buying", label: "Buying a plot", blurb: "Buying from an owner instead of the cemetery." },
+  { id: "prices", label: "Prices and value", blurb: "What plots cost and what yours may sell for." },
+  { id: "transfers", label: "Transfers and paperwork", blurb: "Deeds, cemetery transfer fees and the forms involved." },
+  { id: "inherited", label: "Inherited plots", blurb: "Plots left by a relative, and proving who owns them." },
+  { id: "scams", label: "Scams and safety", blurb: "Calls, letters and offers that do not seem right." },
+  { id: "general", label: "General", blurb: "Anything else about cemetery property." },
 ] as const;
 export type ForumTopicId = (typeof FORUM_TOPICS)[number]["id"];
 
@@ -56,3 +56,6 @@ export const staffForumName = (saved?: string | null, fullName?: string | null) 
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}` : parts[0];
 };
 export const DEFAULT_STAFF_TITLE = "Texas Cemetery Brokers";
+
+/** Only signed-in staff can post under the staff mark, and they may switch it off to post as an ordinary member. */
+export const postsAsStaff = (isStaff: boolean, asStaff: unknown) => isStaff && asStaff !== false;

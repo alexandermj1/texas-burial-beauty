@@ -2195,6 +2195,7 @@ export type Database = {
           deleted_by: string | null
           id: string
           is_staff: boolean
+          parent_id: string | null
           question_id: string
           staff_title: string | null
           staff_user_id: string | null
@@ -2210,6 +2211,7 @@ export type Database = {
           deleted_by?: string | null
           id?: string
           is_staff?: boolean
+          parent_id?: string | null
           question_id: string
           staff_title?: string | null
           staff_user_id?: string | null
@@ -2224,6 +2226,7 @@ export type Database = {
           deleted_by?: string | null
           id?: string
           is_staff?: boolean
+          parent_id?: string | null
           question_id?: string
           staff_title?: string | null
           staff_user_id?: string | null
@@ -2231,6 +2234,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "forum_answers_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "forum_answers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "forum_answers_question_id_fkey"
             columns: ["question_id"]

@@ -3,7 +3,7 @@
 // to the forum tables goes through this function.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import {
-  ANONYMOUS_NAME, DEFAULT_STAFF_TITLE, FORUM_LIMITS, answerError, cleanText, isTopic, questionError, slugFor, staffForumName, statusForPost,
+  ANONYMOUS_NAME, DEFAULT_STAFF_TITLE, FORUM_LIMITS, answerError, cleanText, isTopic, postsAsStaff, questionError, slugFor, staffForumName, statusForPost,
 } from "./rules.ts";
 
 const cors = {
@@ -20,7 +20,7 @@ const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const db = createClient(url, serviceKey);
 
 const QUESTION_COLS = "id, slug, title, body, author_name, topic, status, is_staff, staff_title, answer_count, staff_answered, last_activity_at, created_at";
-const ANSWER_COLS = "id, question_id, body, author_name, status, is_staff, staff_title, created_at";
+const ANSWER_COLS = "id, question_id, parent_id, body, author_name, status, is_staff, staff_title, created_at";
 
 async function staffFrom(req: Request) {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -115,9 +115,11 @@ Deno.serve(async (req) => {
       return json({ error: "You have posted several times in a short while. Please try again later, or call us on (214) 230-4740." }, 429);
     }
 
-    const identity = staff ? await staffIdentity(staff, body) : null;
+    // Staff may switch the staff mark off and post under a plain name, like any member.
+    const marked = postsAsStaff(!!staff, body.asStaff);
+    const identity = marked ? await staffIdentity(staff!, body) : null;
     const author_name = identity?.name ?? (cleanText(body.name, FORUM_LIMITS.nameMax) || ANONYMOUS_NAME);
-    const staffCols = staff ? { is_staff: true, staff_user_id: staff.id, staff_title: identity!.title } : {};
+    const staffCols = marked ? { is_staff: true, staff_user_id: staff!.id, staff_title: identity!.title } : {};
 
     if (action === "ask") {
       const title = cleanText(body.title, FORUM_LIMITS.titleMax + 60).replace(/\s+/g, " ");
@@ -146,7 +148,14 @@ Deno.serve(async (req) => {
     const { data: question } = await db.from("forum_questions").select("id, slug, title, status, deleted_at").eq("id", String(body.questionId || "")).maybeSingle();
     if (!question || question.deleted_at || (question.status !== "published" && !staff)) return json({ error: "That question is no longer open." }, 404);
     const status = statusForPost(!!staff, text, author_name);
-    const { data, error } = await db.from("forum_answers").insert({ question_id: question.id, body: text, author_name, status, ...staffCols }).select(ANSWER_COLS).single();
+    // A reply to a reply sits one level deep: replying to a nested reply joins its parent's thread.
+    let parent_id: string | null = null;
+    if (typeof body.parentId === "string" && body.parentId) {
+      const { data: parent } = await db.from("forum_answers").select("id, parent_id, question_id, deleted_at").eq("id", body.parentId).maybeSingle();
+      if (!parent || parent.deleted_at || parent.question_id !== question.id) return json({ error: "That reply is no longer there." }, 404);
+      parent_id = parent.parent_id ?? parent.id;
+    }
+    const { data, error } = await db.from("forum_answers").insert({ question_id: question.id, parent_id, body: text, author_name, status, ...staffCols }).select(ANSWER_COLS).single();
     if (error) throw error;
     if (!staff) await tellStaff(status === "pending" ? "Forum answer awaiting approval" : "New forum answer", `On: ${question.title}`, `/community/${question.slug}`, data.id);
     return json({ ok: true, status, answer: data });

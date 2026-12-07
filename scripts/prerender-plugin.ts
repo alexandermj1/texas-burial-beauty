@@ -130,7 +130,7 @@ export async function loadForum(root: string): Promise<{ snapshot: { questions: 
     };
     const live = "status=eq.published&deleted_at=is.null";
     const questions = await get(`forum_questions?select=id,slug,title,body,author_name,topic,status,is_staff,staff_title,answer_count,staff_answered,last_activity_at,created_at&${live}&order=last_activity_at.desc&limit=1000`);
-    const rows = questions.length ? await get(`forum_answers?select=id,question_id,body,author_name,status,is_staff,staff_title,created_at&${live}&order=created_at.asc&limit=10000`) : [];
+    const rows = questions.length ? await get(`forum_answers?select=id,question_id,parent_id,body,author_name,status,is_staff,staff_title,created_at&${live}&order=created_at.asc&limit=10000`) : [];
     const answers: Record<string, ForumRow[]> = {};
     for (const a of rows) (answers[a.question_id as string] ??= []).push(a);
     const flat = (t: string) => t.replace(/\s+/g, " ").trim();
