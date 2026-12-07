@@ -107,6 +107,47 @@ function cemeteryRoutes(): RouteMeta[] {
 }
 
 
+// Published forum questions and answers, read once per build so each thread is
+// written out as its own page. Any failure simply leaves the threads to be
+// rendered in the browser.
+type ForumRow = Record<string, unknown> & { id: string; slug: string; title: string; body: string };
+export async function loadForum(root: string): Promise<{ snapshot: { questions: ForumRow[]; answers: Record<string, ForumRow[]> }; routes: RouteMeta[] } | null> {
+  try {
+    const env: Record<string, string> = { ...(process.env as Record<string, string>) };
+    try {
+      for (const line of (await fs.readFile(path.join(root, ".env"), "utf8")).split("\n")) {
+        const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?([^"\n]*)"?\s*$/);
+        if (m && !env[m[1]]) env[m[1]] = m[2];
+      }
+    } catch { /* no .env file */ }
+    const base = env.VITE_SUPABASE_URL;
+    const key = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if (!base || !key) return null;
+    const get = async (query: string) => {
+      const res = await fetch(`${base}/rest/v1/${query}`, { headers: { apikey: key }, signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`forum read failed (${res.status})`);
+      return (await res.json()) as ForumRow[];
+    };
+    const live = "status=eq.published&deleted_at=is.null";
+    const questions = await get(`forum_questions?select=id,slug,title,body,author_name,topic,status,is_staff,staff_title,answer_count,staff_answered,last_activity_at,created_at&${live}&order=last_activity_at.desc&limit=1000`);
+    const rows = questions.length ? await get(`forum_answers?select=id,question_id,body,author_name,status,is_staff,staff_title,created_at&${live}&order=created_at.asc&limit=10000`) : [];
+    const answers: Record<string, ForumRow[]> = {};
+    for (const a of rows) (answers[a.question_id as string] ??= []).push(a);
+    const flat = (t: string) => t.replace(/\s+/g, " ").trim();
+    const routes = questions.map((q) => ({
+      path: `/community/${q.slug}`,
+      title: `${q.title} | Community Forum`,
+      description: flat(q.body || `${q.title} Asked on the Texas Cemetery Brokers community forum.`),
+      type: "article" as const,
+    }));
+    return { snapshot: { questions, answers }, routes };
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.warn("[prerender-routes] forum threads unavailable:", (error as Error)?.message ?? error);
+    return null;
+  }
+}
+
 const ROOT_TAG = '<div id="root"></div>';
 
 type PageRenderer = (pathname: string) => Promise<string>;
@@ -134,7 +175,7 @@ function installStorageStubs() {
 // Bundles src/entry-prerender.tsx for Node and returns its render function.
 // Any failure returns null, so a publish never breaks: pages then ship with
 // the metadata-only shell as before.
-async function loadPageRenderer(root: string): Promise<PageRenderer | null> {
+export async function loadPageRenderer(root: string): Promise<PageRenderer | null> {
   try {
     const { build } = await import("vite");
     const react = (await import("@vitejs/plugin-react-swc")).default;
@@ -200,8 +241,10 @@ export default function prerenderRoutes(): Plugin {
         return; // No build output (e.g. ssr build) — nothing to do.
       }
 
+      const forum = await loadForum(rootDir);
+      if (forum) (globalThis as Record<string, unknown>).__FORUM_SNAPSHOT__ = forum.snapshot;
       const renderPage = await loadPageRenderer(rootDir);
-      const routes: RouteMeta[] = [...STATIC_ROUTES, ...cemeteryRoutes()];
+      const routes: RouteMeta[] = [...STATIC_ROUTES, ...cemeteryRoutes(), ...(forum?.routes ?? [])];
       let written = 0;
       let withContent = 0;
       const failures: string[] = [];

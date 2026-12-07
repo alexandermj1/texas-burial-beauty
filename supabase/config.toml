@@ -34,3 +34,6 @@ verify_jwt = false
 
 [functions.file-documents]
 verify_jwt = false
+
+[functions.community-forum]
+verify_jwt = false

@@ -18,6 +18,8 @@ import NotFound from "./pages/NotFound";
 // Lazy-load secondary public pages and all private dashboards. Trims the
 // initial JS payload, improving LCP and Core Web Vitals (good for SEO).
 const Properties2 = lazyPage(() => import("./pages/Properties2"));
+const CommunityForum = lazyPage(() => import("./pages/CommunityForum"));
+const ForumThread = lazyPage(() => import("./pages/ForumThread"));
 const BuyProperty = lazyPage(() => import("./pages/BuyProperty"));
 const SellProperty = lazyPage(() => import("./pages/SellProperty"));
 const Auth = lazyPage(() => import("./pages/Auth"));
@@ -97,6 +99,8 @@ const routeElements = (
                 <Route path="/cemeteries" element={<CemeteryDirectory />} />
                 <Route path="/cemeteries/:slug" element={<CemeteryDetail />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/community" element={<CommunityForum />} />
+                <Route path="/community/:slug" element={<ForumThread />} />
                 <Route path="/guides" element={<Guides />} />
                 <Route path="/guides/what-does-a-cemetery-broker-do" element={<GuideCemeteryBroker />} />
                 <Route path="/sell-cemetery-plot-texas" element={<GuideSellingCemeteryPlot />} />

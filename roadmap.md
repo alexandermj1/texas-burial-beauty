@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Community Forum (/community): no-login questions and answers through the community-forum function; links/phones/emails held for approval; staff reply as saved forum name (Alexander = Alex M) and approve/hide in place; threads prerendered with QAPage data, live sitemap from the function, menu/footer/llms links. Verified visitor ask/answer, held post, signed-in Alex M reply, hide, phone layout and build-time thread HTML; 8 rule tests pass. Test posts soft-hidden. Needs publishing; forum starts empty.
 - [x] Corrected Guerra Gutierrez and Affordable Mortuary (SCFDI, San Bernardino) as separate partners; added official Guerra Gutierrez logo and verified the hosted image/card. Affordable retains an AM badge because no official logo was obtainable.
 - [x] Combined Joe/joe with Joe Negrete in Performance without changing stored sales; test passed, signed-in all-time card and detail verified 247 sales, $2,761,377 revenue and $1,103,499 rounded profit.
 - [x] Exclude replies to outbound marketing chains initiated Nov 26–29 before the Nov 29 23:52 UTC request, including verified separately threaded automatic replies; complete Gmail origins checked before matching/promotion/backlog/expansion, late replies remain excluded. Deployed sync-inbox; 22 campaign-only records soft-hidden with emails/audit history preserved, 4 unconfirmed records retained rather than guessed. Signed-in Sarit disappearance and genuine Jeanette enquiry verified; 12 regression tests pass, build OK. No customer email sent.

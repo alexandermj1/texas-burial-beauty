@@ -4,6 +4,7 @@
 
 import { COST_GUIDE_SEO, DIRECTORY_SEO, TRANSFER_GUIDE_SEO } from "../src/data/publicSeoUpgrades";
 import { SCAM_GUIDE_PATH, SCAM_GUIDE_SEO } from "../src/data/scamGuide";
+import { FORUM_PATH, FORUM_SEO } from "../src/lib/forumMeta";
 import { STATS_PATH, STATS_SEO } from "../src/data/texasPlotStatistics";
 
 export interface RouteMeta {
@@ -152,6 +153,7 @@ export const STATIC_ROUTES: RouteMeta[] = [
     ...SCAM_GUIDE_SEO,
     type: "article",
   },
+  { path: FORUM_PATH, ...FORUM_SEO },
   {
     path: "/privacy",
     title: "Privacy Policy | Texas Cemetery Brokers",

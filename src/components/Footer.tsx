@@ -36,6 +36,7 @@ const Footer = () => {
               <Link to="/what-is-my-cemetery-plot-worth-texas" className="block hover:text-foreground transition-colors">What Is My Plot Worth?</Link>
 
               <Link to="/partners" className="block hover:text-foreground transition-colors">Our Partners</Link>
+              <Link to="/community" className="block hover:text-foreground transition-colors">Community Forum</Link>
               <Link to="/contact" className="block hover:text-foreground transition-colors">Contact</Link>
             </div>
           </div>
