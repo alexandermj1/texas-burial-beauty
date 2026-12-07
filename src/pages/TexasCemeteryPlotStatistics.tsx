@@ -32,6 +32,9 @@ const ground = PROPERTY_TYPES.find((t) => t.id === "ground")!;
 const topFee = TRANSFER_FEES.areas[0];
 const growthPct = Math.round(PLOT_GROWTH * 100);
 const latestGrowthPct = Math.round(PLOT_GROWTH_LATEST * 100);
+/** How the plot rise compares with core inflation, in words that stay true if the figures change. */
+const plotRatio = TREND_SUMMARY.plotTotal / TREND_SUMMARY.coreTotal;
+const plotVsCore = plotRatio >= 3 ? "more than three times" : plotRatio >= 2 ? "more than twice" : "well above";
 const trendRows = TREND.filter((p) => p.year >= TREND_BASE_YEAR);
 const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDATED_LABEL}, ${FULL}`;
 
@@ -187,6 +190,17 @@ const TexasCemeteryPlotStatistics = () => (
 
     <main>
       <article className="container mx-auto max-w-[1120px] px-6 xl:max-w-[1240px] 2xl:max-w-[1440px] pb-12">
+        <section id="headline-figure" aria-labelledby="headline-figure-title" className="scroll-mt-28 pt-10 md:pt-12">
+          <div className="grid items-center gap-6 border-y-2 border-report-navy py-8 md:grid-cols-[auto_1fr] md:gap-12 md:py-10">
+            <p className="font-body text-7xl font-semibold leading-none tracking-tight text-report-navy tabular-nums sm:text-8xl md:text-9xl">{TREND_SUMMARY.plotTotal}%</p>
+            <div>
+              <p className={LABEL}>Headline figure · {TREND_BASE_YEAR}–{TREND_LAST_YEAR}</p>
+              <h2 id="headline-figure-title" className="mt-3 max-w-3xl font-body text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[2rem]">Texas burial plot prices rose {TREND_SUMMARY.plotTotal}% between {TREND_BASE_YEAR} and {TREND_LAST_YEAR}, {plotVsCore} the {TREND_SUMMARY.coreTotal}% rise in core consumer prices.</h2>
+              <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">Source: Texas Cemetery Brokers, {STATS_EDITION} Annual Report; core CPI from the U.S. Bureau of Labor Statistics. <a href="#price-trend" className="text-foreground/80 underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">See the year-by-year figures</a> · <a href="#cite" className="text-foreground/80 underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">Cite this figure</a></p>
+            </div>
+          </div>
+        </section>
+
         <section id="key-statistics" className="scroll-mt-28 py-10 md:py-12">
           <div className="grid gap-10 lg:grid-cols-[2fr_1fr] lg:gap-14">
             <div>

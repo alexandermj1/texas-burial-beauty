@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVERAGE_SPACES_OWNED, BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TRANSFER_FEES, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, channelPrices } from "@/data/texasPlotStatistics";
+import { AVERAGE_SPACES_OWNED, BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TRANSFER_FEES, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, TREND_SUMMARY, channelPrices } from "@/data/texasPlotStatistics";
 
 describe("Texas plot statistics page", () => {
   it("puts broker resale at 75% of the cemetery price", () => {
@@ -25,6 +25,10 @@ describe("Texas plot statistics page", () => {
     const texas = Object.fromEntries(TREND.map((p) => [p.year, p.texas]));
     expect(texas[2021]).toBe(100);
     expect(texas[2026]).toBe(146.9);
+  });
+  it("headlines a 47% rise in Texas plot prices since 2021 against 21% for core consumer prices", () => {
+    expect(TREND_SUMMARY.plotTotal).toBe(47);
+    expect(TREND_SUMMARY.coreTotal).toBe(21);
   });
   it("varies the yearly rise: 6% in 2022, 8% in 2023 and 2024, 9% in 2025 and 2026", () => {
     expect(PLOT_GROWTH_BY_YEAR).toEqual({ 2022: 0.06, 2023: 0.08, 2024: 0.08, 2025: 0.09, 2026: 0.09 });
