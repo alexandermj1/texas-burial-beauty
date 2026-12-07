@@ -1,5 +1,5 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
-import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, MessagesSquare } from "lucide-react";
+import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
@@ -80,7 +80,6 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
     { to: "/guides", label: "Guides", desc: "Plain-English help", Icon: BookOpen },
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
     { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
-    { to: "/community", label: "Community Forum", desc: "Ask and answer questions", Icon: MessagesSquare },
     { to: "/texas-cemetery-plot-statistics", label: "2026 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
   ];
@@ -144,7 +143,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
                 : PRIMARY_NAV_STYLE === "pill"
                   ? `rounded-full px-3.5 py-1.5 font-semibold ${onLight ? "bg-foreground/[0.07] hover:bg-foreground/[0.12]" : "bg-primary-foreground/15 hover:bg-primary-foreground/25"}`
                   : "font-semibold";
-              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${primaryCls} ${link.to === "/property-types" || link.to === "/partners" ? "hidden min-[1500px]:inline" : ""} ${
+              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${primaryCls} ${link.to === "/partners" ? "hidden min-[1500px]:inline" : ""} ${
                 dark
                   ? dkLink(isActive || primary)
                   : isActive || primary

@@ -8,6 +8,7 @@ import { lazyPage } from "@/lib/lazyPage";
 import { AuthProvider } from "@/hooks/useAuth";
 import ScrollToTop from "@/components/ScrollToTop";
 import PageTransition from "@/components/PageTransition";
+import { FORUM_PUBLIC_ENABLED } from "@/lib/forumAvailability";
 
 
 // Eagerly load landing-priority pages — first hits for crawlers and users.
@@ -99,8 +100,8 @@ const routeElements = (
                 <Route path="/cemeteries" element={<CemeteryDirectory />} />
                 <Route path="/cemeteries/:slug" element={<CemeteryDetail />} />
                 <Route path="/contact" element={<Contact />} />
-                <Route path="/community" element={<CommunityForum />} />
-                <Route path="/community/:slug" element={<ForumThread />} />
+                {FORUM_PUBLIC_ENABLED && <Route path="/community" element={<CommunityForum />} />}
+                {FORUM_PUBLIC_ENABLED && <Route path="/community/:slug" element={<ForumThread />} />}
                 <Route path="/guides" element={<Guides />} />
                 <Route path="/guides/what-does-a-cemetery-broker-do" element={<GuideCemeteryBroker />} />
                 <Route path="/sell-cemetery-plot-texas" element={<GuideSellingCemeteryPlot />} />

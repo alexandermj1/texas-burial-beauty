@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { STATIC_ROUTES, type RouteMeta } from "./route-meta";
 import { bayCemeteries } from "../src/data/cemeteries";
 import { FLAGSHIP_CEMETERIES } from "../src/data/flagshipCemeteries";
+import { FORUM_PUBLIC_ENABLED } from "../src/lib/forumAvailability";
 
 
 const slugify = (name: string): string =>
@@ -112,6 +113,7 @@ function cemeteryRoutes(): RouteMeta[] {
 // rendered in the browser.
 type ForumRow = Record<string, unknown> & { id: string; slug: string; title: string; body: string };
 export async function loadForum(root: string): Promise<{ snapshot: { questions: ForumRow[]; answers: Record<string, ForumRow[]> }; routes: RouteMeta[] } | null> {
+  if (!FORUM_PUBLIC_ENABLED) return null;
   try {
     const env: Record<string, string> = { ...(process.env as Record<string, string>) };
     try {

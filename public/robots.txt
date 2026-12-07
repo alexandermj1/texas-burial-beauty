@@ -96,4 +96,3 @@ User-agent: facebookexternalhit
 Allow: /
 
 Sitemap: https://texascemeterybrokers.com/sitemap.xml
-Sitemap: https://mceguxfdoikjthsrbmzx.supabase.co/functions/v1/community-forum
