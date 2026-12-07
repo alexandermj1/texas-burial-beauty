@@ -37,6 +37,8 @@ const plotRatio = TREND_SUMMARY.plotTotal / TREND_SUMMARY.coreTotal;
 const plotVsCore = plotRatio >= 3 ? "more than three times" : plotRatio >= 2 ? "more than twice" : "well above";
 const trendRows = TREND.filter((p) => p.year >= TREND_BASE_YEAR);
 const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDATED_LABEL}, ${FULL}`;
+const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economics/people/michael-walden/";
+const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
 
 const keyFacts = [
   `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}: an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and ${TREND_SUMMARY.plotTotal}% in total. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period.`,
@@ -68,6 +70,15 @@ const jsonLd: Record<string, unknown>[] = [
     datePublished: STATS_UPDATED, dateModified: STATS_UPDATED,
     author: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE}/` },
     publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE}/` },
+    hasPart: {
+      "@type": "Quotation", "@id": `${FULL}#expert-perspective`,
+      text: WALDEN_QUOTE, dateCreated: "2026-12-07",
+      author: {
+        "@type": "Person", name: "Michael L. Walden", url: WALDEN_PROFILE,
+        jobTitle: "William Neal Reynolds Distinguished Professor Emeritus",
+        affiliation: { "@type": "CollegeOrUniversity", name: "North Carolina State University" },
+      },
+    },
     about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
   },
   {
@@ -105,7 +116,7 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 
 const chapters = [
-  ["price-trend", "Price trend"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
+  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
   ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
@@ -269,6 +280,22 @@ const TexasCemeteryPlotStatistics = () => (
 
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
           quote={`What stands out to me is that burial plots are a commodity I would expect to be relatively insulated from inflationary pressures such as oil price shocks and tariffs. Yet prices have risen ${TREND_SUMMARY.plotTotal}% since ${TREND_BASE_YEAR}, against ${TREND_SUMMARY.coreTotal}% in core consumer prices—far more than I would have expected.`} />
+
+        <section id="expert-perspective" aria-labelledby="expert-perspective-title" className={SECTION}>
+          <p className={LABEL}>Expert perspective</p>
+          <h2 id="expert-perspective-title" className={`mt-3 ${H2}`}>The inflation outlook for 2027</h2>
+          <figure className="mt-6 max-w-3xl border-l-2 border-report-navy pl-6">
+            <blockquote cite={WALDEN_PROFILE} className="text-xl font-medium leading-relaxed text-foreground md:text-2xl">
+              <p>“{WALDEN_QUOTE}”</p>
+            </blockquote>
+            <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
+              <a href={WALDEN_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Michael L. Walden, Ph.D.</a>
+              <span className="mt-1 block">William Neal Reynolds Distinguished Professor Emeritus · North Carolina State University</span>
+              <span className="mt-2 block">Comment supplied by email, <time dateTime="2026-12-07">7 December 2026</time>.</span>
+            </figcaption>
+          </figure>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Walden’s outlook concerns inflation generally, rather than a forecast for Texas cemetery plot prices. It highlights an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
+        </section>
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
