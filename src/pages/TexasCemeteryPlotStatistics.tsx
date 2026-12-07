@@ -11,6 +11,7 @@ import {
 import alexanderPhoto from "@/assets/alexander-james.jpg.asset.json";
 import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
+import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -278,24 +279,28 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
-          quote={`What stands out to me is that burial plots are a commodity I would expect to be relatively insulated from inflationary pressures such as oil price shocks and tariffs. Yet prices have risen ${TREND_SUMMARY.plotTotal}% since ${TREND_BASE_YEAR}, against ${TREND_SUMMARY.coreTotal}% in core consumer prices—far more than I would have expected.`} />
-
         <section id="expert-perspective" aria-labelledby="expert-perspective-title" className={SECTION}>
           <p className={LABEL}>Expert perspective</p>
           <h2 id="expert-perspective-title" className={`mt-3 ${H2}`}>The inflation outlook for 2027</h2>
-          <figure className="mt-6 max-w-3xl border-l-2 border-report-navy pl-6">
+          <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
+            <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
+              <img src={waldenPhoto.url} alt="Michael L. Walden, North Carolina State University Professor Emeritus" width={451} height={451} loading="lazy" className="h-full w-full object-cover" />
+            </span>
+            <div className="border-l-2 border-report-navy pl-6">
             <blockquote cite={WALDEN_PROFILE} className="text-xl font-medium leading-relaxed text-foreground md:text-2xl">
               <p>“{WALDEN_QUOTE}”</p>
             </blockquote>
             <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
               <a href={WALDEN_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Michael L. Walden, Ph.D.</a>
               <span className="mt-1 block">William Neal Reynolds Distinguished Professor Emeritus · North Carolina State University</span>
-              <span className="mt-2 block">Comment supplied by email, <time dateTime="2026-12-07">7 December 2026</time>.</span>
             </figcaption>
+            </div>
           </figure>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Walden’s outlook concerns inflation generally, rather than a forecast for Texas cemetery plot prices. It highlights an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
         </section>
+
+        <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
+          quote={`What stands out to me is that burial plots are a commodity I would expect to be relatively insulated from inflationary pressures such as oil price shocks and tariffs. Yet prices have risen ${TREND_SUMMARY.plotTotal}% since ${TREND_BASE_YEAR}, against ${TREND_SUMMARY.coreTotal}% in core consumer prices—far more than I would have expected.`} />
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
