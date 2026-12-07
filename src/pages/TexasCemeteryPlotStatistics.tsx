@@ -268,7 +268,7 @@ const TexasCemeteryPlotStatistics = () => (
         </Stat>
 
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Texas Cemetery Brokers"
-          quote="This year we saw two distinct groups of buyers across our business: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There was little business in between." />
+          quote="Looking at this year's data, I see two distinct groups of buyers: those looking for the largest possible discount, as cemetery prices have risen sharply, and those looking to purchase the most premium property available. There appears to be little in between." />
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
