@@ -60,6 +60,7 @@ const jsonLd: Record<string, unknown>[] = [
     headline: STATS_REPORT_TITLE,
     description: STATS_SEO.description,
     mainEntityOfPage: FULL, url: FULL, inLanguage: "en-US",
+    image: `${SITE}/images/og-default.jpg`,
     datePublished: STATS_UPDATED, dateModified: STATS_UPDATED,
     author: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE}/` },
     publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE}/` },

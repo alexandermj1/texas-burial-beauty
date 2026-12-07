@@ -46,20 +46,8 @@ const upsertLink = (rel: string, href: string) => {
   el.setAttribute("href", href);
 };
 
-const setJsonLd = (data: Record<string, unknown> | Record<string, unknown>[]) => {
-  // Remove previous page-level JSON-LD blocks (keep org block from index.html)
-  document.head
-    .querySelectorAll<HTMLScriptElement>('script[type="application/ld+json"][data-seo="page"]')
-    .forEach((s) => s.remove());
-  const arr = Array.isArray(data) ? data : [data];
-  arr.forEach((d) => {
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.dataset.seo = "page";
-    script.text = JSON.stringify(d);
-    document.head.appendChild(script);
-  });
-};
+/** JSON-LD is written into the page itself so it is present in the build-time HTML. */
+const jsonLdText = (d: Record<string, unknown>) => JSON.stringify(d).replace(/</g, "\\u003c");
 
 /**
  * Per-route SEO. Mutates document.head to set title, description, canonical,
@@ -103,11 +91,16 @@ const Seo = ({
     upsertMeta("name", "twitter:title", fullTitle);
     upsertMeta("name", "twitter:description", desc);
     upsertMeta("name", "twitter:image", image);
+  }, [title, preserveTitle, description, path, image, type, noindex]);
 
-    if (jsonLd) setJsonLd(jsonLd);
-  }, [title, preserveTitle, description, path, image, type, jsonLd, noindex]);
-
-  return null;
+  if (!jsonLd) return null;
+  return (
+    <>
+      {(Array.isArray(jsonLd) ? jsonLd : [jsonLd]).map((d, i) => (
+        <script key={i} type="application/ld+json" data-seo="page" dangerouslySetInnerHTML={{ __html: jsonLdText(d) }} />
+      ))}
+    </>
+  );
 };
 
 export default Seo;
