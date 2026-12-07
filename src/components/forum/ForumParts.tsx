@@ -82,6 +82,7 @@ export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [held, setHeld] = useState(false);
+  const [opened, setOpened] = useState(false);
   const ask = mode === "ask";
   const asStaff = staff.isStaff && markOn;
   const shownStaffName = staffName ?? staff.name;
@@ -103,7 +104,7 @@ export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel
         action: mode, questionId, parentId, title, body, topic, name, website,
         ...(staff.isStaff ? { asStaff, ...(asStaff ? { staffName: shownStaffName } : {}) } : {}),
       });
-      setTitle(""); setBody(""); setHeld(result.status === "pending");
+      setTitle(""); setBody(""); setHeld(result.status === "pending"); setOpened(false);
       onPosted(result);
     } catch (err) {
       setError((err as Error).message);
@@ -151,7 +152,7 @@ export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel
         {ask ? "Post to the forum" : "Post reply"}
       </Button>
       {onCancel && <button type="button" onClick={onCancel} className={`${TEXT_ACTION} text-muted-foreground hover:text-foreground`}>Cancel</button>}
-      {!staff.isStaff && !onCancel && <p className="text-xs leading-relaxed text-muted-foreground">No account or email needed.<br className="hidden sm:block" /> Please leave out full names, addresses and plot numbers.</p>}
+      {!staff.isStaff && !onCancel && <p className="text-xs text-muted-foreground">No account or email needed.</p>}
     </div>
   );
 
@@ -178,36 +179,40 @@ export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel
     );
   }
 
+  // Starting a thread is one line until someone begins typing; the rest then opens beneath it.
+  const open = opened || !!title || !!body;
   return (
-    <form onSubmit={submit} className="relative grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" noValidate>
-      <div className="space-y-7">
-        <div>
-          <label htmlFor="forum-title" className={LABEL}>Your question</label>
-          <input id="forum-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={FORUM_LIMITS.titleMax} required
-            placeholder="What would you like to ask?" className={`${LINE} font-display !text-xl sm:!text-2xl md:!text-3xl`} />
-        </div>
-        <div>
-          <label htmlFor={`${uid}-body`} className={LABEL}>Details <span className="font-medium normal-case tracking-normal text-foreground/45">optional</span></label>
-          <textarea id={`${uid}-body`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={FORUM_LIMITS.bodyMax} rows={4}
-            placeholder="The city or cemetery, the type of property and anything else that helps people answer." className={BOX} />
-        </div>
+    <form onSubmit={submit} className="relative" noValidate>
+      <label htmlFor="forum-title" className="sr-only">Your question</label>
+      <div className="flex items-center gap-3">
+        <input id="forum-title" value={title} onChange={(e) => setTitle(e.target.value)} onFocus={() => setOpened(true)} maxLength={FORUM_LIMITS.titleMax} required
+          placeholder="Ask a question…" className="min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-xl text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-0 sm:text-2xl" />
+        {!open && <Button type="button" onClick={() => document.getElementById("forum-title")?.focus()} className="h-11 shrink-0 rounded-full px-6">Ask</Button>}
       </div>
-      <div className="space-y-7">
-        <fieldset>
-          <legend className={LABEL}>Topic</legend>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {FORUM_TOPICS.map((t) => (
-              <label key={t.id} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40 ${topic === t.id ? "border-primary bg-primary text-primary-foreground" : "border-foreground/15 text-foreground/75 hover:border-foreground/40 hover:text-foreground"}`}>
-                <input type="radio" name={`${uid}-topic`} value={t.id} checked={topic === t.id} onChange={() => setTopic(t.id)} className="sr-only" />{t.label}
-              </label>
-            ))}
+      {open && (
+        <div className="mt-5 space-y-6 border-t border-foreground/10 pt-6">
+          <div>
+            <label htmlFor={`${uid}-body`} className={LABEL}>Details <span className="font-medium normal-case tracking-normal text-foreground/45">optional</span></label>
+            <textarea id={`${uid}-body`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={FORUM_LIMITS.bodyMax} rows={3}
+              placeholder="The city or cemetery, the type of property and anything else that helps people answer." className={BOX} />
           </div>
-        </fieldset>
-        {identity}
-        {trap}
-        {notices}
-        {send}
-      </div>
+          <fieldset>
+            <legend className={LABEL}>Topic</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {FORUM_TOPICS.map((t) => (
+                <label key={t.id} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40 ${topic === t.id ? "border-primary bg-primary text-primary-foreground" : "border-foreground/15 text-foreground/75 hover:border-foreground/40 hover:text-foreground"}`}>
+                  <input type="radio" name={`${uid}-topic`} value={t.id} checked={topic === t.id} onChange={() => setTopic(t.id)} className="sr-only" />{t.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {identity}
+          {notices}
+          {send}
+        </div>
+      )}
+      {trap}
+      {!open && held && <div className="mt-4">{notices}</div>}
     </form>
   );
 };
