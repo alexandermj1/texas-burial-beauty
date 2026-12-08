@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowLeft, Mail, Plus, CheckCircle2, MapPin, ShieldCheck, FileSearch, BadgeCheck } from "lucide-react";
+import { ArrowRight, ArrowLeft, ArrowUpRight, Mail, Plus, CheckCircle2, MapPin, ShieldCheck, FileSearch, BadgeCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -127,57 +127,31 @@ const GuideSellingCemeteryPlot = () => (
       type="article"
       jsonLd={[...jsonLd, guideGalleryJsonLd("https://texascemeterybrokers.com/sell-cemetery-plot-texas", "Texas cemeteries we serve")]}
     />
-    <Navbar forceScrolled />
+    <Navbar framed />
 
-    {/* HERO */}
-    <section className="relative pt-28 pb-24 overflow-hidden bg-[hsl(38_35%_95%)]">
-      {/* Fresh layered background — sage + cream wash */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[hsl(145_25%_88%)] via-[hsl(38_35%_95%)] to-[hsl(40_45%_92%)]" />
-      <div className="absolute top-0 right-0 w-[44rem] h-[44rem] rounded-full bg-[hsl(145_25%_55%)]/25 blur-3xl -translate-y-1/3 translate-x-1/4 pointer-events-none" />
-      <div className="absolute -bottom-20 -left-20 w-[34rem] h-[34rem] rounded-full bg-[hsl(16_50%_70%)]/20 blur-3xl pointer-events-none" />
-      {/* Dotted paper texture */}
-      <div
-        className="absolute inset-0 opacity-[0.35] pointer-events-none"
-        style={{ backgroundImage: "radial-gradient(hsl(28 20% 50% / 0.35) 1px, transparent 1px)", backgroundSize: "22px 22px" }}
-      />
-      {/* Botanical accents — six distinct tropicals, well spaced, no overlap */}
-      {(() => {
-        const FLOWERS = import.meta.glob("@/assets/flowers/*.asset.json", { eager: true, import: "default" }) as Record<string, { url: string }>;
-        const byName = (n: string) => Object.entries(FLOWERS).find(([k]) => k.includes(n))?.[1]?.url;
-        const scatter = [
-          { top: "4%",  left: "-4%",  w: 220, rot: -14, op: 0.55, src: byName("palm-fan-clean") },
-          { top: "8%",  right: "-3%", w: 240, rot:  18, op: 0.55, src: byName("banana-leaf-clean") },
-          { bottom: "14%", right: "4%", w: 170, rot: -10, op: 0.6, src: byName("hibiscus-coral") },
-          { bottom: "18%", left: "3%", w: 200, rot:  12, op: 0.55, src: byName("pink-branch") },
-        ];
-        return scatter.map((s, i) => s.src ? (
-          <img loading="lazy" decoding="async"
-            key={i}
-            src={s.src}
-            alt=""
-            aria-hidden
-            className="absolute pointer-events-none select-none hidden md:block"
-            style={{ top: s.top, bottom: s.bottom, left: s.left, right: s.right, width: s.w, opacity: s.op, transform: `rotate(${s.rot}deg)` }}
-          />
-        ) : null);
-      })()}
-      <svg className="absolute bottom-0 left-0 right-0 w-full pointer-events-none z-[1]" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 40 Q360 80 720 40 T1440 40 L1440 80 L0 80 Z" className="fill-background" />
-      </svg>
+    {/* HERO — Sparkman-Hillcrest photograph, in the homepage's split-panel style */}
+    <section className="relative flex min-h-[640px] h-[100svh] items-center justify-center overflow-hidden bg-foreground px-5 text-primary-foreground">
+      <img src={SPARKMAN_HERO.src} alt={SPARKMAN_HERO.alt} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/55" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-foreground/75 to-transparent" />
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="relative flex max-w-5xl flex-col items-center pt-16 text-center">
+        <h1 className="font-display text-5xl font-normal leading-[1.02] sm:text-6xl md:text-7xl lg:text-[6.5rem]">
+          How to Sell a Cemetery Plot in Texas
+        </h1>
+        <a href="#contact" className="group mt-9 inline-flex items-center gap-2 border-b border-primary-foreground/70 pb-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors hover:border-primary-foreground">
+          Get a free plot valuation <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </a>
+      </motion.div>
+    </section>
 
-      <div className="relative container mx-auto px-6 max-w-5xl">
+    {/* GUIDE INTRODUCTION */}
+    <section className="bg-background pt-14">
+      <div className="container mx-auto px-6 max-w-5xl">
         {/* Back link */}
-        <Link to="/guides" className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase text-foreground/60 hover:text-foreground mb-10 transition-colors">
+        <Link to="/guides" className="inline-flex items-center gap-1.5 text-xs tracking-[0.18em] uppercase text-foreground/60 hover:text-foreground mb-8 transition-colors">
           <ArrowLeft className="w-3.5 h-3.5" /> All Guides
         </Link>
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-          <div className="inline-flex items-center gap-2 mb-7 px-3 py-1.5 rounded-full bg-accent/15 border border-accent/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-            <p className="text-accent text-[11px] tracking-[0.24em] uppercase font-semibold">The Seller's Guide</p>
-          </div>
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] text-foreground leading-[0.98] mb-7 tracking-tight">
-            How to Sell a Cemetery Plot in <span className="italic text-primary">Texas</span>
-          </h1>
+        <div>
           <p className="text-lg md:text-xl text-foreground/75 leading-relaxed mb-8 max-w-2xl font-light">
             <span data-simon-review>When you’ve got a cemetery plot you’d like to sell, we start with a little bit of the history — when it was originally purchased, and the thinking behind selling it. From there, we can explain your options and what the cemetery needs for a transfer.</span>
           </p>
@@ -222,7 +196,7 @@ const GuideSellingCemeteryPlot = () => (
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
 

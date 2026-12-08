@@ -32,7 +32,7 @@ const MotionLink = motion.create(Link);
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = false, editorial = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean; framed?: boolean; editorial?: boolean }) => {
   const reduceMotion = useReducedMotion();
-  const morph = { duration: reduceMotion || !editorial ? 0 : 1.1, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
+  const morph = { duration: reduceMotion || !editorial ? 0 : 1.6, ease: [0.65, 0, 0.35, 1] as [number, number, number, number] };
   const computeScrolled = () =>
     forceScrolled || (typeof window !== "undefined" && window.scrollY > 40);
   const [scrolled, setScrolled] = useState(computeScrolled);
@@ -126,7 +126,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
         transition={{ layout: morph }}
         onMouseLeave={scheduleClose}
         onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }}
-        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color,top,left,right] ${editorial ? "duration-[1100ms]" : "duration-700"} ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${editorialTop ? "top-6 left-6 right-6 sm:top-0 sm:left-0 sm:right-0" : "top-0 left-0 right-0"} ${
+        className={`fixed z-50 ${editorial ? "transition-[background-color,backdrop-filter,box-shadow,border-color] duration-[1600ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "transition-[background-color,backdrop-filter,box-shadow,border-color,top,left,right] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none ${editorialTop ? "top-6 left-6 right-6 sm:top-0 sm:left-0 sm:right-0" : "top-0 left-0 right-0"} ${
           dark
             ? dkBar
             : solid
@@ -145,7 +145,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
               <img src={hibiscusLogo.url} alt="" width={32} height={32} className="absolute inset-0 h-8 w-8 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
             </span>
-            <span className={`font-display ${editorialTop ? "text-[13px] min-[375px]:text-base" : "text-lg"} sm:text-2xl md:text-base lg:text-2xl transition-[color,font-size] ${editorial ? "duration-[1100ms]" : "duration-700"} motion-reduce:transition-none ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
+            <span className={`font-display ${editorialTop ? "text-[13px] min-[375px]:text-base" : "text-lg"} sm:text-2xl md:text-base lg:text-2xl transition-[color,font-size] ${editorial ? "duration-[1600ms]" : "duration-700"} motion-reduce:transition-none ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
               Texas Cemetery Brokers
             </span>
           </MotionLink>
@@ -164,7 +164,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 : PRIMARY_NAV_STYLE === "pill"
                   ? `rounded-full px-3.5 py-1.5 font-semibold ${onLight ? "bg-foreground/[0.07] hover:bg-foreground/[0.12]" : "bg-primary-foreground/15 hover:bg-primary-foreground/25"}`
                   : "font-semibold";
-              const cls = `whitespace-nowrap text-sm transition-colors duration-300 ${primaryCls} ${link.to === "/partners" ? "hidden min-[1500px]:inline" : ""} ${
+              const cls = `whitespace-nowrap text-sm transition-colors ${editorial ? "duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "duration-300"} ${primaryCls} ${link.to === "/partners" ? "hidden min-[1500px]:inline" : ""} ${
                 dark
                   ? dkLink(isActive || primary)
                   : isActive || primary
@@ -180,7 +180,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                       {link.label}
                     </MotionLink>
                     {!editorialTop && PRIMARY_NAV_STYLE === "divider" && link.to === "/sell" && (
-                      <span aria-hidden className={`h-5 w-px ${onLight ? "bg-foreground/25" : "bg-primary-foreground/35"}`} />
+                      <motion.span aria-hidden initial={editorial && !reduceMotion ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={morph} className={`h-5 w-px ${onLight ? "bg-foreground/25" : "bg-primary-foreground/35"}`} />
                     )}
                   </Fragment>
                 );
@@ -229,7 +229,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className={`${framed ? "lg:hidden" : "md:hidden"} ${editorialTop ? "order-first h-7 w-7 shrink-0 border-0 rounded-none" : "w-11 h-11 rounded-full border"} inline-flex items-center justify-center transition-[color,background-color,border-color,border-radius,width,height] ${editorial ? "duration-[1100ms]" : "duration-700"} motion-reduce:transition-none ${
+            className={`${framed ? "lg:hidden" : "md:hidden"} ${editorialTop ? "order-first h-7 w-7 shrink-0 border-0 rounded-none" : "w-11 h-11 rounded-full border"} inline-flex items-center justify-center transition-[color,background-color,border-color,border-radius,width,height] ${editorial ? "duration-[1600ms]" : "duration-700"} motion-reduce:transition-none ${
               dark
                 ? "text-[hsl(var(--parchment))] border-[hsl(var(--gold)/0.4)] hover:bg-[hsl(var(--gold)/0.12)]"
                 : (solid || warm)
