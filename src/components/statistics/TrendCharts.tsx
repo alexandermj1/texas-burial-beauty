@@ -21,10 +21,19 @@ const useWidth = () => {
   const [width, setWidth] = useState(960);
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
+    if (!el) return;
+    const measure = () => {
+      const measured = el.getBoundingClientRect().width;
+      if (measured > 0) setWidth(measured);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, []);
   return [ref, width] as const;
 };
@@ -95,7 +104,7 @@ export const PriceTrendChart = () => {
       </div>
 
       <div ref={ref} className="mt-6">
-        <svg width={width} height={height} role="img" className="block touch-pan-y select-none"
+        <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" className="block touch-pan-y select-none"
           aria-label={`Line chart of burial plot prices and consumer prices, indexed to ${TREND_BASE_YEAR} = 100. The full figures are in the table below.`}
           onPointerMove={point} onPointerDown={point} onPointerLeave={() => setHover(null)}>
           {ticks.map((t) => (
@@ -119,7 +128,7 @@ export const PriceTrendChart = () => {
               <g key={`${s.key}-${from}`}>
                 {s.fill > 0 && <path d={`${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`} fill={color(s.token)} fillOpacity={s.fill} />}
                 <motion.path d={line} fill="none" stroke={color(s.token)} strokeWidth={s.key === "texas" ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash}
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5, ease: EASE }} />
+                  initial={false} transition={{ duration: 0.5, ease: EASE }} />
               </g>
             );
           })}
@@ -177,7 +186,7 @@ export const GrowthComparisonChart = () => {
                     <div className="relative h-5 flex-1">
                       {ticks.map((t) => <span key={t} aria-hidden className="absolute inset-y-0 w-px bg-foreground/10" style={{ left: `${(t / max) * 100}%` }} />)}
                       <motion.div className="relative h-full origin-left" style={{ width: `${(r.value / max) * 100}%`, background: color(r.token) }}
-                        initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.9, delay: 0.08 * i, ease: EASE }} />
+                        initial={false} transition={{ duration: 0.9, delay: 0.08 * i, ease: EASE }} />
                     </div>
                     <span className="w-11 text-right text-base font-semibold tabular-nums text-foreground">{r.value.toFixed(1)}%</span>
                   </div>

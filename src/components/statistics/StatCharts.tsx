@@ -9,7 +9,6 @@ import {
 } from "@/data/texasPlotStatistics";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const inView = { once: true, margin: "-60px" } as const;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 const CHANNELS = [
@@ -37,7 +36,7 @@ export const ChannelRibbons = () => {
             <motion.div
               className={`h-full origin-left rounded-sm ${c.bar}`}
               style={{ width: pct(c.share) }}
-              initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={inView}
+              initial={false}
               transition={{ duration: 1.1, delay: 0.15 * i, ease: EASE }}
             />
           </div>
@@ -153,7 +152,7 @@ export const PriceBandChart = () => {
               <motion.div
                 className={`relative w-full origin-bottom ${b.share === top ? "bg-report-navy" : "bg-report-blue/55"}`}
                 style={{ height: `${(b.share / axis) * 100}%` }}
-                initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView}
+                initial={false}
                 transition={{ duration: 0.9, delay: 0.08 * i, ease: EASE }}
               />
             </div>
@@ -171,7 +170,7 @@ export const PropertyTypeChart = () => {
   const ticks = [0, 5000, 10000, 15000, 20000];
   const h = (v: number) => `${(v / max) * 100}%`;
   const k = (v: number) => `$${(v / 1000).toFixed(1)}k`;
-  const COL = "relative h-full w-5 sm:w-8 md:w-12";
+  const COL = "relative h-full w-3 sm:w-8 md:w-12";
   const TAG = "absolute -inset-x-3 mb-1 hidden text-center text-[11px] font-semibold tabular-nums text-foreground md:block";
   return (
     <div>
@@ -192,13 +191,13 @@ export const PropertyTypeChart = () => {
                 <div className={COL}>
                   <span className={TAG} style={{ bottom: h(t.average) }}>{k(t.average)}</span>
                   <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-report-navy" style={{ height: h(t.average) }}
-                    initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView} transition={{ duration: 0.9, delay: 0.1 * i, ease: EASE }} />
+                    initial={false} transition={{ duration: 0.9, delay: 0.1 * i, ease: EASE }} />
                 </div>
                 <div className={COL}>
                   <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-report-sky" style={{ height: h(t.median) }}
-                    initial={{ scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={inView} transition={{ duration: 0.9, delay: 0.1 * i + 0.05, ease: EASE }} />
+                    initial={false} transition={{ duration: 0.9, delay: 0.1 * i + 0.05, ease: EASE }} />
                 </div>
-                <div aria-hidden className="relative h-full w-3 md:w-4">
+                <div aria-hidden className="relative h-full w-2 sm:w-3 md:w-4">
                   <span className="absolute left-1/2 -ml-px w-0.5 bg-foreground" style={{ bottom: h(t.low), height: h(t.high - t.low) }} />
                   <span className="absolute inset-x-0 -mb-px h-0.5 bg-foreground" style={{ bottom: h(t.low) }} />
                   <span className="absolute inset-x-0 -mb-px h-0.5 bg-foreground" style={{ bottom: h(t.high) }} />
@@ -211,7 +210,7 @@ export const PropertyTypeChart = () => {
       <div className="flex">
         <div className="w-9 shrink-0 md:w-11" />
         <ul className="grid flex-1 grid-cols-4 pt-3 text-center text-[11px] font-semibold leading-tight text-foreground md:text-sm">
-          {PROPERTY_TYPES.map((t) => <li key={t.id} className="px-1">{t.name}</li>)}
+          {PROPERTY_TYPES.map((t) => <li key={t.id} className="min-w-0 break-words px-1">{t.name}</li>)}
         </ul>
       </div>
 
@@ -256,7 +255,7 @@ export const TransferFeeChart = () => {
             <motion.div
               className="h-full origin-left bg-report-navy"
               style={{ width: `${(a.average / top) * 100}%` }}
-              initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={inView}
+              initial={false}
               transition={{ duration: 1, delay: 0.08 * i, ease: EASE }}
             />
           </div>
@@ -274,7 +273,7 @@ export const SpacesOwnedChart = () => {
     <div>
       <motion.div
         className="flex h-16 origin-left overflow-hidden rounded-sm md:h-20"
-        initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={inView} transition={{ duration: 1.1, ease: EASE }}
+        initial={false} transition={{ duration: 1.1, ease: EASE }}
       >
         {SPACES_OWNED.map((s, i) => (
           <div key={s.label} className={`flex items-center justify-center ${tones[i]}`} style={{ width: `${s.share}%` }}>
