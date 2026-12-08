@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "run_id": "01a2536a-8b43-7d45-a8d0-8b2882a86a8e",
+  "refreshed_at": "2026-12-08T02:16:06.476337022Z",
+  "period": "30 November – 7 December 2026",
+  "window": {
+    "from": "2026-11-30",
+    "to": "2026-12-07",
+    "visits": 918
+  },
+  "reports": [
+    "reports/User behaviour 2026-12-08.html"
+  ],
+  "steps": [
+    {
+      "id": "crash-2f194a33ac3fb9388c123689e23a2c61",
+      "lane": "fix",
+      "title": "Fix how seller reminder emails are sent",
+      "status": "open",
+      "problem": "Sellers who start the family tree questions get no reminder to finish",
+      "cause": "Each hourly try to send the 24-hour reminder is refused by Gmail, so sellers who stop halfway are never nudged back.",
+      "kind": "change",
+      "cta": "Fix seller reminder emails",
+      "change": "Make the hourly reminder send from your office inbox again, so sellers get one nudge to finish.",
+      "message": "Try to fix: Family tree reminder emails to sellers keep failing to send\n\nContext:\nSummary: The automatic 24-hour reminder that asks sellers to finish their family tree / ownership questions isn't being delivered. Gmail rejects every send attempt with \"not found\". Each failed seller is never marked as reminded, so the job retries them every hour and fails again. Sellers who started the questionnaire never get the nudge to finish, which can stall their sales.\nSeverity: high\nSource: error_logs\nAffected paths: supabase/functions/family-tree-followup/index.ts",
+      "finding_id": "error_log_finding_2f194a33ac3fb9388c123689e23a2c61",
+      "context": "Lovable records this step done when Project monitoring marks the error fixed, so leave it in place"
+    },
+    {
+      "id": "buyer-cemetery-continue-button",
+      "title": "Keep a Continue button in view on the cemetery list",
+      "status": "open",
+      "why": "6 of 38 visits that reached the cemetery choice on the buy page went on to the contact step.",
+      "problem": "Few buyers reaching the cemetery choice go on to their contact details",
+      "cause": "After a buyer taps a cemetery, the button to go on appears above the list, and the bottom bar shows only Back and a phone number, so the way on is easy to miss.",
+      "kind": "change",
+      "target": {
+        "metric": "Plot sales marked closed each month",
+        "window_days": 30
+      },
+      "cta": "Keep Continue in view",
+      "change": "Add Continue under the cemetery list and in the bottom bar, so buyers can reach the contact step.",
+      "message": "On my buy page's find-a-plot questions, keep a Continue button in view after a buyer picks a cemetery: under the cemetery list and in the bottom bar, not only above the list. 6 of 38 visits that reached the cemetery choice went on to the contact step. This is next step buyer-cemetery-continue-button from reports/User behaviour 2026-12-08.html, listed in .lovable/north-star/next-steps.json.",
+      "reports": [
+        "reports/User behaviour 2026-12-08.html"
+      ],
+      "split": [
+        {
+          "label": "All visits",
+          "reached": 38,
+          "went_on": 6
+        }
+      ],
+      "journey_step": "Cemetery choice",
+      "context": "Buy page, 7 days: 125 visits opened it, 52 answered the first question, 38 reached the cemetery choice (after type, timeline and budget), 6 reached the contact form, 5 reached the buyer thank-you page. Of those reaching the cemetery choice, 23 were on phones and 15 on computers; both groups mostly stopped there. The cemetery list scrolls inside a box; the 'Continue with N cemeteries' button sits above it and 'Any cemetery' is at the top. The same questions are embedded in the guides. 174 visits were judged automated (one-page direct visits to the plot statistics page with no clicks) and left out of the counts. Recheck these stages once the questions count each stage."
+    },
+    {
+      "id": "seller-form-plot-first",
+      "title": "Open the seller form with the cemetery question",
+      "status": "open",
+      "why": "21 of 76 visits to the sell page started the seller form.",
+      "problem": "Most sell-page visitors don't start the seller form",
+      "cause": "The likely cause is that the form opens by asking for name and email before anything about the plot, so starting it feels like a commitment.",
+      "kind": "change",
+      "target": {
+        "metric": "Plot sales marked closed each month",
+        "window_days": 30
+      },
+      "cta": "Ask about the plot first",
+      "change": "Move name and email to the step before sending, so families can begin with their cemetery.",
+      "message": "Open my seller form with the cemetery and plot questions, and ask for name and email at the end, just before sending. Keep the same checks so no request arrives without contact details. 21 of 76 visits to the sell page started the form, and 16 of those 21 reached the last step. This is next step seller-form-plot-first from reports/User behaviour 2026-12-08.html, listed in .lovable/north-star/next-steps.json.",
+      "reports": [
+        "reports/User behaviour 2026-12-08.html"
+      ],
+      "context": "Sell page, 7 days: 76 visits, 21 clicked into the form, 16 clicked through to the last step, 10 reached the seller thank-you page. 17 visits reached that thank-you page in all, 3 of them from cemetery pages, which embed the same form. 174 automated visits left out. A hypothesis to test, not a cause the data shows."
+    },
+    {
+      "id": "count-buyer-question-stages",
+      "lane": "measurement",
+      "title": "Count how far buyers get through the find-a-plot questions",
+      "status": "open",
+      "problem": "You can't see which buyer question visitors reach before leaving",
+      "cause": "The five buyer questions sit on one page, and the type, timeline, budget and region taps look alike.",
+      "kind": "instrumentation",
+      "target": {
+        "metric": "Plot sales marked closed each month"
+      },
+      "cta": "Count each buyer question",
+      "change": "Record each question a buyer reaches on the buy page and in the guides, so stage losses show.",
+      "message": "Count how far buyers get through my find-a-plot questions: record each of the five questions a buyer reaches, on the buy page and where the questions are embedded in guides, with no personal details. Today the taps on type, timeline, budget and region can't be told apart. This is next step count-buyer-question-stages in .lovable/north-star/next-steps.json.",
+      "context": "Use the user-app-events-instrumentation skill. Stages: type, timeline, budget, location, contact; pass the stage number and where the questions are shown (buy page or guide). The inquiry itself is already saved as a record, so don't count the sending. 174 automated visits were left out of this week's counts."
+    }
+  ]
+}
