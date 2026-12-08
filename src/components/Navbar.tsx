@@ -28,7 +28,7 @@ const otherGuides = [
 // How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
 const PRIMARY_NAV_STYLE = "divider" as "bar" | "pill" | "divider";
 
-const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean }) => {
+const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean; framed?: boolean }) => {
   const computeScrolled = () =>
     forceScrolled || (typeof window !== "undefined" && window.scrollY > 40);
   const [scrolled, setScrolled] = useState(computeScrolled);
@@ -84,6 +84,10 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
     { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
   ];
 
+  const desktopLinks = framed
+    ? links.filter((link) => ["/cemeteries", "/guides", "/property-types", "/texas-cemetery-plot-statistics", "/contact"].includes(link.to))
+    : links;
+
   // Local city landing pages — surfaced inside the existing "Cemeteries" item
   // so the top bar stays uncrowded.
   const cityLinks = [
@@ -112,7 +116,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
       <nav
         onMouseLeave={scheduleClose}
         onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ${
+        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ${framed && !solid ? "top-2 left-2 right-2 sm:top-5 sm:left-5 sm:right-5 lg:top-8 lg:left-8 lg:right-8" : "top-0 left-0 right-0"} ${
           dark
             ? dkBar
             : solid
@@ -122,19 +126,19 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
                 : "bg-transparent"
         }`}
       >
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+        <div className={`${framed && !solid ? "w-full px-5 sm:px-8 lg:px-10 xl:px-12" : "container mx-auto px-6"} py-4 flex items-center justify-between gap-4`}>
           <Link to="/" className="flex items-center gap-2 whitespace-nowrap shrink-0">
             <span className="relative grid h-8 w-8 shrink-0 place-items-center" aria-hidden>
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
               <img src={hibiscusLogo.url} alt="" width={32} height={32} className="absolute inset-0 h-8 w-8 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
             </span>
-            <span className={`font-display text-lg sm:text-2xl md:text-base lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
+            <span className={`${framed && !solid ? "font-body text-lg sm:text-xl" : "font-display text-lg sm:text-2xl md:text-base lg:text-2xl"} transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
               Texas Cemetery Brokers
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-2.5 lg:gap-6">
-            {links.map(link => {
+          <div className={`${framed ? "hidden lg:flex" : "hidden md:flex"} items-center gap-2.5 lg:gap-5 xl:gap-7`}>
+            {desktopLinks.map(link => {
               const isActive = location.pathname === link.to;
               const primary = link.to === "/buy" || link.to === "/sell";
               const onLight = !dark && (solid || warm);
@@ -185,12 +189,14 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
             <a
               href="tel:+12142304740"
               aria-label="Call (214) 230-4740"
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 lg:px-4 text-sm font-medium transition-all ${
-                dark
-                  ? "bg-[hsl(var(--gold))] text-[hsl(var(--ink))] hover:bg-[hsl(var(--parchment))]"
+              className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-2 lg:px-4 text-sm font-medium transition-all ${
+                framed && !solid
+                  ? "rounded-lg bg-primary-foreground text-foreground shadow-soft hover:bg-card"
+                  : dark
+                    ? "rounded-full bg-[hsl(var(--gold))] text-[hsl(var(--ink))] hover:bg-[hsl(var(--parchment))]"
                     : solid || warm
-                    ? "bg-primary text-primary-foreground hover:opacity-90"
-                    : "bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/30 hover:bg-primary-foreground/20 backdrop-blur-sm"
+                      ? "rounded-full bg-primary text-primary-foreground hover:opacity-90"
+                      : "rounded-full bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/30 hover:bg-primary-foreground/20 backdrop-blur-sm"
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
@@ -202,7 +208,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border transition-colors ${
+            className={`${framed ? "lg:hidden" : "md:hidden"} inline-flex items-center justify-center w-11 h-11 rounded-full border transition-colors ${
               dark
                 ? "text-[hsl(var(--parchment))] border-[hsl(var(--gold)/0.4)] hover:bg-[hsl(var(--gold)/0.12)]"
                 : (scrolled || menuOpen || warm)
@@ -216,7 +222,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
         {/* Shared mega-panel — Cemeteries and Guides slide between each other */}
         <div
           aria-hidden={!megaOpen}
-          className={`hidden md:block absolute left-0 right-0 top-full z-50 origin-top transition-[opacity,transform,filter,visibility] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${megaOpen ? "opacity-100 visible translate-y-0 scale-100 blur-0" : "opacity-0 invisible -translate-y-2 scale-[0.985] blur-[3px] pointer-events-none"}`}
+          className={`hidden ${framed ? "lg:block" : "md:block"} absolute left-0 right-0 top-full z-50 origin-top transition-[opacity,transform,filter,visibility] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${megaOpen ? "opacity-100 visible translate-y-0 scale-100 blur-0" : "opacity-0 invisible -translate-y-2 scale-[0.985] blur-[3px] pointer-events-none"}`}
         >
           <div className={`relative w-full overflow-hidden border-y shadow-hover ${dark ? "border-[hsl(var(--gold)/0.25)] bg-[hsl(var(--ink-deep))]" : "border-border bg-background"}`}>
             <div className="grid">
@@ -333,7 +339,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false }: { forceSc
       {/* Mobile menu panel — rendered outside nav to avoid stacking issues */}
       {menuOpen && (
         <div
-          className={`md:hidden fixed inset-x-0 top-[68px] bottom-0 z-40 overflow-y-auto animate-fade-in ${dark ? "bg-[hsl(var(--ink))]" : "bg-background"}`}
+          className={`${framed ? "lg:hidden" : "md:hidden"} fixed inset-x-0 top-[68px] bottom-0 z-40 overflow-y-auto animate-fade-in ${dark ? "bg-[hsl(var(--ink))]" : "bg-background"}`}
         >
           <div className="relative px-6 pt-6 pb-10 flex flex-col gap-6 min-h-full">
             <p className={`text-[11px] uppercase tracking-[0.18em] font-medium ${dark ? "text-[hsl(var(--gold))]" : "text-muted-foreground"}`}>

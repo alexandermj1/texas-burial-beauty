@@ -93,7 +93,7 @@ const Index = () => {
         path="/"
         jsonLd={HOME_FAQ_JSONLD}
       />
-      <Navbar />
+      <Navbar framed />
       <HeroSection />
 
       {isMobile && <SellerVsl ctaHref="/sell#quote-form" />}
