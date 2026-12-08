@@ -241,9 +241,19 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
           </motion.button>
         </motion.div>
         {/* Shared mega-panel — Cemeteries and Guides slide between each other */}
-        <div
+        <motion.div
+          layout={editorial && !reduceMotion ? "position" : false}
+          transition={{ layout: morph }}
           aria-hidden={!megaOpen}
-          className={`hidden ${framed ? "lg:block" : "md:block"} absolute left-0 right-0 top-full z-50 origin-top transition-[opacity,transform,filter,visibility] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${megaOpen ? "opacity-100 visible translate-y-0 scale-100 blur-0" : "opacity-0 invisible -translate-y-2 scale-[0.985] blur-[3px] pointer-events-none"}`}
+          className={`hidden ${framed ? "lg:block" : "md:block"} absolute left-0 right-0 top-full z-50 ${megaOpen ? "" : "pointer-events-none"}`}
+        >
+        <div
+          style={editorial ? { transitionDuration: reduceMotion ? "0ms" : "900ms", transitionDelay: megaOpen && !scrolled && !reduceMotion ? "380ms" : "0ms" } : undefined}
+          className={`origin-top motion-reduce:transition-none ${
+            editorial
+              ? `transition-[opacity,clip-path,visibility] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${megaOpen ? "opacity-100 visible [clip-path:inset(0_0_-48px_0)]" : "opacity-0 invisible [clip-path:inset(0_0_100%_0)]"}`
+              : `transition-[opacity,transform,filter,visibility] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${megaOpen ? "opacity-100 visible translate-y-0 scale-100 blur-0" : "opacity-0 invisible -translate-y-2 scale-[0.985] blur-[3px]"}`
+          }`}
         >
           <div className={`relative w-full overflow-hidden border-y shadow-hover ${dark ? "border-[hsl(var(--gold)/0.25)] bg-[hsl(var(--ink-deep))]" : "border-border bg-background"}`}>
             <div className="grid">
@@ -252,7 +262,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 const offset = shown ? "translate-x-0 opacity-100" : k === "cemeteries" ? "-translate-x-12 opacity-0 pointer-events-none" : "translate-x-12 opacity-0 pointer-events-none";
                 const reveal = (i: number) => ({
                   className: `transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${shown && megaOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1.5"}`,
-                  style: { transitionDelay: shown && megaOpen ? `${90 + i * 50}ms` : "0ms" },
+                  style: { transitionDelay: shown && megaOpen ? `${(editorial ? (scrolled ? 260 : 640) : 90) + i * 50}ms` : "0ms" },
                 });
                 return (
                   <div key={k} {...(!shown ? { inert: "" } : {})} className={`[grid-area:1/1] transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
@@ -355,6 +365,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             </div>
           </div>
         </div>
+        </motion.div>
       </motion.nav>
 
       {/* Mobile menu panel — rendered outside nav to avoid stacking issues */}
