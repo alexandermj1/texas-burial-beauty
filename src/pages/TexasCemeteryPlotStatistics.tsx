@@ -307,7 +307,7 @@ const TexasCemeteryPlotStatistics = () => (
 
         <div className="border-t border-foreground/25 py-10 md:py-12">
         <p className={LABEL}>Expert perspectives</p>
-        <div className="mt-7 grid gap-10 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-0">
+        <div className="mt-7 grid gap-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
         <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
             <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
@@ -348,18 +348,17 @@ const TexasCemeteryPlotStatistics = () => (
           <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
         </section>
 
-        </div>
-        <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="mt-10 scroll-mt-28 border-t border-foreground/25 pt-10 md:mt-12 md:pt-12">
-          <div className="grid gap-7 md:grid-cols-[240px_minmax(0,1fr)] md:gap-12">
-            <div>
-              <div className="aspect-square w-40 overflow-hidden rounded-sm md:w-full">
+        <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
+          <div className="flex items-center gap-5">
+              <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
                 <img src={millerPhoto.url} alt="Norman Miller, Professor Emeritus of Real Estate Finance at the University of San Diego" width={892} height={674} loading="lazy" className="h-full w-full object-cover object-top" />
-              </div>
-              <p className="mt-5 text-lg font-semibold leading-snug text-report-blue">Norman Miller</p>
+              </span>
+            <div className="min-w-0">
+              <p className="text-lg font-semibold leading-snug text-report-blue">Norman Miller</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor Emeritus of Real Estate Finance · University of San Diego</p>
             </div>
-            <div className="min-w-0">
-              <h2 id="expert-buying-perspective-title" className="font-body text-2xl font-semibold leading-tight text-foreground">Buying early or waiting until a plot is needed?</h2>
+          </div>
+              <h2 id="expert-buying-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Buying early or waiting until a plot is needed?</h2>
               <figure className="mt-5 border-t border-report-navy/25 pt-5">
                 <blockquote className="space-y-5 text-xl leading-relaxed text-foreground">
                   <p>“{MILLER_QUOTE[0]}</p>
@@ -368,9 +367,8 @@ const TexasCemeteryPlotStatistics = () => (
                 <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers in response to this report. Lightly edited for readability.</figcaption>
               </figure>
               <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Miller raises a question for further research, rather than recommending speculation. This report tracks plot prices and resale values; it does not establish whether buying early produces a better financial outcome than waiting until a plot is needed.</p>
-            </div>
-          </div>
         </section>
+        </div>
         </div>
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
