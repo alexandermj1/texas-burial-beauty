@@ -120,15 +120,8 @@ const HeroSection = () => {
       <div className="absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/65 via-foreground/30 to-transparent pointer-events-none" />
       <div className="absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-foreground/90 via-foreground/45 to-transparent pointer-events-none lg:h-[78%] lg:from-foreground/85 lg:via-foreground/40" />
 
-      <div className="relative z-10 mt-auto grid w-full items-end gap-7 px-5 pb-6 pt-28 sm:px-8 sm:pb-8 sm:pt-32 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.75fr)] lg:gap-12 lg:px-12 lg:pb-10 xl:gap-20 xl:px-16 xl:pb-12">
+      <div className="relative z-10 mt-auto grid w-full items-end gap-7 px-5 pb-6 pt-28 sm:px-8 sm:pb-8 sm:pt-32 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.75fr)] lg:items-center lg:gap-12 lg:px-12 lg:pb-10 xl:gap-20 xl:px-16 xl:pb-12">
         <div className="min-w-0">
-          <motion.p
-            {...reveal(0.2, 10)}
-            className="mb-3 text-[10px] font-medium text-primary-foreground/90 drop-shadow-md sm:mb-4 sm:text-xs"
-          >
-            Partnered with Bayer Cemetery Brokers · Est. 1996 · All of Texas
-          </motion.p>
-
           <motion.h1
             id="home-hero-heading"
             {...reveal(0.35, 26)}
@@ -149,20 +142,20 @@ const HeroSection = () => {
 
         <motion.div
           {...reveal(0.65)}
-          className="min-w-0 w-full rounded-2xl bg-background/90 p-2 text-foreground shadow-2xl ring-1 ring-primary-foreground/30 backdrop-blur-md lg:mb-1 lg:max-w-md lg:justify-self-end"
+          className="min-w-0 w-full rounded-2xl bg-background/90 p-2 text-foreground shadow-2xl ring-1 ring-primary-foreground/30 backdrop-blur-md lg:max-w-md lg:justify-self-end"
         >
           <div className="grid grid-cols-2 gap-2">
             <Link
               to="/cemeteries"
-              className="group relative flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl bg-[hsl(var(--true-black))] p-4 text-background shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:min-h-[8.5rem] sm:p-5"
+              className="group relative flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl bg-primary p-4 text-primary-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:min-h-[8.5rem] sm:p-5"
             >
               <span className="flex items-start justify-between gap-2">
                 <span className="font-display text-3xl leading-none tracking-tight sm:text-4xl">Buy</span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background/15 transition-colors group-hover:bg-background group-hover:text-[hsl(var(--true-black))]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-colors group-hover:bg-primary-foreground group-hover:text-primary">
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </span>
-              <span className="text-xs leading-snug text-background/80 sm:text-sm">Resale plots below cemetery prices</span>
+              <span className="text-xs leading-snug text-primary-foreground/80 sm:text-sm">Resale plots below cemetery prices</span>
             </Link>
             <Link
               to="/sell"
