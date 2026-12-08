@@ -92,7 +92,7 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative m-2 flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-xl sm:m-5 sm:min-h-[calc(100svh-2.5rem)] sm:rounded-2xl lg:m-8 lg:min-h-[calc(100svh-4rem)]"
+      className="relative flex min-h-[100svh] flex-col overflow-hidden"
       role="banner"
       aria-labelledby="home-hero-heading"
     >
@@ -154,11 +154,11 @@ const HeroSection = () => {
           <div className="grid grid-cols-2 gap-2">
             <Link
               to="/cemeteries"
-              className="group relative flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl bg-foreground p-4 text-background shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:min-h-[8.5rem] sm:p-5"
+              className="group relative flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl bg-[hsl(var(--true-black))] p-4 text-background shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:min-h-[8.5rem] sm:p-5"
             >
               <span className="flex items-start justify-between gap-2">
                 <span className="font-display text-3xl leading-none tracking-tight sm:text-4xl">Buy</span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background/15 transition-colors group-hover:bg-background group-hover:text-foreground">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background/15 transition-colors group-hover:bg-background group-hover:text-[hsl(var(--true-black))]">
                   <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </span>

@@ -121,6 +121,7 @@
   :root {
     --background: 40 30% 97%;
     --foreground: 25 20% 15%;
+    --true-black: 0 0% 4%;
 
     --card: 40 25% 95%;
     --card-foreground: 25 20% 15%;
