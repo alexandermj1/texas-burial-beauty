@@ -50,8 +50,8 @@ const HeroSection = () => {
       <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ x: sceneX, y: sceneY, scale: reduceMotion ? 1 : 1.025 }}>
         <video ref={videoRef} src={reduceMotion ? undefined : heroVideo.url} poster={heroPoster.url} autoPlay={!reduceMotion} muted loop playsInline controls={false} disablePictureInPicture preload="auto" className="absolute inset-0 h-full w-full object-cover" />
       </motion.div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/55" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-foreground/75 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/50" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/70 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-foreground/30 to-transparent" />
       <div className="relative grid h-full grid-rows-2 pt-16 sm:grid-cols-2 sm:grid-rows-1 sm:pt-0">
         {[{ title: "Buy", description: "Finding a resting place", label: "Buy cemetery property", to: "/buy" }, { title: "Sell", description: "Selling a plot you no longer need", label: "Sell cemetery property", to: "/sell" }].map((item, index) => (
