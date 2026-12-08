@@ -14,6 +14,7 @@ import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
 import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
+import harveyPhoto from "@/assets/campbell-harvey-portrait.jpg.asset.json";
 import { GrowthComparisonChart, InflationGapChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, INFLATION_GAP, INFLATION_GAP_SUMMARY, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -45,6 +46,10 @@ const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economic
 const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
 const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
 const GRUBB_QUOTE = "Burial prices rising faster than the CPI point to a microeconomic market issue: supply and demand. If burial numbers and prices above the CPI are both rising, it is likely a demand-driven story. If prices rise while burial numbers fall, it is likely a supply story, with burial inputs becoming relatively scarce.";
+const HARVEY_QUOTE = [
+  "Need longer sample (more inflation episodes). Too niche and highly illiquid.",
+  "the category of real assets does include real estate and this would be a sub-category of real estate.",
+];
 const MILLER_QUOTE = [
   "This is an unusual market with a lot of regulation, a very narrowly defined use, so a supply monopoly to some extent, and one where we would not expect speculation nor much liquidity. Plot owners are pretty much at the mercy of local managers and operators.",
   "The interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
@@ -114,6 +119,15 @@ const jsonLd: Record<string, unknown>[] = [
         "@type": "Person", name: "Norman Miller",
         jobTitle: "Professor Emeritus of Real Estate Finance",
         affiliation: { "@type": "CollegeOrUniversity", name: "University of San Diego" },
+      },
+    }, {
+      "@type": "Quotation", "@id": `${FULL}#inflation-protection`,
+      text: HARVEY_QUOTE[0], dateCreated: "2026-12-08",
+      description: "Comments supplied to Texas Cemetery Brokers on whether a burial plot should be thought of as protection against inflation.",
+      author: {
+        "@type": "Person", name: "Campbell Harvey",
+        jobTitle: "Professor of Finance",
+        affiliation: { "@type": "CollegeOrUniversity", name: "Duke University" },
       },
     }],
     about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot prices adjusted for inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
@@ -548,6 +562,25 @@ const TexasCemeteryPlotStatistics = () => (
             <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">Norman Miller</span> · Professor Emeritus of Real Estate Finance, University of San Diego</figcaption>
           </figure>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Miller raises an important question as to whether it is prudent to purchase cemetery property in advance given the rate of inflation, at the same time as considering the depreciation incurred once purchased, and at what point the inflation offsets the loss by depreciation. In our experience, we would recommend purchasing the plot in advance from somebody else, already depreciated, and then holding on to it as a hedge against the high inflation rates.</p>
+
+          <div id="inflation-protection" className="mt-12 max-w-3xl scroll-mt-28 border-t border-foreground/15 pt-10">
+            <h3 className="font-body text-xl font-semibold leading-snug text-foreground">Is a burial plot protection against inflation?</h3>
+            <div className="mt-6 flex items-center gap-5">
+              <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
+                <img src={harveyPhoto.url} alt="Campbell Harvey, Professor of Finance at Duke University" width={620} height={620} loading="lazy" className="h-full w-full object-cover object-top" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-semibold leading-snug text-report-blue">Campbell Harvey</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor of Finance · Duke University</p>
+              </div>
+            </div>
+            <p className="mt-6 text-base leading-relaxed text-foreground/80">Campbell Harvey, Professor of Finance at Duke University, studies how different assets perform when inflation surges. Asked whether a burial plot should be thought of as protection against inflation, he is cautious:</p>
+            <figure className="mt-5 border-l-2 border-report-navy pl-6">
+              <blockquote className="text-xl leading-relaxed text-foreground"><p>“{HARVEY_QUOTE[0]}”</p></blockquote>
+              <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers.</figcaption>
+            </figure>
+            <p className="mt-6 text-base leading-relaxed text-foreground/80">He adds that “{HARVEY_QUOTE[1]}”</p>
+          </div>
         </section>
 
         <section id="questions" className={SECTION}>

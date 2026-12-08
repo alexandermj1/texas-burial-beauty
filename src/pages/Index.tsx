@@ -18,7 +18,7 @@ import Footer from "@/components/Footer";
 import StoryStrip from "@/components/StoryStrip";
 import HomeCemeteryMap from "@/components/HomeCemeteryMap";
 import FeaturedDallasCemeteries from "@/components/FeaturedDallasCemeteries";
-import featuredImg from "@/assets/story-featured.png";
+import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import cemeteriesImg from "@/assets/story-cemeteries.png";
 import propertyTypesImg from "@/assets/story-property-types.png";
 import mobileImg from "@/assets/story-mobile.png";
@@ -104,16 +104,7 @@ const Index = () => {
       {homepageSections.featuredShopfronts && <FeaturedPlotShopfronts />}
 
 
-      <StoryStrip
-        img={featuredImg}
-        eyebrow="Browsing"
-        title="Finding the right plot, from the comfort of home."
-        body="Browse below-market cemetery property listings across Texas, refreshed daily."
-        to="/cemeteries"
-        cta="See available plots"
-        side="left"
-        variant="split"
-      />
+      <MarketReportHomeSection />
 
       <AboutSeoSection />
       <BuyerPromoAnimation />
