@@ -70,7 +70,7 @@ const MarketReportHomeSection = () => (
             <span className="block">Texas cemetery plot prices and burial plot costs</span>
           </h2>
           <p className="mt-6 max-w-xl text-base leading-relaxed text-foreground/80 md:text-lg">
-            Each year we publish our research on cemetery plot prices across Texas. The {STATS_EDITION} report is reviewed by leading academics and is freely available to every buyer and seller of cemetery property in Texas.
+            Each year we publish our research on cemetery plot prices across Texas. The {STATS_EDITION} report includes comments from leading academics and is freely available to every buyer and seller of cemetery property in Texas.
           </p>
           <Link
             to={STATS_PATH}
@@ -84,7 +84,7 @@ const MarketReportHomeSection = () => (
       </div>
 
       <div className="mt-10 border-t border-foreground/25 pt-6">
-        <p className={LABEL}>Reviewed by</p>
+        <p className={LABEL}>Comments by</p>
         <ul className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
           {ACADEMICS.map((a) => (
             <li key={a.name} className="flex items-center gap-4">
