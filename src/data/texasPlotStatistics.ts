@@ -203,7 +203,7 @@ export const impliedTexasAverage = (year: number) =>
 
 // ── Prices and inflation, in dollars ──
 const round100 = (n: number) => Math.round(n / 100) * 100;
-export type InflationGapPoint = { year: number; cemetery: number; inflationOnly: number; above: number };
+export type InflationGapPoint = { year: number; cemetery: number; inflationOnly: number; above: number; broker: number };
 /**
  * Each year's average cemetery price beside the base-year price carried forward
  * by core CPI alone. Built from the rounded prices the report publishes, so a
@@ -212,7 +212,8 @@ export type InflationGapPoint = { year: number; cemetery: number; inflationOnly:
 export const INFLATION_GAP: InflationGapPoint[] = TREND.filter((p) => p.year >= TREND_BASE_YEAR).map((p) => {
   const cemetery = impliedTexasAverage(p.year);
   const inflationOnly = round100((impliedTexasAverage(TREND_BASE_YEAR) * p.core!) / 100);
-  return { year: p.year, cemetery, inflationOnly, above: cemetery - inflationOnly };
+  // Resale through a broker follows the cemetery price at the broker share in every year.
+  return { year: p.year, cemetery, inflationOnly, above: cemetery - inflationOnly, broker: round100(cemetery * BROKER_SHARE) };
 });
 const gapBase = INFLATION_GAP[0];
 const gapLast = INFLATION_GAP[INFLATION_GAP.length - 1];
@@ -230,6 +231,8 @@ export const INFLATION_GAP_SUMMARY = {
   /** Share of the dollar rise that is above core inflation. */
   aboveShare: Math.round((gapLast.above / (gapLast.cemetery - gapBase.cemetery)) * 100),
   broker: brokerNow,
+  /** The broker price in the base year: the broker share of that year's cemetery price. */
+  brokerBase: gapBase.broker,
   /** How far today's broker resale price sits below the inflation-only price. */
   brokerBelowInflationOnly: Math.round((1 - brokerNow / gapLast.inflationOnly) * 100),
   /** The years whose average cemetery prices sit either side of today's broker resale price. */

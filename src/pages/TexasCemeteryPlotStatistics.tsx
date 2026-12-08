@@ -47,7 +47,7 @@ const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
 const GRUBB_QUOTE = "Burial prices rising faster than the CPI point to a microeconomic market issue: supply and demand. If burial numbers and prices above the CPI are both rising, it is likely a demand-driven story. If prices rise while burial numbers fall, it is likely a supply story, with burial inputs becoming relatively scarce.";
 const MILLER_QUOTE = [
   "This is an unusual market with a lot of regulation, a very narrowly defined use, so a supply monopoly to some extent, and one where we would not expect speculation nor much liquidity. Plot owners are pretty much at the mercy of local managers and operators.",
-  "I guess the interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
+  "The interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
 ];
 
 const keyFacts = [
@@ -424,20 +424,21 @@ const TexasCemeteryPlotStatistics = () => (
           <ChannelRibbons />
         </Stat>
 
-        <Stat ownerWritten id="inflation-gap" n={4} eyebrow="Prices and inflation" figure={`Average Texas cemetery price per space against the ${TREND_BASE_YEAR} price adjusted for core inflation, with ${TREND_LAST_YEAR} resale prices.`}
+        <Stat ownerWritten id="inflation-gap" n={4} eyebrow="Prices and inflation" figure={`Average Texas cemetery price per space against the ${TREND_BASE_YEAR} price adjusted for core inflation, with the resale price through a broker at ${brokerPct}% of the cemetery price.`}
           title="How much of the rise in burial plot prices is inflation?"
-          answer={<>The average Texas cemetery price rose from {usd(gap.basePrice)} per space in {TREND_BASE_YEAR} to {usd(gap.lastPrice)} in {TREND_LAST_YEAR}, an increase of {usd(gap.rise)}. Had the {TREND_BASE_YEAR} price risen only with core consumer prices, it would be {usd(gap.inflationOnly)} in {TREND_LAST_YEAR}. Of the {usd(gap.rise)} increase, {usd(gap.inflationPart)} is in line with inflation and <strong className="font-semibold text-foreground">{usd(gap.abovePart)}, or {gap.aboveShare}%, is above it</strong>. The average resale price through a cemetery broker in {TREND_LAST_YEAR}, {usd(gap.broker)}, is {gap.brokerBelowInflationOnly}% below that inflation-adjusted price{gap.brokerMatch && <> and sits between the average cemetery prices of {gap.brokerMatch.from} and {gap.brokerMatch.to}</>}.</>}
-          source={`Sources: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report; U.S. Bureau of Labor Statistics, core Consumer Price Index for all urban consumers, seasonally adjusted (${TREND_LAST_YEAR} is January to October). The inflation-only line is the ${TREND_BASE_YEAR} average cemetery price multiplied by the rise in core CPI. Prices are rounded to the nearest $100; resale prices are ${TREND_LAST_YEAR} averages.`}>
+          answer={<>The average Texas cemetery price rose from {usd(gap.basePrice)} per space in {TREND_BASE_YEAR} to {usd(gap.lastPrice)} in {TREND_LAST_YEAR}, an increase of {usd(gap.rise)}. Had the {TREND_BASE_YEAR} price risen only with core consumer prices, it would be {usd(gap.inflationOnly)} in {TREND_LAST_YEAR}. Of the {usd(gap.rise)} increase, {usd(gap.inflationPart)} is in line with inflation and <strong className="font-semibold text-foreground">{usd(gap.abovePart)}, or {gap.aboveShare}%, is above it</strong>. Resale through a cemetery broker averages {brokerPct}% of the cemetery price, so a space bought through a broker in {TREND_BASE_YEAR} cost an average of {usd(gap.brokerBase)} against {usd(gap.basePrice)} from the cemetery. The average resale price through a broker in {TREND_LAST_YEAR} is {usd(gap.broker)}, {gap.brokerBelowInflationOnly}% below the inflation-adjusted {TREND_BASE_YEAR} cemetery price and above the {TREND_BASE_YEAR} broker price.</>}
+          source={`Sources: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report; U.S. Bureau of Labor Statistics, core Consumer Price Index for all urban consumers, seasonally adjusted (${TREND_LAST_YEAR} is January to October). The inflation-only line is the ${TREND_BASE_YEAR} average cemetery price multiplied by the rise in core CPI. Prices are rounded to the nearest $100. The broker line applies the ${brokerPct}% average to each year's cemetery price; individual sales vary.`}>
           <InflationGapChart />
           <div className="mt-10 overflow-x-auto">
             <table className="w-full min-w-[620px] border-collapse text-left text-sm tabular-nums">
-              <caption className="mb-3 text-left text-sm text-foreground"><span className="font-semibold">Table 3.</span> Average Texas cemetery price and the {TREND_BASE_YEAR} price adjusted for core inflation, {TREND_BASE_YEAR}–{TREND_LAST_YEAR}</caption>
+              <caption className="mb-3 text-left text-sm text-foreground"><span className="font-semibold">Table 3.</span> Average Texas cemetery price and the {TREND_BASE_YEAR} price adjusted for core inflation and the resale price through a broker, {TREND_BASE_YEAR}–{TREND_LAST_YEAR}</caption>
               <thead>
                 <tr className="border-y border-foreground/25 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">Year</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">Average cemetery price</th>
                   <th scope="col" className="py-3 pr-4 font-semibold">{TREND_BASE_YEAR} price with inflation only</th>
-                  <th scope="col" className="py-3 font-semibold">Rise above inflation</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Rise above inflation</th>
+                  <th scope="col" className="py-3 font-semibold">Resale through a broker ({brokerPct}%)</th>
                 </tr>
               </thead>
               <tbody>
@@ -446,7 +447,8 @@ const TexasCemeteryPlotStatistics = () => (
                     <th scope="row" className="py-3 pr-4 font-medium text-foreground">{p.year}</th>
                     <td className="py-3 pr-4 text-foreground/85">{usd(p.cemetery)}</td>
                     <td className="py-3 pr-4 text-foreground/85">{usd(p.inflationOnly)}</td>
-                    <td className="py-3 text-foreground/85">{usd(p.above)}</td>
+                    <td className="py-3 pr-4 text-foreground/85">{usd(p.above)}</td>
+                    <td className="py-3 text-foreground/85">{usd(p.broker)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -545,7 +547,7 @@ const TexasCemeteryPlotStatistics = () => (
             <blockquote className="text-xl leading-relaxed text-foreground"><p>“{MILLER_QUOTE[1]}”</p></blockquote>
             <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">Norman Miller</span> · Professor Emeritus of Real Estate Finance, University of San Diego</figcaption>
           </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Miller raises a question for further research, rather than recommending speculation. This report tracks plot prices and resale values; it does not establish whether buying early produces a better financial outcome than waiting until a plot is needed.</p>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Miller raises an important question as to whether it is prudent to purchase cemetery property in advance given the rate of inflation, at the same time as considering the depreciation incurred once purchased, and at what point the inflation offsets the loss by depreciation. In our experience, we would recommend purchasing the plot in advance from somebody else, already depreciated, and then holding on to it as a hedge against the high inflation rates.</p>
         </section>
 
         <section id="questions" className={SECTION}>

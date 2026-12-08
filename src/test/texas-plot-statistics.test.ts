@@ -67,9 +67,15 @@ describe("Texas plot statistics page", () => {
   });
   it("splits each year's cemetery price into the inflation-only price and the rise above inflation", () => {
     for (const p of INFLATION_GAP) expect(p.inflationOnly + p.above).toBe(p.cemetery);
-    expect(INFLATION_GAP[0]).toEqual({ year: 2021, cemetery: 8800, inflationOnly: 8800, above: 0 });
-    expect(INFLATION_GAP[INFLATION_GAP.length - 1]).toEqual({ year: 2026, cemetery: 12900, inflationOnly: 10700, above: 2200 });
+    expect(INFLATION_GAP[0]).toMatchObject({ year: 2021, cemetery: 8800, inflationOnly: 8800, above: 0 });
+    expect(INFLATION_GAP[INFLATION_GAP.length - 1]).toMatchObject({ year: 2026, cemetery: 12900, inflationOnly: 10700, above: 2200 });
     expect(INFLATION_GAP_SUMMARY.inflationPart + INFLATION_GAP_SUMMARY.abovePart).toBe(INFLATION_GAP_SUMMARY.rise);
+  });
+  it("prices broker resale at 75% of the cemetery price in every year, including the purchase year", () => {
+    for (const p of INFLATION_GAP) expect(p.broker).toBe(Math.round((p.cemetery * 0.75) / 100) * 100);
+    expect(INFLATION_GAP[0].broker).toBe(6600);
+    expect(INFLATION_GAP_SUMMARY.brokerBase).toBe(6600);
+    expect(INFLATION_GAP[INFLATION_GAP.length - 1].broker).toBe(INFLATION_GAP_SUMMARY.broker);
   });
   it("places today's broker resale price between two past cemetery prices", () => {
     const { broker, brokerMatch } = INFLATION_GAP_SUMMARY;

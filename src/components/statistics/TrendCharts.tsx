@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  CALIFORNIA, CLASSIFIED_SHARE, INFLATION_GAP, INFLATION_GAP_SUMMARY, PLOT_GROWTH, TEXAS, TREND, TREND_BASE_YEAR, TREND_LAST_YEAR, TREND_SUMMARY,
-  resalePrice, usd, type TrendKey,
+  BROKER_SHARE, CALIFORNIA, INFLATION_GAP, PLOT_GROWTH, TREND, TREND_BASE_YEAR, TREND_LAST_YEAR, TREND_SUMMARY,
+  usd, type TrendKey,
 } from "@/data/texasPlotStatistics";
 import { useScrollMotionEnabled } from "./StatCharts";
 
@@ -204,8 +204,8 @@ export const GrowthComparisonChart = () => {
 
 /**
  * The average cemetery price in dollars against the base-year price carried
- * forward by core CPI alone. The shaded wedge is the rise above inflation; the
- * 2026 resale prices are marked on the same scale.
+ * forward by core CPI alone, with the broker resale price (the broker share of
+ * the cemetery price) in every year. The shaded wedge is the rise above inflation.
  */
 export const InflationGapChart = () => {
   const [ref, width] = useWidth();
@@ -213,23 +213,28 @@ export const InflationGapChart = () => {
   const reveal = useScrollMotionEnabled();
 
   const compact = width < 560;
-  const height = compact ? 300 : 420;
-  const m = { l: 44, r: compact ? 18 : 132, t: 16, b: 30 };
-  const lo = 4000;
-  const hi = 14000;
-  const ticks = [4000, 6000, 8000, 10000, 12000, 14000];
+  const height = compact ? 340 : 460;
+  const m = { l: 58, r: compact ? 16 : 150, t: 30, b: 46 };
+  const brokerPct = Math.round(BROKER_SHARE * 100);
+  // The scale is fitted to the data so the three lines use the full plot area.
+  const values = INFLATION_GAP.flatMap((p) => [p.cemetery, p.inflationOnly, p.broker]);
+  const lo = Math.floor(Math.min(...values) / 1000) * 1000;
+  const hi = Math.ceil(Math.max(...values) / 1000) * 1000;
+  const ticks = Array.from({ length: (hi - lo) / 1000 + 1 }, (_, i) => lo + i * 1000);
   const x = (year: number) => m.l + ((year - TREND_BASE_YEAR) / (TREND_LAST_YEAR - TREND_BASE_YEAR)) * (width - m.l - m.r);
   const y = (v: number) => m.t + (1 - (v - lo) / (hi - lo)) * (height - m.t - m.b);
-  const path = (key: "cemetery" | "inflationOnly") => INFLATION_GAP.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
+  type Key = "cemetery" | "inflationOnly" | "broker";
+  const path = (key: Key) => INFLATION_GAP.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
   const wedge = `${path("cemetery")} ${[...INFLATION_GAP].reverse().map((p) => `L${x(p.year).toFixed(1)},${y(p.inflationOnly).toFixed(1)}`).join(" ")} Z`;
 
   const active = hover ?? TREND_LAST_YEAR;
   const row = INFLATION_GAP.find((p) => p.year === active)!;
+  const first = INFLATION_GAP[0];
   const last = INFLATION_GAP[INFLATION_GAP.length - 1];
-  const { broker, brokerMatch } = INFLATION_GAP_SUMMARY;
-  const classified = resalePrice(TEXAS.average, CLASSIFIED_SHARE);
   const endX = x(TREND_LAST_YEAR);
-  const matchX = brokerMatch ? x(brokerMatch.at) : endX;
+  const startX = x(TREND_BASE_YEAR);
+  const muted = "hsl(var(--muted-foreground))";
+  const paper = "hsl(var(--valuation-paper))";
 
   const point = (e: React.PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -241,7 +246,12 @@ export const InflationGapChart = () => {
     { label: "Average cemetery price", note: `Per space, ${active}`, value: usd(row.cemetery), swatch: color("navy") },
     { label: `${TREND_BASE_YEAR} price with inflation only`, note: `Core CPI, ${active}`, value: usd(row.inflationOnly), swatch: color("gold") },
     { label: "Rise above inflation", note: `Per space, ${active}`, value: usd(row.above), swatch: "hsl(var(--report-navy) / 0.3)" },
-    { label: "Resale through a broker", note: `Average, ${TREND_LAST_YEAR}`, value: usd(broker), swatch: color("teal") },
+    { label: "Resale through a broker", note: `${brokerPct}% of the cemetery price, ${active}`, value: usd(row.broker), swatch: color("teal") },
+  ];
+  const series: { key: Key; token: string; label: string }[] = [
+    { key: "cemetery", token: "navy", label: "Cemetery price" },
+    { key: "inflationOnly", token: "gold", label: "Inflation only" },
+    { key: "broker", token: "teal", label: "Resale through a broker" },
   ];
 
   return (
@@ -266,42 +276,39 @@ export const InflationGapChart = () => {
         whileInView={reveal ? { clipPath: "inset(0 0% 0 0)" } : undefined}
         viewport={{ once: true, margin: "-60px" }} transition={{ duration: 1.4, ease: EASE }}>
         <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" className="block touch-pan-y select-none"
-          aria-label={`Line chart of the average Texas cemetery price per space, ${TREND_BASE_YEAR} to ${TREND_LAST_YEAR}, against the ${TREND_BASE_YEAR} price adjusted for core inflation, with ${TREND_LAST_YEAR} resale prices marked. The full figures are in the table below.`}
+          aria-label={`Line chart of the average Texas cemetery price per space, ${TREND_BASE_YEAR} to ${TREND_LAST_YEAR}, against the ${TREND_BASE_YEAR} price adjusted for core inflation and the resale price through a broker at ${brokerPct}% of the cemetery price in each year. The full figures are in the table below.`}
           onPointerMove={point} onPointerDown={point} onPointerLeave={() => setHover(null)}>
+          <text x={m.l} y={14} fontSize={11} fontWeight={600} fill={muted}>Price per space (US dollars)</text>
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={m.l} x2={width - m.r} y1={y(t)} y2={y(t)} stroke="hsl(var(--foreground))" strokeOpacity={0.1} />
-              <text x={m.l - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="hsl(var(--muted-foreground))" style={{ fontVariantNumeric: "tabular-nums" }}>${t / 1000}k</text>
+              <line x1={m.l} x2={width - m.r} y1={y(t)} y2={y(t)} stroke="hsl(var(--foreground))" strokeOpacity={t === lo ? 0.5 : 0.1} />
+              <text x={m.l - 10} y={y(t) + 4} textAnchor="end" fontSize={11} fill={muted} style={{ fontVariantNumeric: "tabular-nums" }}>{usd(t)}</text>
             </g>
           ))}
+          <line x1={m.l} x2={m.l} y1={m.t} y2={height - m.b} stroke="hsl(var(--foreground))" strokeOpacity={0.5} />
           {INFLATION_GAP.map((p) => (
             <g key={p.year}>
-              <line x1={x(p.year)} x2={x(p.year)} y1={height - m.b} y2={height - m.b + 5} stroke="hsl(var(--foreground))" strokeOpacity={0.3} />
-              <text x={x(p.year)} y={height - 8} textAnchor="middle" fontSize={11} fill="hsl(var(--muted-foreground))" style={{ fontVariantNumeric: "tabular-nums" }}>{p.year}</text>
+              <line x1={x(p.year)} x2={x(p.year)} y1={height - m.b} y2={height - m.b + 5} stroke="hsl(var(--foreground))" strokeOpacity={0.5} />
+              <text x={x(p.year)} y={height - m.b + 20} textAnchor="middle" fontSize={11} fill={muted} style={{ fontVariantNumeric: "tabular-nums" }}>{p.year}</text>
             </g>
           ))}
-          <line x1={m.l} x2={width - m.r} y1={height - m.b} y2={height - m.b} stroke="hsl(var(--foreground))" strokeOpacity={0.5} />
+          <text x={(m.l + width - m.r) / 2} y={height - 4} textAnchor="middle" fontSize={11} fontWeight={600} fill={muted}>Year</text>
 
           <path d={wedge} fill={color("navy")} fillOpacity={0.16} />
           <path d={path("inflationOnly")} fill="none" stroke={color("gold")} strokeWidth={2} strokeDasharray="6 4" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={path("broker")} fill="none" stroke={color("teal")} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
           <path d={path("cemetery")} fill="none" stroke={color("navy")} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+          {series.map((s) => INFLATION_GAP.map((p) => (
+            <circle key={`${s.key}-${p.year}`} cx={x(p.year)} cy={y(p[s.key])} r={3} fill={paper} stroke={color(s.token)} strokeWidth={1.5} />
+          )))}
 
-          {/* Today's broker resale price, carried back to the year the cemetery charged the same. */}
-          <line x1={matchX} x2={endX} y1={y(broker)} y2={y(broker)} stroke={color("teal")} strokeWidth={1.5} strokeDasharray="3 3" />
-          {brokerMatch && <line x1={matchX} x2={matchX} y1={y(broker)} y2={height - m.b} stroke={color("teal")} strokeWidth={1} strokeDasharray="2 3" />}
-          {brokerMatch && <circle cx={matchX} cy={y(broker)} r={3.5} fill="hsl(var(--background))" stroke={color("teal")} strokeWidth={1.5} />}
-          <circle cx={endX} cy={y(broker)} r={5} fill={color("teal")} stroke="hsl(var(--background))" strokeWidth={2} />
-          <circle cx={endX} cy={y(classified)} r={5} fill={color("slate")} stroke="hsl(var(--background))" strokeWidth={2} />
-          <text x={endX - 10} y={y(broker) + 16} textAnchor="end" fontSize={compact ? 10 : 11} fill={color("teal")} fontWeight={600}>
-            Broker resale, {TREND_LAST_YEAR}: {usd(broker)}
+          {/* The broker price in the purchase year is the broker share of that year's cemetery price. */}
+          <line x1={startX} x2={startX} y1={y(first.cemetery) + 6} y2={y(first.broker) - 6} stroke={color("teal")} strokeWidth={1} strokeDasharray="2 3" />
+          <text x={compact ? endX : startX + 10} y={compact ? y(lo) - 30 : y((first.cemetery + first.broker) / 2) - 3} textAnchor={compact ? "end" : "start"} fontSize={compact ? 10 : 11} fontWeight={600} fill={color("teal")}>
+            {compact ? `Broker price in ${TREND_BASE_YEAR}: ${usd(first.broker)}` : `Bought through a broker in ${TREND_BASE_YEAR}: ${usd(first.broker)}`}
           </text>
-          {brokerMatch && (
-            <text x={endX - 10} y={y(broker) + 30} textAnchor="end" fontSize={compact ? 10 : 11} fill="hsl(var(--muted-foreground))">
-              the cemetery price of {brokerMatch.from}–{String(brokerMatch.to).slice(2)}
-            </text>
-          )}
-          <text x={endX - 10} y={y(classified) + 4} textAnchor="end" fontSize={compact ? 10 : 11} fill={color("slate")} fontWeight={600}>
-            {compact ? "Classifieds or eBay" : `Classifieds or eBay, ${TREND_LAST_YEAR}`}: {usd(classified)}
+          <text x={compact ? endX : startX + 10} y={compact ? y(lo) - 16 : y((first.cemetery + first.broker) / 2) + 11} textAnchor={compact ? "end" : "start"} fontSize={compact ? 10 : 11} fill={muted}>
+            {compact ? `${brokerPct}% of the cemetery price` : `${brokerPct}% of the ${usd(first.cemetery)} cemetery price`}
           </text>
 
           {width >= 760 && (
@@ -309,19 +316,20 @@ export const InflationGapChart = () => {
               Above inflation: {usd(last.above)}
             </text>
           )}
-          {!compact && (
-            <>
-              <text x={endX + 10} y={y(last.cemetery) + 4} fontSize={11} fill={color("navy")} fontWeight={600}>Cemetery price</text>
-              <text x={endX + 10} y={y(last.inflationOnly) + 4} fontSize={11} fill={color("gold")} fontWeight={600}>Inflation only</text>
-            </>
-          )}
+          {!compact && series.map((s) => (
+            <g key={s.key}>
+              <text x={endX + 12} y={y(last[s.key]) - 1} fontSize={11} fill={color(s.token)} fontWeight={600}>{s.label}</text>
+              <text x={endX + 12} y={y(last[s.key]) + 13} fontSize={11} fill={muted} style={{ fontVariantNumeric: "tabular-nums" }}>{usd(last[s.key])} in {TREND_LAST_YEAR}</text>
+            </g>
+          ))}
 
           <line x1={x(active)} x2={x(active)} y1={m.t} y2={height - m.b} stroke="hsl(var(--foreground))" strokeOpacity={hover === null ? 0 : 0.55} />
-          <circle cx={x(active)} cy={y(row.inflationOnly)} r={5} fill={color("gold")} stroke="hsl(var(--background))" strokeWidth={2} />
-          <circle cx={x(active)} cy={y(row.cemetery)} r={5} fill={color("navy")} stroke="hsl(var(--background))" strokeWidth={2} />
+          {series.map((s) => (
+            <circle key={s.key} cx={x(active)} cy={y(row[s.key])} r={5} fill={color(s.token)} stroke={paper} strokeWidth={2} />
+          ))}
         </svg>
       </motion.div>
-      <p className="mt-3 text-xs text-muted-foreground">Point at the chart to read a year. The shaded area is the part of the price rise above core inflation.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Point at the chart to read a year. The shaded area is the part of the price rise above core inflation. The broker line is {brokerPct}% of the cemetery price in each year. The price scale starts at {usd(lo)}.</p>
     </div>
   );
 };
