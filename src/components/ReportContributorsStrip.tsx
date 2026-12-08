@@ -25,14 +25,14 @@ const ReportContributorsStrip = () => (
           <Link to={STATS_PATH}>Read the report <ArrowUpRight className="h-3.5 w-3.5" /></Link>
         </Button>
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 sm:gap-5">
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4 sm:gap-6">
         {contributors.map((person) => (
-          <li key={person.name} className="flex min-w-0 items-center gap-3 sm:block">
-            <img src={person.photo} alt={person.name} width={48} height={48} className={`h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-border ring-offset-2 ring-offset-valuation-paper ${person.position}`} />
-            <div className="min-w-0 sm:mt-3">
-              <p className="text-xs font-semibold leading-snug text-foreground sm:text-sm">{person.name}</p>
-              <p className="mt-0.5 text-[11px] leading-snug text-report-navy">{person.field}</p>
-              <p className="mt-1 text-[10px] leading-snug text-muted-foreground sm:text-[11px]">{person.affiliation}</p>
+          <li key={person.name} className="min-w-0">
+            <img src={person.photo} alt={person.name} width={96} height={96} className={`h-20 w-20 shrink-0 rounded-full object-cover ring-1 ring-border ring-offset-2 ring-offset-valuation-paper sm:h-24 sm:w-24 ${person.position}`} />
+            <div className="mt-4 min-w-0">
+              <p className="text-sm font-semibold leading-snug text-foreground sm:text-base">{person.name}</p>
+              <p className="mt-1 text-xs leading-snug text-report-navy sm:text-sm">{person.field}</p>
+              <p className="mt-1 text-xs leading-snug text-muted-foreground">{person.affiliation}</p>
             </div>
           </li>
         ))}
