@@ -20,8 +20,9 @@ const getScrollMotion = () => window.matchMedia(scrollMotionQuery).matches;
 const getServerScrollMotion = () => false;
 
 // Phones and reduced-motion visitors never depend on an intersection callback.
+export const useScrollMotionEnabled = () => useSyncExternalStore(subscribeToScrollMotion, getScrollMotion, getServerScrollMotion);
 const useScrollReveal = (axis: "scaleX" | "scaleY") => {
-  const enabled = useSyncExternalStore(subscribeToScrollMotion, getScrollMotion, getServerScrollMotion);
+  const enabled = useScrollMotionEnabled();
   return {
     initial: enabled ? { [axis]: 0 } : false as const,
     whileInView: enabled ? { [axis]: 1 } : undefined,

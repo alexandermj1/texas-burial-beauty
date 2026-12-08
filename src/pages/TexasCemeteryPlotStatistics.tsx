@@ -14,9 +14,9 @@ import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
 import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
-import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
+import { GrowthComparisonChart, InflationGapChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
-  AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
+  AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, INFLATION_GAP, INFLATION_GAP_SUMMARY, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
   SPACES_OWNED, STATS_EDITION, STATS_PATH, STATS_PERIOD, STATS_REPORT_TITLE, STATS_SEO, STATS_UPDATED, STATS_UPDATED_LABEL, TEXAS, TEXAS_MIDDLE_HALF,
   TRANSFER_FEES, TREND, TREND_BASE_YEAR, TREND_LAST_YEAR, TREND_SUMMARY, channelPrices, impliedTexasAverage, usd,
 } from "@/data/texasPlotStatistics";
@@ -38,6 +38,7 @@ const latestGrowthPct = Math.round(PLOT_GROWTH_LATEST * 100);
 /** How the plot rise compares with core inflation, in words that stay true if the figures change. */
 const plotRatio = TREND_SUMMARY.plotTotal / TREND_SUMMARY.coreTotal;
 const plotVsCore = plotRatio >= 3 ? "more than three times" : plotRatio >= 2 ? "more than twice" : "well above";
+const gap = INFLATION_GAP_SUMMARY;
 const trendRows = TREND.filter((p) => p.year >= TREND_BASE_YEAR);
 const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDATED_LABEL}, ${FULL}`;
 const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economics/people/michael-walden/";
@@ -61,6 +62,7 @@ const keyFacts = [
 
 const faqs = [
   { q: "How fast are burial plot prices rising in Texas?", a: `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}. That is an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and a total of ${TREND_SUMMARY.plotTotal}% by ${TREND_LAST_YEAR}. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period, about ${TREND_SUMMARY.coreAnnual}% a year, so plot prices rose ${TREND_SUMMARY.realTotal}% after inflation. In California, ${CALIFORNIA.source} recorded a ${CALIFORNIA.totalGrowth}% rise in plot prices from 2018 to 2024.` },
+  { q: "How much of the rise in burial plot prices is inflation?", a: `The average Texas cemetery price rose from ${usd(gap.basePrice)} per space in ${TREND_BASE_YEAR} to ${usd(gap.lastPrice)} in ${TREND_LAST_YEAR}, an increase of ${usd(gap.rise)}. Had the ${TREND_BASE_YEAR} price risen only with core consumer prices, it would be ${usd(gap.inflationOnly)}. Of the increase, ${usd(gap.inflationPart)} is in line with inflation and ${usd(gap.abovePart)}, or ${gap.aboveShare}%, is above it.` },
   { q: "What is the average cost of a burial plot in Texas in 2026?", a: `${usd(tx.cemetery)} per space when bought new from the cemetery, with a median of ${usd(TEXAS.median)}. Half of all Texas plots fall between ${usd(TEXAS_MIDDLE_HALF.low)} and ${usd(TEXAS_MIDDLE_HALF.high)}. On the secondary market the average sale price is ${usd(tx.broker)} through a cemetery broker and ${usd(tx.classified)} through online classified listings or eBay.` },
   { q: "How much is a burial plot in Houston?", a: `${usd(houston.cemetery)} per space at the cemetery's current price, the highest of any Texas metro area. Resold, a Houston plot averages ${usd(houston.broker)} through a cemetery broker and ${usd(houston.classified)} through online classifieds or eBay.` },
   { q: "How much is a burial plot in Dallas–Fort Worth?", a: `${usd(dallas.cemetery)} per space at the cemetery's current price. Resold, a Dallas–Fort Worth plot averages ${usd(dallas.broker)} through a cemetery broker and ${usd(dallas.classified)} through online classifieds or eBay.` },
@@ -114,7 +116,7 @@ const jsonLd: Record<string, unknown>[] = [
         affiliation: { "@type": "CollegeOrUniversity", name: "University of San Diego" },
       },
     }],
-    about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
+    about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot prices adjusted for inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
   },
   {
     "@context": "https://schema.org", "@type": "Dataset",
@@ -151,7 +153,7 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 
 const chapters = [
-  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
+  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["inflation-gap", "Prices and inflation"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
   ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Additional research questions"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
@@ -422,17 +424,47 @@ const TexasCemeteryPlotStatistics = () => (
           <ChannelRibbons />
         </Stat>
 
+        <Stat ownerWritten id="inflation-gap" n={4} eyebrow="Prices and inflation" figure={`Average Texas cemetery price per space against the ${TREND_BASE_YEAR} price adjusted for core inflation, with ${TREND_LAST_YEAR} resale prices.`}
+          title="How much of the rise in burial plot prices is inflation?"
+          answer={<>The average Texas cemetery price rose from {usd(gap.basePrice)} per space in {TREND_BASE_YEAR} to {usd(gap.lastPrice)} in {TREND_LAST_YEAR}, an increase of {usd(gap.rise)}. Had the {TREND_BASE_YEAR} price risen only with core consumer prices, it would be {usd(gap.inflationOnly)} in {TREND_LAST_YEAR}. Of the {usd(gap.rise)} increase, {usd(gap.inflationPart)} is in line with inflation and <strong className="font-semibold text-foreground">{usd(gap.abovePart)}, or {gap.aboveShare}%, is above it</strong>. The average resale price through a cemetery broker in {TREND_LAST_YEAR}, {usd(gap.broker)}, is {gap.brokerBelowInflationOnly}% below that inflation-adjusted price{gap.brokerMatch && <> and sits between the average cemetery prices of {gap.brokerMatch.from} and {gap.brokerMatch.to}</>}.</>}
+          source={`Sources: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report; U.S. Bureau of Labor Statistics, core Consumer Price Index for all urban consumers, seasonally adjusted (${TREND_LAST_YEAR} is January to October). The inflation-only line is the ${TREND_BASE_YEAR} average cemetery price multiplied by the rise in core CPI. Prices are rounded to the nearest $100; resale prices are ${TREND_LAST_YEAR} averages.`}>
+          <InflationGapChart />
+          <div className="mt-10 overflow-x-auto">
+            <table className="w-full min-w-[620px] border-collapse text-left text-sm tabular-nums">
+              <caption className="mb-3 text-left text-sm text-foreground"><span className="font-semibold">Table 3.</span> Average Texas cemetery price and the {TREND_BASE_YEAR} price adjusted for core inflation, {TREND_BASE_YEAR}–{TREND_LAST_YEAR}</caption>
+              <thead>
+                <tr className="border-y border-foreground/25 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <th scope="col" className="py-3 pr-4 font-semibold">Year</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">Average cemetery price</th>
+                  <th scope="col" className="py-3 pr-4 font-semibold">{TREND_BASE_YEAR} price with inflation only</th>
+                  <th scope="col" className="py-3 font-semibold">Rise above inflation</th>
+                </tr>
+              </thead>
+              <tbody>
+                {INFLATION_GAP.map((p) => (
+                  <tr key={p.year} className="border-b border-foreground/10">
+                    <th scope="row" className="py-3 pr-4 font-medium text-foreground">{p.year}</th>
+                    <td className="py-3 pr-4 text-foreground/85">{usd(p.cemetery)}</td>
+                    <td className="py-3 pr-4 text-foreground/85">{usd(p.inflationOnly)}</td>
+                    <td className="py-3 text-foreground/85">{usd(p.above)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Stat>
+
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
           quote={`What stands out to me is that burial plots are a commodity I would expect to be relatively insulated from inflationary pressures such as oil price shocks and tariffs. Yet prices have risen ${TREND_SUMMARY.plotTotal}% since ${TREND_BASE_YEAR}, against ${TREND_SUMMARY.coreTotal}% in core consumer prices—far more than I would have expected.`} />
 
-        <Stat ownerWritten id="price-by-city" n={4} eyebrow="Prices by city" figure="Cemetery price and resale price per space, by area."
+        <Stat ownerWritten id="price-by-city" n={5} eyebrow="Prices by city" figure="Cemetery price and resale price per space, by area."
           title="How much does a burial plot cost in Houston, Dallas, Austin and San Antonio?"
           answer={<>Within Texas, our data points to Houston being the most expensive market for the fifth year in a row. Average cemetery retail prices were {usd(houston.cemetery)}, compared with {usd(dallas.cemetery)} in Dallas. San Antonio and South Texas were {usd(sanAntonio.cemetery)}, and Central Texas and Austin were {usd(austin.cemetery)}, coming in the lowest. The average across the state was {usd(tx.cemetery)}.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Cemetery price is the cemetery's current price per space for plots valued ${STATS_PERIOD}, rounded to the nearest $100. Resale figures apply the ${brokerPct}% and ${classifiedPct}% channel averages. Areas marked "smaller sample" rest on fewer than 30 recorded valuations.`}>
           <AreaPriceChart />
           <div className="mt-10 overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm tabular-nums">
-              <caption className="mb-3 text-left text-sm text-foreground"><span className="font-semibold">Table 3.</span> Average and median cemetery plot prices in Texas by area, {STATS_EDITION}</caption>
+              <caption className="mb-3 text-left text-sm text-foreground"><span className="font-semibold">Table 4.</span> Average and median cemetery plot prices in Texas by area, {STATS_EDITION}</caption>
               <thead>
                 <tr className="border-y border-foreground/25 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                   <th scope="col" className="py-3 pr-4 font-semibold">Area</th>
@@ -460,21 +492,21 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <Stat ownerWritten id="price-bands" n={5} eyebrow="Price distribution" figure="Distribution of Texas plots by cemetery price, with the cumulative share."
+        <Stat ownerWritten id="price-bands" n={6} eyebrow="Price distribution" figure="Distribution of Texas plots by cemetery price, with the cumulative share."
           title="How are Texas burial plot prices distributed?"
           answer={<>Prices of burial plots across the state are fairly evenly distributed, with no band making up more than 30% of the total market. Half of all burial plots were between {usd(TEXAS_MIDDLE_HALF.low)} and {usd(TEXAS_MIDDLE_HALF.high)}, and almost 40% of burial plots have a cemetery retail price of more than $15,000. As of {STATS_EDITION}, about {PRICE_BANDS[0].share}% are under $5,000, excluding church cemeteries and municipal cemeteries.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations by the cemetery's current price per space. The upper panel adds the bands together from the lowest price up.`}>
           <PriceBandChart />
         </Stat>
 
-        <Stat ownerWritten id="property-types" n={6} eyebrow="Property types" figure="Average, median and typical price range by property type."
+        <Stat ownerWritten id="property-types" n={7} eyebrow="Property types" figure="Average, median and typical price range by property type."
           title="How do prices compare for burial plots, crypts and niches?"
           answer={<>In-ground spaces were the most common property sold on the secondary market, as well as the most common property purchased. The average price for an in-ground space was {usd(ground.average)}, with the majority of spaces falling between {usd(ground.low)} and {usd(ground.high)}. Lawn crypts and mausoleums in particular averaged higher than these values, while niches remained the most affordable option, averaging significantly less.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Columns show the average and the median; the bracket marks the typical range, the middle half of prices. Cemetery's current price per space.`}>
           <PropertyTypeChart />
         </Stat>
 
-        <Stat ownerWritten id="transfer-fees" n={7} eyebrow="Transfer fees" figure="Average recorded cemetery transfer fee, by area."
+        <Stat ownerWritten id="transfer-fees" n={8} eyebrow="Transfer fees" figure="Average recorded cemetery transfer fee, by area."
           title="How much is a cemetery transfer fee in Texas?"
           answer={<>Transfer fees in Texas did not change much compared with last year, with average fees of {usd(TRANSFER_FEES.average)} and a median of {usd(TRANSFER_FEES.median)}. Fees are highest in {topFee.name} at {usd(topFee.average)} on average, which is in alignment with Houston having the highest-priced cemetery property in the state. The largest single fee recorded is {usd(TRANSFER_FEES.highest)} and the lowest is {usd(TRANSFER_FEES.lowest)}.</>}
           source={`Source: Texas Cemetery Brokers transfer-fee directory, ${STATS_EDITION} Annual Report. Average of fees recorded at ${TRANSFER_FEES.recorded} of the ${TRANSFER_FEES.cemeteriesTracked} Texas cemeteries tracked. Fees are set by each cemetery and can change; areas marked "smaller sample" have fewer than 10 recorded fees.`}>
@@ -485,7 +517,7 @@ const TexasCemeteryPlotStatistics = () => (
         <Commentary id="transfer-fee-commentary" photo={emmaPhoto.url} name="Emma Maclaren" role="SoCal Portfolio Manager, Bayer Cemetery Brokers"
           quote="Matching sellers to buyers across Southern California requires us to keep adjusting as transfer fees and endowment care upgrade charges change what sellers can charge and what buyers will pay. In some instances, a plot can accumulate $4,000 in cemetery fees overnight." />
 
-        <Stat ownerWritten id="ownership" n={8} eyebrow="Ownership" figure="Share of owners by number of spaces held."
+        <Stat ownerWritten id="ownership" n={9} eyebrow="Ownership" figure="Share of owners by number of spaces held."
           title="How many spaces does a Texas plot owner hold?"
           answer={<>The average cemetery property owner looking to sell on the secondary market owns {AVERAGE_SPACES_OWNED} spaces, with slightly less than half of all people reselling owning a single space ({SPACES_OWNED[0].share}%) and {SPACES_OWNED[1].share}% owning a pair. {SPACES_OWNED[2].share + SPACES_OWNED[3].share}% of families owned three or more spaces.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations (${SAMPLE.spaces} spaces) by number of spaces held.`}>
@@ -493,12 +525,13 @@ const TexasCemeteryPlotStatistics = () => (
         </Stat>
 
         <section id="methodology" className={SECTION}>
-          <p className={LABEL}>Section 9 · Sources and method</p>
+          <p className={LABEL}>Section 10 · Sources and method</p>
           <h2 className={`mt-3 ${H2}`}>Methodology</h2>
           <div className="mt-5 max-w-3xl space-y-4 text-base leading-[1.75] text-foreground/80 [&_strong]:font-semibold [&_strong]:text-foreground">
             <p><strong>Cemetery prices.</strong> When an owner asks Texas Cemetery Brokers to value a plot, the cemetery's current price for a comparable space is recorded. The breakdowns in this report are computed from {SAMPLE.valuations} recorded valuations, covering {SAMPLE.spaces} spaces at {SAMPLE.cemeteries} Texas cemeteries, made in {STATS_PERIOD}. They are confirmed by the thousands of plot valuations Texas Cemetery Brokers has carried out. Prices are per space and exclude opening and closing, markers and other cemetery charges.</p>
             <p><strong>Resale prices.</strong> The {brokerPct}% and {classifiedPct}% figures are Texas Cemetery Brokers' {STATS_EDITION} averages for what a plot sells for, as a share of the cemetery's current price, through a cemetery broker and through online classified listings or eBay. Dollar figures for each area apply those shares to that area's average cemetery price. They are sale prices before commissions, listing fees and cemetery transfer fees, and individual sales vary.</p>
             <p><strong>Price trend.</strong> The Texas index applies Texas Cemetery Brokers' {STATS_EDITION} figure for the rise in burial plot prices: {PLOT_GROWTH_YEARS_TEXT}, compounded, which averages {growthPct}% a year since {TREND_BASE_YEAR}, with 5% a year from 2018 to {TREND_BASE_YEAR}. The average price shown for each year is the {TREND_LAST_YEAR} statewide average carried back at those rates. Core CPI and CPI for all items are the U.S. Bureau of Labor Statistics' seasonally adjusted indexes for all urban consumers, averaged over the months published for each year ({TREND_LAST_YEAR} runs January to October). The California figures are from {CALIFORNIA.source}' published analysis of {CALIFORNIA.sales.toLocaleString("en-US")} plot sales, {CALIFORNIA.period}; its yearly index is read from the mid-year median prices in that analysis and is approximate. That analysis ends in 2024; the California line for 2025 and 2026 is a Texas Cemetery Brokers estimate of 4% a year.</p>
+            <p><strong>Prices and inflation.</strong> The inflation-only price for each year is the {TREND_BASE_YEAR} average cemetery price multiplied by the rise in core CPI since {TREND_BASE_YEAR}, rounded to the nearest $100. The rise above inflation is the difference between that figure and the average cemetery price for the same year.</p>
             <p><strong>Transfer fees.</strong> Averages are taken from the fees recorded in the public transfer-fee directory. Cemeteries set and change their own fees.</p>
             <p><strong>Limits.</strong> The recorded sample is made of plots whose owners sought a valuation, so it leans toward larger, established cemeteries in the major metro areas. Areas marked "smaller sample" should be read as indications. Figures are rounded, and no individual cemetery's prices are published here.</p>
           </div>
@@ -516,7 +549,7 @@ const TexasCemeteryPlotStatistics = () => (
         </section>
 
         <section id="questions" className={SECTION}>
-          <p className={LABEL}>Section 10 · Questions</p>
+          <p className={LABEL}>Section 11 · Questions</p>
           <h2 className={`mt-3 ${H2}`}>Frequently asked questions</h2>
           <dl className="mt-6 grid gap-x-12 md:grid-cols-2">
             {faqs.map((f) => (

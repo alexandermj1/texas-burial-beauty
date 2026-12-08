@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVERAGE_SPACES_OWNED, BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TRANSFER_FEES, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, TREND_SUMMARY, channelPrices } from "@/data/texasPlotStatistics";
+import { AVERAGE_SPACES_OWNED, BROKER_SHARE, CLASSIFIED_SHARE, PRICE_BANDS, SPACES_OWNED, STATS_EDITION, TEXAS, TRANSFER_FEES, TREND, CALIFORNIA, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, TREND_SUMMARY, INFLATION_GAP, INFLATION_GAP_SUMMARY, channelPrices } from "@/data/texasPlotStatistics";
 
 describe("Texas plot statistics page", () => {
   it("puts broker resale at 75% of the cemetery price", () => {
@@ -64,5 +64,18 @@ describe("Texas plot statistics page", () => {
     expect(SPACES_OWNED[0].share).toBe(41);
     expect(SPACES_OWNED[1].share).toBe(37);
     expect(SPACES_OWNED[2].share + SPACES_OWNED[3].share).toBe(22);
+  });
+  it("splits each year's cemetery price into the inflation-only price and the rise above inflation", () => {
+    for (const p of INFLATION_GAP) expect(p.inflationOnly + p.above).toBe(p.cemetery);
+    expect(INFLATION_GAP[0]).toEqual({ year: 2021, cemetery: 8800, inflationOnly: 8800, above: 0 });
+    expect(INFLATION_GAP[INFLATION_GAP.length - 1]).toEqual({ year: 2026, cemetery: 12900, inflationOnly: 10700, above: 2200 });
+    expect(INFLATION_GAP_SUMMARY.inflationPart + INFLATION_GAP_SUMMARY.abovePart).toBe(INFLATION_GAP_SUMMARY.rise);
+  });
+  it("places today's broker resale price between two past cemetery prices", () => {
+    const { broker, brokerMatch } = INFLATION_GAP_SUMMARY;
+    const price = (year: number) => INFLATION_GAP.find((p) => p.year === year)!.cemetery;
+    expect(brokerMatch).not.toBeNull();
+    expect(price(brokerMatch!.from)).toBeLessThanOrEqual(broker);
+    expect(price(brokerMatch!.to)).toBeGreaterThan(broker);
   });
 });

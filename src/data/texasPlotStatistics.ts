@@ -201,6 +201,43 @@ export const TREND_SUMMARY = {
 export const impliedTexasAverage = (year: number) =>
   Math.round((TEXAS.average * texasIndex(year)) / texasIndex(TREND_LAST_YEAR) / 100) * 100;
 
+// ── Prices and inflation, in dollars ──
+const round100 = (n: number) => Math.round(n / 100) * 100;
+export type InflationGapPoint = { year: number; cemetery: number; inflationOnly: number; above: number };
+/**
+ * Each year's average cemetery price beside the base-year price carried forward
+ * by core CPI alone. Built from the rounded prices the report publishes, so a
+ * reader can reproduce every row.
+ */
+export const INFLATION_GAP: InflationGapPoint[] = TREND.filter((p) => p.year >= TREND_BASE_YEAR).map((p) => {
+  const cemetery = impliedTexasAverage(p.year);
+  const inflationOnly = round100((impliedTexasAverage(TREND_BASE_YEAR) * p.core!) / 100);
+  return { year: p.year, cemetery, inflationOnly, above: cemetery - inflationOnly };
+});
+const gapBase = INFLATION_GAP[0];
+const gapLast = INFLATION_GAP[INFLATION_GAP.length - 1];
+const brokerNow = resalePrice(TEXAS.average, BROKER_SHARE);
+const matchIndex = INFLATION_GAP.findIndex((p, i) => p.cemetery <= brokerNow && (INFLATION_GAP[i + 1]?.cemetery ?? Infinity) > brokerNow);
+const matchFrom = INFLATION_GAP[matchIndex];
+const matchTo = INFLATION_GAP[matchIndex + 1];
+export const INFLATION_GAP_SUMMARY = {
+  basePrice: gapBase.cemetery,
+  lastPrice: gapLast.cemetery,
+  inflationOnly: gapLast.inflationOnly,
+  rise: gapLast.cemetery - gapBase.cemetery,
+  inflationPart: gapLast.inflationOnly - gapBase.cemetery,
+  abovePart: gapLast.above,
+  /** Share of the dollar rise that is above core inflation. */
+  aboveShare: Math.round((gapLast.above / (gapLast.cemetery - gapBase.cemetery)) * 100),
+  broker: brokerNow,
+  /** How far today's broker resale price sits below the inflation-only price. */
+  brokerBelowInflationOnly: Math.round((1 - brokerNow / gapLast.inflationOnly) * 100),
+  /** The years whose average cemetery prices sit either side of today's broker resale price. */
+  brokerMatch: matchFrom && matchTo
+    ? { from: matchFrom.year, to: matchTo.year, at: matchFrom.year + (brokerNow - matchFrom.cemetery) / (matchTo.cemetery - matchFrom.cemetery) }
+    : null,
+};
+
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 /** The yearly rises in words: "6% in 2022, 8% in 2023 and 2024, and 9% in 2025 and 2026". */
 export const PLOT_GROWTH_YEARS_TEXT = (() => {
