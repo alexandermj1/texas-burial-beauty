@@ -98,8 +98,16 @@ const jsonLd: Record<string, unknown>[] = [
       },
     }, {
       "@type": "Quotation", "@id": `${FULL}#expert-buying-perspective`,
-      text: MILLER_QUOTE.join(" "), dateCreated: "2026-12-08",
+      text: MILLER_QUOTE[0], dateCreated: "2026-12-08",
       description: "Comments supplied to Texas Cemetery Brokers in response to this report; lightly edited for readability.",
+      author: {
+        "@type": "Person", name: "Norman Miller",
+        jobTitle: "Professor Emeritus of Real Estate Finance",
+        affiliation: { "@type": "CollegeOrUniversity", name: "University of San Diego" },
+      },
+    }, {
+      "@type": "Quotation", "@id": `${FULL}#additional-research`,
+      text: MILLER_QUOTE[1], dateCreated: "2026-12-08",
       author: {
         "@type": "Person", name: "Norman Miller",
         jobTitle: "Professor Emeritus of Real Estate Finance",
@@ -143,8 +151,8 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 
 const chapters = [
-  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: buying early or waiting"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
-  ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["questions", "Questions"], ["cite", "How to cite"],
+  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
+  ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Additional research questions"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
 const H2 = "max-w-3xl font-body text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[2rem]";
@@ -308,7 +316,7 @@ const TexasCemeteryPlotStatistics = () => (
         <div className="border-t border-foreground/25 py-10 md:py-12">
         <p className={LABEL}>Expert perspectives</p>
         <div className="mt-7 grid gap-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
-        <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
+        <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
             <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
               <img src={waldenPhoto.url} alt="Michael L. Walden, North Carolina State University Professor Emeritus" width={451} height={451} loading="lazy" className="h-full w-full object-cover" />
@@ -319,7 +327,7 @@ const TexasCemeteryPlotStatistics = () => (
             </div>
           </div>
           <h2 id="expert-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">The inflation outlook for 2027</h2>
-          <figure className="mt-5 border-t border-report-navy/25 pt-5">
+          <figure className="mt-5 border-t border-report-navy/25 pt-5 lg:row-span-2 lg:grid lg:grid-rows-[subgrid]">
             <blockquote cite={WALDEN_PROFILE} className="text-xl leading-relaxed text-foreground">
               <p>“{WALDEN_QUOTE}”</p>
             </blockquote>
@@ -328,7 +336,7 @@ const TexasCemeteryPlotStatistics = () => (
           <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Walden’s comments underline that slower inflation does not mean lower prices, and individual markets can follow different trends.</p>
         </section>
 
-        <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
+        <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
             <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
               <img src={grubbPhoto.url} alt="Farley Grubb, retired Professor of Economics at the University of Delaware" width={381} height={381} loading="lazy" className="h-full w-full object-cover" />
@@ -339,7 +347,7 @@ const TexasCemeteryPlotStatistics = () => (
             </div>
           </div>
           <h2 id="expert-market-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Why burial plot prices can outpace inflation</h2>
-          <figure className="mt-5 border-t border-report-navy/25 pt-5">
+          <figure className="mt-5 border-t border-report-navy/25 pt-5 lg:row-span-2 lg:grid lg:grid-rows-[subgrid]">
             <blockquote cite={GRUBB_PROFILE} className="text-xl leading-relaxed text-foreground">
               <p>“{GRUBB_QUOTE}”</p>
             </blockquote>
@@ -348,7 +356,7 @@ const TexasCemeteryPlotStatistics = () => (
           <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
         </section>
 
-        <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
+        <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
               <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
                 <img src={millerPhoto.url} alt="Norman Miller, Professor Emeritus of Real Estate Finance at the University of San Diego" width={892} height={674} loading="lazy" className="h-full w-full object-cover object-top" />
@@ -358,15 +366,14 @@ const TexasCemeteryPlotStatistics = () => (
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor Emeritus of Real Estate Finance · University of San Diego</p>
             </div>
           </div>
-              <h2 id="expert-buying-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Buying early or waiting until a plot is needed?</h2>
-              <figure className="mt-5 border-t border-report-navy/25 pt-5">
-                <blockquote className="space-y-5 text-xl leading-relaxed text-foreground">
-                  <p>“{MILLER_QUOTE[0]}</p>
-                  <p>{MILLER_QUOTE[1]}”</p>
+              <h2 id="expert-buying-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Regulation and limited liquidity</h2>
+              <figure className="mt-5 border-t border-report-navy/25 pt-5 lg:row-span-2 lg:grid lg:grid-rows-[subgrid]">
+                <blockquote className="text-xl leading-relaxed text-foreground">
+                  <p>“{MILLER_QUOTE[0]}”</p>
                 </blockquote>
                 <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers in response to this report. Lightly edited for readability.</figcaption>
               </figure>
-              <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Miller raises a question for further research, rather than recommending speculation. This report tracks plot prices and resale values; it does not establish whether buying early produces a better financial outcome than waiting until a plot is needed.</p>
+              <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Miller’s comments highlight the restrictions on how cemetery plots can be used and resold, and the influence of local cemetery operators.</p>
         </section>
         </div>
         </div>
@@ -495,6 +502,17 @@ const TexasCemeteryPlotStatistics = () => (
             <p><strong>Transfer fees.</strong> Averages are taken from the fees recorded in the public transfer-fee directory. Cemeteries set and change their own fees.</p>
             <p><strong>Limits.</strong> The recorded sample is made of plots whose owners sought a valuation, so it leans toward larger, established cemeteries in the major metro areas. Areas marked "smaller sample" should be read as indications. Figures are rounded, and no individual cemetery's prices are published here.</p>
           </div>
+        </section>
+
+        <section id="additional-research" aria-labelledby="additional-research-title" className={SECTION}>
+          <p className={LABEL}>Further research</p>
+          <h2 id="additional-research-title" className={`mt-3 ${H2}`}>Additional research questions</h2>
+          <h3 className="mt-6 max-w-3xl font-body text-xl font-semibold leading-snug text-foreground">Buying early or waiting until a plot is needed?</h3>
+          <figure className="mt-5 max-w-3xl border-l-2 border-report-navy pl-6">
+            <blockquote className="text-xl leading-relaxed text-foreground"><p>“{MILLER_QUOTE[1]}”</p></blockquote>
+            <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">Norman Miller</span> · Professor Emeritus of Real Estate Finance, University of San Diego</figcaption>
+          </figure>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Miller raises a question for further research, rather than recommending speculation. This report tracks plot prices and resale values; it does not establish whether buying early produces a better financial outcome than waiting until a plot is needed.</p>
         </section>
 
         <section id="questions" className={SECTION}>
