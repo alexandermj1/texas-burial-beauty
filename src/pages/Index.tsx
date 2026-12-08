@@ -90,8 +90,8 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col [&>footer]:mt-auto">
       <Seo
-        title="Texas Cemetery Brokers | Buy & Sell Cemetery Plots in Texas"
-        description="Buy and sell cemetery plots, niches and crypts across Texas — Dallas, Houston, Austin, San Antonio. Below-market resale by trusted brokers."
+        title="Texas Cemetery Brokers | Buy and Sell Cemetery Plots in TX"
+        description="Texas Cemetery Brokers is a Texas cemetery plot broker, helping families buy and sell grave plots, mausoleum crypts and cremation niches across the state."
         path="/"
         jsonLd={HOME_FAQ_JSONLD}
       />

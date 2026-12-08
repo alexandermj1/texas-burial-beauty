@@ -20,9 +20,9 @@ export interface RouteMeta {
 export const STATIC_ROUTES: RouteMeta[] = [
   {
     path: "/",
-    title: "Texas Cemetery Brokers | Buy & Sell Cemetery Plots",
+    title: "Texas Cemetery Brokers | Buy and Sell Cemetery Plots in TX",
     description:
-      "Buy and sell cemetery plots, niches and crypts across Texas — Dallas, Houston, Austin, San Antonio. Below-market resale by trusted brokers.",
+      "Texas Cemetery Brokers is a Texas cemetery plot broker, helping families buy and sell grave plots, mausoleum crypts and cremation niches across the state.",
   },
   {
     path: "/buy",
