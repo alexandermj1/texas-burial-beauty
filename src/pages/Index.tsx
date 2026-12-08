@@ -95,7 +95,7 @@ const Index = () => {
         path="/"
         jsonLd={HOME_FAQ_JSONLD}
       />
-      <Navbar framed />
+      <Navbar framed editorial />
       <HeroSection />
       <ReportContributorsStrip />
 

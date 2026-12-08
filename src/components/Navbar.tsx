@@ -28,7 +28,7 @@ const otherGuides = [
 // How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
 const PRIMARY_NAV_STYLE = "divider" as "bar" | "pill" | "divider";
 
-const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean; framed?: boolean }) => {
+const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = false, editorial = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean; framed?: boolean; editorial?: boolean }) => {
   const computeScrolled = () =>
     forceScrolled || (typeof window !== "undefined" && window.scrollY > 40);
   const [scrolled, setScrolled] = useState(computeScrolled);
@@ -102,6 +102,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
   // Framed pages overlay a transparent bar on the full-screen video until scroll.
   const inFrame = framed && !(scrolled || menuOpen || megaOpen);
   const solid = scrolled || menuOpen || megaOpen;
+  const editorialTop = editorial && inFrame;
 
   // Dark "dossier" theme — ink/gold editorial pages
   const dkBar = solid
@@ -128,7 +129,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 : "bg-transparent"
         }`}
       >
-        <div className={`${inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 flex items-center justify-between gap-4`}>
+        <div className={`${inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex flex-wrap items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
+          {editorialTop && <span className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/90 lg:block">All of Texas</span>}
           <Link to="/" className="flex items-center gap-2 whitespace-nowrap shrink-0">
             <span className="relative grid h-8 w-8 shrink-0 place-items-center" aria-hidden>
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
@@ -139,7 +141,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             </span>
           </Link>
 
-          <div className={`${framed ? "hidden lg:flex gap-3 xl:gap-5" : "hidden md:flex gap-2.5 lg:gap-5 xl:gap-7"} items-center`}>
+          {editorialTop && <a href="tel:+12142304740" className="hidden justify-self-end text-xs tracking-[0.12em] text-primary-foreground lg:block">(214) 230-4740</a>}
+          <div className={`${editorialTop ? "hidden lg:flex lg:col-span-3 lg:row-start-2 justify-center gap-7" : framed ? "hidden lg:flex gap-3 xl:gap-5" : "hidden md:flex gap-2.5 lg:gap-5 xl:gap-7"} items-center`}>
             {desktopLinks.map(link => {
               const isActive = location.pathname === link.to;
               const primary = link.to === "/buy" || link.to === "/sell";
@@ -164,7 +167,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                     <Link to={link.to} className={cls} onMouseEnter={closeMenu}>
                       {link.label}
                     </Link>
-                    {PRIMARY_NAV_STYLE === "divider" && link.to === "/sell" && (
+                    {!editorialTop && PRIMARY_NAV_STYLE === "divider" && link.to === "/sell" && (
                       <span aria-hidden className={`h-5 w-px ${onLight ? "bg-foreground/25" : "bg-primary-foreground/35"}`} />
                     )}
                   </Fragment>
@@ -191,7 +194,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             <a
               href="tel:+12142304740"
               aria-label="Call (214) 230-4740"
-              className={`inline-flex shrink-0 items-center gap-1.5 px-3 py-2 lg:px-4 text-sm font-medium transition-all ${
+              className={`${editorialTop ? "hidden" : "inline-flex"} shrink-0 items-center gap-1.5 px-3 py-2 lg:px-4 text-sm font-medium transition-all ${
                 dark
                     ? "rounded-full bg-[hsl(var(--gold))] text-[hsl(var(--ink))] hover:bg-[hsl(var(--parchment))]"
                     : solid || warm

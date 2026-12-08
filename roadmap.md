@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Replace opening with supplied-video Buy/Sell split, no bottom banner and centred opening menu transitioning to the normal bar; desktop/390px/320px playback, Buy/Sell navigation and no overflow verified, build OK.
 - [x] Add a compact contributor portrait strip directly after the homepage opening, with Simon and three professors, factual credits and a quiet report link; four images load and report navigation/no overflow verified at 1381/390/320px.
 - [x] Move how-to carousel directly beneath a compact, inset report cover; desktop/mobile spacing, carousel navigation and absence of overflow verified.
 - [x] Alternate homepage opening between the current translucent button panel and reference-style paragraph/simple buttons on successive visits, preserving fonts, full-screen video and rotating headline; two tests pass, desktop/390px/320px repeat visits and Buy/Sell links verified with no errors or overflow.
