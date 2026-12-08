@@ -192,7 +192,7 @@ const CiteBox = () => {
 };
 
 const TexasCemeteryPlotStatistics = () => (
-  <div className="flex min-h-screen flex-col bg-background [&>footer]:mt-auto">
+  <div className="flex min-h-screen flex-col bg-valuation-paper [&>footer]:mt-auto">
     <Seo {...STATS_SEO} path={STATS_PATH} type="article" jsonLd={jsonLd} />
     <Navbar forceScrolled />
 
