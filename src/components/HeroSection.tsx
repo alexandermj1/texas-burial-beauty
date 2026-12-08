@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/hero-trees-v6.mp4.asset.json";
@@ -149,30 +149,41 @@ const HeroSection = () => {
 
         <motion.div
           {...reveal(0.65)}
-          className="min-w-0 w-full rounded-xl bg-background/95 p-4 text-foreground shadow-2xl backdrop-blur-md sm:p-5 lg:mb-1 lg:max-w-md lg:justify-self-end"
+          className="min-w-0 w-full rounded-2xl bg-background/90 p-2 text-foreground shadow-2xl ring-1 ring-primary-foreground/30 backdrop-blur-md lg:mb-1 lg:max-w-md lg:justify-self-end"
         >
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             <Link
               to="/cemeteries"
-              className="group flex min-h-12 items-center justify-between rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-soft transition-colors hover:bg-primary/90 sm:min-h-14 sm:px-5 sm:text-base"
+              className="group relative flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl bg-primary p-4 text-primary-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl sm:min-h-[8.5rem] sm:p-5"
             >
-              Buy
-              <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span className="flex items-start justify-between gap-2">
+                <span className="font-display text-3xl leading-none tracking-tight sm:text-4xl">Buy</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-foreground/15 transition-colors group-hover:bg-primary-foreground group-hover:text-primary">
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </span>
+              <span className="text-xs leading-snug text-primary-foreground/85 sm:text-sm">Resale plots below cemetery prices</span>
             </Link>
             <Link
               to="/sell"
-              className="group flex min-h-12 items-center justify-between rounded-md border border-foreground/30 bg-transparent px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground/5 sm:min-h-14 sm:px-5 sm:text-base"
+              className="group relative flex min-h-[7.5rem] flex-col justify-between overflow-hidden rounded-xl border border-foreground/15 bg-background p-4 text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/30 hover:shadow-xl sm:min-h-[8.5rem] sm:p-5"
             >
-              Sell
-              <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span className="flex items-start justify-between gap-2">
+                <span className="font-display text-3xl italic font-light leading-none tracking-tight sm:text-4xl">Sell</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-foreground/20 transition-colors group-hover:border-foreground group-hover:bg-foreground group-hover:text-background">
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </span>
+              <span className="text-xs leading-snug text-muted-foreground sm:text-sm">Free valuation for your plot</span>
             </Link>
           </div>
 
           <a
             href="tel:+12142304740"
-            className="mt-4 inline-block text-xs font-medium text-foreground/75 underline-offset-4 transition-colors hover:text-foreground hover:underline sm:text-sm"
+            className="group mt-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground sm:px-4"
           >
-            Prefer to talk? Call (214) 230-4740
+            <span className="flex items-center gap-2.5"><Phone className="h-4 w-4 text-primary" />Prefer to talk?</span>
+            <span className="font-medium text-foreground">(214) 230-4740</span>
           </a>
         </motion.div>
       </div>
