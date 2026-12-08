@@ -157,16 +157,6 @@ const Auth = () => {
               </button>
             </form>
 
-            <p className="text-center text-sm text-muted-foreground mt-6">
-              {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-              <button
-                onClick={() => setIsLogin(!isLogin)}
-                className="text-primary font-medium hover:underline"
-              >
-                {isLogin ? "Sign up" : "Sign in"}
-              </button>
-            </p>
-
             <div className="mt-4 pt-4 border-t border-border">
               <Link to="/agent" className="block text-center text-sm text-muted-foreground hover:text-primary transition-colors">
                 Sales Agent? <span className="font-medium text-primary">Agent Sign In →</span>
