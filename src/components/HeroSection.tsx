@@ -3,6 +3,8 @@ import { ArrowUpRight, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import heroVideo from "@/assets/hero-trees-v6.mp4.asset.json";
+import { Button } from "@/components/ui/button";
+import { selectHomeHeroVariant, type HomeHeroVariant } from "@/lib/homeHeroVariant";
 
 const TYPED_PHRASES = [
   "made simple.",
@@ -42,8 +44,20 @@ const useTypewriter = (phrases: string[], active: boolean) => {
 
 const HeroSection = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const variantChosen = useRef(false);
+  const [variant, setVariant] = useState<HomeHeroVariant>("classic");
   const reduceMotion = useReducedMotion();
   const typed = useTypewriter(TYPED_PHRASES, !reduceMotion);
+
+  useEffect(() => {
+    if (variantChosen.current) return;
+    variantChosen.current = true;
+    try {
+      setVariant(selectHomeHeroVariant(window.localStorage));
+    } catch {
+      setVariant("classic");
+    }
+  }, []);
 
   // iOS/Safari can refuse the initial autoplay (low power mode, first paint race)
   // and then paints its native play button. Keep retrying, and resume on any
@@ -95,6 +109,7 @@ const HeroSection = () => {
       className="relative flex min-h-[100svh] flex-col overflow-hidden"
       role="banner"
       aria-labelledby="home-hero-heading"
+      data-home-design={variant}
     >
       <video
         ref={videoRef}
@@ -140,6 +155,24 @@ const HeroSection = () => {
           </motion.h1>
         </div>
 
+        {variant === "classic" ? (
+          <motion.div {...reveal(0.65)} className="min-w-0 w-full text-primary-foreground lg:max-w-md lg:justify-self-end">
+            <p className="mb-5 text-sm leading-relaxed text-primary-foreground/95 sm:text-base">
+              For most people, buying or selling cemetery property is a once-in-a-lifetime experience. We explain how the system works and help you through the paperwork, whether you’re finding a resting place or selling a plot you no longer need.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button asChild variant="secondary" className="h-12 justify-between bg-background px-4 font-display text-xl font-normal text-foreground hover:bg-background/90">
+                <Link to="/cemeteries">Buy<ArrowUpRight /></Link>
+              </Button>
+              <Button asChild variant="outline" className="h-12 justify-between border-primary-foreground/60 bg-transparent px-4 font-display text-xl font-normal text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+                <Link to="/sell">Sell<ArrowUpRight /></Link>
+              </Button>
+            </div>
+            <a href="tel:+12142304740" className="mt-3 inline-flex items-center gap-2 text-xs leading-relaxed text-primary-foreground/95 hover:underline sm:text-sm">
+              Prefer to talk? Call (214) 230-4740
+            </a>
+          </motion.div>
+        ) : (
         <motion.div
           {...reveal(0.65)}
           className="min-w-0 w-full rounded-2xl bg-background/25 p-2 text-primary-foreground shadow-2xl ring-1 ring-primary-foreground/30 backdrop-blur-xl lg:max-w-md lg:justify-self-end"
@@ -179,6 +212,7 @@ const HeroSection = () => {
             <span className="font-medium">(214) 230-4740</span>
           </a>
         </motion.div>
+        )}
       </div>
     </section>
   );

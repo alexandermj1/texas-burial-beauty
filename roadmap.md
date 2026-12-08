@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Alternate homepage opening between the current translucent button panel and reference-style paragraph/simple buttons on successive visits, preserving fonts, full-screen video and rotating headline; two tests pass, desktop/390px/320px repeat visits and Buy/Sell links verified with no errors or overflow.
 - [x] Removed Alexander's salesperson title and restored Property Types; forum implementation/data retained with public routes and generated pages disabled, discovery links removed. Ten tests pass; browser confirms credit/menu and 404 on both forum addresses. Publication requested separately.
 - [x] Community Forum (/community): no-login questions and answers through the community-forum function; links/phones/emails held for approval; staff reply as saved forum name (Alexander = Alex M) and approve/hide in place; threads prerendered with QAPage data, live sitemap from the function, menu/footer/llms links. Verified visitor ask/answer, held post, signed-in Alex M reply, hide, phone layout and build-time thread HTML; 8 rule tests pass. Test posts soft-hidden. Needs publishing; forum starts empty.
 - [x] Corrected Guerra Gutierrez and Affordable Mortuary (SCFDI, San Bernardino) as separate partners; added official Guerra Gutierrez logo and verified the hosted image/card. Affordable retains an AM badge because no official logo was obtainable.
