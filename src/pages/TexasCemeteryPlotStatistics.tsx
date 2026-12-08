@@ -40,6 +40,8 @@ const trendRows = TREND.filter((p) => p.year >= TREND_BASE_YEAR);
 const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDATED_LABEL}, ${FULL}`;
 const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economics/people/michael-walden/";
 const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
+const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
+const GRUBB_QUOTE = "You are doing the right thing by comparing burial prices to the general CPI and showing that they are rising faster than the CPI. What you have is not a macro-money issue but a microeconomic market issue (S & D of burial issue).";
 
 const keyFacts = [
   `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}: an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and ${TREND_SUMMARY.plotTotal}% in total. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period.`,
@@ -71,7 +73,7 @@ const jsonLd: Record<string, unknown>[] = [
     datePublished: STATS_UPDATED, dateModified: STATS_UPDATED,
     author: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE}/` },
     publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE}/` },
-    hasPart: {
+    hasPart: [{
       "@type": "Quotation", "@id": `${FULL}#expert-perspective`,
       text: WALDEN_QUOTE, dateCreated: "2026-12-07",
       author: {
@@ -79,7 +81,15 @@ const jsonLd: Record<string, unknown>[] = [
         jobTitle: "William Neal Reynolds Distinguished Professor Emeritus",
         affiliation: { "@type": "CollegeOrUniversity", name: "North Carolina State University" },
       },
-    },
+    }, {
+      "@type": "Quotation", "@id": `${FULL}#expert-market-perspective`,
+      text: GRUBB_QUOTE, dateCreated: "2026-12-07",
+      author: {
+        "@type": "Person", name: "Farley Grubb", url: GRUBB_PROFILE,
+        jobTitle: "Professor of Economics (Retired)",
+        affiliation: { "@type": "CollegeOrUniversity", name: "University of Delaware" },
+      },
+    }],
     about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
   },
   {
@@ -117,7 +127,7 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 
 const chapters = [
-  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
+  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
   ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
@@ -298,6 +308,23 @@ const TexasCemeteryPlotStatistics = () => (
             </div>
           </figure>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments highlight an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
+        </section>
+
+        <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className={SECTION}>
+          <p className={LABEL}>Expert perspective</p>
+          <h2 id="expert-market-perspective-title" className={`mt-3 ${H2}`}>Why burial plot prices can outpace inflation</h2>
+          <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80">After reviewing this report, economist Farley Grubb suggested looking at supply and demand within the burial market to understand why prices are rising faster than consumer prices.</p>
+          <figure className="mt-6 border-l-2 border-report-navy pl-6">
+            <blockquote cite={GRUBB_PROFILE} className="max-w-3xl text-xl font-medium leading-relaxed text-foreground md:text-2xl">
+              <p>“{GRUBB_QUOTE}”</p>
+            </blockquote>
+            <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
+              <a href={GRUBB_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Farley Grubb</a>
+              <span className="mt-1 block">Professor of Economics (Retired) · University of Delaware</span>
+              <span className="mt-2 block">Comments supplied to Texas Cemetery Brokers in response to this report. Excerpt from his response; S &amp; D means supply and demand.</span>
+            </figcaption>
+          </figure>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments point to a question for further research, rather than establish a cause: how have supply and demand changed in the burial market? The price comparison alone does not settle that question.</p>
         </section>
 
         <Commentary id="commentary" photo={alexanderPhoto.url} zoom name="Alexander M" role="Data Analysis · Texas Cemetery Brokers"
