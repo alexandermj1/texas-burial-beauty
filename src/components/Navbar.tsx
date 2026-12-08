@@ -33,6 +33,7 @@ const MotionLink = motion.create(Link);
 const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = false, editorial = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean; framed?: boolean; editorial?: boolean }) => {
   const reduceMotion = useReducedMotion();
   const morph = { duration: reduceMotion || !editorial ? 0 : 1.6, ease: [0.65, 0, 0.35, 1] as [number, number, number, number] };
+  const holdMs = editorial && !reduceMotion ? 620 : 0;
   const computeScrolled = () =>
     forceScrolled || (typeof window !== "undefined" && window.scrollY > 40);
   const [scrolled, setScrolled] = useState(computeScrolled);
@@ -54,6 +55,32 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
     closeTimer.current = window.setTimeout(() => setOpenMenu(null), 140);
   };
   const megaOpen = openMenu !== null;
+  // The homepage bar stays in its solid shape until the drop-down has finished
+  // closing, so the panel rolls away before the bar morphs back.
+  const [megaHold, setMegaHold] = useState(false);
+  const megaBar = megaOpen || megaHold;
+  useEffect(() => {
+    if (megaOpen) { setMegaHold(true); return; }
+    const t = window.setTimeout(() => setMegaHold(false), holdMs);
+    return () => window.clearTimeout(t);
+  }, [megaOpen, holdMs]);
+  const [panelHeights, setPanelHeights] = useState<Partial<Record<MenuKey, number>>>({});
+  const panelRefs = useRef<Partial<Record<MenuKey, HTMLDivElement | null>>>({});
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const next: Partial<Record<MenuKey, number>> = {};
+      (Object.keys(panelRefs.current) as MenuKey[]).forEach((k) => {
+        const el = panelRefs.current[k];
+        if (el) next[k] = el.offsetHeight;
+      });
+      setPanelHeights((prev) => (Object.keys(next).every((k) => prev[k as MenuKey] === next[k as MenuKey]) ? prev : next));
+    };
+    const ro = new ResizeObserver(measure);
+    Object.values(panelRefs.current).forEach((el) => el && ro.observe(el));
+    measure();
+    return () => ro.disconnect();
+  }, []);
   const location = useLocation();
   useEffect(() => { setOpenMenu(null); }, [location.pathname]);
 
@@ -104,8 +131,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
 
 
   // Framed pages overlay a transparent bar on the full-screen video until scroll.
-  const inFrame = framed && !(scrolled || menuOpen || megaOpen);
-  const solid = scrolled || menuOpen || megaOpen;
+  const inFrame = framed && !(scrolled || menuOpen || megaBar);
+  const solid = scrolled || menuOpen || megaBar;
   const editorialTop = editorial && inFrame;
 
   // Dark "dossier" theme — ink/gold editorial pages
@@ -120,6 +147,15 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
 
   return (
     <>
+      {editorial && (
+        // One solid sheet behind the bar while the drop-down opens over the
+        // opening video, so the bar and panel read as a single surface.
+        <div
+          aria-hidden
+          style={{ transitionDuration: megaBar ? "260ms" : "600ms" }}
+          className={`pointer-events-none fixed inset-x-0 top-0 z-40 hidden h-[124px] bg-background transition-opacity ease-out motion-reduce:transition-none lg:block ${megaBar && !scrolled ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
       <motion.nav
         layout={editorial && !reduceMotion}
         layoutRoot
@@ -130,7 +166,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
           dark
             ? dkBar
             : solid
-              ? `bg-background/95 backdrop-blur-lg ${megaOpen && !menuOpen ? "" : "shadow-soft"} border-b border-border`
+              ? `${editorial && megaBar && !menuOpen ? "bg-background" : "bg-background/95 backdrop-blur-lg"} ${megaBar && !menuOpen ? "" : "shadow-soft"} border-b ${editorial && megaBar && !menuOpen ? "border-transparent" : "border-border"}`
               : warm
                 ? "bg-background/20 backdrop-blur-sm border-b border-foreground/5"
                 : "bg-transparent"
@@ -248,15 +284,18 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
           className={`hidden ${framed ? "lg:block" : "md:block"} absolute left-0 right-0 top-full z-50 ${megaOpen ? "" : "pointer-events-none"}`}
         >
         <div
-          style={editorial ? { transitionDuration: reduceMotion ? "0ms" : "900ms", transitionDelay: megaOpen && !scrolled && !reduceMotion ? "380ms" : "0ms" } : undefined}
+          style={editorial ? { transitionDuration: reduceMotion ? "0ms" : megaOpen ? "900ms" : "600ms", transitionDelay: megaOpen && !scrolled && !reduceMotion ? "380ms" : "0ms" } : undefined}
           className={`origin-top motion-reduce:transition-none ${
             editorial
-              ? `transition-[opacity,clip-path,visibility] duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${megaOpen ? "opacity-100 visible [clip-path:inset(0_0_-48px_0)]" : "opacity-0 invisible [clip-path:inset(0_0_100%_0)]"}`
+              ? `transition-[clip-path,visibility] ease-[cubic-bezier(0.65,0,0.35,1)] ${megaOpen ? "visible [clip-path:inset(0_0_-48px_0)]" : "invisible [clip-path:inset(0_0_100%_0)]"}`
               : `transition-[opacity,transform,filter,visibility] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${megaOpen ? "opacity-100 visible translate-y-0 scale-100 blur-0" : "opacity-0 invisible -translate-y-2 scale-[0.985] blur-[3px]"}`
           }`}
         >
-          <div className={`relative w-full overflow-hidden border-y shadow-hover ${dark ? "border-[hsl(var(--gold)/0.25)] bg-[hsl(var(--ink-deep))]" : "border-border bg-background"}`}>
-            <div className="grid">
+          <div className={`relative w-full overflow-hidden ${editorial ? "border-b" : "border-y"} shadow-hover ${dark ? "border-[hsl(var(--gold)/0.25)] bg-[hsl(var(--ink-deep))]" : "border-border bg-background"}`}>
+            <div
+              className="relative transition-[height] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
+              style={{ height: panelHeights[openMenu ?? lastMenu], transitionDuration: reduceMotion ? "0ms" : "500ms" }}
+            >
               {(["cemeteries", "guides"] as MenuKey[]).map((k) => {
                 const shown = (openMenu ?? lastMenu) === k;
                 const offset = shown ? "translate-x-0 opacity-100" : k === "cemeteries" ? "-translate-x-12 opacity-0 pointer-events-none" : "translate-x-12 opacity-0 pointer-events-none";
@@ -265,7 +304,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                   style: { transitionDelay: shown && megaOpen ? `${(editorial ? (scrolled ? 260 : 640) : 90) + i * 50}ms` : "0ms" },
                 });
                 return (
-                  <div key={k} {...(!shown ? { inert: "" } : {})} className={`[grid-area:1/1] transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
+                  <div key={k} ref={(el) => { panelRefs.current[k] = el; }} {...(!shown ? { inert: "" } : {})} className={`${shown ? "relative" : "absolute inset-x-0 top-0"} transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
                     {k === "cemeteries" ? (
                       <div className="container mx-auto grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-center gap-8 px-6 py-5">
                         {menuPhoto && (

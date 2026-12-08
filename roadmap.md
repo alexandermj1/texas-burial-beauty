@@ -306,3 +306,5 @@
 - [x] Homepage listings use scrambled references; public forms cannot set staff-only fields; exports, emails and uploads made safe
 - [ ] Marketing email event receiver has no sender check — blocked: needs the signing secret from the email provider (owner)
 - [ ] Seller link pages (questionnaire, documents, thank-you/notification emails) still trust the private link reference alone — owner decision on adding expiring link codes
+
+- [x] Homepage menu drop-down: bottom white area is taller than before; on collapse a see-through line moves behind the menu — make open and close seamless
