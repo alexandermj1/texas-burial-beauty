@@ -13,6 +13,7 @@ import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
+import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -43,6 +44,10 @@ const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economic
 const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
 const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
 const GRUBB_QUOTE = "Burial prices rising faster than the CPI point to a microeconomic market issue: supply and demand. If burial numbers and prices above the CPI are both rising, it is likely a demand-driven story. If prices rise while burial numbers fall, it is likely a supply story, with burial inputs becoming relatively scarce.";
+const MILLER_QUOTE = [
+  "This is an unusual market with a lot of regulation, a very narrowly defined use, so a supply monopoly to some extent, and one where we would not expect speculation nor much liquidity. Plot owners are pretty much at the mercy of local managers and operators.",
+  "I guess the interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
+];
 
 const keyFacts = [
   `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}: an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and ${TREND_SUMMARY.plotTotal}% in total. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period.`,
@@ -91,6 +96,15 @@ const jsonLd: Record<string, unknown>[] = [
         jobTitle: "Professor of Economics (Retired)",
         affiliation: { "@type": "CollegeOrUniversity", name: "University of Delaware" },
       },
+    }, {
+      "@type": "Quotation", "@id": `${FULL}#expert-buying-perspective`,
+      text: MILLER_QUOTE.join(" "), dateCreated: "2026-12-08",
+      description: "Comments supplied to Texas Cemetery Brokers in response to this report; lightly edited for readability.",
+      author: {
+        "@type": "Person", name: "Norman Miller",
+        jobTitle: "Professor Emeritus of Real Estate Finance",
+        affiliation: { "@type": "CollegeOrUniversity", name: "University of San Diego" },
+      },
     }],
     about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
   },
@@ -129,7 +143,7 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 
 const chapters = [
-  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
+  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: buying early or waiting"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
   ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
@@ -335,6 +349,28 @@ const TexasCemeteryPlotStatistics = () => (
         </section>
 
         </div>
+        <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="mt-10 scroll-mt-28 border-t border-foreground/25 pt-10 md:mt-12 md:pt-12">
+          <div className="grid gap-7 md:grid-cols-[240px_minmax(0,1fr)] md:gap-12">
+            <div>
+              <div className="aspect-square w-40 overflow-hidden rounded-sm md:w-full">
+                <img src={millerPhoto.url} alt="Norman Miller, Professor Emeritus of Real Estate Finance at the University of San Diego" width={892} height={674} loading="lazy" className="h-full w-full object-cover object-top" />
+              </div>
+              <p className="mt-5 text-lg font-semibold leading-snug text-report-blue">Norman Miller</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor Emeritus of Real Estate Finance · University of San Diego</p>
+            </div>
+            <div className="min-w-0">
+              <h2 id="expert-buying-perspective-title" className="font-body text-2xl font-semibold leading-tight text-foreground">Buying early or waiting until a plot is needed?</h2>
+              <figure className="mt-5 border-t border-report-navy/25 pt-5">
+                <blockquote className="space-y-5 text-xl leading-relaxed text-foreground">
+                  <p>“{MILLER_QUOTE[0]}</p>
+                  <p>{MILLER_QUOTE[1]}”</p>
+                </blockquote>
+                <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers in response to this report. Lightly edited for readability.</figcaption>
+              </figure>
+              <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Miller raises a question for further research, rather than recommending speculation. This report tracks plot prices and resale values; it does not establish whether buying early produces a better financial outcome than waiting until a plot is needed.</p>
+            </div>
+          </div>
+        </section>
         </div>
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
