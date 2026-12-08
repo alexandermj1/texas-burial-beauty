@@ -291,11 +291,11 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <div className="grid gap-10 border-t border-foreground/25 py-10 md:py-12 lg:grid-cols-2 lg:gap-12">
-        <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28">
+        <div className="grid gap-10 border-t border-foreground/25 py-10 md:py-12 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-0">
+        <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
           <p className={LABEL}>Expert perspective</p>
           <h2 id="expert-perspective-title" className={`mt-3 ${H2}`}>The inflation outlook for 2027</h2>
-          <figure className="mt-6 grid gap-6">
+          <figure className="mt-6 grid content-start gap-6">
             <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
               <img src={waldenPhoto.url} alt="Michael L. Walden, North Carolina State University Professor Emeritus" width={451} height={451} loading="lazy" className="h-full w-full object-cover" />
             </span>
@@ -313,16 +313,15 @@ const TexasCemeteryPlotStatistics = () => (
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments highlight an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
         </section>
 
-        <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className="min-w-0 scroll-mt-28">
+        <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
           <p className={LABEL}>Expert perspective</p>
           <h2 id="expert-market-perspective-title" className={`mt-3 ${H2}`}>Why burial plot prices can outpace inflation</h2>
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80">After reviewing this report, economist Farley Grubb suggested looking at supply and demand within the burial market to understand why prices are rising faster than consumer prices.</p>
-          <figure className="mt-6 grid gap-6">
+          <figure className="mt-6 grid content-start gap-6">
             <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
               <img src={grubbPhoto.url} alt="Farley Grubb, retired Professor of Economics at the University of Delaware" width={381} height={381} loading="lazy" className="h-full w-full object-cover" />
             </span>
             <div className="border-l-2 border-report-navy pl-6">
-            <blockquote cite={GRUBB_PROFILE} className="max-w-3xl text-xl font-medium leading-relaxed text-foreground">
+            <blockquote cite={GRUBB_PROFILE} className="text-xl font-medium leading-relaxed text-foreground">
               <p>“{GRUBB_QUOTE}”</p>
             </blockquote>
             <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
@@ -332,7 +331,10 @@ const TexasCemeteryPlotStatistics = () => (
             </figcaption>
             </div>
           </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments point to a question for further research, rather than establish a cause: how have supply and demand changed in the burial market? The price comparison alone does not settle that question.</p>
+          <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-foreground/80">
+            <p>After reviewing this report, economist Farley Grubb suggested looking at supply and demand within the burial market to understand why prices are rising faster than consumer prices.</p>
+            <p>His comments point to a question for further research, rather than establish a cause: how have supply and demand changed in the burial market? The price comparison alone does not settle that question.</p>
+          </div>
         </section>
 
         </div>
