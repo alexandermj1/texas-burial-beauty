@@ -75,10 +75,10 @@ const BuyProperty = () => {
       </header>
 
       <main className="flex-1 min-h-0">
-        <BuyerVsl ctaHref="#buyer-inquiry" />
-        <div id="buyer-inquiry" className="w-full max-w-screen-2xl mx-auto px-6 lg:px-10 scroll-mt-24 pt-8">
+        <div id="buyer-inquiry" className="w-full max-w-screen-2xl mx-auto px-6 lg:px-10 scroll-mt-24 pt-8 pb-8">
           <BuyerWizard />
         </div>
+        <BuyerVsl ctaHref="#buyer-inquiry" />
       </main>
 
       {/* Buying editorial — shares the masthead's width and typographic hierarchy. */}

@@ -176,7 +176,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               if (!key) {
                 return (
                   <Fragment key={link.to}>
-                    <MotionLink layout={editorial && !reduceMotion ? "position" : false} transition={{ layout: morph }} to={link.to} className={cls} onMouseEnter={closeMenu}>
+                    <MotionLink layout={editorial && !reduceMotion ? "position" : false} transition={{ layout: morph }} to={link.to} className={cls}>
                       {link.label}
                     </MotionLink>
                     {!editorialTop && PRIMARY_NAV_STYLE === "divider" && link.to === "/sell" && (
