@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch } from "../_shared/aiRunLabel.ts";
 // Generates a short "where is this submission up to" summary for the CRM list.
 // Cheap model (gemini flash lite), cached on contact_submissions.ai_summary and
@@ -50,6 +51,8 @@ function pack(raw: string): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Team-only: this reads private customer records or spends paid AI credits.
+  if (!(await staffCaller(req))) return forbidden(corsHeaders);
 
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });

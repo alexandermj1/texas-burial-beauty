@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch } from "../_shared/aiRunLabel.ts";
 // Quote estimator for California cemetery plots.
 //
@@ -68,6 +69,8 @@ function summarize(prices: number[]) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Team-only: this reads private customer records or spends paid AI credits.
+  if (!(await staffCaller(req))) return forbidden(corsHeaders);
 
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;

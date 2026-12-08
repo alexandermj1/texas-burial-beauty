@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch } from "../_shared/aiRunLabel.ts";
 // Reads everything we already know about a submission — the intake form, the
 // admin notes and the full email chain — and proposes answers to the ownership
@@ -54,6 +55,8 @@ Only answer what the file actually supports. Leave anything else out — a missi
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Team-only: this reads private customer records or spends paid AI credits.
+  if (!(await staffCaller(req))) return forbidden(corsHeaders);
 
   try {
     const { submission_id } = await req.json();

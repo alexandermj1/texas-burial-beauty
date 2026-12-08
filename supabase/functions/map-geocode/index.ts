@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from '../_shared/callerAccess.ts';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -33,13 +34,15 @@ Deno.serve(async (req) => {
     const target: 'cemeteries' | 'query' = body.target || 'cemeteries';
 
     if (target === 'query') {
-      const q = String(body.query || '').trim();
+      const q = String(body.query || '').trim().slice(0, 200);
       if (!q) return new Response(JSON.stringify({ error: 'query required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       const loc = await geocode(q);
       return new Response(JSON.stringify({ location: loc }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
     // Bulk cemetery geocoding — only rows missing lat/lng
+    // Team-only: this rewrites the cemetery registry.
+    if (!(await staffCaller(req))) return forbidden(corsHeaders);
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
     const { data: rows, error } = await admin
       .from('texas_cemeteries')

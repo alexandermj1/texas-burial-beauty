@@ -1,3 +1,4 @@
+import { scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch } from "../_shared/aiRunLabel.ts";
 // Buyer watcher: (1) a cheap model reads each NEW buyer reply to us once and records what they
 // are waiting for; (2) when new seller stock appears, code drops clear mismatches and the cheap
@@ -238,6 +239,8 @@ Deno.serve(async req => {
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (b.action === "tick") {
+      // Only the scheduler, the internal automation or a signed-in team member may start a run.
+      if (!(await scheduledCaller(req, "buyer-watch")) && !(await staffCaller(req))) return json({ error: "Forbidden" }, 403);
       if (!apiKey) return json({ status: "skipped", reason: "AI is not configured" });
       const run = crypto.randomUUID();
       const { data: locked } = await db.rpc("claim_automation_job", { _job_name: "buyer-watch", _run_id: run, _lease_seconds: 600 });

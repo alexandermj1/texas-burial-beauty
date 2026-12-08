@@ -1,3 +1,4 @@
+import { staffCaller } from '../_shared/callerAccess.ts';
 // Admin-triggered: sends a beautifully styled email to the seller with their unique
 // signing link. Marks the contract as "sent" (sent_at timestamp) so the panel status
 // reflects it. Also updates any prior sent_at when re-sending.
@@ -30,6 +31,8 @@ Deno.serve(async (req) => {
     if (!internal && !userData.user) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders });
     }
+    // Signing in is not enough: only team members may prepare or send customer paperwork.
+    if (!internal && !(await staffCaller(req))) return new Response(JSON.stringify({ error: 'Team members only' }), { status: 403, headers: corsHeaders });
 
     const { contract_id, sign_url, to: overrideTo, html_override, subject_override } = await req.json();
     if (!contract_id || !sign_url) {

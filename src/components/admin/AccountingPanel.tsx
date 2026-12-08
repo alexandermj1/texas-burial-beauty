@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { DollarSign, RefreshCw, CheckCircle2, Clock, AlertCircle, Download, TrendingUp, Wallet, Undo2, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { csvSafeCell } from "@/lib/csvSafeCell";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { OWNER_EMAILS } from "@/lib/ownerAccess";
@@ -137,7 +138,7 @@ export default function AccountingPanel() {
         s.seller_payout_status || "pending",
       ]),
     ];
-    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = rows.map(r => r.map(c => `"${csvSafeCell(c)}"`).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url; a.download = `plot-sales-${new Date().toISOString().split("T")[0]}.csv`;

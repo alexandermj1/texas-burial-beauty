@@ -199,8 +199,8 @@ Deno.serve(async (req) => {
                 reviews.map((r) => `• ${r.label}\n  ${r.why}`).join("\n") +
                 `\n\nOpen the submission: ${link}`;
               const htmlBody =
-                `<p><strong>${sellerName}</strong> has completed the family tree, but the document request needs a manual review before it can go out.</p>` +
-                `<ul>${reviews.map((r) => `<li><strong>${r.label}</strong><br/><span style="color:#555">${r.why}</span></li>`).join("")}</ul>` +
+                `<p><strong>${esc(sellerName)}</strong> has completed the family tree, but the document request needs a manual review before it can go out.</p>` +
+                `<ul>${reviews.map((r) => `<li><strong>${esc(r.label)}</strong><br/><span style="color:#555">${esc(r.why)}</span></li>`).join("")}</ul>` +
                 `<p><a href="${link}">Open the submission</a></p>`;
               const gmailRes = await fetch(`${SUPABASE_URL}/functions/v1/gmail-action`, {
                 method: "POST",

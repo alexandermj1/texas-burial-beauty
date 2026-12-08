@@ -1,3 +1,5 @@
+import { neutralizeFormula } from "../_shared/safeOutput.ts";
+import { forbidden, scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 // Weekly full CRM backup (Fridays) — dumps EVERY business table to CSV so that,
 // if the live database were lost, the CRM could be rebuilt row-for-row.
 //
@@ -81,7 +83,7 @@ const ATTACH_LIMIT = 900 * 1024; // attach files under ~900KB, link the rest
 
 function csvEscape(v: unknown): string {
   if (v === null || v === undefined) return "";
-  const s = typeof v === "object" ? JSON.stringify(v) : String(v);
+  const s = typeof v === "object" ? JSON.stringify(v) : (typeof v === "string" ? neutralizeFormula(v) : String(v));
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function b64url(s: string): string {
@@ -103,6 +105,8 @@ async function sha256(s: string): Promise<string> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Only the scheduler (job secret) or a signed-in team member may start this.
+  if (!(await scheduledCaller(req, "full-backup")) && !(await staffCaller(req))) return forbidden(corsHeaders);
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");

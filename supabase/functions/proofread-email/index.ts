@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch } from "../_shared/aiRunLabel.ts";
 // Proofreads an email body using Lovable AI. Returns a corrected version
 // with the same meaning, tone, formatting, line breaks, greeting, and signature.
@@ -5,6 +6,8 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Team-only: this reads private customer records or spends paid AI credits.
+  if (!(await staffCaller(req))) return forbidden(corsHeaders);
 
   try {
     const { body, subject } = await req.json();

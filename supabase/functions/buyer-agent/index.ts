@@ -1,3 +1,4 @@
+import { scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch, labelRun } from "../_shared/aiRunLabel.ts";
 import { generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.11";
 import { recoverBuyerCredits, retryableBuyerCreditDraft } from "./creditRecovery.ts";
@@ -544,7 +545,11 @@ Deno.serve(async (req) => {
       }
       finally { await db.rpc("release_automation_job", { _job_name: job, _run_id: run, _completed: true }); }
     }
-    if (b.action === "sweep") return json(await sweep(db, url, service, apiKey));
+    if (b.action === "sweep") {
+      // Only the scheduler, the internal automation or a signed-in team member may start a sweep.
+      if (!(await scheduledCaller(req, "buyer-ai-sweep")) && !(await staffCaller(req))) return json({ error: "Forbidden" }, 403);
+      return json(await sweep(db, url, service, apiKey));
+    }
     const user = await staff(db, req);
     if (!user) return json({ error: "Admin or staff only" }, 403);
     if (b.action === "set_auto_reply") {

@@ -1,3 +1,5 @@
+import { escHtml, safeUploadType } from "../_shared/safeOutput.ts";
+import { staffCaller } from '../_shared/callerAccess.ts';
 // Public endpoint for the seller signing flow + admin countersign.
 // GET   ?token=...                              → contract metadata + signed PDF URL
 // POST  { action: "refresh", token, fields }    → merge seller-entered fields into
@@ -582,7 +584,7 @@ Deno.serve(async (req) => {
             const dest = `${sub.customer_profile_id}/${Date.now()}-${safeName}`;
             const { error: upErr } = await svc.storage
               .from('customer-files')
-              .upload(dest, bytes, { contentType: blob.type || 'application/octet-stream', upsert: true });
+              .upload(dest, bytes, { contentType: safeUploadType(blob.type), upsert: true });
             if (!upErr) {
               storedPath = dest;
               await svc.from('customer_files').insert({
@@ -652,6 +654,8 @@ Deno.serve(async (req) => {
         userData = (await asUser.auth.getUser()).data;
       }
       if (!userData?.user) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders });
+      // Only team members may countersign; the saved-signature path above is internal-only.
+      if (!isInternalCall(req) && !(await staffCaller(req))) return new Response(JSON.stringify({ error: 'Team members only' }), { status: 403, headers: corsHeaders });
 
       if (!contract_id || !countersigner_name || !countersigner_signature) {
         return new Response(JSON.stringify({ error: 'missing_fields' }), { status: 400, headers: corsHeaders });
@@ -1043,8 +1047,8 @@ Deno.serve(async (req) => {
               <div style="font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#8a7853">Texas Cemetery Brokers</div>
               <div style="font-size:22px;margin-top:8px;color:#1f2a37">Signature received — thank you</div>
             </div>
-            <p>Hi ${sub?.name ?? ''},</p>
-            <p>We have received your signed <strong>${docLabel}</strong>${sub?.cemetery ? ` for <em>${sub.cemetery}</em>` : ''}. A copy of exactly what you signed is attached to this email for your records.</p>
+            <p>Hi ${escHtml(sub?.name ?? '')},</p>
+            <p>We have received your signed <strong>${docLabel}</strong>${sub?.cemetery ? ` for <em>${escHtml(sub.cemetery)}</em>` : ''}. A copy of exactly what you signed is attached to this email for your records.</p>
             <p><strong>What happens next:</strong> our broker will now countersign the document. As soon as that is complete you'll receive a second email with the <em>fully executed</em> copy attached.</p>
             ${c.kind === 'poa' ? '<p>Reminder: the Power of Attorney becomes fully effective once it is notarized. We will send a separate email with the notary session link.</p>' : ''}
             <p>If anything looks off, simply reply to this email and we'll help right away.</p>

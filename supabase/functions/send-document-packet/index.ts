@@ -1,3 +1,4 @@
+import { staffCaller } from '../_shared/callerAccess.ts';
 // Admin-triggered: one single branded email that asks the seller for every
 // outstanding document at once, links their curated upload page, and — when a
 // Power of Attorney has been prepared — explains the notary route inline so the
@@ -44,6 +45,8 @@ Deno.serve(async (req) => {
     if (!internal && !userData.user) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders });
     }
+    // Signing in is not enough: only team members may prepare or send customer paperwork.
+    if (!internal && !(await staffCaller(req))) return new Response(JSON.stringify({ error: 'Team members only' }), { status: 403, headers: corsHeaders });
 
     const body = await req.json();
     const submissionId: string = body?.submission_id;

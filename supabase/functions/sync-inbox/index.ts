@@ -1,3 +1,4 @@
+import { safeUploadType } from "../_shared/safeOutput.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { CAMPAIGN_EXCLUDED, EMAIL_RECORDS_FROM, emailCreatesRecord, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
@@ -825,7 +826,7 @@ Deno.serve(async (req) => {
 
             const { error: upErr } = await admin.storage
               .from("customer-files")
-              .upload(expectedPath, bytes, { contentType: att.mimeType || "application/octet-stream", upsert: true });
+              .upload(expectedPath, bytes, { contentType: safeUploadType(att.mimeType), upsert: true });
             if (upErr) {
               console.warn("attachment upload failed", upErr.message);
               continue;

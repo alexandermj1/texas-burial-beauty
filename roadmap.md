@@ -293,3 +293,9 @@
 - [x] Share form saves accounts
 - [x] Owner confirmed recurring-fee warnings rather than “don’t pay to list”; own listing fee and commission disclosure retained
 - [x] Restored instant homepage expansion from the warning title and opening button, with no loading pause; desktop/phone opening, closing, title click and shared anchor verified; four guide tests pass, build OK
+
+## Security review fixes (Dec 8 2026)
+- [x] Removed old account-setup tools; team tools, contract tools and scheduled jobs now check the caller
+- [x] Homepage listings use scrambled references; public forms cannot set staff-only fields; exports, emails and uploads made safe
+- [ ] Marketing email event receiver has no sender check — blocked: needs the signing secret from the email provider (owner)
+- [ ] Seller link pages (questionnaire, documents, thank-you/notification emails) still trust the private link reference alone — owner decision on adding expiring link codes

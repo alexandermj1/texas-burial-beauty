@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from "../_shared/callerAccess.ts";
 // Rebuilds the customer_profiles table from contact_submissions + email_messages.
 // Matches by (lowercased) email exact, then phone digits exact, then fuzzy name.
 // Idempotent — safe to call repeatedly.
@@ -27,6 +28,8 @@ interface Person {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Team-only: this reads private customer records or spends paid AI credits.
+  if (!(await staffCaller(req))) return forbidden(corsHeaders);
 
   try {
     const supabase = createClient(

@@ -1,3 +1,4 @@
+import { safeUploadType } from "../_shared/safeOutput.ts";
 import { requiresPhysicalOriginal, physicalOriginalLogged, documentSatisfied } from "../_shared/originalDocumentReceipt.ts";
 // Public, token-free (submission-uuid keyed) document packet for sellers.
 // Powers /documents?s=<submission id>: one branded page that lists every
@@ -375,7 +376,7 @@ Deno.serve(async (req) => {
             const destPath = `${sub.customer_profile_id}/${Date.now()}-${safeName}`;
             const { error: upErr } = await supabase.storage
               .from("customer-files")
-              .upload(destPath, bytes, { contentType: blob.type || body?.type || "application/octet-stream", upsert: true });
+              .upload(destPath, bytes, { contentType: safeUploadType(blob.type || body?.type), upsert: true });
             if (!upErr) {
               await supabase.from("customer_files").insert({
                 customer_profile_id: sub.customer_profile_id,
@@ -545,7 +546,7 @@ Deno.serve(async (req) => {
       const newPath = `${submissionId}/poa-notarized-${Date.now()}-${safeName}`;
       const { error: upErr } = await supabase.storage
         .from("contracts")
-        .upload(newPath, bytes, { contentType: fileData.type || "application/pdf", upsert: true });
+        .upload(newPath, bytes, { contentType: safeUploadType(fileData.type, "application/pdf"), upsert: true });
       if (upErr) throw new Error(`upload failed: ${upErr.message}`);
 
       const now = new Date().toISOString();
@@ -589,7 +590,7 @@ Deno.serve(async (req) => {
           const destPath = `${sub.customer_profile_id}/${Date.now()}-${safeName}`;
           const { error: cpErr } = await supabase.storage
             .from("customer-files")
-            .upload(destPath, bytes, { contentType: fileData.type || "application/pdf", upsert: true });
+            .upload(destPath, bytes, { contentType: safeUploadType(fileData.type, "application/pdf"), upsert: true });
           if (!cpErr) {
             await supabase.from("customer_files").insert({
               customer_profile_id: sub.customer_profile_id,

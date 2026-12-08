@@ -37,8 +37,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (subErr || !sub) throw new Error(`submission lookup failed: ${subErr?.message || "not found"}`);
 
+    // Only files the seller uploaded through the public form folder are mirrored.
     const files: Array<{ path: string; name: string; size?: number; type?: string }> =
-      Array.isArray((sub as any).seller_attachments) ? (sub as any).seller_attachments : [];
+      (Array.isArray((sub as any).seller_attachments) ? (sub as any).seller_attachments : [])
+        .filter((f: any) => typeof f?.path === "string" && f.path.startsWith("public-intake/") && !f.path.includes(".."));
     if (files.length === 0) {
       return new Response(JSON.stringify({ files_attached: 0, reason: "no seller_attachments" }), {
         status: 200,
@@ -53,13 +55,18 @@ Deno.serve(async (req) => {
       const ph = normPhone(sub.phone);
 
       // Try email match (primary or alt).
-      if (e) {
-        const { data: byEmail } = await supabase
-          .from("customer_profiles")
-          .select("id")
-          .or(`primary_email.eq.${e},alt_emails.cs.{${e}}`)
-          .limit(1);
-        if (byEmail && byEmail.length > 0) profileId = byEmail[0].id;
+      // The address comes from a public form, so it is never pasted into a
+      // filter expression: match it as a plain value, and only when it looks
+      // like an ordinary email address.
+      if (e && /^[^\s@,(){}"'\\]+@[^\s@,(){}"'\\]+\.[^\s@,(){}"'\\]+$/.test(e)) {
+        const { data: byPrimary } = await supabase
+          .from("customer_profiles").select("id").eq("primary_email", e).limit(1);
+        if (byPrimary && byPrimary.length > 0) profileId = byPrimary[0].id;
+        if (!profileId) {
+          const { data: byAlt } = await supabase
+            .from("customer_profiles").select("id").contains("alt_emails", [e]).limit(1);
+          if (byAlt && byAlt.length > 0) profileId = byAlt[0].id;
+        }
       }
       // Then phone match.
       if (!profileId && ph) {

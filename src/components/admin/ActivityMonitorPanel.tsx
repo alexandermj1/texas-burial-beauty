@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { csvSafeCell } from "@/lib/csvSafeCell";
 import {
   Activity,
   Search,
@@ -616,11 +617,11 @@ export default function ActivityMonitorPanel() {
         e.timestamp,
         e.actorName,
         e.kind,
-        (e.summary || "").replace(/"/g, '""'),
+        e.summary || "",
         e.submissionId || "",
       ]),
     ];
-    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
+    const csv = rows.map((r) => r.map((c) => `"${csvSafeCell(c)}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -1,3 +1,4 @@
+import { staffCaller } from '../_shared/callerAccess.ts';
 // Generates a filled contract PDF (Listing Agreement or POA) by overlaying seller
 // data directly onto the template blanks, and returns a signing URL (LA) or a
 // download link (POA). Also appends a plain-text "Seller Information Sheet" as a
@@ -56,6 +57,8 @@ Deno.serve(async (req) => {
     if (!internal && !userData.user) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders });
     }
+    // Signing in is not enough: only team members may prepare or send customer paperwork.
+    if (!internal && !(await staffCaller(req))) return new Response(JSON.stringify({ error: 'Team members only' }), { status: 403, headers: corsHeaders });
 
     const { data: sub, error: subErr } = await svc
       .from('contact_submissions').select('*').eq('id', submission_id).maybeSingle();

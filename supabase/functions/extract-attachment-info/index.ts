@@ -1,3 +1,4 @@
+import { forbidden, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch } from "../_shared/aiRunLabel.ts";
 // Reads a customer_files attachment (PDF or image) via Lovable AI Gateway
 // (google/gemini-3.1-flash-lite) and stores structured extracted fields +
@@ -82,6 +83,8 @@ function bytesToBase64(bytes: Uint8Array): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Team-only: this reads private customer records or spends paid AI credits.
+  if (!(await staffCaller(req))) return forbidden(corsHeaders);
   const json = (obj: unknown, status = 200) =>
     new Response(JSON.stringify(obj), {
       status,

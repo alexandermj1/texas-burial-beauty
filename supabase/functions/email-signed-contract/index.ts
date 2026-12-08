@@ -1,3 +1,5 @@
+import { escHtml } from "../_shared/safeOutput.ts";
+import { staffCaller } from '../_shared/callerAccess.ts';
 // Admin-triggered: emails the signed (or notarized) contract PDF as an attachment
 // to a chosen recipient (defaults to the seller on the submission).
 import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
@@ -19,9 +21,11 @@ Deno.serve(async (req) => {
       global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
     });
     const { data: userData } = await asUser.auth.getUser();
-    if (!userData.user) {
+    // Team members (or the internal automation acting for them) only.
+    if (!userData.user && !(await staffCaller(req))) {
       return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: corsHeaders });
     }
+    if (!(await staffCaller(req))) return new Response(JSON.stringify({ error: 'Team members only' }), { status: 403, headers: corsHeaders });
 
     const { contract_id, to: overrideTo } = await req.json();
     if (!contract_id) {
@@ -54,8 +58,8 @@ Deno.serve(async (req) => {
     const filename = `${(sub?.name ?? 'seller').replace(/[^A-Za-z0-9_-]+/g, '_')}-${c.kind}-signed.pdf`;
     const html = `
       <div style="font-family:Georgia,serif;color:#222;max-width:560px">
-        <p>Hi ${sub?.name ?? ''},</p>
-        <p>Here is a copy of your signed <strong>${docLabel}</strong>${sub?.cemetery ? ` for ${sub.cemetery}` : ''} for your records.</p>
+        <p>Hi ${escHtml(sub?.name ?? '')},</p>
+        <p>Here is a copy of your signed <strong>${docLabel}</strong>${sub?.cemetery ? ` for ${escHtml(sub.cemetery)}` : ''} for your records.</p>
         <p>If you have any questions, just reply to this email.</p>
         <p style="margin-top:24px">— Texas Cemetery Brokers</p>
       </div>`;

@@ -1,3 +1,4 @@
+import { forbidden, scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 // Automatic 24-hour follow-up for sellers who STARTED the family tree
 // questionnaire (/confirm?s=…) but never finished it.
 //
@@ -105,6 +106,8 @@ const buildHtml = (firstName: string, cemetery: string | null, link: string) => 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Only the scheduler (job secret) or a signed-in team member may start this.
+  if (!(await scheduledCaller(req, "family-tree-followup")) && !(await staffCaller(req))) return forbidden(corsHeaders);
 
   const svc = createClient(SUPABASE_URL, SERVICE_KEY);
   const results: { id: string; to: string; status: string }[] = [];

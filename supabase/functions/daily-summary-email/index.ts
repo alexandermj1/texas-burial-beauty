@@ -1,3 +1,5 @@
+import { escHtml, neutralizeFormula } from "../_shared/safeOutput.ts";
+import { forbidden, scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 // Daily 5pm PT summary email — sends a digest + CSV backup of customer data
 // to the owners' inboxes from texascemeterybrokers@gmail.com via the Gmail
 // connector gateway.
@@ -18,7 +20,7 @@ function fmtDate(d: Date) {
 }
 function csvEscape(v: any): string {
   if (v === null || v === undefined) return "";
-  const s = String(v);
+  const s = neutralizeFormula(String(v));
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function toCSV(rows: any[]): string {
@@ -96,6 +98,8 @@ function isFinalQuoteOutcome(value: any): boolean {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Only the scheduler (job secret) or a signed-in team member may start this.
+  if (!(await scheduledCaller(req, "daily-summary-email")) && !(await staffCaller(req))) return forbidden(corsHeaders);
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -210,7 +214,7 @@ Deno.serve(async (req) => {
 
   ${Object.keys(inquiriesBySource).length ? `
   <h3>Inquiries by source</h3>
-  <ul>${Object.entries(inquiriesBySource).map(([k,v]) => `<li>${k}: ${v}</li>`).join("")}</ul>` : ""}
+  <ul>${Object.entries(inquiriesBySource).map(([k,v]) => `<li>${escHtml(k)}: ${v}</li>`).join("")}</ul>` : ""}
 
   <h2 style="color:#6b8e5a;">New inquiries (${subs.length})</h2>
   ${subs.length ? `<table cellpadding="6" cellspacing="0" border="1" style="border-collapse:collapse;width:100%;font-size:13px;">
@@ -220,12 +224,12 @@ Deno.serve(async (req) => {
       const quoteCell = s.quote_sent_at ? quoteSentLabel(s) : (quoteSentToday ? "Yes (today)" : "No");
       return `<tr>
       <td>${fmtShortDateTime(s.created_at)}</td>
-      <td>${s.name ?? "—"}</td>
+      <td>${escHtml(s.name ?? "—")}</td>
       <td>${sourceLabel(s.source)}</td>
-      <td>${s.cemetery ?? "—"}</td>
+      <td>${escHtml(s.cemetery ?? "—")}</td>
       <td>${plotDescriptor(s)}</td>
       <td>${quoteCell}</td>
-      <td>${s.email ?? ""}${s.email && s.phone ? "<br>" : ""}${s.phone ?? ""}</td>
+      <td>${escHtml(s.email ?? "")}${s.email && s.phone ? "<br>" : ""}${escHtml(s.phone ?? "")}</td>
     </tr>`;
     }).join("")}
   </table>` : "<p><em>No new inquiries.</em></p>"}

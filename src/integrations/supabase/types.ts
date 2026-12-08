@@ -4015,6 +4015,18 @@ export type Database = {
         Args: { _job_name: string; _lease_seconds?: number; _run_id: string }
         Returns: boolean
       }
+      featured_plot_rows_internal: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cemetery: string
+          city: string
+          created_at: string
+          id: string
+          plot_type: string
+          section: string
+          spaces: number
+        }[]
+      }
       get_listings_with_internal: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4103,6 +4115,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      opaque_listing_ref: { Args: { _id: string }; Returns: string }
       release_automation_job: {
         Args: { _completed?: boolean; _job_name: string; _run_id: string }
         Returns: undefined
