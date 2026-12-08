@@ -99,9 +99,9 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
   const menuPhoto = SPARKMAN_HERO;
 
 
-  // Framed pages keep the bar inside the video frame at the top, always with the solid background.
+  // Framed pages overlay a transparent bar on the full-screen video until scroll.
   const inFrame = framed && !(scrolled || menuOpen || megaOpen);
-  const solid = scrolled || menuOpen || megaOpen || framed;
+  const solid = scrolled || menuOpen || megaOpen;
 
   // Dark "dossier" theme — ink/gold editorial pages
   const dkBar = solid
@@ -118,7 +118,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
       <nav
         onMouseLeave={scheduleClose}
         onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }}
-        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ${inFrame ? "top-2 left-2 right-2 sm:top-5 sm:left-5 sm:right-5 lg:top-8 lg:left-8 lg:right-8 rounded-t-xl sm:rounded-t-2xl" : "top-0 left-0 right-0"} ${
+        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 top-0 left-0 right-0 ${
           dark
             ? dkBar
             : solid
@@ -128,7 +128,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 : "bg-transparent"
         }`}
       >
-        <div className={`${inFrame ? "w-full px-5 sm:px-8 lg:px-10 xl:px-12" : "container mx-auto px-6"} py-4 flex items-center justify-between gap-4`}>
+        <div className={`${inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 flex items-center justify-between gap-4`}>
           <Link to="/" className="flex items-center gap-2 whitespace-nowrap shrink-0">
             <span className="relative grid h-8 w-8 shrink-0 place-items-center" aria-hidden>
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
