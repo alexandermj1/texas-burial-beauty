@@ -149,13 +149,9 @@ const HeroSection = () => {
 
         <motion.div
           {...reveal(0.65)}
-          className="min-w-0 rounded-xl bg-background/95 p-5 text-foreground shadow-2xl backdrop-blur-md sm:p-6 lg:mb-1 lg:max-w-md lg:justify-self-end xl:p-7"
+          className="min-w-0 w-full rounded-xl bg-background/95 p-4 text-foreground shadow-2xl backdrop-blur-md sm:p-5 lg:mb-1 lg:max-w-md lg:justify-self-end"
         >
-          <p data-simon-review className="max-w-xl text-sm font-light leading-6 sm:text-base sm:leading-7">
-            For most people, buying or selling cemetery property is a once-in-a-lifetime experience. We explain how the system works and help you through the paperwork, whether you’re finding a resting place or selling a plot you no longer need.
-          </p>
-
-          <div className="mt-5 grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <Link
               to="/cemeteries"
               className="group flex min-h-12 items-center justify-between rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-soft transition-colors hover:bg-primary/90 sm:min-h-14 sm:px-5 sm:text-base"
