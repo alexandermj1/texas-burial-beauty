@@ -92,7 +92,7 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative m-2 flex min-h-[calc(100svh-1rem)] flex-col overflow-hidden rounded-xl sm:m-5 sm:min-h-[calc(100svh-2.5rem)] sm:rounded-2xl lg:m-8 lg:min-h-[calc(100svh-4rem)]"
+      className="relative m-2 mt-[76px] flex min-h-[calc(100svh-76px-0.5rem)] flex-col overflow-hidden rounded-xl sm:m-5 sm:mt-[84px] sm:min-h-[calc(100svh-84px-1.25rem)] sm:rounded-2xl lg:m-8 lg:mt-[88px] lg:min-h-[calc(100svh-88px-2rem)]"
       role="banner"
       aria-labelledby="home-hero-heading"
     >
