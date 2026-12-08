@@ -1,6 +1,6 @@
 // Charts for the public statistics page. Drawn with plain markup so every
 // label and figure is real text in the page (readable without JavaScript).
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -9,6 +9,26 @@ import {
 } from "@/data/texasPlotStatistics";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const inView = { once: true, margin: "-60px" } as const;
+const scrollMotionQuery = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+const subscribeToScrollMotion = (onChange: () => void) => {
+  const media = window.matchMedia(scrollMotionQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
+const getScrollMotion = () => window.matchMedia(scrollMotionQuery).matches;
+const getServerScrollMotion = () => false;
+
+// Phones and reduced-motion visitors never depend on an intersection callback.
+const useScrollReveal = (axis: "scaleX" | "scaleY") => {
+  const enabled = useSyncExternalStore(subscribeToScrollMotion, getScrollMotion, getServerScrollMotion);
+  return {
+    initial: enabled ? { [axis]: 0 } : false as const,
+    whileInView: enabled ? { [axis]: 1 } : undefined,
+    animate: enabled ? undefined : { [axis]: 1 },
+    viewport: inView,
+  };
+};
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 
 const CHANNELS = [
@@ -23,6 +43,7 @@ export const SmallSample = () => (
 
 /** Headline: the same Texas plot at three prices. */
 export const ChannelRibbons = () => {
+  const reveal = useScrollReveal("scaleX");
   const p = channelPrices(TEXAS.average);
   return (
     <div className="grid gap-9 md:grid-cols-3 md:gap-8">
@@ -36,7 +57,7 @@ export const ChannelRibbons = () => {
             <motion.div
               className={`h-full origin-left rounded-sm ${c.bar}`}
               style={{ width: pct(c.share) }}
-              initial={false}
+              {...reveal}
               transition={{ duration: 1.1, delay: 0.15 * i, ease: EASE }}
             />
           </div>
@@ -118,6 +139,7 @@ export const AreaPriceChart = () => {
 
 /** Share of plots in each cemetery-price band, under the running (cumulative) share. */
 export const PriceBandChart = () => {
+  const reveal = useScrollReveal("scaleY");
   const top = Math.max(...PRICE_BANDS.map((b) => b.share));
   const axis = 30;
   const n = PRICE_BANDS.length;
@@ -152,7 +174,7 @@ export const PriceBandChart = () => {
               <motion.div
                 className={`relative w-full origin-bottom ${b.share === top ? "bg-report-navy" : "bg-report-blue/55"}`}
                 style={{ height: `${(b.share / axis) * 100}%` }}
-                initial={false}
+                {...reveal}
                 transition={{ duration: 0.9, delay: 0.08 * i, ease: EASE }}
               />
             </div>
@@ -166,6 +188,7 @@ export const PriceBandChart = () => {
 
 /** Average and median as columns, with the typical range (middle half) as a whisker, by property type. */
 export const PropertyTypeChart = () => {
+  const reveal = useScrollReveal("scaleY");
   const max = 20000;
   const ticks = [0, 5000, 10000, 15000, 20000];
   const h = (v: number) => `${(v / max) * 100}%`;
@@ -191,11 +214,11 @@ export const PropertyTypeChart = () => {
                 <div className={COL}>
                   <span className={TAG} style={{ bottom: h(t.average) }}>{k(t.average)}</span>
                   <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-report-navy" style={{ height: h(t.average) }}
-                    initial={false} transition={{ duration: 0.9, delay: 0.1 * i, ease: EASE }} />
+                    {...reveal} transition={{ duration: 0.9, delay: 0.1 * i, ease: EASE }} />
                 </div>
                 <div className={COL}>
                   <motion.div className="absolute inset-x-0 bottom-0 origin-bottom bg-report-sky" style={{ height: h(t.median) }}
-                    initial={false} transition={{ duration: 0.9, delay: 0.1 * i + 0.05, ease: EASE }} />
+                    {...reveal} transition={{ duration: 0.9, delay: 0.1 * i + 0.05, ease: EASE }} />
                 </div>
                 <div aria-hidden className="relative h-full w-2 sm:w-3 md:w-4">
                   <span className="absolute left-1/2 -ml-px w-0.5 bg-foreground" style={{ bottom: h(t.low), height: h(t.high - t.low) }} />
@@ -242,6 +265,7 @@ export const PropertyTypeChart = () => {
 
 /** Average recorded transfer fee by area. */
 export const TransferFeeChart = () => {
+  const reveal = useScrollReveal("scaleX");
   const top = Math.max(...TRANSFER_FEES.areas.map((a) => a.average));
   return (
     <ul className="space-y-5">
@@ -255,7 +279,7 @@ export const TransferFeeChart = () => {
             <motion.div
               className="h-full origin-left bg-report-navy"
               style={{ width: `${(a.average / top) * 100}%` }}
-              initial={false}
+              {...reveal}
               transition={{ duration: 1, delay: 0.08 * i, ease: EASE }}
             />
           </div>
@@ -267,13 +291,14 @@ export const TransferFeeChart = () => {
 
 /** How many spaces an owner holds, as one divided bar. */
 export const SpacesOwnedChart = () => {
+  const reveal = useScrollReveal("scaleX");
   const tones = ["bg-report-navy", "bg-report-blue", "bg-report-sky", "bg-report-slate/40"];
   const inks = ["text-background", "text-background", "text-report-navy", "text-foreground"];
   return (
     <div>
       <motion.div
         className="flex h-16 origin-left overflow-hidden rounded-sm md:h-20"
-        initial={false} transition={{ duration: 1.1, ease: EASE }}
+        {...reveal} transition={{ duration: 1.1, ease: EASE }}
       >
         {SPACES_OWNED.map((s, i) => (
           <div key={s.label} className={`flex items-center justify-center ${tones[i]}`} style={{ width: `${s.share}%` }}>
