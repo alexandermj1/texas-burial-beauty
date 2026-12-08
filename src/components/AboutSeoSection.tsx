@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
+import simonPhoto from "@/assets/simon-james-headshot.jpg.asset.json";
+import bayerLogo from "@/assets/partners/bayer-cemetery-brokers-logo-transparent.png";
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import cathyPhoto from "@/assets/bayer-team-cathy.jpg.asset.json";
 import yvonnePhoto from "@/assets/bayer-team-yvonne.jpg.asset.json";
@@ -24,7 +25,7 @@ const metros = [
 const EL_PASO = "El Paso & West Texas";
 
 const team = [
-  { name: "Simon James", role: "Chief Executive Officer", photo: simonPhoto.url, position: "origin-bottom object-center scale-[1.06]" },
+  { name: "Simon James", role: "Chief Executive Officer", photo: simonPhoto.url, position: "object-top" },
   { name: "Emma Maclaren", role: "SoCal Portfolio Manager", photo: emmaPhoto.url, position: "object-top" },
   { name: "Cathy", role: "Head of Operations and Notary", photo: cathyPhoto.url, position: "object-top" },
   { name: "Yvonne", role: "Cemetery Broker and Notary", photo: yvonnePhoto.url, position: "object-top" },
@@ -42,16 +43,16 @@ const AboutSeoSection = () => (
       <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
         <header>
           <p className={eyebrow}>Texas Cemetery Brokers · All of Texas</p>
-          <h2 id="about-seo-heading" className="mt-5 font-display text-4xl leading-[1.08] text-foreground sm:text-5xl">
-            A Texas brokerage for cemetery plots, niches and crypts.
+          <h2 id="about-seo-heading" className="mt-5 font-display text-4xl leading-[1.12] text-foreground sm:text-[2.6rem]">
+            Cemetery brokers help people buy and sell cemetery property: graves, niches, mausoleum crypts and urn spaces.
           </h2>
         </header>
         <div className={`space-y-5 lg:pt-9 ${body}`}>
           <p data-simon-review>
-            People buy plots thinking they’ll be in one location, and ten or twenty years later they’re in a different state. Their connection back to the original location and the original cemetery is pretty weak. Others are looking through a relative’s paperwork, and suddenly there’s the deed. If that property is no longer needed, there may be a way to get some value from it.
+            People buy plots thinking they’ll be in one location, and ten or twenty years later they’re in a different state. Their connection back to the original location and the original cemetery is pretty weak. Others are going through the records of a recently deceased relative, maybe as the executor of a will, and suddenly there’s the deed. If that property is no longer needed, there may be a way to get some value from it.
           </p>
           <p data-simon-review>
-            That’s where Texas Cemetery Brokers can help. For most people coming into this, it’s brand new. Most people just don’t know how the system works, and neither should they. We explain the role of a broker, the role of a cemetery and the role of a funeral director, and how these different people can help.
+            That’s where Texas Cemetery Brokers can help. For most people coming into this, it’s brand new. It’s not a business you experience multiple times in a lifetime, and most people just don’t know how the system works. Neither should they. We explain the role of a broker, the role of a cemetery and the role of a funeral director, and how these different people can help. We’re real people, and we care about the people we serve. We’ve all suffered losses ourselves, so we understand how this feels.
           </p>
         </div>
       </div>
@@ -61,20 +62,20 @@ const AboutSeoSection = () => (
         <article className="flex flex-col border-b border-foreground/15 py-8 md:border-b-0 md:py-10 md:pr-10">
           <p className={eyebrow}>01 · Selling</p>
           <p data-simon-review className={`mt-5 ${body}`}>
-            Whether a plot is sold to a relative, to a third party or through a broker, there’s a lot of paperwork to get through. Cemeteries want to be very precise, making sure the person selling has the full and complete authority and that any other co-owners give the required consent. We help organize that work across Dallas–Fort Worth, Greater Houston, Austin, San Antonio and El Paso. Seller listing packages start at $299; valuations are free.
+            Whether a plot is sold to a relative, to a third party or through a broker, there’s a lot of paperwork to get through. The first thing is the deed. You have to prove that you, or whoever you’re representing, actually has the right to sell it. If the original owner has passed away, there may be co-owners (a brother, a sister, nieces and nephews, a spouse), and the cemetery will need to see in writing that they all agree. They’re not trying to be difficult. They’re being precise for a reason. You can’t transfer a space to the wrong person, ever, because that would be a disaster. We organize the paperwork, gather the signatures, check with the cemetery that they’ll allow the transfer, and value the property on the resale market. We help organize that work across Dallas–Fort Worth, Greater Houston, Austin, San Antonio and El Paso. Seller listing packages start at $299; valuations are free.
           </p>
           <Link to="/sell" className={`mt-6 self-start md:mt-auto md:pt-6 ${textLink}`}>List a plot you own <ArrowUpRight className="h-4 w-4" /></Link>
         </article>
         <article className="flex flex-col border-b border-foreground/15 py-8 md:border-b-0 md:px-10 md:py-10">
           <p className={eyebrow}>02 · Buying</p>
           <p data-simon-review className={`mt-5 ${body}`}>
-            For buyers, it’s a deeply personal decision. Some want to be near a tree, others want to be as far away as possible. Some would like a slope with a view, others want it as flat as possible. There’s a great deal about relatives visiting and the ease of getting to the plot. We help you find a space that fits, with resale prices typically 30–50% below cemetery retail and interest-free financing available for pre-need buyers.
+            For buyers, it’s a deeply personal decision. Some want to be near a tree, others want to be as far away as possible. Some would like a slope with a view, others want it as flat as possible. There’s a great deal about relatives visiting and the ease of getting to the plot. People look at where the plot is positioned, how it’s being kept and looked after, and whether it’s a place they feel some sort of bond with. We help people trying to locate specific plots. Somebody might have had a family member buried in a particular location and they’re looking for something nearby, or they’re pre-planning and they know what they want. Buying ahead, you can choose in your own time and be calm about it, and you’re locking in today’s price. Resale prices are typically 30–50% below cemetery retail, and interest-free financing is available for pre-need buyers.
           </p>
           <Link to="/cemeteries" className={`mt-6 self-start md:mt-auto md:pt-6 ${textLink}`}>Browse Texas cemeteries <ArrowUpRight className="h-4 w-4" /></Link>
         </article>
         <article className="flex flex-col py-8 md:py-10 md:pl-10">
           <p className={eyebrow}>03 · The broker’s role</p>
-          <p data-simon-review data-emma-editorial="broker-role" className={`mt-5 ${body}`}>A cemetery broker works for families buying or selling property within a cemetery—not selling the cemetery itself. The cemetery maintains the grounds and its ownership records; the funeral director handles the service. Texas Cemetery Brokers helps bring the buyer and seller together, checks the ownership and organizes the transfer paperwork.</p>
+          <p data-simon-review data-emma-editorial="broker-role" className={`mt-5 ${body}`}>A cemetery broker works for families buying or selling property within a cemetery, not selling the cemetery itself. The cemetery sells plots itself, maintains the grounds, and is responsible for the actual place. The funeral director handles the service. The broker is the person who finds a buyer and a seller and makes a deal happen. What you actually have is the right to have your remains interred in that plot, and we check the ownership, explain the process and organize the transfer paperwork. There’s no script and no rush. We help people at their own pace.</p>
           <Link to="/guides/what-does-a-cemetery-broker-do" className={`mt-6 self-start md:mt-auto md:pt-6 ${textLink}`}>What a cemetery broker actually does <ArrowUpRight className="h-4 w-4" /></Link>
         </article>
       </div>
@@ -123,8 +124,11 @@ const AboutSeoSection = () => (
       {/* Bayer Cemetery Brokers partnership — framed like the annual report */}
       <div className="mt-20 grid gap-10 border border-foreground/20 bg-valuation-paper px-5 py-9 shadow-soft sm:mt-24 sm:px-8 lg:grid-cols-[minmax(280px,0.9fr)_2fr] lg:items-center lg:gap-14 lg:px-12 lg:py-12">
         <div>
-          <p className={eyebrow}>In partnership with Bayer Cemetery Brokers</p>
-          <h3 className="mt-3 font-display text-3xl leading-tight text-foreground sm:text-4xl">Real people handle every transfer.</h3>
+          <div className="flex items-center gap-4">
+            <img src={bayerLogo} alt="Bayer Cemetery Brokers logo" loading="lazy" width={96} height={80} className="h-20 w-24 shrink-0 object-contain" />
+            <p className={eyebrow}>In partnership with<br />Bayer Cemetery Brokers</p>
+          </div>
+          <h3 className="mt-6 font-display text-3xl leading-tight text-foreground sm:text-4xl">Real people handle every transfer.</h3>
           <p className={`mt-4 ${body}`}>
             Every transaction is handled in partnership with{" "}
             <a href="https://bayercemeterybrokers.com" target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">
