@@ -125,7 +125,7 @@ const HeroSection = () => {
           <motion.h1
             id="home-hero-heading"
             {...reveal(0.35, 26)}
-            className="font-display text-[clamp(2.25rem,10vw,3rem)] font-normal leading-[1.02] tracking-tight text-primary-foreground drop-shadow-2xl sm:text-6xl md:text-7xl lg:text-[clamp(3.75rem,5.3vw,6rem)]"
+            className="font-display text-[3.125rem] font-normal leading-[1.02] tracking-normal text-primary-foreground drop-shadow-2xl sm:text-6xl md:text-7xl lg:text-[5rem] xl:text-[5.25rem]"
           >
             <span className="block lg:whitespace-nowrap">Cemetery property,</span>
             <span className="block">
@@ -142,7 +142,7 @@ const HeroSection = () => {
 
         <motion.div
           {...reveal(0.65)}
-          className="min-w-0 w-full rounded-2xl bg-background/90 p-2 text-foreground shadow-2xl ring-1 ring-primary-foreground/30 backdrop-blur-md lg:max-w-md lg:justify-self-end"
+          className="min-w-0 w-full rounded-2xl bg-background/25 p-2 text-primary-foreground shadow-2xl ring-1 ring-primary-foreground/30 backdrop-blur-xl lg:max-w-md lg:justify-self-end"
         >
           <div className="grid grid-cols-2 gap-2">
             <Link
@@ -173,10 +173,10 @@ const HeroSection = () => {
 
           <a
             href="tel:+12142304740"
-            className="group mt-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-foreground/75 transition-colors hover:bg-foreground/5 hover:text-foreground sm:px-4"
+            className="group mt-2 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm text-primary-foreground/90 transition-colors hover:bg-primary-foreground/10 hover:text-primary-foreground sm:px-4"
           >
-            <span className="flex items-center gap-2.5"><Phone className="h-4 w-4 text-foreground" />Prefer to talk?</span>
-            <span className="font-medium text-foreground">(214) 230-4740</span>
+            <span className="flex items-center gap-2.5"><Phone className="h-4 w-4" />Prefer to talk?</span>
+            <span className="font-medium">(214) 230-4740</span>
           </a>
         </motion.div>
       </div>
