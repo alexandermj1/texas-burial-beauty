@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PLOT_GROWTH, BROKER_SHARE, STATS_EDITION, STATS_PATH, TEXAS, TREND_BASE_YEAR, usd } from "@/data/texasPlotStatistics";
+import { STATS_EDITION, STATS_PATH, TREND, TREND_BASE_YEAR, TREND_LAST_YEAR, TREND_SUMMARY } from "@/data/texasPlotStatistics";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
 import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
@@ -13,11 +13,42 @@ const ACADEMICS = [
   { name: "Campbell Harvey", role: "Professor of Finance", school: "Duke University", photo: harveyPhoto.url, pos: "object-top" },
 ];
 
-const FIGURES = [
-  { value: `${Math.round(PLOT_GROWTH * 100)}%`, label: `Average yearly rise in Texas burial plot prices since ${TREND_BASE_YEAR}` },
-  { value: usd(TEXAS.average), label: "Average cemetery price for a burial plot in Texas" },
-  { value: `${Math.round(BROKER_SHARE * 100)}%`, label: "Of the cemetery's price: the average resale price through a broker" },
-];
+// Chart geometry: both series indexed to the base year = 100, as published in the report.
+const POINTS = TREND.filter((p) => p.year >= TREND_BASE_YEAR);
+const W = 520, H = 230, L = 34, R = 12, T = 14, B = 30;
+const Y_MIN = 100, Y_MAX = 150;
+const px = (i: number) => L + (i * (W - L - R)) / (POINTS.length - 1);
+const py = (v: number) => T + ((Y_MAX - v) / (Y_MAX - Y_MIN)) * (H - T - B);
+const line = (key: "texas" | "core") => POINTS.map((p, i) => `${i ? "L" : "M"}${px(i).toFixed(1)},${py(p[key]!).toFixed(1)}`).join(" ");
+const GAP_AREA = `${line("texas")} ${[...POINTS].reverse().map((p, i) => `L${px(POINTS.length - 1 - i).toFixed(1)},${py(p.core!).toFixed(1)}`).join(" ")} Z`;
+
+const TrendChart = () => (
+  <figure className="mt-9 border-t border-foreground/15 pt-7">
+    <figcaption className="text-sm font-semibold text-foreground">
+      Texas burial plot prices and inflation, {TREND_BASE_YEAR}–{TREND_LAST_YEAR}
+    </figcaption>
+    <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+      <span className="inline-flex items-center gap-2"><span className="h-0.5 w-5 bg-report-navy" />Burial plot prices, up {TREND_SUMMARY.plotTotal}%</span>
+      <span className="inline-flex items-center gap-2"><span className="h-0.5 w-5 bg-report-gold" />Inflation, up {TREND_SUMMARY.coreTotal}%</span>
+    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Line chart: Texas burial plot prices rose ${TREND_SUMMARY.plotTotal}% from ${TREND_BASE_YEAR} to ${TREND_LAST_YEAR}, against ${TREND_SUMMARY.coreTotal}% for inflation.`} className="mt-4 h-auto w-full max-w-xl">
+      {[100, 110, 120, 130, 140, 150].map((v) => (
+        <g key={v}>
+          <line x1={L} x2={W - R} y1={py(v)} y2={py(v)} className="stroke-foreground/10" strokeWidth={1} />
+          <text x={L - 8} y={py(v) + 4} textAnchor="end" className="fill-muted-foreground text-[14px]">{v}</text>
+        </g>
+      ))}
+      {POINTS.map((p, i) => (
+        <text key={p.year} x={px(i)} y={H - 8} textAnchor={i === 0 ? "start" : i === POINTS.length - 1 ? "end" : "middle"} className="fill-muted-foreground text-[14px]">{p.year}</text>
+      ))}
+      <path d={GAP_AREA} className="fill-report-navy/10" />
+      <path d={line("core")} fill="none" className="stroke-report-gold" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={line("texas")} fill="none" className="stroke-report-navy" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+      {POINTS.map((p, i) => <circle key={p.year} cx={px(i)} cy={py(p.texas!)} r={3.5} className="fill-valuation-paper stroke-report-navy" strokeWidth={2} />)}
+    </svg>
+    <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Index, {TREND_BASE_YEAR} = 100. Inflation is the U.S. Consumer Price Index (Bureau of Labor Statistics). Source: Texas Cemetery Brokers, {STATS_EDITION} Annual Report.</p>
+  </figure>
+);
 
 /** Homepage feature for the annual market report and the academics who commented on it. */
 const MarketReportHomeSection = () => (
@@ -30,24 +61,17 @@ const MarketReportHomeSection = () => (
               {STATS_EDITION} Market Report · Published every year
             </span>
             <h2 id="home-market-report-title" className="mt-4 font-display text-3xl leading-[1.05] tracking-tight text-foreground sm:text-4xl md:text-5xl">
-              The most transparent cemetery broker in Texas.
+              The {STATS_EDITION} Texas Cemetery Plot Market Report.
             </h2>
             <p className="mt-6 max-w-xl text-base font-light leading-relaxed text-muted-foreground sm:text-lg">
-              Every year we publish our Texas cemetery plot pricing report, have it reviewed by leading academics, and make it freely available to every buyer and seller of cemetery property in Texas.
+              Each year we publish our research on cemetery plot prices across Texas. The {STATS_EDITION} report is reviewed by leading academics and is freely available to every buyer and seller of cemetery property in Texas.
             </p>
 
-            <dl className="mt-9 grid gap-6 border-t border-foreground/15 pt-7 sm:grid-cols-3">
-              {FIGURES.map((f) => (
-                <div key={f.label}>
-                  <dd className="font-display text-4xl tracking-tight text-report-navy sm:text-5xl">{f.value}</dd>
-                  <dt className="mt-2 text-sm leading-snug text-muted-foreground">{f.label}</dt>
-                </div>
-              ))}
-            </dl>
+            <TrendChart />
 
             <Link
               to={STATS_PATH}
-              className="group mt-10 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              className="group mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Read the {STATS_EDITION} Market Report
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
