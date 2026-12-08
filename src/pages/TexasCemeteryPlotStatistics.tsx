@@ -168,7 +168,7 @@ const jsonLd: Record<string, unknown>[] = [
 
 const chapters = [
   ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["inflation-gap", "Prices and inflation"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
-  ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Additional research questions"], ["questions", "Questions"], ["cite", "How to cite"],
+  ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Research questions and critiques"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
 const H2 = "max-w-3xl font-body text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[2rem]";
@@ -555,16 +555,31 @@ const TexasCemeteryPlotStatistics = () => (
 
         <section id="additional-research" aria-labelledby="additional-research-title" className={SECTION}>
           <p className={LABEL}>Further research</p>
-          <h2 id="additional-research-title" className={`mt-3 ${H2}`}>Additional research questions</h2>
-          <h3 className="mt-6 max-w-3xl font-body text-xl font-semibold leading-snug text-foreground">Buying early or waiting until a plot is needed?</h3>
-          <figure className="mt-5 max-w-3xl border-l-2 border-report-navy pl-6">
-            <blockquote className="text-xl leading-relaxed text-foreground"><p>“{MILLER_QUOTE[1]}”</p></blockquote>
-            <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground"><span className="font-semibold text-foreground">Norman Miller</span> · Professor Emeritus of Real Estate Finance, University of San Diego</figcaption>
-          </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Miller raises an important question as to whether it is prudent to purchase cemetery property in advance given the rate of inflation, at the same time as considering the depreciation incurred once purchased, and at what point the inflation offsets the loss by depreciation. In our experience, we would recommend purchasing the plot in advance from somebody else, already depreciated, and then holding on to it as a hedge against the high inflation rates.</p>
-
-          <div id="inflation-protection" className="mt-12 max-w-3xl scroll-mt-28 border-t border-foreground/15 pt-10">
-            <h3 className="font-body text-xl font-semibold leading-snug text-foreground">Is a burial plot protection against inflation?</h3>
+          <h2 id="additional-research-title" className={`mt-3 ${H2}`}>Additional research questions and critiques</h2>
+          <div className="mt-8 grid gap-12 lg:grid-cols-2 lg:gap-x-0 lg:gap-y-0">
+          <article className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid] lg:gap-y-0 lg:pr-12">
+            <p className="inline-block justify-self-start border border-report-navy/40 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-report-navy">Research question</p>
+            <h3 className="mt-4 font-body text-xl font-semibold leading-snug text-foreground">Buying early or waiting until a plot is needed?</h3>
+            <div className="mt-6 flex items-center gap-5">
+              <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
+                <img src={millerPhoto.url} alt="Norman Miller, Professor Emeritus of Real Estate Finance at the University of San Diego" width={892} height={674} loading="lazy" className="h-full w-full object-cover object-top" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-lg font-semibold leading-snug text-report-blue">Norman Miller</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor Emeritus of Real Estate Finance · University of San Diego</p>
+              </div>
+            </div>
+            <div>
+              <figure className="mt-6 border-l-2 border-report-navy pl-6">
+                <blockquote className="text-xl leading-relaxed text-foreground"><p>“{MILLER_QUOTE[1]}”</p></blockquote>
+                <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers in response to this report.</figcaption>
+              </figure>
+              <p className="mt-6 text-base leading-relaxed text-foreground/80">Miller raises an important question as to whether it is prudent to purchase cemetery property in advance given the rate of inflation, at the same time as considering the depreciation incurred once purchased, and at what point the inflation offsets the loss by depreciation. In our experience, we would recommend purchasing the plot in advance from somebody else, already depreciated, and then holding on to it as a hedge against the high inflation rates.</p>
+            </div>
+          </article>
+          <article id="inflation-protection" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid] lg:gap-y-0 border-t border-foreground/15 pt-10 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+            <p className="inline-block justify-self-start border border-report-gold px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">Critique</p>
+            <h3 className="mt-4 font-body text-xl font-semibold leading-snug text-foreground">Is a burial plot protection against inflation?</h3>
             <div className="mt-6 flex items-center gap-5">
               <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
                 <img src={harveyPhoto.url} alt="Campbell Harvey, Professor of Finance at Duke University" width={620} height={620} loading="lazy" className="h-full w-full object-cover object-top" />
@@ -574,12 +589,15 @@ const TexasCemeteryPlotStatistics = () => (
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor of Finance · Duke University</p>
               </div>
             </div>
-            <p className="mt-6 text-base leading-relaxed text-foreground/80">Campbell Harvey, Professor of Finance at Duke University, studies how different assets perform when inflation surges. Asked whether a burial plot should be thought of as protection against inflation, he is cautious:</p>
-            <figure className="mt-5 border-l-2 border-report-navy pl-6">
-              <blockquote className="text-xl leading-relaxed text-foreground"><p>“{HARVEY_QUOTE[0]}”</p></blockquote>
-              <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers.</figcaption>
-            </figure>
-            <p className="mt-6 text-base leading-relaxed text-foreground/80">He adds that “{HARVEY_QUOTE[1]}”</p>
+            <div>
+              <p className="mt-6 text-base leading-relaxed text-foreground/80">Campbell Harvey, Professor of Finance at Duke University, studies how different assets perform when inflation surges. Asked whether a burial plot should be thought of as protection against inflation, he is cautious:</p>
+              <figure className="mt-5 border-l-2 border-report-gold pl-6">
+                <blockquote className="text-xl leading-relaxed text-foreground"><p>“{HARVEY_QUOTE[0]}”</p></blockquote>
+                <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers.</figcaption>
+              </figure>
+              <p className="mt-6 text-base leading-relaxed text-foreground/80">He adds that “{HARVEY_QUOTE[1]}”</p>
+            </div>
+          </article>
           </div>
         </section>
 
