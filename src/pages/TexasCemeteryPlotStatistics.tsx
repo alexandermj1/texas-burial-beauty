@@ -42,7 +42,7 @@ const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDAT
 const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economics/people/michael-walden/";
 const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
 const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
-const GRUBB_QUOTE = "Comparing burial prices to the general CPI and showing that they are rising faster than the CPI is the right approach. What this shows is not a macro-money issue but a microeconomic market issue: the supply and demand of burials. If both the number of burials and the cost of burials above the CPI are rising, then it is likely a demand-driven story. If price is rising but the number of burials is falling, then it is likely a supply story, with the inputs to burials becoming relatively scarce and driving that cost up faster than the CPI.";
+const GRUBB_QUOTE = "Burial prices rising faster than the CPI point to a microeconomic market issue: supply and demand. If burial numbers and prices above the CPI are both rising, it is likely a demand-driven story. If prices rise while burial numbers fall, it is likely a supply story, with burial inputs becoming relatively scarce.";
 
 const keyFacts = [
   `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}: an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and ${TREND_SUMMARY.plotTotal}% in total. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period.`,
@@ -310,7 +310,7 @@ const TexasCemeteryPlotStatistics = () => (
             </figcaption>
             </div>
           </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments highlight an important distinction when reading this report: a slower rate of inflation does not mean falling prices, and individual markets can move differently from the wider economy.</p>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Walden’s comments underline that slower inflation does not mean lower prices, and individual markets can follow different trends.</p>
         </section>
 
         <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
@@ -331,10 +331,7 @@ const TexasCemeteryPlotStatistics = () => (
             </figcaption>
             </div>
           </figure>
-          <div className="mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-foreground/80">
-            <p>After reviewing this report, economist Farley Grubb suggested looking at supply and demand within the burial market to understand why prices are rising faster than consumer prices.</p>
-            <p>His comments point to a question for further research, rather than establish a cause: how have supply and demand changed in the burial market? The price comparison alone does not settle that question.</p>
-          </div>
+          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
         </section>
 
         </div>
