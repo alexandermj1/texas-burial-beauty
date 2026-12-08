@@ -12,6 +12,7 @@ import alexanderPhoto from "@/assets/alexander-james.jpg.asset.json";
 import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
+import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
 import { GrowthComparisonChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -41,7 +42,7 @@ const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDAT
 const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economics/people/michael-walden/";
 const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
 const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
-const GRUBB_QUOTE = "You are doing the right thing by comparing burial prices to the general CPI and showing that they are rising faster than the CPI. What you have is not a macro-money issue but a microeconomic market issue (S & D of burial issue).";
+const GRUBB_QUOTE = "Comparing burial prices to the general CPI and showing that they are rising faster than the CPI is the right approach. What this shows is not a macro-money issue but a microeconomic market issue: the supply and demand of burials. If both the number of burials and the cost of burials above the CPI are rising, then it is likely a demand-driven story. If price is rising but the number of burials is falling, then it is likely a supply story, with the inputs to burials becoming relatively scarce and driving that cost up faster than the CPI.";
 
 const keyFacts = [
   `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}: an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and ${TREND_SUMMARY.plotTotal}% in total. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period.`,
@@ -84,6 +85,7 @@ const jsonLd: Record<string, unknown>[] = [
     }, {
       "@type": "Quotation", "@id": `${FULL}#expert-market-perspective`,
       text: GRUBB_QUOTE, dateCreated: "2026-12-07",
+      description: "Comments supplied to Texas Cemetery Brokers in response to this report; edited for clarity from his written response.",
       author: {
         "@type": "Person", name: "Farley Grubb", url: GRUBB_PROFILE,
         jobTitle: "Professor of Economics (Retired)",
@@ -314,15 +316,20 @@ const TexasCemeteryPlotStatistics = () => (
           <p className={LABEL}>Expert perspective</p>
           <h2 id="expert-market-perspective-title" className={`mt-3 ${H2}`}>Why burial plot prices can outpace inflation</h2>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-foreground/80">After reviewing this report, economist Farley Grubb suggested looking at supply and demand within the burial market to understand why prices are rising faster than consumer prices.</p>
-          <figure className="mt-6 border-l-2 border-report-navy pl-6">
+          <figure className="mt-6 grid gap-6 md:grid-cols-[auto_1fr] md:gap-10">
+            <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
+              <img src={grubbPhoto.url} alt="Farley Grubb, retired Professor of Economics at the University of Delaware" width={381} height={381} loading="lazy" className="h-full w-full object-cover" />
+            </span>
+            <div className="border-l-2 border-report-navy pl-6">
             <blockquote cite={GRUBB_PROFILE} className="max-w-3xl text-xl font-medium leading-relaxed text-foreground md:text-2xl">
               <p>“{GRUBB_QUOTE}”</p>
             </blockquote>
             <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
               <a href={GRUBB_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Farley Grubb</a>
               <span className="mt-1 block">Professor of Economics (Retired) · University of Delaware</span>
-              <span className="mt-2 block">Comments supplied to Texas Cemetery Brokers in response to this report. Excerpt from his response; S &amp; D means supply and demand.</span>
+              <span className="mt-2 block">Comments supplied to Texas Cemetery Brokers in response to this report. Edited for clarity from his written response.</span>
             </figcaption>
+            </div>
           </figure>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">His comments point to a question for further research, rather than establish a cause: how have supply and demand changed in the burial market? The price comparison alone does not settle that question.</p>
         </section>
