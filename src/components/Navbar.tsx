@@ -1,6 +1,7 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
 import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
@@ -27,8 +28,11 @@ const otherGuides = [
 
 // How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
 const PRIMARY_NAV_STYLE = "divider" as "bar" | "pill" | "divider";
+const MotionLink = motion.create(Link);
 
 const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = false, editorial = false }: { forceScrolled?: boolean; dark?: boolean; warm?: boolean; framed?: boolean; editorial?: boolean }) => {
+  const reduceMotion = useReducedMotion();
+  const morph = { duration: reduceMotion || !editorial ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
   const computeScrolled = () =>
     forceScrolled || (typeof window !== "undefined" && window.scrollY > 40);
   const [scrolled, setScrolled] = useState(computeScrolled);
@@ -116,10 +120,13 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
 
   return (
     <>
-      <nav
+      <motion.nav
+        layout={editorial && !reduceMotion}
+        layoutRoot
+        transition={{ layout: morph }}
         onMouseLeave={scheduleClose}
         onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }}
-        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ${editorialTop ? "top-6 left-6 right-6 sm:top-0 sm:left-0 sm:right-0" : "top-0 left-0 right-0"} ${
+        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color,top,left,right] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${editorialTop ? "top-6 left-6 right-6 sm:top-0 sm:left-0 sm:right-0" : "top-0 left-0 right-0"} ${
           dark
             ? dkBar
             : solid
@@ -129,21 +136,25 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 : "bg-transparent"
         }`}
       >
-        <div className={`${editorialTop ? "w-full px-0 sm:px-8 lg:px-12 xl:px-16" : inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
-          {editorialTop && <span className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/90 lg:block">All of Texas</span>}
-          <Link to="/" className="flex items-center gap-2 whitespace-nowrap shrink-0">
+        <motion.div layout={editorial && !reduceMotion} transition={{ layout: morph }} className={`${editorialTop ? "w-full px-0 sm:px-8 lg:px-12 xl:px-16" : inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {editorialTop && <motion.span key="region" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={morph} className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/90 lg:block">All of Texas</motion.span>}
+          </AnimatePresence>
+          <MotionLink layout={editorial && !reduceMotion ? "position" : false} transition={{ layout: morph }} to="/" className="flex items-center gap-2 whitespace-nowrap shrink-0">
             <span className="relative grid h-8 w-8 shrink-0 place-items-center" aria-hidden>
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
               <img src={hibiscusLogo.url} alt="" width={32} height={32} className="absolute inset-0 h-8 w-8 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
             </span>
-            <span className={`font-display ${editorialTop ? "text-[13px] min-[375px]:text-base" : "text-lg"} sm:text-2xl md:text-base lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
+            <span className={`font-display ${editorialTop ? "text-[13px] min-[375px]:text-base" : "text-lg"} sm:text-2xl md:text-base lg:text-2xl transition-[color,font-size] duration-700 motion-reduce:transition-none ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
               Texas Cemetery Brokers
             </span>
-          </Link>
-          {editorialTop && <a href="tel:+12142304740" aria-label="Call (214) 230-4740" className="text-[10px] uppercase tracking-[0.12em] text-primary-foreground lg:hidden">Call</a>}
+          </MotionLink>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {editorialTop && <motion.a key="mobile-call" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={morph} href="tel:+12142304740" aria-label="Call (214) 230-4740" className="text-[10px] uppercase tracking-[0.12em] text-primary-foreground lg:hidden">Call</motion.a>}
 
-          {editorialTop && <a href="tel:+12142304740" className="hidden justify-self-end text-xs tracking-[0.12em] text-primary-foreground lg:block">(214) 230-4740</a>}
-          <div className={`${editorialTop ? "hidden lg:flex lg:col-span-3 lg:row-start-2 justify-center gap-7" : framed ? "hidden lg:flex gap-3 xl:gap-5" : "hidden md:flex gap-2.5 lg:gap-5 xl:gap-7"} items-center`}>
+            {editorialTop && <motion.a key="desktop-call" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={morph} href="tel:+12142304740" className="hidden justify-self-end text-xs tracking-[0.12em] text-primary-foreground lg:block">(214) 230-4740</motion.a>}
+          </AnimatePresence>
+          <motion.div layout={editorial && !reduceMotion ? "position" : false} transition={{ layout: morph }} className={`${editorialTop ? "hidden lg:flex lg:col-span-3 lg:row-start-2 justify-center gap-7" : framed ? "hidden lg:flex gap-3 xl:gap-5" : "hidden md:flex gap-2.5 lg:gap-5 xl:gap-7"} items-center`}>
             {desktopLinks.map(link => {
               const isActive = location.pathname === link.to;
               const primary = link.to === "/buy" || link.to === "/sell";
@@ -165,9 +176,9 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               if (!key) {
                 return (
                   <Fragment key={link.to}>
-                    <Link to={link.to} className={cls} onMouseEnter={closeMenu}>
+                    <MotionLink layout={editorial && !reduceMotion ? "position" : false} transition={{ layout: morph }} to={link.to} className={cls} onMouseEnter={closeMenu}>
                       {link.label}
-                    </Link>
+                    </MotionLink>
                     {!editorialTop && PRIMARY_NAV_STYLE === "divider" && link.to === "/sell" && (
                       <span aria-hidden className={`h-5 w-px ${onLight ? "bg-foreground/25" : "bg-primary-foreground/35"}`} />
                     )}
@@ -176,7 +187,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               }
               const isOpen = openMenu === key;
               return (
-                <div key={link.to} className="py-2 -my-2" onMouseEnter={() => openNow(key)} onFocus={() => openNow(key)}>
+                <motion.div layout={editorial && !reduceMotion ? "position" : false} transition={{ layout: morph }} key={link.to} className="py-2 -my-2" onMouseEnter={() => openNow(key)} onFocus={() => openNow(key)}>
                   <Link to={link.to} aria-expanded={isOpen} className={`${cls} inline-flex items-center gap-1.5`}>
                     {link.label}
                     <span className="relative inline-flex items-center justify-center w-4 h-4">
@@ -187,12 +198,16 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                       </svg>
                     </span>
                   </Link>
-                </div>
+                </motion.div>
               );
             })}
 
 
-            <a
+            <motion.a
+              layout={editorial && !reduceMotion ? "position" : false}
+              initial={false}
+              animate={{ opacity: editorialTop ? 0 : 1 }}
+              transition={morph}
               href="tel:+12142304740"
               aria-label="Call (214) 230-4740"
               className={`${editorialTop ? "hidden" : "inline-flex"} shrink-0 items-center gap-1.5 px-3 py-2 lg:px-4 text-sm font-medium transition-all ${
@@ -205,14 +220,16 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             >
               <Phone className="w-3.5 h-3.5" />
               <span className="hidden whitespace-nowrap xl:inline">(214) 230-4740</span>
-            </a>
-          </div>
+            </motion.a>
+          </motion.div>
 
-          <button
+          <motion.button
+            layout={editorial && !reduceMotion ? "position" : false}
+            transition={{ layout: morph }}
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className={`${framed ? "lg:hidden" : "md:hidden"} ${editorialTop ? "order-first h-7 w-7 shrink-0 border-0 rounded-none" : "w-11 h-11 rounded-full border"} inline-flex items-center justify-center transition-colors ${
+            className={`${framed ? "lg:hidden" : "md:hidden"} ${editorialTop ? "order-first h-7 w-7 shrink-0 border-0 rounded-none" : "w-11 h-11 rounded-full border"} inline-flex items-center justify-center transition-[color,background-color,border-color,border-radius,width,height] duration-700 motion-reduce:transition-none ${
               dark
                 ? "text-[hsl(var(--parchment))] border-[hsl(var(--gold)/0.4)] hover:bg-[hsl(var(--gold)/0.12)]"
                 : (solid || warm)
@@ -221,8 +238,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             }`}
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
+          </motion.button>
+        </motion.div>
         {/* Shared mega-panel — Cemeteries and Guides slide between each other */}
         <div
           aria-hidden={!megaOpen}
@@ -338,7 +355,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             </div>
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
       {/* Mobile menu panel — rendered outside nav to avoid stacking issues */}
       {menuOpen && (
