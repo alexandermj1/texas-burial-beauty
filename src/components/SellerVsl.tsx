@@ -12,9 +12,13 @@ const videoTitle = "How Texas Cemetery Brokers sells your cemetery property";
 interface SellerVslProps {
   ctaHref?: string;
   embedded?: boolean;
+  title?: string;
+  cover?: { src: string; alt: string };
 }
 
-const SellerVsl = ({ ctaHref = "#quote-form", embedded = false }: SellerVslProps) => {
+const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, cover }: SellerVslProps) => {
+  const filmTitle = title ?? videoTitle;
+  const coverSrc = cover?.src ?? sellerVslCover.url;
   const videoRef = useRef<HTMLVideoElement>(null);
   useFilmTracking(videoRef, "seller");
   const [hasStarted, setHasStarted] = useState(false);
@@ -48,8 +52,7 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false }: SellerVslProps
                 </span>
               </div>
               <h2 id="seller-vsl-title" className={cn("max-w-4xl font-display text-3xl leading-tight text-foreground md:text-6xl lg:text-7xl", embedded && "md:text-4xl lg:text-4xl")}>
-                A listing isn’t a sale.
-                <span className="block italic text-primary">See how we work differently.</span>
+                {title ?? <>A listing isn’t a sale.<span className="block italic text-primary">See how we work differently.</span></>}
               </h2>
             </div>
             <p className="hidden max-w-md text-base leading-relaxed text-foreground/70 md:block md:col-span-4 md:justify-self-end">
@@ -69,12 +72,12 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false }: SellerVslProps
                 <video
                   ref={videoRef}
                   src={sellerVslVideo.url}
-                  poster={sellerVslCover.url}
+                  poster={coverSrc}
                   controls={hasStarted}
                   playsInline
                   preload="metadata"
-                  title={videoTitle}
-                  aria-label={`${videoTitle}, 2 minutes 39 seconds`}
+                  title={filmTitle}
+                  aria-label={`${filmTitle}, 2 minutes 39 seconds`}
                   aria-describedby="seller-vsl-summary"
                   onPlay={() => setHasStarted(true)}
                   onEnded={() => setHasStarted(false)}
@@ -88,12 +91,12 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false }: SellerVslProps
                     type="button"
                     variant="ghost"
                     onClick={playVideo}
-                    aria-label={`Play video: ${videoTitle}, 2 minutes 39 seconds`}
+                    aria-label={`Play video: ${filmTitle}, 2 minutes 39 seconds`}
                     className="group absolute inset-0 h-full w-full overflow-hidden rounded-none p-0 text-left whitespace-normal focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <img
-                      src={sellerVslCover.url}
-                      alt="Texas Cemetery Brokers video cover reading “A listing isn’t a sale,” over a classified-listings page with a cemetery plot listing"
+                      src={coverSrc}
+                      alt={cover?.alt ?? "Texas Cemetery Brokers video cover reading “A listing isn’t a sale,” over a classified-listings page with a cemetery plot listing"}
                       className="absolute inset-0 h-full w-full object-cover"
                       width={1920}
                       height={1080}

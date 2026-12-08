@@ -3,6 +3,7 @@ import { homepageSections } from "@/config/homepageSections";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import SellerVsl from "@/components/SellerVsl";
+import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 import AboutSeoSection from "@/components/AboutSeoSection";
 import { BuyerPromoAnimation, SellerPromoAnimation } from "@/components/PromoAnimation";
 import PriceComparison from "@/components/PriceComparison";
@@ -96,11 +97,11 @@ const Index = () => {
       <Navbar framed />
       <HeroSection />
 
-      {isMobile && <SellerVsl ctaHref="/sell#quote-form" />}
+      {isMobile && <SellerVsl ctaHref="/sell#quote-form" title="How selling with us works" cover={SPARKMAN_HERO} />}
       {isMobile && <SellerPromoAnimation />}
       <HomeCemeteryMap />
       {scamAlertVisit && <ScamGuideHomeSection />}
-      {!isMobile && <SellerVsl ctaHref="/sell#quote-form" />}
+      {!isMobile && <SellerVsl ctaHref="/sell#quote-form" title="How selling with us works" cover={SPARKMAN_HERO} />}
       {homepageSections.featuredShopfronts && <FeaturedPlotShopfronts />}
 
 
