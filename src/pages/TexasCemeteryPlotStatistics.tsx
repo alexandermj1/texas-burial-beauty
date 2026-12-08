@@ -291,49 +291,50 @@ const TexasCemeteryPlotStatistics = () => (
           </div>
         </Stat>
 
-        <div className="grid gap-10 border-t border-foreground/25 py-10 md:py-12 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-0">
+        <div className="border-t border-foreground/25 py-10 md:py-12">
+        <p className={LABEL}>Expert perspectives</p>
+        <div className="mt-7 grid gap-10 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-0">
         <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
-          <p className={LABEL}>Expert perspective</p>
-          <h2 id="expert-perspective-title" className={`mt-3 ${H2}`}>The inflation outlook for 2027</h2>
-          <figure className="mt-6 grid content-start gap-6">
-            <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
+          <div className="flex items-center gap-5">
+            <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
               <img src={waldenPhoto.url} alt="Michael L. Walden, North Carolina State University Professor Emeritus" width={451} height={451} loading="lazy" className="h-full w-full object-cover" />
             </span>
-            <div className="border-l-2 border-report-navy pl-6">
-            <blockquote cite={WALDEN_PROFILE} className="text-xl font-medium leading-relaxed text-foreground">
+            <div className="min-w-0">
+              <a href={WALDEN_PROFILE} className="text-lg font-semibold leading-snug text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Michael L. Walden, Ph.D.</a>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">William Neal Reynolds Distinguished Professor Emeritus · North Carolina State University</p>
+            </div>
+          </div>
+          <h2 id="expert-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">The inflation outlook for 2027</h2>
+          <figure className="mt-5 border-t border-report-navy/25 pt-5">
+            <blockquote cite={WALDEN_PROFILE} className="text-xl leading-relaxed text-foreground">
               <p>“{WALDEN_QUOTE}”</p>
             </blockquote>
-            <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              <a href={WALDEN_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Michael L. Walden, Ph.D.</a>
-              <span className="mt-1 block">William Neal Reynolds Distinguished Professor Emeritus · North Carolina State University</span>
-              <span className="mt-2 block">Comments supplied to Texas Cemetery Brokers.</span>
-            </figcaption>
-            </div>
+            <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers.</figcaption>
           </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Walden’s comments underline that slower inflation does not mean lower prices, and individual markets can follow different trends.</p>
+          <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Walden’s comments underline that slower inflation does not mean lower prices, and individual markets can follow different trends.</p>
         </section>
 
         <section id="expert-market-perspective" aria-labelledby="expert-market-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-4 lg:grid lg:grid-rows-[subgrid]">
-          <p className={LABEL}>Expert perspective</p>
-          <h2 id="expert-market-perspective-title" className={`mt-3 ${H2}`}>Why burial plot prices can outpace inflation</h2>
-          <figure className="mt-6 grid content-start gap-6">
-            <span className="block h-24 w-24 overflow-hidden rounded-full md:h-28 md:w-28">
+          <div className="flex items-center gap-5">
+            <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
               <img src={grubbPhoto.url} alt="Farley Grubb, retired Professor of Economics at the University of Delaware" width={381} height={381} loading="lazy" className="h-full w-full object-cover" />
             </span>
-            <div className="border-l-2 border-report-navy pl-6">
-            <blockquote cite={GRUBB_PROFILE} className="text-xl font-medium leading-relaxed text-foreground">
+            <div className="min-w-0">
+              <a href={GRUBB_PROFILE} className="text-lg font-semibold leading-snug text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Farley Grubb</a>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Professor of Economics (Retired) · University of Delaware</p>
+            </div>
+          </div>
+          <h2 id="expert-market-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Why burial plot prices can outpace inflation</h2>
+          <figure className="mt-5 border-t border-report-navy/25 pt-5">
+            <blockquote cite={GRUBB_PROFILE} className="text-xl leading-relaxed text-foreground">
               <p>“{GRUBB_QUOTE}”</p>
             </blockquote>
-            <figcaption className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              <a href={GRUBB_PROFILE} className="font-semibold text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Farley Grubb</a>
-              <span className="mt-1 block">Professor of Economics (Retired) · University of Delaware</span>
-              <span className="mt-2 block">Comments supplied to Texas Cemetery Brokers in response to this report. Edited for clarity from his written response.</span>
-            </figcaption>
-            </div>
+            <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers in response to this report. Edited for clarity from his written response.</figcaption>
           </figure>
-          <p className="mt-6 max-w-3xl text-base leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
+          <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
         </section>
 
+        </div>
         </div>
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
