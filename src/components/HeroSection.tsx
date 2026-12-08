@@ -37,7 +37,7 @@ const HeroSection = () => {
   }, [reduceMotion]);
 
   return (
-    <section role="banner" aria-labelledby="home-hero-heading" data-home-design="split" className="relative mx-3.5 my-4 h-[calc(100svh-2rem)] min-h-[640px] overflow-hidden rounded-[28px] bg-foreground sm:m-0 sm:h-[100svh] sm:rounded-none"
+    <section role="banner" aria-labelledby="home-hero-heading" data-home-design="split" className="relative h-[100svh] min-h-[640px] overflow-hidden bg-foreground"
       onPointerMove={(event) => {
         if (reduceMotion || event.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
         const rect = event.currentTarget.getBoundingClientRect();

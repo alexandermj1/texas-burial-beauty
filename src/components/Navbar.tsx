@@ -126,7 +126,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
         transition={{ layout: morph }}
         onMouseLeave={scheduleClose}
         onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }}
-        className={`fixed z-50 ${editorial ? "transition-[background-color,backdrop-filter,box-shadow,border-color] duration-[1600ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "transition-[background-color,backdrop-filter,box-shadow,border-color,top,left,right] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none ${editorialTop ? "top-6 left-6 right-6 sm:top-0 sm:left-0 sm:right-0" : "top-0 left-0 right-0"} ${
+        className={`fixed z-50 ${editorial ? "transition-[background-color,backdrop-filter,box-shadow,border-color] duration-[1600ms] ease-[cubic-bezier(0.65,0,0.35,1)]" : "transition-[background-color,backdrop-filter,box-shadow,border-color,top,left,right] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"} motion-reduce:transition-none top-0 left-0 right-0 ${
           dark
             ? dkBar
             : solid
@@ -136,7 +136,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 : "bg-transparent"
         }`}
       >
-        <motion.div layout={editorial && !reduceMotion} transition={{ layout: morph }} className={`${editorialTop ? "w-full px-0 sm:px-8 lg:px-12 xl:px-16" : inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
+        <motion.div layout={editorial && !reduceMotion} transition={{ layout: morph }} className={`${editorialTop ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
           <AnimatePresence mode="popLayout" initial={false}>
             {editorialTop && <motion.span key="region" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={morph} className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/90 lg:block">All of Texas</motion.span>}
           </AnimatePresence>
