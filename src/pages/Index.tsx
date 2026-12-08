@@ -106,6 +106,7 @@ const Index = () => {
 
 
       <MarketReportHomeSection />
+      <GuidesCarousel />
 
       <AboutSeoSection />
       <BuyerPromoAnimation />
@@ -143,7 +144,6 @@ const Index = () => {
 
 
       <WhyUsSection />
-      <GuidesCarousel />
       <TestimonialsSection />
 
       <StoryStrip

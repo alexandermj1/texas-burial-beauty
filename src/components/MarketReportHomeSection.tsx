@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { STATS_EDITION, STATS_PATH, TREND, TREND_BASE_YEAR, TREND_LAST_YEAR } from "@/data/texasPlotStatistics";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
@@ -19,8 +20,8 @@ const W = 520, H = 230, L = 6, R = 12, T = 14, B = 30;
 const Y_MIN = 100, Y_MAX = 150;
 const px = (i: number) => L + (i * (W - L - R)) / (POINTS.length - 1);
 const py = (v: number) => T + ((Y_MAX - v) / (Y_MAX - Y_MIN)) * (H - T - B);
-const line = (key: "texas" | "core") => POINTS.map((p, i) => `${i ? "L" : "M"}${px(i).toFixed(1)},${py(p[key]!).toFixed(1)}`).join(" ");
-const GAP_AREA = `${line("texas")} ${[...POINTS].reverse().map((p, i) => `L${px(POINTS.length - 1 - i).toFixed(1)},${py(p.core!).toFixed(1)}`).join(" ")} Z`;
+const line = (key: "texas" | "core") => POINTS.map((p, i) => `${i ? "L" : "M"}${px(i).toFixed(1)},${py(p[key] ?? 100).toFixed(1)}`).join(" ");
+const GAP_AREA = `${line("texas")} ${[...POINTS].reverse().map((p, i) => `L${px(POINTS.length - 1 - i).toFixed(1)},${py(p.core ?? 100).toFixed(1)}`).join(" ")} Z`;
 
 const TrendChart = () => (
   <figure className="border border-foreground/20 bg-valuation-paper p-5 md:p-7">
@@ -39,7 +40,7 @@ const TrendChart = () => (
       <path d={GAP_AREA} className="fill-report-navy/10" />
       <path d={line("core")} fill="none" className="stroke-report-gold" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
       <path d={line("texas")} fill="none" className="stroke-report-navy" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
-      {POINTS.map((p, i) => <circle key={p.year} cx={px(i)} cy={py(p.texas!)} r={3.5} className="fill-valuation-paper stroke-report-navy" strokeWidth={2} />)}
+      {POINTS.map((p, i) => <circle key={p.year} cx={px(i)} cy={py(p.texas ?? 100)} r={3.5} className="fill-valuation-paper stroke-report-navy" strokeWidth={2} />)}
     </svg>
     <figcaption className="mt-4 border-t border-foreground/15 pt-3 text-xs leading-relaxed text-muted-foreground">Source: Texas Cemetery Brokers, {STATS_EDITION} Annual Report; U.S. Bureau of Labor Statistics. The figures are published in the report.</figcaption>
   </figure>
@@ -56,49 +57,53 @@ const GRID = {
 
 /** Homepage feature for the annual market report and the academics who commented on it. */
 const MarketReportHomeSection = () => (
-  <section aria-labelledby="home-market-report-title" className="relative overflow-hidden border-y border-foreground/15 bg-valuation-paper py-12 sm:py-16">
-    <div aria-hidden className="pointer-events-none absolute inset-0" style={GRID} />
-    <div className="container relative mx-auto max-w-[1400px] px-6 sm:px-10 lg:px-16">
+  <section aria-labelledby="home-market-report-title" className="bg-background px-4 pt-10 sm:px-8 sm:pt-12">
+    <div className="relative mx-auto max-w-[1240px] overflow-hidden border border-foreground/20 bg-valuation-paper px-5 py-7 shadow-soft sm:px-8 sm:py-8 lg:px-10">
+      <div aria-hidden className="pointer-events-none absolute inset-0" style={GRID} />
+      <div className="relative">
       <div className={`flex flex-wrap items-center justify-between gap-2 border-b-2 border-foreground pb-3 ${LABEL}`}>
         <span>Texas Cemetery Brokers · Research</span><span>Annual Report · {STATS_EDITION}</span>
       </div>
 
-      <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+      <div className="mt-6 grid items-center gap-6 lg:grid-cols-[1fr_1.05fr] lg:gap-10">
         <div>
-          <h2 id="home-market-report-title" className="font-body text-4xl font-semibold leading-[1.05] tracking-tight text-foreground sm:text-5xl">
+          <h2 id="home-market-report-title" className="font-body text-3xl font-semibold leading-[1.12] text-foreground sm:text-4xl">
             <span className="block text-report-navy">{STATS_EDITION} Annual Report</span>
             <span className="block">Texas cemetery plot prices and burial plot costs</span>
           </h2>
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-foreground/80 md:text-lg">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/80 sm:text-base">
             Each year we publish our research on cemetery plot prices across Texas. The {STATS_EDITION} report includes comments from leading academics and is freely available to every buyer and seller of cemetery property in Texas.
           </p>
+          <Button asChild className="mt-5 h-auto whitespace-normal rounded-sm bg-report-navy px-5 py-3 text-primary-foreground hover:bg-report-navy/90">
           <Link
             to={STATS_PATH}
-            className="group mt-8 inline-flex items-center gap-2 rounded-sm bg-report-navy px-6 py-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+            className="group"
           >
             Read the {STATS_EDITION} Annual Report
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
+          </Button>
         </div>
         <TrendChart />
       </div>
 
-      <div className="mt-10 border-t border-foreground/25 pt-6">
+      <div className="mt-7 border-t border-foreground/25 pt-5">
         <p className={LABEL}>Comments by</p>
-        <ul className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2 xl:grid-cols-4">
+        <ul className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
           {ACADEMICS.map((a) => (
             <li key={a.name} className="flex items-center gap-4">
-              <span className="block h-16 w-16 shrink-0 overflow-hidden rounded-sm">
+              <span className="block h-12 w-12 shrink-0 overflow-hidden rounded-sm">
                 <img src={a.photo} alt={`${a.name}, ${a.school}`} width={64} height={64} loading="lazy" className={`h-full w-full object-cover ${a.pos}`} />
               </span>
               <span className="min-w-0">
-                <span className="block text-base font-semibold leading-snug text-report-blue">{a.name}</span>
-                <span className="mt-0.5 block text-sm leading-snug text-muted-foreground">{a.role}</span>
-                <span className="block text-sm leading-snug text-muted-foreground">{a.school}</span>
+                <span className="block text-sm font-semibold leading-snug text-report-blue">{a.name}</span>
+                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">{a.role}</span>
+                <span className="block text-xs leading-snug text-muted-foreground">{a.school}</span>
               </span>
             </li>
           ))}
         </ul>
+      </div>
       </div>
     </div>
   </section>
