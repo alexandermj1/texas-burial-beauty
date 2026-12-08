@@ -132,7 +132,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
               <img src={hibiscusLogo.url} alt="" width={32} height={32} className="absolute inset-0 h-8 w-8 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
             </span>
-            <span className={`${framed && !solid ? "font-body text-lg sm:text-xl" : "font-display text-lg sm:text-2xl md:text-base lg:text-2xl"} transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
+            <span className={`font-display text-lg sm:text-2xl md:text-base lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
               Texas Cemetery Brokers
             </span>
           </Link>
