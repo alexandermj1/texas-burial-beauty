@@ -119,7 +119,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
       <nav
         onMouseLeave={scheduleClose}
         onMouseEnter={() => { if (closeTimer.current) window.clearTimeout(closeTimer.current); }}
-        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 top-0 left-0 right-0 ${
+        className={`fixed z-50 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ${editorialTop ? "top-6 left-6 right-6 sm:top-0 sm:left-0 sm:right-0" : "top-0 left-0 right-0"} ${
           dark
             ? dkBar
             : solid
@@ -129,17 +129,18 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 : "bg-transparent"
         }`}
       >
-        <div className={`${inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex flex-wrap items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
+        <div className={`${editorialTop ? "w-full px-0 sm:px-8 lg:px-12 xl:px-16" : inFrame ? "w-full px-5 sm:px-8 lg:px-12 xl:px-16" : "container mx-auto px-6"} py-4 ${editorialTop ? "flex items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-y-5 lg:py-6" : "flex items-center justify-between gap-4"}`}>
           {editorialTop && <span className="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/90 lg:block">All of Texas</span>}
           <Link to="/" className="flex items-center gap-2 whitespace-nowrap shrink-0">
             <span className="relative grid h-8 w-8 shrink-0 place-items-center" aria-hidden>
               <Flower2 className={`h-6 w-6 ${dark ? "text-[hsl(var(--gold))]" : solid || warm ? "text-primary" : "text-primary-foreground"}`} />
               <img src={hibiscusLogo.url} alt="" width={32} height={32} className="absolute inset-0 h-8 w-8 object-contain" onError={(event) => { event.currentTarget.style.display = "none"; }} />
             </span>
-            <span className={`font-display text-lg sm:text-2xl md:text-base lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
+            <span className={`font-display ${editorialTop ? "text-[13px] min-[375px]:text-base" : "text-lg"} sm:text-2xl md:text-base lg:text-2xl transition-colors duration-300 ${dark ? dkBrand : solid || warm ? "text-foreground" : "text-primary-foreground"}`}>
               Texas Cemetery Brokers
             </span>
           </Link>
+          {editorialTop && <a href="tel:+12142304740" aria-label="Call (214) 230-4740" className="text-[10px] uppercase tracking-[0.12em] text-primary-foreground lg:hidden">Call</a>}
 
           {editorialTop && <a href="tel:+12142304740" className="hidden justify-self-end text-xs tracking-[0.12em] text-primary-foreground lg:block">(214) 230-4740</a>}
           <div className={`${editorialTop ? "hidden lg:flex lg:col-span-3 lg:row-start-2 justify-center gap-7" : framed ? "hidden lg:flex gap-3 xl:gap-5" : "hidden md:flex gap-2.5 lg:gap-5 xl:gap-7"} items-center`}>
@@ -211,7 +212,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
-            className={`${framed ? "lg:hidden" : "md:hidden"} inline-flex items-center justify-center w-11 h-11 rounded-full border transition-colors ${
+            className={`${framed ? "lg:hidden" : "md:hidden"} ${editorialTop ? "order-first h-7 w-7 shrink-0 border-0 rounded-none" : "w-11 h-11 rounded-full border"} inline-flex items-center justify-center transition-colors ${
               dark
                 ? "text-[hsl(var(--parchment))] border-[hsl(var(--gold)/0.4)] hover:bg-[hsl(var(--gold)/0.12)]"
                 : (solid || warm)

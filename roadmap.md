@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Match supplied mobile rounded frame, descriptions, outlined links and menu-left/call-right layout; desktop hovered side reveals its description and filled link while the other dims. Desktop/390px/320px rendering, menu and Sell navigation verified, build OK.
 - [x] Deepen split-opening shading and add subtle spring-smoothed cursor parallax; desktop movement, touch layout, reduced-motion suppression and Buy navigation verified, build OK.
 - [x] Replace opening with supplied-video Buy/Sell split, no bottom banner and centred opening menu transitioning to the normal bar; desktop/390px/320px playback, Buy/Sell navigation and no overflow verified, build OK.
 - [x] Add a compact contributor portrait strip directly after the homepage opening, with Simon and three professors, factual credits and a quiet report link; four images load and report navigation/no overflow verified at 1381/390/320px.
