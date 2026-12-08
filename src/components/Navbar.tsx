@@ -85,7 +85,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
   ];
 
   const desktopLinks = framed
-    ? links.filter((link) => ["/cemeteries", "/guides", "/property-types", "/texas-cemetery-plot-statistics", "/contact"].includes(link.to))
+    ? links.filter((link) => ["/buy", "/sell", "/cemeteries", "/guides", "/property-types", "/texas-cemetery-plot-statistics", "/contact"].includes(link.to))
     : links;
 
   // Local city landing pages — surfaced inside the existing "Cemeteries" item
@@ -139,7 +139,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             </span>
           </Link>
 
-          <div className={`${framed ? "hidden lg:flex" : "hidden md:flex"} items-center gap-2.5 lg:gap-5 xl:gap-7`}>
+          <div className={`${framed ? "hidden lg:flex gap-3 xl:gap-5" : "hidden md:flex gap-2.5 lg:gap-5 xl:gap-7"} items-center`}>
             {desktopLinks.map(link => {
               const isActive = location.pathname === link.to;
               const primary = link.to === "/buy" || link.to === "/sell";
