@@ -20,6 +20,7 @@ import StoryStrip from "@/components/StoryStrip";
 import HomeCemeteryMap from "@/components/HomeCemeteryMap";
 import FeaturedDallasCemeteries from "@/components/FeaturedDallasCemeteries";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
+import ReportContributorsStrip from "@/components/ReportContributorsStrip";
 import cemeteriesImg from "@/assets/story-cemeteries.png";
 import propertyTypesImg from "@/assets/story-property-types.png";
 import mobileImg from "@/assets/story-mobile.png";
@@ -96,6 +97,7 @@ const Index = () => {
       />
       <Navbar framed />
       <HeroSection />
+      <ReportContributorsStrip />
 
       {isMobile && <SellerVsl ctaHref="/sell#quote-form" title="How selling with us works" cover={SPARKMAN_HERO} />}
       {isMobile && <SellerPromoAnimation />}
