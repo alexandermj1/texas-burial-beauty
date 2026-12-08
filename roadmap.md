@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Inset homepage contributor strip to the report’s 1240px framed width with mobile margins; desktop/390px portrait loading and no overflow verified, build OK.
 - [x] Match supplied mobile rounded frame, descriptions, outlined links and menu-left/call-right layout; desktop hovered side reveals its description and filled link while the other dims. Desktop/390px/320px rendering, menu and Sell navigation verified, build OK.
 - [x] Deepen split-opening shading and add subtle spring-smoothed cursor parallax; desktop movement, touch layout, reduced-motion suppression and Buy navigation verified, build OK.
 - [x] Replace opening with supplied-video Buy/Sell split, no bottom banner and centred opening menu transitioning to the normal bar; desktop/390px/320px playback, Buy/Sell navigation and no overflow verified, build OK.

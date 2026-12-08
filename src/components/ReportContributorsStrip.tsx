@@ -15,8 +15,8 @@ const contributors = [
 ];
 
 const ReportContributorsStrip = () => (
-  <section aria-labelledby="report-contributors-title" className="border-b border-border bg-valuation-paper">
-    <div className="mx-auto grid max-w-[1536px] gap-6 px-6 py-7 sm:px-10 lg:grid-cols-[minmax(240px,0.8fr)_2fr] lg:items-center lg:gap-10 lg:px-16 lg:py-8">
+  <section aria-labelledby="report-contributors-title" className="bg-background px-4 py-6 sm:px-8 sm:py-8">
+    <div className="mx-auto grid max-w-[1240px] gap-6 border border-foreground/20 bg-valuation-paper px-5 py-7 shadow-soft sm:px-8 lg:grid-cols-[minmax(240px,0.8fr)_2fr] lg:items-center lg:gap-10 lg:px-10 lg:py-8">
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{STATS_EDITION} Texas burial plot market report</p>
         <h2 id="report-contributors-title" className="mt-2 font-display text-xl leading-snug text-foreground sm:text-2xl">Industry experience. Academic perspective.</h2>
