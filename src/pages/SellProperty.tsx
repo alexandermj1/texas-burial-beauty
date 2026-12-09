@@ -14,6 +14,7 @@ import SellerBrokerValue from "@/components/SellerBrokerValue";
 import SellerVsl from "@/components/SellerVsl";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
+import PressFeature from "@/components/PressFeature";
 import { Button } from "@/components/ui/button";
 import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
@@ -272,6 +273,7 @@ const SellProperty = () => {
       </div>
 
       <div className="bg-background pb-10 sm:pb-12">
+        <PressFeature />
         <MarketReportHomeSection intro={`We research the market to pursue the best prices for our customers and to bring more transparency to cemetery property pricing. Each year we publish that research, with comments from leading academics, freely available to every buyer and seller of cemetery property in Texas.`} />
       </div>
 

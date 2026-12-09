@@ -41,12 +41,12 @@ const OUTLETS = [
   },
 ];
 
-const PressFeature = () => (
-  <section aria-labelledby="press-feature-title" className="bg-background px-4 py-6 sm:px-8 sm:py-8">
-    <div className="mx-auto max-w-[1240px] border border-foreground/20 bg-valuation-paper px-5 py-10 text-center shadow-soft sm:px-10 sm:py-14">
+const PressFeature = ({ compact = false }: { compact?: boolean }) => (
+  <section aria-labelledby="press-feature-title" className={compact ? "px-6 py-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
+    <div className={compact ? "mx-auto max-w-[1240px] border-y border-foreground/20 py-7 text-center" : "mx-auto max-w-[1240px] border border-foreground/20 bg-valuation-paper px-5 py-10 text-center shadow-soft sm:px-10 sm:py-14"}>
       <h2 id="press-feature-title" className="flex items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
-        As featured in
+        {compact ? "Bayer’s research in the press" : "As featured in"}
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
       </h2>
 
@@ -66,13 +66,18 @@ const PressFeature = () => (
         ))}
       </ul>
 
+      {compact ? (
+        <p className="mx-auto mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+          Coverage of Bayer Cemetery Brokers’ California research, published in September 2026. Texas Cemetery Brokers is operated with Bayer Cemetery Brokers.
+        </p>
+      ) : (
       <figure className="mx-auto mt-10 max-w-3xl border-t border-foreground/15 pt-8 sm:mt-12 sm:pt-10">
-        <blockquote className="font-display text-lg leading-relaxed text-foreground sm:text-xl lg:text-2xl">
-          “Bayer Cemetery Brokers, for example, highlights a 65% price appreciation of the property type between 2018 and 2024, while consumer inflation rose 25% in comparison.”
-        </blockquote>
+        <p className="font-display text-lg leading-relaxed text-foreground sm:text-xl lg:text-2xl">
+          Bayer Cemetery Brokers highlights a 65% price appreciation of the property type between 2018 and 2024, while consumer inflation rose 25% in comparison.
+        </p>
         <figcaption className="mt-6">
           <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground">
-            Becky Robertson, Moneywise, September 16, 2026; also published by Yahoo Finance and AOL. Additional coverage by Claudia Dimuro on NJ.com and Cleveland.com cites Bayer’s research. Bayer Cemetery Brokers is the firm Texas Cemetery Brokers is operated with.
+            Adapted from Becky Robertson, Moneywise, September 16, 2026; also published by Yahoo Finance and AOL. Additional coverage by Claudia Dimuro on NJ.com and Cleveland.com cites Bayer’s research. Bayer Cemetery Brokers is the firm Texas Cemetery Brokers is operated with.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-2">
             {OUTLETS.map((outlet) => (
@@ -89,6 +94,7 @@ const PressFeature = () => (
           </div>
         </figcaption>
       </figure>
+      )}
     </div>
   </section>
 );

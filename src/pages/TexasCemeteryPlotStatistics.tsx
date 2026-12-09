@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
+import PressFeature from "@/components/PressFeature";
 import { Button } from "@/components/ui/button";
 import {
   AreaPriceChart, ChannelRibbons, PriceBandChart, PropertyTypeChart, SmallSample, SpacesOwnedChart, TransferFeeChart,
@@ -251,6 +252,7 @@ const TexasCemeteryPlotStatistics = () => (
     </header>
 
     <main>
+      <PressFeature compact />
       <article className="container mx-auto max-w-[1120px] px-6 xl:max-w-[1240px] 2xl:max-w-[1440px] pb-12">
         <section id="headline-figure" aria-labelledby="headline-figure-title" className="scroll-mt-28 pt-10 md:pt-12">
           <div className="grid items-center gap-6 border-y-2 border-report-navy py-8 md:grid-cols-[auto_1fr] md:gap-12 md:py-10">
