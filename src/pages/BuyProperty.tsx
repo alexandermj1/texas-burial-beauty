@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
@@ -10,12 +11,22 @@ import BuyerWizard from "@/components/BuyerWizard";
 import BuyerVsl from "@/components/BuyerVsl";
 import { buyerVslJsonLd } from "@/data/buyerVsl";
 import EmmaEditorialPassage from "@/components/guides/EmmaEditorialPassage";
-import MetroShortcuts, { METROS, metroHref } from "@/components/MetroShortcuts";
+import MetroShortcuts from "@/components/MetroShortcuts";
 import BuyCemeteryProfiles from "@/components/buy/BuyCemeteryProfiles";
 
 const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em]";
 
 const BuyProperty = () => {
+  // The opening button turns solid when the cursor is over the photograph or the page has been scrolled, as on the home page.
+  const [hovered, setHovered] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const heroActive = hovered || scrolled;
   return (
     <div className="min-h-svh bg-background flex flex-col">
       <Seo
@@ -45,13 +56,13 @@ const BuyProperty = () => {
       <Navbar framed editorial />
 
       {/* Opening: the Sparkman-Hillcrest photograph, composed like the home page. */}
-      <header className="relative flex h-[100svh] min-h-[680px] flex-col items-center justify-center overflow-hidden bg-foreground px-5 text-primary-foreground">
+      <header onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)} className="relative flex h-[100svh] min-h-[680px] flex-col items-center justify-center overflow-hidden bg-foreground px-5 text-primary-foreground">
         <img src={SPARKMAN_HERO.src} alt={SPARKMAN_HERO.alt} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/40" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/70 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/25" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/60 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-foreground/40 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-foreground/30 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-foreground/30 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-foreground/25 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-foreground/25 to-transparent" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -59,23 +70,15 @@ const BuyProperty = () => {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="relative flex max-w-5xl flex-col items-center pb-16 pt-20 text-center"
         >
-          <h1 className="font-display font-normal">
-            <span className="block text-8xl leading-none lg:text-[8rem]">Save</span>
-            <span className="mt-5 block text-3xl leading-tight sm:text-4xl lg:text-5xl">thousands on <span className="italic font-light">the plot you want.</span></span>
+          <h1 className="font-display text-8xl font-normal leading-none sm:text-9xl lg:text-[10rem]">
+            Save<span className="sr-only"> thousands on the cemetery plot you want in Texas</span>
           </h1>
           <a
             href="#buyer-inquiry"
-            className="group mt-7 inline-flex h-12 items-center gap-2 border border-primary-foreground/60 px-5 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors duration-500 hover:bg-background hover:text-foreground"
+            className={`group mt-9 inline-flex h-14 items-center gap-3 border px-8 text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-500 motion-reduce:transition-none hover:border-background hover:bg-background hover:text-foreground ${heroActive ? "border-background bg-background text-foreground" : "border-primary-foreground bg-foreground/20 text-primary-foreground"}`}
           >
             Start your search <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
           </a>
-          <nav aria-label="Browse by city" className="mt-9 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-            {METROS.map((m) => (
-              <Link key={m.slug} to={metroHref(m.slug)} className="inline-flex items-center gap-1 border-b border-primary-foreground/40 pb-0.5 text-primary-foreground/90 transition-colors hover:border-primary-foreground hover:text-primary-foreground">
-                {m.short} <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            ))}
-          </nav>
         </motion.div>
         <p className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-[10px] uppercase tracking-[0.16em] text-primary-foreground/60 sm:block">Sparkman-Hillcrest Memorial Park · Dallas</p>
       </header>
