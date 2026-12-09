@@ -10,12 +10,6 @@ import clevelandLogo from "@/assets/press/cleveland-logo.png.asset.json";
 // It cites research published by Bayer Cemetery Brokers; wording below is quoted from the article.
 const OUTLETS = [
   {
-    name: "Yahoo Finance",
-    logo: yahooFinanceLogo.url,
-    size: "h-9 sm:h-11 lg:h-12",
-    href: "https://finance.yahoo.com/real-estate/articles/cemetery-plot-prices-jumped-65-113500939.html",
-  },
-  {
     name: "Moneywise",
     logo: moneywiseLogo.url,
     size: "h-12 sm:h-14 lg:h-16",
@@ -26,6 +20,12 @@ const OUTLETS = [
     logo: aolLogo.url,
     size: "h-9 sm:h-11 lg:h-12",
     href: "https://www.aol.com/articles/forget-flipping-houses-people-now-113500000.html",
+  },
+  {
+    name: "Yahoo Finance",
+    logo: yahooFinanceLogo.url,
+    size: "h-9 sm:h-11 lg:h-12",
+    href: "https://finance.yahoo.com/real-estate/articles/cemetery-plot-prices-jumped-65-113500939.html",
   },
   {
     name: "NJ.com",
