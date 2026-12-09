@@ -42,7 +42,7 @@ const OUTLETS = [
 ];
 
 const PressFeature = ({ compact = false, integrated = false }: { compact?: boolean; integrated?: boolean }) => (
-  <section aria-labelledby="press-feature-title" className={integrated ? "w-full" : compact ? "px-6 py-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
+  <section aria-labelledby="press-feature-title" className={integrated ? "w-full" : compact ? "px-6 pb-4 pt-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
     <div className={integrated ? "border-y border-foreground/20 py-6 text-center" : compact ? "mx-auto max-w-[1240px] border-y border-foreground/20 py-7 text-center" : "mx-auto max-w-[1240px] border border-foreground/20 bg-valuation-paper px-5 py-10 text-center shadow-soft sm:px-10 sm:py-14"}>
       <h2 id="press-feature-title" className="flex items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />

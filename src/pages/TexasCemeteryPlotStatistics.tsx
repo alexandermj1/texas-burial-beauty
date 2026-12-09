@@ -254,7 +254,7 @@ const TexasCemeteryPlotStatistics = () => (
     <main>
       <PressFeature compact />
       <article className="container mx-auto max-w-[1120px] px-6 xl:max-w-[1240px] 2xl:max-w-[1440px] pb-12">
-        <section id="headline-figure" aria-labelledby="headline-figure-title" className="scroll-mt-28 pt-10 md:pt-12">
+        <section id="headline-figure" aria-labelledby="headline-figure-title" className="scroll-mt-28 pt-4">
           <div className="grid items-center gap-6 border-y-2 border-report-navy py-8 md:grid-cols-[auto_1fr] md:gap-12 md:py-10">
             <p className="font-body text-7xl font-semibold leading-none tracking-tight text-report-navy tabular-nums sm:text-8xl md:text-9xl">{TREND_SUMMARY.plotTotal}%</p>
             <div>
