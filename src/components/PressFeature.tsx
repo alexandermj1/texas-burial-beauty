@@ -2,8 +2,11 @@ import { ArrowUpRight } from "lucide-react";
 import yahooFinanceLogo from "@/assets/press/yahoo-finance-logo.svg.asset.json";
 import moneywiseLogo from "@/assets/press/moneywise-logo-yellow.svg.asset.json";
 import aolLogo from "@/assets/press/aol-logo.svg.asset.json";
+import njLogo from "@/assets/press/nj-logo.png.asset.json";
+import clevelandLogo from "@/assets/press/cleveland-logo.png.asset.json";
 
 // One Moneywise article (Becky Robertson, 16 Sep 2026), syndicated by Yahoo Finance and AOL.
+// NJ.com and Cleveland.com carry a separate Claudia Dimuro story citing Bayer's research.
 // It cites research published by Bayer Cemetery Brokers; wording below is quoted from the article.
 const OUTLETS = [
   {
@@ -24,6 +27,18 @@ const OUTLETS = [
     size: "h-9 sm:h-11 lg:h-12",
     href: "https://www.aol.com/articles/forget-flipping-houses-people-now-113500000.html",
   },
+  {
+    name: "NJ.com",
+    logo: njLogo.url,
+    size: "h-10 sm:h-12",
+    href: "https://www.nj.com/news/2026/09/even-dying-has-gotten-more-expensive-in-the-us.html",
+  },
+  {
+    name: "Cleveland.com",
+    logo: clevelandLogo.url,
+    size: "h-7 sm:h-8",
+    href: "https://www.cleveland.com/news/2026/09/even-dying-has-gotten-more-expensive-in-the-us.html",
+  },
 ];
 
 const PressFeature = () => (
@@ -35,15 +50,15 @@ const PressFeature = () => (
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
       </h2>
 
-      <ul className="mx-auto mt-8 grid max-w-4xl grid-cols-1 items-center gap-8 sm:mt-10 sm:grid-cols-3 sm:gap-0">
-        {OUTLETS.map((outlet, index) => (
-          <li key={outlet.name} className={`flex min-w-0 justify-center sm:px-6 ${index > 0 ? "sm:border-l sm:border-foreground/20" : ""}`}>
+      <ul className="mx-auto mt-8 flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-8 sm:mt-10">
+        {OUTLETS.map((outlet) => (
+          <li key={outlet.name} className="flex h-16 w-[calc(50%-1rem)] min-w-0 items-center justify-center sm:w-[calc(33.333%-1.5rem)] lg:w-[calc(20%-1.6rem)]">
             <a
               href={outlet.href}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Read the article on ${outlet.name}`}
-              className="block transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
+              className="block max-w-full transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${outlet.size} w-auto max-w-full object-contain`} loading="lazy" />
             </a>
@@ -57,7 +72,7 @@ const PressFeature = () => (
         </blockquote>
         <figcaption className="mt-6">
           <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground">
-            Becky Robertson, Moneywise, September 16, 2026. Also published by Yahoo Finance and AOL. The figures come from research published by Bayer Cemetery Brokers, the firm Texas Cemetery Brokers is operated with.
+            Becky Robertson, Moneywise, September 16, 2026; also published by Yahoo Finance and AOL. Additional coverage by Claudia Dimuro on NJ.com and Cleveland.com cites Bayer’s research. Bayer Cemetery Brokers is the firm Texas Cemetery Brokers is operated with.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-2">
             {OUTLETS.map((outlet) => (
