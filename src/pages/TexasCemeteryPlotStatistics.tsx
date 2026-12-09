@@ -14,6 +14,7 @@ import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
+import bruecknerPhoto from "@/assets/jan-brueckner-portrait.png.asset.json";
 import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
 import harveyPhoto from "@/assets/campbell-harvey-portrait.jpg.asset.json";
 import { GrowthComparisonChart, InflationGapChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
@@ -47,6 +48,11 @@ const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economic
 const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
 const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
 const GRUBB_QUOTE = "Burial prices rising faster than the CPI point to a microeconomic market issue: supply and demand. If burial numbers and prices above the CPI are both rising, it is likely a demand-driven story. If prices rise while burial numbers fall, it is likely a supply story, with burial inputs becoming relatively scarce.";
+const BRUECKNER_PROFILE = "https://sites.socsci.uci.edu/~jkbrueck/";
+const BRUECKNER_QUOTE = [
+  "I agree with Farley Grubb's diagnosis, which focuses on supply and demand. Rising demand combined with a limited supply of burial plots indicates that more cemetery space is needed, likely leading to an increase in prices.",
+  "A shift away from cremation and toward burial could produce this effect, although I doubt it's happening. Also, growing household incomes, which may lead to a demand for bigger and fancier burial plots, could also raise prices.",
+];
 const HARVEY_QUOTE = [
   "Need longer sample (more inflation episodes). Too niche and highly illiquid.",
   "the category of real assets does include real estate and this would be a sub-category of real estate.",
@@ -112,6 +118,15 @@ const jsonLd: Record<string, unknown>[] = [
         "@type": "Person", name: "Norman Miller",
         jobTitle: "Professor Emeritus of Real Estate Finance",
         affiliation: { "@type": "CollegeOrUniversity", name: "University of San Diego" },
+      },
+    }, {
+      "@type": "Quotation", "@id": `${FULL}#expert-supply-demand-perspective`,
+      text: BRUECKNER_QUOTE.join(" "), dateCreated: "2026-12-09",
+      description: "Comments supplied to Texas Cemetery Brokers in response to this report.",
+      author: {
+        "@type": "Person", name: "Jan Brueckner", url: BRUECKNER_PROFILE,
+        jobTitle: "Distinguished Professor of Economics, Emeritus",
+        affiliation: { "@type": "CollegeOrUniversity", name: "University of California, Irvine" },
       },
     }, {
       "@type": "Quotation", "@id": `${FULL}#additional-research`,
@@ -333,7 +348,7 @@ const TexasCemeteryPlotStatistics = () => (
 
         <div className="border-t border-foreground/25 py-10 md:py-12">
         <p className={LABEL}>Expert perspectives</p>
-        <div className="mt-7 grid gap-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
+        <div className="mt-7 grid gap-10 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-12">
         <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
             <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
@@ -372,6 +387,27 @@ const TexasCemeteryPlotStatistics = () => (
             <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers in response to this report. Edited for clarity from his written response.</figcaption>
           </figure>
           <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
+        </section>
+
+        <section id="expert-supply-demand-perspective" aria-labelledby="expert-supply-demand-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
+          <div className="flex items-center gap-5">
+            <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
+              <img src={bruecknerPhoto.url} alt="Jan Brueckner, Distinguished Professor of Economics, Emeritus, University of California, Irvine" width={444} height={578} loading="lazy" className="h-full w-full object-cover object-top" />
+            </span>
+            <div className="min-w-0">
+              <a href={BRUECKNER_PROFILE} className="text-lg font-semibold leading-snug text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Jan Brueckner</a>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Distinguished Professor of Economics, Emeritus · University of California, Irvine</p>
+            </div>
+          </div>
+          <h2 id="expert-supply-demand-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Limited supply and changing demand</h2>
+          <figure className="mt-5 border-t border-report-navy/25 pt-5 lg:row-span-2 lg:grid lg:grid-rows-[subgrid]">
+            <blockquote className="space-y-4 text-xl leading-relaxed text-foreground">
+              <p>“{BRUECKNER_QUOTE[0]}</p>
+              <p>{BRUECKNER_QUOTE[1]}”</p>
+            </blockquote>
+            <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers on December 9, 2026.</figcaption>
+          </figure>
+          <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Brueckner agrees with Grubb’s supply-and-demand diagnosis. He identifies possible demand pressures, while doubting that a shift from cremation to burial is occurring; these are possible explanations, not findings established by this report.</p>
         </section>
 
         <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
