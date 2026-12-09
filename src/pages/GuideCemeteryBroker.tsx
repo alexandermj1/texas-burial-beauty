@@ -42,7 +42,7 @@ const chapters = [
 export default function GuideCemeteryBroker() {
   return <div className="flex min-h-screen flex-col bg-background">
     <Seo {...BROKER_GUIDE_SEO} path={PATH} type="article" jsonLd={[
-      { "@context": "https://schema.org", "@type": "Article", headline: "What does a cemetery broker actually do?", description: BROKER_GUIDE_SEO.description, mainEntityOfPage: `${SITE}${PATH}`, datePublished: "2026-11-09", dateModified: "2026-11-09", author: { "@type": "Organization", name: "Texas Cemetery Brokers" }, contributor: { "@type": "Person", name: "Emma MacLaren" }, publisher: { "@type": "Organization", name: "Texas Cemetery Brokers" } },
+      { "@context": "https://schema.org", "@type": "Article", headline: "What does a cemetery broker actually do?", description: BROKER_GUIDE_SEO.description, mainEntityOfPage: `${SITE}${PATH}`, datePublished: "2026-11-09", dateModified: "2026-11-09", author: { "@type": "Organization", name: "Texas Cemetery Brokers" }, contributor: { "@type": "Person", name: "Emma" }, publisher: { "@type": "Organization", name: "Texas Cemetery Brokers" } },
       { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: SITE }, { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE}/guides` }, { "@type": "ListItem", position: 3, name: "What does a cemetery broker do?", item: `${SITE}${PATH}` }] },
     ]} />
     <Navbar forceScrolled />
@@ -52,7 +52,7 @@ export default function GuideCemeteryBroker() {
         <p className="mb-4 text-xs font-semibold uppercase text-accent">The brokerage edition · Texas families</p>
         <h1 data-simon-review className="max-w-4xl font-display text-4xl leading-tight text-foreground sm:text-6xl">What does a cemetery broker actually do?</h1>
         <p data-simon-review className="mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">A cemetery broker helps families buy and sell property within a cemetery, checks the ownership, finds the right buyer and coordinates the transfer. It is a different role from maintaining a cemetery or arranging a funeral.</p>
-        <p className="mt-5 text-xs text-muted-foreground">Texas Cemetery Brokers · Based on Emma MacLaren’s brokerage commentary · November 2026</p>
+        <p className="mt-5 text-xs text-muted-foreground">Texas Cemetery Brokers · Based on Emma’s brokerage commentary · November 2026</p>
       </header>
       <SellerVsl embedded ctaHref="/sell#quote-form" />
       <figure className="mb-9"><img src={teamPhoto.url} alt="Texas Cemetery Brokers team member walking the cemetery grounds" width={1536} height={1024} className="aspect-[16/9] w-full rounded-lg object-cover sm:aspect-[5/2]" /><figcaption className="mt-3 text-xs text-muted-foreground">Understanding the location is part of the work, alongside the ownership and paperwork.</figcaption></figure>

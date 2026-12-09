@@ -8,7 +8,7 @@ import yvonnePhoto from "@/assets/bayer-team-yvonne.jpg.asset.json";
 /** The Bayer Cemetery Brokers partnership card with the team's headshots, shared by the home and buy pages. */
 const team = [
   { name: "Simon James", role: "Chief Executive Officer", photo: simonPhoto.url },
-  { name: "Emma Maclaren", role: "SoCal Portfolio Manager", photo: emmaPhoto.url },
+  { name: "Emma", role: "SoCal Portfolio Manager", photo: emmaPhoto.url },
   { name: "Cathy", role: "Head of Operations and Notary", photo: cathyPhoto.url },
   { name: "Yvonne", role: "Cemetery Broker and Notary", photo: yvonnePhoto.url },
 ];

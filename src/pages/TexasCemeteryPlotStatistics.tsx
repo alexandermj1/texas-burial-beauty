@@ -532,7 +532,7 @@ const TexasCemeteryPlotStatistics = () => (
           <p className="mt-8 text-sm text-muted-foreground">Fees for individual cemeteries are listed in the <Link to="/cemetery-transfer-process-texas#cemetery-transfer-fees" className="font-medium text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Texas transfer-fee directory</Link>.</p>
         </Stat>
 
-        <Commentary id="transfer-fee-commentary" photo={emmaPhoto.url} name="Emma Maclaren" role="SoCal Portfolio Manager, Bayer Cemetery Brokers"
+        <Commentary id="transfer-fee-commentary" photo={emmaPhoto.url} name="Emma" role="SoCal Portfolio Manager, Bayer Cemetery Brokers"
           quote="Matching sellers to buyers across Southern California requires us to keep adjusting as transfer fees and endowment care upgrade charges change what sellers can charge and what buyers will pay. In some instances, a plot can accumulate $4,000 in cemetery fees overnight." />
 
         <Stat ownerWritten id="ownership" n={9} eyebrow="Ownership" figure="Share of owners by number of spaces held."
