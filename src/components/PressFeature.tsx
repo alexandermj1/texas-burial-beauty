@@ -1,8 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import yahooFinanceLogo from "@/assets/press/yahoo-finance-logo.svg.asset.json";
 import moneywiseLogo from "@/assets/press/moneywise-logo-yellow.svg.asset.json";
+import aolLogo from "@/assets/press/aol-logo.svg.asset.json";
 
-// One Moneywise article (Becky Robertson, 16 Sep 2026), syndicated by Yahoo Finance.
+// One Moneywise article (Becky Robertson, 16 Sep 2026), syndicated by Yahoo Finance and AOL.
 // It cites research published by Bayer Cemetery Brokers; wording below is quoted from the article.
 const OUTLETS = [
   {
@@ -17,6 +18,12 @@ const OUTLETS = [
     size: "h-12 sm:h-14 lg:h-16",
     href: "https://moneywise.com/investing/real-estate/cemetery-plot-flipping-investment",
   },
+  {
+    name: "AOL",
+    logo: aolLogo.url,
+    size: "h-9 sm:h-11 lg:h-12",
+    href: "https://www.aol.com/articles/forget-flipping-houses-people-now-113500000.html",
+  },
 ];
 
 const PressFeature = () => (
@@ -28,9 +35,9 @@ const PressFeature = () => (
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
       </h2>
 
-      <ul className="mt-8 flex flex-col items-center justify-center gap-8 sm:mt-10 sm:flex-row sm:gap-0">
+      <ul className="mx-auto mt-8 grid max-w-4xl grid-cols-1 items-center gap-8 sm:mt-10 sm:grid-cols-3 sm:gap-0">
         {OUTLETS.map((outlet, index) => (
-          <li key={outlet.name} className={index > 0 ? "sm:border-l sm:border-foreground/20 sm:pl-14 lg:pl-20" : "sm:pr-14 lg:pr-20"}>
+          <li key={outlet.name} className={`flex min-w-0 justify-center sm:px-6 ${index > 0 ? "sm:border-l sm:border-foreground/20" : ""}`}>
             <a
               href={outlet.href}
               target="_blank"
@@ -38,7 +45,7 @@ const PressFeature = () => (
               aria-label={`Read the article on ${outlet.name}`}
               className="block transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
-              <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${outlet.size} w-auto`} loading="lazy" />
+              <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${outlet.size} w-auto max-w-full object-contain`} loading="lazy" />
             </a>
           </li>
         ))}
@@ -50,7 +57,7 @@ const PressFeature = () => (
         </blockquote>
         <figcaption className="mt-6">
           <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted-foreground">
-            Becky Robertson, Moneywise, September 16, 2026. The figures come from research published by Bayer Cemetery Brokers, the firm Texas Cemetery Brokers is operated with.
+            Becky Robertson, Moneywise, September 16, 2026. Also published by Yahoo Finance and AOL. The figures come from research published by Bayer Cemetery Brokers, the firm Texas Cemetery Brokers is operated with.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-2">
             {OUTLETS.map((outlet) => (
