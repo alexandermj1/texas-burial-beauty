@@ -55,8 +55,10 @@ const GRID = {
   WebkitMaskImage: "linear-gradient(to bottom, black 20%, transparent)",
 } as const;
 
-/** Homepage feature for the annual market report and the academics who commented on it. */
-const MarketReportHomeSection = () => (
+const DEFAULT_INTRO = `Each year we publish our research on cemetery plot prices across Texas. The ${STATS_EDITION} report includes comments from leading academics and is freely available to every buyer and seller of cemetery property in Texas.`;
+
+/** Feature for the annual market report and the academics who commented on it. */
+const MarketReportHomeSection = ({ intro = DEFAULT_INTRO }: { intro?: string }) => (
   <section aria-labelledby="home-market-report-title" className="bg-background px-4 pt-10 sm:px-8 sm:pt-12">
     <div className="relative mx-auto max-w-[1240px] overflow-hidden border border-foreground/20 bg-valuation-paper px-5 py-7 shadow-soft sm:px-8 sm:py-8 lg:px-10">
       <div aria-hidden className="pointer-events-none absolute inset-0" style={GRID} />
@@ -72,7 +74,7 @@ const MarketReportHomeSection = () => (
             <span className="block">Texas cemetery plot prices and burial plot costs</span>
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-foreground/80 sm:text-base">
-            Each year we publish our research on cemetery plot prices across Texas. The {STATS_EDITION} report includes comments from leading academics and is freely available to every buyer and seller of cemetery property in Texas.
+            {intro}
           </p>
           <Button asChild className="mt-5 h-auto whitespace-normal rounded-sm bg-report-navy px-5 py-3 text-primary-foreground hover:bg-report-navy/90">
           <Link

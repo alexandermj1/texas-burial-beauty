@@ -55,7 +55,7 @@ export default function SellerBrokerValue() {
               <p className="mb-8 text-[10px] font-bold uppercase tracking-[0.3em] text-primary-foreground/75">Time to find a buyer · estimated</p>
               <div className="space-y-8">
                 <div>
-                  <p className="mb-2 text-sm text-primary-foreground/80">With a cemetery broker</p>
+                  <p className="mb-2 text-sm text-primary-foreground/80">With Texas Cemetery Brokers</p>
                   <p className="font-display text-3xl sm:text-4xl">1 month – 2 years</p>
                   <div className="mt-4 h-2 bg-primary-foreground/15"><motion.div initial={{ scaleX: reducedMotion ? 1 : 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: reducedMotion ? 0 : 1 }} className="h-full w-[28.6%] origin-left bg-primary-foreground" /></div>
                 </div>

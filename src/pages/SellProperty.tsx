@@ -13,6 +13,7 @@ import ListingFeePromo from "@/components/ListingFeePromo";
 import SellerBrokerValue from "@/components/SellerBrokerValue";
 import SellerVsl from "@/components/SellerVsl";
 import BayerTeamCard from "@/components/BayerTeamCard";
+import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import { Button } from "@/components/ui/button";
 import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
@@ -257,17 +258,21 @@ const SellProperty = () => {
 
       {/* Mobile: explain our work before showing the property sheet and package choices. */}
       <div className="flex flex-col">
-        <div className="order-3 lg:order-1">
+        <div className="order-3 lg:order-2">
           <ListingFeePromo compact />
         </div>
 
-        <div className="order-2 lg:order-2">
+        <div className="order-2 lg:order-1">
           <MortuarySheetShowcase />
         </div>
 
         <div className="order-1 lg:order-3">
           <SellerBrokerValue />
         </div>
+      </div>
+
+      <div className="bg-background pb-10 sm:pb-12">
+        <MarketReportHomeSection intro={`We research the market to pursue the best prices for our customers and to bring more transparency to cemetery property pricing. Each year we publish that research, with comments from leading academics, freely available to every buyer and seller of cemetery property in Texas.`} />
       </div>
 
       {/* ============================================
