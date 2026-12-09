@@ -56,8 +56,8 @@ const BuyProperty = () => {
       <Navbar framed editorial />
 
       {/* Opening: the Sparkman-Hillcrest photograph, composed like the home page. */}
-      <header onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)} className="relative flex h-[100svh] min-h-[680px] flex-col items-center justify-center overflow-hidden bg-foreground px-5 text-primary-foreground">
-        <img src={SPARKMAN_HERO.src} alt={SPARKMAN_HERO.alt} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      <header onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => setHovered(false)} className="relative flex h-[100svh] min-h-[680px] flex-col items-center justify-start overflow-hidden bg-foreground px-5 text-primary-foreground">
+        <img src={SPARKMAN_HERO.src} alt={SPARKMAN_HERO.alt} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/25" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/60 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-foreground/40 to-transparent" />
@@ -68,7 +68,7 @@ const BuyProperty = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex max-w-5xl flex-col items-center pb-16 pt-20 text-center"
+          className="relative flex max-w-5xl flex-col items-center pt-[15svh] text-center sm:pt-[17svh]"
         >
           <h1 className="font-display text-8xl font-normal leading-none sm:text-9xl lg:text-[10rem]">
             Save<span className="sr-only"> thousands on the cemetery plot you want in Texas</span>
