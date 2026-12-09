@@ -1,5 +1,5 @@
 import video from "@/assets/buy/tcb-buyer-video-v1.mp4.asset.json";
-import cover from "@/assets/buy/tcb-buyer-video-v1-cover.jpg.asset.json";
+import cover from "@/assets/sparkman/sparkman-oak-bench.jpg.asset.json";
 
 export const buyerVsl = {
   video: video.url,

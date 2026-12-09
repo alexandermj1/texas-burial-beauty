@@ -50,6 +50,8 @@ const BuyProperty = () => {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/50" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/70 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-foreground/40 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-foreground/45 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-foreground/45 to-transparent" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -61,8 +63,8 @@ const BuyProperty = () => {
           <h1 className="mt-5 font-display text-3xl font-normal leading-tight sm:text-4xl lg:text-5xl">
             The plot you want, <span className="italic font-light">for thousands less.</span>
           </h1>
-          <p className="mt-5 max-w-md text-sm leading-snug text-primary-foreground/90">
-            Privately resold spaces, typically 30–50% below the price the cemetery quotes. Savings depend on the cemetery, the section and the property.
+          <p className="mt-5 max-w-2xl text-base font-medium leading-snug text-primary-foreground sm:text-lg">
+            Privately resold spaces, typically 30–50% below the cemetery’s price.
           </p>
           <a
             href="#buyer-inquiry"
@@ -95,6 +97,8 @@ const BuyProperty = () => {
           </div>
         </div>
 
+        <BuyPriceGuide />
+
         {/* City pages, the same thumbnails as the home page. */}
         <section aria-labelledby="buy-cities-heading" className="mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
@@ -111,9 +115,12 @@ const BuyProperty = () => {
           <MetroShortcuts links="buy" className="mt-10" />
         </section>
 
-        <BuyPriceGuide />
-        <BuyCemeteryProfiles />
+        <div className="mx-auto w-full max-w-screen-2xl px-6 pb-14 sm:pb-20 lg:px-10">
+          <BayerTeamCard />
+        </div>
+
         <BuyerVsl ctaHref="#buyer-inquiry" />
+        <BuyCemeteryProfiles />
       </main>
 
       {/* Buying editorial — shares the masthead's width and typographic hierarchy. */}
@@ -148,8 +155,6 @@ const BuyProperty = () => {
               ))}
             </div>
           </div>
-
-          <BayerTeamCard className="mt-12 sm:mt-16" />
 
           <div className="mt-12 sm:mt-16 grid lg:grid-cols-12 gap-6 lg:gap-12 border-t border-foreground/20 pt-8">
             <div className="lg:col-span-5">
