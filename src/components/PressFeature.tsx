@@ -41,8 +41,30 @@ const OUTLETS = [
   },
 ];
 
+// Render with the section (not an effect) so build-time HTML includes the sources.
+// Coverage concerns Bayer's research, not an endorsement of Texas Cemetery Brokers.
+const PRESS_COVERAGE_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Research in the press",
+  description: "Coverage citing Bayer Cemetery Brokers’ California research. Texas Cemetery Brokers is operated with Bayer Cemetery Brokers.",
+  numberOfItems: OUTLETS.length,
+  itemListElement: OUTLETS.map((outlet, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": "NewsArticle",
+      url: outlet.href,
+      publisher: { "@type": "Organization", name: outlet.name },
+      about: { "@type": "Organization", name: "Bayer Cemetery Brokers" },
+      description: "News coverage citing Bayer Cemetery Brokers’ cemetery plot research.",
+    },
+  })),
+};
+
 const PressFeature = ({ compact = false, integrated = false }: { compact?: boolean; integrated?: boolean }) => (
   <section aria-labelledby="press-feature-title" className={integrated ? "w-full" : compact ? "px-6 pb-4 pt-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PRESS_COVERAGE_SCHEMA).replace(/</g, "\\u003c") }} />
     <div className={integrated ? "border-y border-foreground/20 py-6 text-center" : compact ? "mx-auto max-w-[1240px] border-y border-foreground/20 py-7 text-center" : "mx-auto max-w-[1240px] border border-foreground/20 bg-valuation-paper px-5 py-10 text-center shadow-soft sm:px-10 sm:py-14"}>
       <h2 id="press-feature-title" className="flex items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
@@ -57,7 +79,7 @@ const PressFeature = ({ compact = false, integrated = false }: { compact?: boole
               href={outlet.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Read the article on ${outlet.name}`}
+              aria-label={`Read ${outlet.name} coverage citing Bayer Cemetery Brokers’ research`}
               className="block max-w-full transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
               <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${integrated ? (outlet.name === "Moneywise" ? "h-11 md:h-12" : outlet.name === "Cleveland.com" ? "h-6 md:h-7" : "h-8 md:h-9") : outlet.size} w-auto max-w-full object-contain`} loading="lazy" />
