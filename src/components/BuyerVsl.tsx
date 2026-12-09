@@ -48,7 +48,7 @@ const BuyerVsl = ({ embedded = false, ctaHref = "/buy#buyer-inquiry" }: BuyerVsl
               </video>
               {!started && !failed && <Button type="button" variant="ghost" onClick={play} aria-label={`Play video: ${buyerVsl.title}`}
                 className="group absolute inset-0 h-full w-full whitespace-normal rounded-none p-0 focus-visible:ring-inset focus-visible:ring-4">
-                <img src={buyerVsl.cover} alt="Shaded lawn under mature oaks at Sparkman-Hillcrest Memorial Park in Dallas, Texas" width={1100} height={825} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={buyerVsl.cover} alt="The lake and colonnade at Bluebonnet Hills Memorial Park in Colleyville, Texas" width={1100} height={825} className="absolute inset-0 h-full w-full object-cover" />
                 <span aria-hidden className="absolute inset-0 bg-foreground/50 transition-colors duration-500 group-hover:bg-foreground/40" />
                 <span className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-primary-foreground">
                   <span className="grid h-16 w-16 place-items-center rounded-full border border-primary-foreground/70 transition-colors duration-500 group-hover:bg-background group-hover:text-foreground md:h-24 md:w-24"><Play className="h-6 w-6 translate-x-0.5 fill-current md:h-8 md:w-8" aria-hidden="true" /></span>
