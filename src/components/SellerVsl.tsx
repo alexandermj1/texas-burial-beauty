@@ -13,10 +13,11 @@ interface SellerVslProps {
   ctaHref?: string;
   embedded?: boolean;
   title?: string;
+  posterTitle?: string;
   cover?: { src: string; alt: string };
 }
 
-const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, cover }: SellerVslProps) => {
+const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, posterTitle, cover }: SellerVslProps) => {
   const filmTitle = title ?? videoTitle;
   const coverSrc = cover?.src ?? sellerVslCover.url;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -67,8 +68,8 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, cover }: 
             transition={{ duration: 0.7, ease: "easeOut" }}
             className="relative"
           >
-            <div className="rounded-2xl border border-foreground/20 bg-[hsl(var(--sand-light))] p-2 shadow-hover md:p-3">
-              <div className="relative aspect-video overflow-hidden rounded-xl bg-primary">
+            <div className={cn("border border-foreground/20 shadow-hover", !posterTitle && "rounded-2xl bg-[hsl(var(--sand-light))] p-2 md:p-3")}>
+              <div className={cn("relative aspect-video overflow-hidden bg-primary", !posterTitle && "rounded-xl")}>
                 <video
                   ref={videoRef}
                   src={sellerVslVideo.url}
@@ -97,10 +98,21 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, cover }: 
                     <img
                       src={coverSrc}
                       alt={cover?.alt ?? "Texas Cemetery Brokers video cover reading “A listing isn’t a sale,” over a classified-listings page with a cemetery plot listing"}
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       width={1920}
                       height={1080}
                     />
+                    {posterTitle ? <>
+                      <span aria-hidden className="absolute inset-0 bg-foreground/25" />
+                      <span aria-hidden className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-foreground via-foreground/70 to-transparent" />
+                      <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 text-left text-primary-foreground sm:gap-7 sm:p-9 lg:p-14">
+                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-background text-foreground shadow-soft transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none sm:h-20 sm:w-20 lg:h-24 lg:w-24"><Play className="h-5 w-5 translate-x-0.5 fill-current sm:h-7 sm:w-7" aria-hidden="true" /></span>
+                        <span className="min-w-0">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/90 sm:text-xs">Watch the film · 2 min 39 sec</span>
+                          <span className={cn("mt-2 block font-display text-2xl leading-[1.05] sm:mt-3 sm:text-5xl", !embedded && "lg:text-7xl")}>{posterTitle}</span>
+                        </span>
+                      </span>
+                    </> : <>
                     <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-foreground/75 via-foreground/20 to-transparent" aria-hidden="true" />
                     <span className="absolute bottom-3 left-3 inline-flex items-center gap-3 rounded-full bg-[hsl(var(--warm-white))] py-2 pl-2 pr-4 text-foreground shadow-soft transition-transform duration-300 group-hover:scale-[1.02] md:bottom-7 md:left-7 md:gap-4 md:py-2.5 md:pl-2.5 md:pr-7">
                       <span className="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground md:h-12 md:w-12">
@@ -111,6 +123,7 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, cover }: 
                         <span className="mt-0.5 hidden text-[10px] uppercase tracking-[0.2em] text-foreground/55 sm:block">Play the film · 2 min 39 sec</span>
                       </span>
                     </span>
+                    </>}
                   </Button>
                 )}
               </div>

@@ -22,7 +22,9 @@ import valuationImg from "@/assets/sell/valuation-t.png";
 import keysImg from "@/assets/sell/keys-closing-t.png";
 import paymentImg from "@/assets/sell/payment-envelope-t.png";
 import sellerVslVideo from "@/assets/sell/tcb-seller-vsl-v5.mp4.asset.json";
-import sellerVslCover from "@/assets/sell/tcb-seller-vsl-v5-cover.jpg.asset.json";
+import sellerVslCover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.json";
+
+const sellerFilmCover = { src: sellerVslCover.url, alt: "A Tudor-style memorial park building behind a clipped hedge, a curving path and a wide lawn under a clear sky" };
 
 const ownershipIntro = "Often people find that they are an owner, or part-owner, of a plot while going through the records of a recently deceased relative. Suddenly there’s the deed, and they realize there’s cemetery property and wonder what to do with it. If you don’t want to use that property, you may be looking to see if you can get some value from it. We help you work out the ownership, the cemetery’s requirements and your options for selling.";
 
@@ -140,7 +142,7 @@ const SellProperty = () => {
               </div>
             </div>
 
-            {isMobile && <div className="col-span-12"><SellerVsl embedded /></div>}
+            {isMobile && <div className="col-span-12"><SellerVsl embedded cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" /></div>}
 
             {/* Standfirst — drop cap intro paragraph, narrow left column */}
             <div className="hidden md:block col-span-12 md:col-span-6 lg:col-span-5 lg:col-start-2">
@@ -246,7 +248,7 @@ const SellProperty = () => {
         </div>
       </section>
 
-      {!isMobile && <SellerVsl />}
+      {!isMobile && <SellerVsl cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" />}
 
       {/* Mobile: explain our work before showing the property sheet and package choices. */}
       <div className="flex flex-col">
