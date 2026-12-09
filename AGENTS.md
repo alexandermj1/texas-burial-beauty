@@ -42,3 +42,4 @@
 - Reuse SellerVsl with embedded mode, optional title/cover overrides and one player per page — why: shared playback, page-specific presentation.
 - Films track views/watch time via useFilmTracking — why: one queryable record.
 - Price sheet uses Buyer AI pricing; staff Complete stays green with separate checklist flags — why: stage parity without rewriting history or receipt counts.
+- Reuse MetroShortcuts for city thumbnails — why: pages match.

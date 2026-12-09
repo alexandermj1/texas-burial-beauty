@@ -308,3 +308,10 @@
 - [ ] Seller link pages (questionnaire, documents, thank-you/notification emails) still trust the private link reference alone — owner decision on adding expiring link codes
 
 - [x] Homepage menu drop-down: bottom white area is taller than before; on collapse a see-through line moves behind the menu — make open and close seamless
+
+## Buy page upgrade (9 Dec 2026)
+- [x] Buy page: photo opening like the homepage, clean transition into the form
+- [x] Buy page: city shortcuts (shared with homepage) near the top
+- [x] Buy page: major cemetery profiles section
+- [x] Count each step of the selling form
+- [x] Cemetery directory: city shortcuts (already has in-place metro cards — report, no change)

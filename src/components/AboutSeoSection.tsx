@@ -6,10 +6,7 @@ import bayerLogo from "@/assets/partners/bayer-cemetery-brokers-logo-transparent
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import cathyPhoto from "@/assets/bayer-team-cathy.jpg.asset.json";
 import yvonnePhoto from "@/assets/bayer-team-yvonne.jpg.asset.json";
-import dallasPhoto from "@/assets/dallas-skyline.png.asset.json";
-import houstonPhoto from "@/assets/houston-skyline.png.asset.json";
-import austinPhoto from "@/assets/austin-skyline.webp.asset.json";
-import sanAntonioPhoto from "@/assets/san-antonio-riverwalk.webp.asset.json";
+import MetroShortcuts, { regionHref } from "@/components/MetroShortcuts";
 
 /**
  * Home page "about" section: what Texas Cemetery Brokers does, in Simon
@@ -17,12 +14,6 @@ import sanAntonioPhoto from "@/assets/san-antonio-riverwalk.webp.asset.json";
  * the Bayer partnership with the people families deal with. One display face
  * for headings, one text face and one weight for everything else.
  */
-const metros = [
-  { name: "Dallas–Fort Worth", short: "Dallas", slug: "dallas", desc: "Restland, Hillcrest, Sparkman/Hillcrest, Laurel Land", photo: dallasPhoto.url, alt: "Downtown Dallas skyline at dusk with Reunion Tower reflected in the Trinity River", position: "62% center" },
-  { name: "Greater Houston", short: "Houston", slug: "houston", desc: "Forest Park, Memorial Oaks, Earthman, Brookside", photo: houstonPhoto.url, alt: "Downtown Houston skyline at night above Buffalo Bayou", position: "50% center" },
-  { name: "Austin", short: "Austin", slug: "austin", desc: "Cook-Walden, Capital Memorial Gardens", photo: austinPhoto.url, alt: "Downtown Austin skyline reflected in Lady Bird Lake at dusk", position: "50% center" },
-  { name: "San Antonio", short: "San Antonio", slug: "san-antonio", desc: "Mission Burial Park, Sunset Memorial Park", photo: sanAntonioPhoto.url, alt: "The San Antonio River Walk with its arched stone bridges and cypress trees", position: "50% center" },
-];
 const EL_PASO = "El Paso & West Texas";
 
 const team = [
@@ -35,7 +26,6 @@ const team = [
 const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
 const body = "text-base leading-relaxed text-muted-foreground";
 const textLink = "inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary";
-const regionHref = (base: string, name: string) => `${base}?region=${encodeURIComponent(name)}`;
 
 /**
  * Shows the opening lines and lets the reader open the rest. The full text is
@@ -123,34 +113,7 @@ const AboutSeoSection = () => (
             <Link to={regionHref("/sell", EL_PASO)} className="text-foreground underline underline-offset-4 hover:text-primary">Sell</Link>
           </p>
         </div>
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-          {metros.map((m) => (
-            <li key={m.slug}>
-              <Link to={`/cemetery-plots-for-sale-${m.slug}`} className="group block" aria-label={`Cemetery plots for sale in ${m.name}`}>
-                <div className="overflow-hidden bg-muted">
-                  <img
-                    src={m.photo}
-                    alt={m.alt}
-                    loading="lazy"
-                    width={600}
-                    height={450}
-                    style={{ objectPosition: m.position }}
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                </div>
-                <p className="mt-4 flex items-center justify-between gap-2 font-display text-lg leading-tight text-foreground sm:text-xl">
-                  {m.name}
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
-                </p>
-              </Link>
-              <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{m.desc}</p>
-              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <Link to={regionHref("/cemeteries", m.name)} className="text-foreground underline underline-offset-4 hover:text-primary">Buy in {m.short}</Link>
-                <Link to={regionHref("/sell", m.name)} className="text-foreground underline underline-offset-4 hover:text-primary">Sell in {m.short}</Link>
-              </p>
-            </li>
-          ))}
-        </ul>
+        <MetroShortcuts className="mt-8" />
       </div>
 
       {/* Bayer Cemetery Brokers partnership — framed like the annual report */}

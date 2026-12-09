@@ -1,8 +1,7 @@
 import teamWalkthroughAsset from "@/assets/team/tcb-plot-walkthrough-v2.jpg.asset.json";
-import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
-import palmFan from "@/assets/flowers/palm-fan-clean.png.asset.json";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
-import pinkBranch from "@/assets/flowers/pink-branch.png.asset.json";
+import heroPhoto from "@/assets/sparkman/sparkman-oak-lawn.jpg.asset.json";
+import { motion } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Seo from "@/components/Seo";
@@ -10,6 +9,10 @@ import BuyerWizard from "@/components/BuyerWizard";
 import BuyerVsl from "@/components/BuyerVsl";
 import { buyerVslJsonLd } from "@/data/buyerVsl";
 import EmmaEditorialPassage from "@/components/guides/EmmaEditorialPassage";
+import MetroShortcuts, { METROS, metroHref } from "@/components/MetroShortcuts";
+import BuyCemeteryProfiles from "@/components/buy/BuyCemeteryProfiles";
+
+const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em]";
 
 const BuyProperty = () => {
   return (
@@ -38,46 +41,91 @@ const BuyProperty = () => {
           },
         ]}
       />
-      <Navbar forceScrolled />
+      <Navbar framed />
 
-      {/* Editorial masthead, aligned with every buying step below. */}
-      <header className="relative overflow-hidden pt-24 md:pt-28 pb-4 sm:pb-6 bg-background">
-        <img src={bananaLeaf.url} alt="" aria-hidden="true" className="hidden md:block absolute -left-60 top-40 w-[28rem] opacity-10 -rotate-12 pointer-events-none select-none" />
-        <img src={palmFan.url} alt="" aria-hidden="true" className="hidden lg:block absolute -right-44 bottom-10 w-[26rem] opacity-10 rotate-6 pointer-events-none select-none" />
-        <img src={hibiscusCoral.url} alt="" aria-hidden="true" className="hidden md:block absolute right-[5%] top-36 w-20 lg:w-24 opacity-85 rotate-6 pointer-events-none select-none" />
-        <img src={pinkBranch.url} alt="" aria-hidden="true" className="hidden md:block absolute left-[3%] bottom-24 w-24 lg:w-28 opacity-50 -rotate-6 pointer-events-none select-none" />
-        <div className="relative w-full max-w-screen-2xl mx-auto px-6 lg:px-10">
-          <div className="text-center pb-8 sm:pb-10 lg:pb-12">
-            <p className="text-[10px] uppercase font-bold text-accent mb-5">Texas buyer concierge · No fee</p>
-            <h1 className="mx-auto font-display text-foreground text-5xl sm:text-6xl lg:text-7xl xl:text-8xl leading-none">
+      {/* Opening: a full-width photograph in the homepage's style, headline lower left. */}
+      <header className="relative flex min-h-[92svh] flex-col justify-end overflow-hidden bg-foreground pt-28 text-primary-foreground">
+        <img
+          src={heroPhoto.url}
+          alt="Mature oaks over the open lawn at Sparkman-Hillcrest Memorial Park in Dallas, Texas"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/35" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/70 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-foreground/90 via-foreground/50 to-transparent" />
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          className="relative grid w-full items-end gap-7 px-5 pb-24 sm:px-8 sm:pb-32 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.7fr)] lg:gap-16 lg:px-12 xl:px-16"
+        >
+          <div className="min-w-0">
+            <p className={`${eyebrow} text-primary-foreground/80`}>Texas buyer concierge · No fee</p>
+            <h1 className="mt-4 font-display text-[2.75rem] font-normal sm:mt-5 leading-[1.02] sm:text-6xl lg:text-7xl xl:text-[5.25rem] 2xl:text-[6.5rem]">
               The plot you want,<br />
-              <span className="italic text-primary">for thousands less.</span>
+              <span className="italic font-light">for thousands less.</span>
             </h1>
-            <div className="max-w-2xl mx-auto mt-5 sm:mt-6">
-              <p className="text-xs text-accent uppercase font-medium">The private resale advantage</p>
-              <div className="flex items-center justify-center gap-3 sm:gap-6 mt-4">
-                <p className="max-w-28 sm:max-w-40 text-xs sm:text-sm text-muted-foreground">The price the cemetery quotes</p>
-                <svg viewBox="0 0 110 50" fill="none" className="w-16 sm:w-24 h-12 shrink-0 text-primary" aria-hidden="true">
-                  <path d="M5 30C22 3 61 3 97 28M97 28L81 27M97 28L91 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <div className="text-center">
-                  <p className="font-display text-4xl sm:text-7xl italic text-primary leading-none whitespace-nowrap">30–50%</p>
-                  <p className="text-xs sm:text-sm text-primary mt-2">less — often thousands</p>
-                </div>
-              </div>
-              <p data-simon-review className="mt-4 text-sm text-muted-foreground leading-relaxed">
-                People’s plans change and plots they bought years ago are still there, unused. Buying from those owners is another way to find a resting place. We help you compare the spaces and get through the cemetery’s transfer paperwork.
-              </p>
-              <p className="mt-4 text-xs text-primary font-medium">Personal guidance · Every step handled · No concierge fee</p>
-            </div>
           </div>
-        </div>
+
+          <div className="border-t border-primary-foreground/40 pt-5 lg:pb-2">
+            <p className={`${eyebrow} text-primary-foreground/80`}>The private resale advantage</p>
+            <p className="mt-3 flex items-baseline gap-4">
+              <span className="whitespace-nowrap font-display text-5xl italic sm:text-6xl font-light leading-none">30–50%</span>
+              <span className="max-w-[11rem] text-sm leading-snug text-primary-foreground/85">less than the price the cemetery quotes, often thousands</span>
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-primary-foreground/70">Savings depend on the cemetery, the section and the property.</p>
+            <a
+              href="#buyer-inquiry"
+              className="group mt-6 inline-flex h-12 items-center gap-2 border border-primary-foreground/60 px-5 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:bg-primary-foreground hover:text-foreground"
+            >
+              Start your search <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+            </a>
+            <nav aria-label="Browse by city" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {METROS.map((m) => (
+                <Link key={m.slug} to={metroHref(m.slug)} className="inline-flex items-center gap-1 border-b border-primary-foreground/40 pb-0.5 text-primary-foreground/90 transition-colors hover:border-primary-foreground hover:text-primary-foreground">
+                  {m.short} <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </motion.div>
+        <p className="absolute bottom-24 right-5 hidden text-[10px] uppercase tracking-[0.16em] text-primary-foreground/60 sm:right-8 lg:right-12 lg:block xl:right-16">Sparkman-Hillcrest Memorial Park · Dallas</p>
       </header>
 
       <main className="flex-1 min-h-0">
-        <div id="buyer-inquiry" className="w-full max-w-screen-2xl mx-auto px-6 lg:px-10 scroll-mt-24 pt-8 pb-8">
-          <BuyerWizard />
+        {/* The form rises out of the photograph as one framed sheet. */}
+        <div className="relative z-10 mx-auto -mt-16 w-full max-w-screen-2xl px-4 sm:-mt-20 sm:px-6 lg:px-10">
+          <div id="buyer-inquiry" className="scroll-mt-24 border border-foreground/15 bg-background px-5 pb-10 pt-9 shadow-soft sm:px-10 sm:pt-12 [&>div>div:first-child]:border-t-0 [&>div>div:first-child]:pt-0">
+            <div className="mx-auto mb-9 max-w-2xl text-center">
+              <p data-simon-review className="text-base leading-relaxed text-muted-foreground">
+                People’s plans change and plots they bought years ago are still there, unused. Buying from those owners is another way to find a resting place. We help you compare the spaces and get through the cemetery’s transfer paperwork.
+              </p>
+              <p className={`${eyebrow} mt-5 text-muted-foreground`}>Personal guidance · Every step handled · No concierge fee</p>
+            </div>
+            <BuyerWizard />
+          </div>
         </div>
+
+        {/* City pages, the same thumbnails as the home page. */}
+        <section aria-labelledby="buy-cities-heading" className="mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+            <div>
+              <p className={`${eyebrow} text-muted-foreground`}>Browse by city</p>
+              <h2 id="buy-cities-heading" className="mt-3 font-display text-4xl leading-none text-foreground sm:text-5xl">
+                Where are you <span className="italic text-primary">looking?</span>
+              </h2>
+            </div>
+            <Link to="/cemeteries" className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary">
+              Search every Texas cemetery <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <MetroShortcuts links="buy" className="mt-10" />
+        </section>
+
+        <BuyCemeteryProfiles />
         <BuyerVsl ctaHref="#buyer-inquiry" />
       </main>
 

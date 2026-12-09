@@ -1,6 +1,58 @@
 {
   "schema_version": 1,
   "events": {
+    "project.seller_form_sent": {
+      "event_schema_version": 1,
+      "description": "A visitor sent the selling (valuation) form successfully.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "layout": {
+            "enum": [
+              "standard",
+              "editorial"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "layout"
+        ],
+        "type": "object"
+      }
+    },
+    "project.seller_form_step_reached": {
+      "event_schema_version": 1,
+      "description": "A visitor passed a step of the selling (valuation) form and reached the next one. step is the number of the step reached, starting at 2.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "layout": {
+            "enum": [
+              "standard",
+              "editorial"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "layout"
+        ],
+        "type": "object"
+      }
+    },
     "project.video_played": {
       "event_schema_version": 1,
       "description": "A visitor started playing one of the site films (seller, buyer, documents walkthrough, Dallas cemeteries).",

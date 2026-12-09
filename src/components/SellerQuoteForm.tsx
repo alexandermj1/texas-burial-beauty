@@ -167,6 +167,7 @@ const SellerQuoteForm = ({
   const next = () => {
     const err = validateStep(step);
     if (err) { toast({ title: err, variant: "destructive" }); return; }
+    if (step < steps.length - 1) window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "standard" });
     setStep(s => Math.min(s + 1, steps.length - 1));
   };
   const back = () => setStep(s => Math.max(s - 1, 0));
@@ -227,6 +228,7 @@ const SellerQuoteForm = ({
     setFiles([]);
     setLoading(false);
     reportLeadConversion("seller", intakeId);
+    window.__lovableEvents?.track?.("project.seller_form_sent", { layout: editorial ? "editorial" : "standard" });
     navigate("/thank-you");
   };
 
@@ -480,6 +482,7 @@ const SellerQuoteForm = ({
     const goNext = () => {
       const err = current.validate?.();
       if (err) { toast({ title: err, variant: "destructive" }); return; }
+      if (step < totalEd - 1) window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "editorial" });
       setStep((s) => Math.min(s + 1, totalEd - 1));
     };
     const goBack = () => setStep((s) => Math.max(s - 1, 0));
