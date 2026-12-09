@@ -8,13 +8,13 @@ const OUTLETS = [
   {
     name: "Yahoo Finance",
     logo: yahooFinanceLogo.url,
-    size: "h-6 sm:h-7",
+    size: "h-7 sm:h-8",
     href: "https://finance.yahoo.com/real-estate/articles/cemetery-plot-prices-jumped-65-113500939.html",
   },
   {
     name: "Moneywise",
     logo: moneywiseLogo.url,
-    size: "h-6 sm:h-7",
+    size: "h-7 sm:h-8",
     href: "https://moneywise.com/investing/real-estate/cemetery-plot-flipping-investment",
   },
 ];
@@ -35,7 +35,7 @@ const PressFeature = () => (
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Read the article on ${outlet.name}`}
-                className="block opacity-80 brightness-0 transition duration-300 hover:opacity-100 hover:brightness-100 focus-visible:opacity-100 focus-visible:brightness-100 motion-reduce:transition-none"
+                className="block transition-opacity duration-300 hover:opacity-75 focus-visible:opacity-75 motion-reduce:transition-none"
               >
                 <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${outlet.size} w-auto`} loading="lazy" />
               </a>

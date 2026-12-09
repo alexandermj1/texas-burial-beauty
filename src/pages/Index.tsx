@@ -98,7 +98,6 @@ const Index = () => {
       />
       <Navbar framed editorial />
       <HeroSection />
-      <ReportContributorsStrip />
       <PressFeature />
 
       {isMobile && <SellerVsl ctaHref="/sell#quote-form" title="How selling with us works" cover={SPARKMAN_HERO} />}
@@ -114,6 +113,7 @@ const Index = () => {
 
       <AboutSeoSection />
       <BuyerPromoAnimation />
+      <ReportContributorsStrip />
 
       <FeaturedDallasCemeteries variant="compact" />
 
