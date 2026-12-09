@@ -47,11 +47,11 @@ const BuyProperty = () => {
       {/* Opening: the Sparkman-Hillcrest photograph, composed like the home page. */}
       <header className="relative flex h-[100svh] min-h-[680px] flex-col items-center justify-center overflow-hidden bg-foreground px-5 text-primary-foreground">
         <img src={SPARKMAN_HERO.src} alt={SPARKMAN_HERO.alt} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/50" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/40" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/70 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-foreground/40 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-foreground/45 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-foreground/45 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-foreground/30 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-foreground/30 to-transparent" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -59,13 +59,10 @@ const BuyProperty = () => {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="relative flex max-w-5xl flex-col items-center pb-16 pt-20 text-center"
         >
-          <p className="font-display text-8xl font-normal leading-none lg:text-[8rem]" aria-hidden>Buy</p>
-          <h1 className="mt-5 font-display text-3xl font-normal leading-tight sm:text-4xl lg:text-5xl">
-            The plot you want, <span className="italic font-light">for thousands less.</span>
+          <h1 className="font-display font-normal">
+            <span className="block text-8xl leading-none lg:text-[8rem]">Save</span>
+            <span className="mt-5 block text-3xl leading-tight sm:text-4xl lg:text-5xl">thousands on <span className="italic font-light">the plot you want.</span></span>
           </h1>
-          <p className="mt-5 max-w-2xl text-base font-medium leading-snug text-primary-foreground sm:text-lg">
-            Privately resold spaces, typically 30–50% below the cemetery’s price.
-          </p>
           <a
             href="#buyer-inquiry"
             className="group mt-7 inline-flex h-12 items-center gap-2 border border-primary-foreground/60 px-5 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors duration-500 hover:bg-background hover:text-foreground"
