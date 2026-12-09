@@ -14,7 +14,7 @@ import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";
 import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
 import waldenPhoto from "@/assets/michael-walden-portrait.jpg.asset.json";
 import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
-import bruecknerPhoto from "@/assets/jan-brueckner-portrait.png.asset.json";
+import bruecknerPhoto from "@/assets/jan-brueckner-campus.png.asset.json";
 import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
 import harveyPhoto from "@/assets/campbell-harvey-portrait.jpg.asset.json";
 import { GrowthComparisonChart, InflationGapChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
@@ -348,7 +348,7 @@ const TexasCemeteryPlotStatistics = () => (
 
         <div className="border-t border-foreground/25 py-10 md:py-12">
         <p className={LABEL}>Expert perspectives</p>
-        <div className="mt-7 grid gap-10 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-12">
+        <div className="mt-7 grid gap-10 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
         <section id="expert-perspective" aria-labelledby="expert-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
             <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
@@ -389,27 +389,6 @@ const TexasCemeteryPlotStatistics = () => (
           <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Grubb’s response suggests examining burial numbers alongside prices. Our price comparison alone cannot establish whether supply or demand is driving the rise.</p>
         </section>
 
-        <section id="expert-supply-demand-perspective" aria-labelledby="expert-supply-demand-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
-          <div className="flex items-center gap-5">
-            <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
-              <img src={bruecknerPhoto.url} alt="Jan Brueckner, Distinguished Professor of Economics, Emeritus, University of California, Irvine" width={444} height={578} loading="lazy" className="h-full w-full object-cover object-top" />
-            </span>
-            <div className="min-w-0">
-              <a href={BRUECKNER_PROFILE} className="text-lg font-semibold leading-snug text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Jan Brueckner</a>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Distinguished Professor of Economics, Emeritus · University of California, Irvine</p>
-            </div>
-          </div>
-          <h2 id="expert-supply-demand-perspective-title" className="mt-7 font-body text-2xl font-semibold leading-tight text-foreground">Limited supply and changing demand</h2>
-          <figure className="mt-5 border-t border-report-navy/25 pt-5 lg:row-span-2 lg:grid lg:grid-rows-[subgrid]">
-            <blockquote className="space-y-4 text-xl leading-relaxed text-foreground">
-              <p>“{BRUECKNER_QUOTE[0]}</p>
-              <p>{BRUECKNER_QUOTE[1]}”</p>
-            </blockquote>
-            <figcaption className="mt-5 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers on December 9, 2026.</figcaption>
-          </figure>
-          <p className="mt-6 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">Brueckner agrees with Grubb’s supply-and-demand diagnosis. He identifies possible demand pressures, while doubting that a shift from cremation to burial is occurring; these are possible explanations, not findings established by this report.</p>
-        </section>
-
         <section id="expert-buying-perspective" aria-labelledby="expert-buying-perspective-title" className="min-w-0 scroll-mt-28 lg:row-span-5 lg:grid lg:grid-rows-[subgrid]">
           <div className="flex items-center gap-5">
               <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-sm md:h-24 md:w-24">
@@ -431,6 +410,30 @@ const TexasCemeteryPlotStatistics = () => (
         </section>
         </div>
         </div>
+
+        <section id="expert-supply-demand-perspective" aria-labelledby="expert-supply-demand-perspective-title" className="scroll-mt-28 border-t border-foreground/25 py-10 md:py-12">
+          <p className={LABEL}>Further perspective · Supply and demand</p>
+          <div className="mt-7 grid items-start gap-7 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+            <div>
+              <img src={bruecknerPhoto.url} alt="Jan Brueckner standing outdoors on campus" width={402} height={832} loading="lazy" className="mx-auto h-auto w-40 rounded-sm md:mx-0 md:w-full" />
+              <div className="mt-5">
+                <a href={BRUECKNER_PROFILE} className="text-lg font-semibold leading-snug text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Jan Brueckner</a>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Distinguished Professor of Economics, Emeritus · University of California, Irvine</p>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <h2 id="expert-supply-demand-perspective-title" className="font-body text-2xl font-semibold leading-tight text-foreground md:text-3xl">Limited supply and changing demand</h2>
+              <figure className="mt-6 border-l-2 border-report-navy/25 pl-5 md:pl-7">
+                <blockquote className="space-y-5 text-xl leading-relaxed text-foreground">
+                  <p>“{BRUECKNER_QUOTE[0]}</p>
+                  <p>{BRUECKNER_QUOTE[1]}”</p>
+                </blockquote>
+                <figcaption className="mt-6 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers on December 9, 2026.</figcaption>
+              </figure>
+              <p className="mt-7 border-t border-foreground/10 pt-5 text-sm leading-relaxed text-foreground/80">Brueckner agrees with Grubb’s supply-and-demand diagnosis. He identifies possible demand pressures, while doubting that a shift from cremation to burial is occurring; these are possible explanations, not findings established by this report.</p>
+            </div>
+          </div>
+        </section>
 
         <Stat ownerWritten id="texas-california" n={2} eyebrow="Texas and California" figure="Average annual growth in burial plot prices, Texas and California."
           title="How do Texas burial plot prices compare with California?"
