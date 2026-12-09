@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import yahooFinanceLogo from "@/assets/press/yahoo-finance-logo.svg.asset.json";
-import moneywiseLogo from "@/assets/press/moneywise-logo.png.asset.json";
+import moneywiseLogo from "@/assets/press/moneywise-logo-yellow.svg.asset.json";
 
 // One Moneywise article (Becky Robertson, 16 Sep 2026), syndicated by Yahoo Finance.
 // It cites research published by Bayer Cemetery Brokers; wording below is quoted from the article.
@@ -14,7 +14,7 @@ const OUTLETS = [
   {
     name: "Moneywise",
     logo: moneywiseLogo.url,
-    size: "h-9 sm:h-11 lg:h-12",
+    size: "h-12 sm:h-14 lg:h-16",
     href: "https://moneywise.com/investing/real-estate/cemetery-plot-flipping-investment",
   },
 ];
