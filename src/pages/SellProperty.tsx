@@ -12,6 +12,7 @@ import SellerQuoteForm from "@/components/SellerQuoteForm";
 import ListingFeePromo from "@/components/ListingFeePromo";
 import SellerBrokerValue from "@/components/SellerBrokerValue";
 import SellerVsl from "@/components/SellerVsl";
+import BayerTeamCard from "@/components/BayerTeamCard";
 import { Button } from "@/components/ui/button";
 import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
@@ -247,6 +248,10 @@ const SellProperty = () => {
           </div>
         </div>
       </section>
+
+      <div className="mx-auto w-full max-w-screen-2xl px-6 pb-14 sm:pb-20 lg:px-10">
+        <BayerTeamCard />
+      </div>
 
       {!isMobile && <SellerVsl cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" />}
 
