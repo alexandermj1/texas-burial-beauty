@@ -68,7 +68,7 @@ const BuyProperty = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex max-w-5xl flex-col items-center pt-[15svh] text-center sm:pt-[17svh]"
+          className="relative flex max-w-5xl flex-col items-center pt-[17svh] text-center sm:pt-[19svh]"
         >
           <h1 className="font-display text-8xl font-normal leading-none sm:text-9xl lg:text-[10rem]">
             Save<span className="sr-only"> thousands on the cemetery plot you want in Texas</span>
