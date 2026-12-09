@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Clock3, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import sellerVslVideo from "@/assets/sell/tcb-seller-vsl-v5.mp4.asset.json";
-import sellerVslCover from "@/assets/sell/tcb-seller-vsl-v5-cover.jpg.asset.json";
+import sellerVslCover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.json";
 
 const videoTitle = "How Texas Cemetery Brokers sells your cemetery property";
 
@@ -17,7 +17,7 @@ interface SellerVslProps {
   cover?: { src: string; alt: string };
 }
 
-const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, posterTitle, cover }: SellerVslProps) => {
+const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, posterTitle = "How selling your cemetery plot works", cover }: SellerVslProps) => {
   const filmTitle = title ?? videoTitle;
   const coverSrc = cover?.src ?? sellerVslCover.url;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -97,7 +97,7 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, posterTit
                   >
                     <img
                       src={coverSrc}
-                      alt={cover?.alt ?? "Texas Cemetery Brokers video cover reading “A listing isn’t a sale,” over a classified-listings page with a cemetery plot listing"}
+                      alt={cover?.alt ?? "A Tudor-style memorial park building behind a clipped hedge, a curving path and a wide lawn under a clear sky"}
                       className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       width={1920}
                       height={1080}

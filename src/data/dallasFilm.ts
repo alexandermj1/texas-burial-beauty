@@ -1,11 +1,11 @@
 import video from "@/assets/dallas/tcb-dallas-cemeteries-v3.mp4.asset.json";
-import cover from "@/assets/dallas/tcb-dallas-cemeteries-v3-cover.jpg.asset.json";
+import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 
 export const dallasFilm = {
   video: video.url,
-  cover: cover.url,
+  cover: SPARKMAN_HERO.src,
   title: "Dallas–Fort Worth cemeteries: a guided tour of the area's memorial parks",
-  coverAlt: "Illustrated map of Sparkman-Hillcrest Memorial Park in North Dallas from the Texas Cemetery Brokers Dallas–Fort Worth cemeteries film, showing named gardens and a note that Mickey Mantle rests there",
+  coverAlt: SPARKMAN_HERO.alt,
   summary: "An illustrated tour of Dallas–Fort Worth memorial parks, including Restland Memorial Park beside Richardson, Sparkman-Hillcrest Memorial Park on Northwest Highway, and Laurel Land Memorial Park in Dallas and Fort Worth. The film shows where each cemetery sits, the gardens families most often ask about, and what makes each one distinctive, to help families compare cemetery plots across the Dallas–Fort Worth area. Garden positions are approximate and availability changes over time.",
 };
 

@@ -39,7 +39,7 @@ const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dall
           </h2>
           <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">See where each memorial park sits, the gardens families ask about most, and what sets each one apart.</p>
           <figure className="m-0">
-            <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-secondary shadow-soft">
+            <div className="relative aspect-video overflow-hidden border border-border bg-secondary shadow-soft">
               <video ref={videoRef} src={dallasFilm.video} poster={dallasFilm.cover} controls={started} playsInline preload="none"
                 title={dallasFilm.title} aria-label={`${dallasFilm.title}, 2 minutes 55 seconds`} aria-describedby="dallas-film-summary"
                 onPlay={() => { setStarted(true); setFailed(false); }} onEnded={() => setStarted(false)}
@@ -48,10 +48,15 @@ const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dall
               </video>
               {!started && !failed && <Button type="button" variant="ghost" onClick={play} aria-label={`Play video: ${dallasFilm.title}`}
                 className="group absolute inset-0 h-full w-full whitespace-normal rounded-none p-0 focus-visible:ring-inset focus-visible:ring-4">
-                <img src={dallasFilm.cover} alt={dallasFilm.coverAlt} width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute bottom-3 left-3 flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-foreground shadow-soft md:bottom-6 md:left-6 md:px-4 md:py-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground md:h-11 md:w-11"><Play className="h-4 w-4 fill-current" aria-hidden="true" /></span>
-                  <span className="text-left"><span className="block text-sm font-semibold">Watch the Dallas–Fort Worth tour</span><span className="hidden text-xs text-muted-foreground sm:block">Restland, Sparkman-Hillcrest, Laurel Land and more</span></span>
+                <img src={dallasFilm.cover} alt={dallasFilm.coverAlt} width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                <span aria-hidden className="absolute inset-0 bg-foreground/25" />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-foreground via-foreground/70 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 text-left text-primary-foreground sm:gap-7 sm:p-9 lg:p-14">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-background text-foreground shadow-soft transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none sm:h-20 sm:w-20 lg:h-24 lg:w-24"><Play className="h-5 w-5 translate-x-0.5 fill-current sm:h-7 sm:w-7" aria-hidden="true" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/90 sm:text-xs">Watch the film · 2 min 55 sec</span>
+                    <span className={cn("mt-2 block font-display text-2xl leading-[1.05] sm:mt-3 sm:text-5xl", !embedded && "lg:text-7xl")}>Dallas–Fort Worth cemeteries</span>
+                  </span>
                 </span>
               </Button>}
             </div>
