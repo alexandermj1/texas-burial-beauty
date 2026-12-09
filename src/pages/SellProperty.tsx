@@ -138,54 +138,20 @@ const SellProperty = () => {
                   the <span className="italic font-medium text-primary">right</span> way.
                 </span>
               </h1>
+              <p data-simon-review className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-foreground/80 md:text-lg">
+                We help you value and sell your Texas cemetery property. We find buyers, organize the paperwork and coordinate the sale with the cemetery. You approve every offer.
+              </p>
               <div className="mt-5 md:hidden">
-                <p data-simon-review className="text-base leading-relaxed text-foreground/80">We help you value and sell your Texas cemetery property. We find buyers, organize the paperwork and coordinate the sale with the cemetery. You approve every offer.</p>
-                <Button asChild size="lg" className="mt-6 min-h-12 rounded-full"><a href="#quote-form">Get my free valuation <ArrowRight /></a></Button>
+                <Button asChild size="lg" className="min-h-12 rounded-full"><a href="#quote-form">Get my free valuation <ArrowRight /></a></Button>
                 <p className="mt-3 text-xs text-muted-foreground">No obligation. Your valuation is free.</p>
               </div>
             </div>
 
+            <div className="col-span-12 mt-1 md:mt-2">
+              <PressFeature integrated />
+            </div>
+
             {isMobile && <div className="col-span-12"><SellerVsl embedded cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" /></div>}
-
-            {/* Standfirst — drop cap intro paragraph, narrow left column */}
-            <div className="hidden md:block col-span-12 md:col-span-6 lg:col-span-5 lg:col-start-2">
-              <p data-simon-review className="text-base md:text-lg text-foreground/80 leading-relaxed font-light first-letter:font-display first-letter:text-6xl first-letter:font-medium first-letter:text-primary first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none">
-                {ownershipIntro}
-              </p>
-              <div className="mt-6 flex items-baseline gap-3 text-[10px] tracking-[0.25em] uppercase font-bold text-foreground/60">
-                <span data-simon-review>Texas Cemetery Brokers</span>
-                <span className="h-px flex-1 bg-foreground/20" />
-              </div>
-            </div>
-
-            {/* Pull quote — right column */}
-            <aside className="hidden md:block col-span-6 lg:col-span-4 lg:col-start-8 border-l border-foreground/20 pl-6">
-              <motion.img src={valuationImg} alt="" aria-hidden loading="lazy" width={1024} height={1024}
-                initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.5 }}
-                className="w-28 lg:w-36 mb-6 -ml-2 pointer-events-none select-none"
-              />
-              <p data-simon-review className="font-display italic text-2xl text-foreground/85 leading-snug">
-                Most buyers don’t yet know a resale plot exists. We find the family who does — and have the paperwork ready when they do.
-              </p>
-              <p className="text-[10px] tracking-[0.3em] uppercase font-bold text-foreground/55 mt-4">
-                <span data-simon-review>Why sell with us</span>
-              </p>
-            </aside>
-
-            {/* Stat strip — runs full width across the grid */}
-            <div className="col-span-12 hidden md:grid grid-cols-3 lg:grid-cols-4 gap-px bg-foreground/15 border-y border-foreground/15 mt-2">
-              {[
-                { v: "$299", l: "Listing fees from" },
-                { v: "24h", l: "Response time" },
-                { v: "10k+", l: "Texas buyers" },
-                { v: "100%", l: "You stay in control" },
-              ].map((s, i) => (
-                <div key={i} className={`bg-[hsl(var(--sand-light))] px-4 py-5 ${i === 3 ? "hidden lg:block" : ""}`}>
-                  <div className="font-display text-3xl md:text-4xl italic text-primary">{s.v}</div>
-                  <div className="text-[10px] tracking-[0.3em] uppercase font-bold text-foreground/60 mt-1">{s.l}</div>
-                </div>
-              ))}
-            </div>
 
             <section aria-labelledby="mobile-selling-steps" className="col-span-12 border-t border-foreground/20 pt-7 md:hidden">
               <div className="flex items-center justify-between gap-5">
@@ -243,7 +209,7 @@ const SellProperty = () => {
                 <SellerQuoteForm editorial />
               </div>
             </div>
-            <details className="col-span-12 border-y border-foreground/15 py-4 md:hidden">
+            <details className="col-span-12 border-y border-foreground/15 py-4">
               <summary className="cursor-pointer font-display text-xl text-foreground">Inherited a plot or unsure about ownership?</summary>
               <p data-simon-review className="mt-4 text-sm leading-relaxed text-foreground/75">{ownershipIntro}</p>
             </details>
@@ -273,7 +239,6 @@ const SellProperty = () => {
       </div>
 
       <div className="bg-background pb-10 sm:pb-12">
-        <PressFeature />
         <MarketReportHomeSection intro={`We research the market to pursue the best prices for our customers and to bring more transparency to cemetery property pricing. Each year we publish that research, with comments from leading academics, freely available to every buyer and seller of cemetery property in Texas.`} />
       </div>
 

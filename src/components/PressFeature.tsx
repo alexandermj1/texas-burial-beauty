@@ -7,7 +7,7 @@ import clevelandLogo from "@/assets/press/cleveland-logo.png.asset.json";
 
 // One Moneywise article (Becky Robertson, 16 Sep 2026), syndicated by Yahoo Finance and AOL.
 // NJ.com and Cleveland.com carry a separate Claudia Dimuro story citing Bayer's research.
-// It cites research published by Bayer Cemetery Brokers; wording below is quoted from the article.
+// It cites Bayer Cemetery Brokers' research; the full display uses an attributed summary.
 const OUTLETS = [
   {
     name: "Moneywise",
@@ -41,18 +41,18 @@ const OUTLETS = [
   },
 ];
 
-const PressFeature = ({ compact = false }: { compact?: boolean }) => (
-  <section aria-labelledby="press-feature-title" className={compact ? "px-6 py-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
-    <div className={compact ? "mx-auto max-w-[1240px] border-y border-foreground/20 py-7 text-center" : "mx-auto max-w-[1240px] border border-foreground/20 bg-valuation-paper px-5 py-10 text-center shadow-soft sm:px-10 sm:py-14"}>
+const PressFeature = ({ compact = false, integrated = false }: { compact?: boolean; integrated?: boolean }) => (
+  <section aria-labelledby="press-feature-title" className={integrated ? "w-full" : compact ? "px-6 py-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
+    <div className={integrated ? "border-y border-foreground/20 py-6 text-center" : compact ? "mx-auto max-w-[1240px] border-y border-foreground/20 py-7 text-center" : "mx-auto max-w-[1240px] border border-foreground/20 bg-valuation-paper px-5 py-10 text-center shadow-soft sm:px-10 sm:py-14"}>
       <h2 id="press-feature-title" className="flex items-center justify-center gap-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
-        {compact ? "Bayer’s research in the press" : "As featured in"}
+        {compact || integrated ? "Bayer’s research in the press" : "As featured in"}
         <span aria-hidden="true" className="h-px w-8 bg-foreground/25 sm:w-14" />
       </h2>
 
-      <ul className="mx-auto mt-8 flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-8 sm:mt-10">
+      <ul className={integrated ? "mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-center gap-x-6 gap-y-3" : "mx-auto mt-8 flex max-w-5xl flex-wrap items-center justify-center gap-x-8 gap-y-8 sm:mt-10"}>
         {OUTLETS.map((outlet) => (
-          <li key={outlet.name} className="flex h-16 w-[calc(50%-1rem)] min-w-0 items-center justify-center sm:w-[calc(33.333%-1.5rem)] lg:w-[calc(20%-1.6rem)]">
+          <li key={outlet.name} className={integrated ? "flex h-12 w-[calc(50%-0.75rem)] min-w-0 items-center justify-center md:w-[calc(20%-1.2rem)]" : "flex h-16 w-[calc(50%-1rem)] min-w-0 items-center justify-center sm:w-[calc(33.333%-1.5rem)] lg:w-[calc(20%-1.6rem)]"}>
             <a
               href={outlet.href}
               target="_blank"
@@ -60,13 +60,17 @@ const PressFeature = ({ compact = false }: { compact?: boolean }) => (
               aria-label={`Read the article on ${outlet.name}`}
               className="block max-w-full transition-transform duration-300 hover:scale-[1.03] focus-visible:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
             >
-              <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${outlet.size} w-auto max-w-full object-contain`} loading="lazy" />
+              <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${integrated ? (outlet.name === "Moneywise" ? "h-11 md:h-12" : outlet.name === "Cleveland.com" ? "h-6 md:h-7" : "h-8 md:h-9") : outlet.size} w-auto max-w-full object-contain`} loading="lazy" />
             </a>
           </li>
         ))}
       </ul>
 
-      {compact ? (
+      {integrated ? (
+        <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          Citing Bayer Cemetery Brokers’ California research. Texas Cemetery Brokers is operated with Bayer Cemetery Brokers.
+        </p>
+      ) : compact ? (
         <p className="mx-auto mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
           Coverage of Bayer Cemetery Brokers’ California research, published in September 2026. Texas Cemetery Brokers is operated with Bayer Cemetery Brokers.
         </p>

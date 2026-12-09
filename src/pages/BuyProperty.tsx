@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import BuyPriceGuide from "@/components/buy/BuyPriceGuide";
+import PressFeature from "@/components/PressFeature";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Seo from "@/components/Seo";
@@ -95,6 +96,10 @@ const BuyProperty = () => {
             </div>
             <BuyerWizard />
           </div>
+        </div>
+
+        <div className="mx-auto w-full max-w-screen-2xl px-6 pt-8 sm:pt-10 lg:px-10">
+          <PressFeature integrated />
         </div>
 
         <BuyPriceGuide />
