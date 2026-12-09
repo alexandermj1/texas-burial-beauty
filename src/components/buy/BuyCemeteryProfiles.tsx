@@ -12,9 +12,9 @@ import { RESTHAVEN_HERO } from "@/data/resthavenPhotos";
  * our own photographs get a picture; the rest are listed as a plain index.
  */
 const PHOTOS: Record<string, { src: string; alt: string }> = {
-  "restland-memorial-park": RESTLAND_HERO,
-  "sparkman-hillcrest-memorial-park": SPARKMAN_HERO,
   "bluebonnet-hills-memorial-park": BLUEBONNET_HERO,
+  "sparkman-hillcrest-memorial-park": SPARKMAN_HERO,
+  "restland-memorial-park": RESTLAND_HERO,
   "laurel-land-memorial-park-dallas": LAUREL_LAND_HERO,
   "rest-haven-memorial-park": RESTHAVEN_HERO,
 };
@@ -23,6 +23,11 @@ const pictured = Object.keys(PHOTOS)
   .map((slug) => FLAGSHIP_CEMETERIES.find((c) => c.slug === slug))
   .filter((c): c is (typeof FLAGSHIP_CEMETERIES)[number] => Boolean(c));
 const listed = FLAGSHIP_CEMETERIES.filter((c) => !PHOTOS[c.slug]);
+
+const groups = [
+  { label: "Dallas–Fort Worth", items: listed.filter((c) => c.region === "Dallas–Fort Worth") },
+  { label: "Houston, Austin and East Texas", items: listed.filter((c) => c.region !== "Dallas–Fort Worth") },
+].filter((g) => g.items.length > 0);
 
 const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
 
@@ -66,23 +71,33 @@ const BuyCemeteryProfiles = () => (
         ))}
       </ul>
 
-      <div className="mt-14 border-t border-foreground/15 pt-8">
+      <div className="mt-16 border-t border-foreground/15 pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-          <h3 className="font-display text-2xl text-foreground sm:text-3xl">More profiles</h3>
+          <h3 className="font-display text-3xl text-foreground sm:text-4xl">More profiles, by area</h3>
           <Link to="/cemeteries" className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 transition-colors hover:text-primary">
             All Texas cemeteries <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
-        <ul className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-          {listed.map((c) => (
-            <li key={c.slug} className="border-b border-foreground/10">
-              <Link to={`/cemeteries/${c.slug}`} className="group flex items-baseline justify-between gap-4 py-3.5 text-foreground transition-colors hover:text-primary">
-                <span className="font-display text-lg leading-tight">{c.name}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">{c.city}</span>
-              </Link>
-            </li>
+        <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          {groups.map((g) => (
+            <div key={g.label}>
+              <p className={`${eyebrow} border-b border-foreground/20 pb-3`}>{g.label}</p>
+              <ul>
+                {g.items.map((c) => (
+                  <li key={c.slug} className="border-b border-foreground/10">
+                    <Link to={`/cemeteries/${c.slug}`} className="group grid grid-cols-[1fr_auto] items-center gap-x-6 py-4">
+                      <span>
+                        <span className="block font-display text-xl leading-tight text-foreground transition-colors group-hover:text-primary">{c.name}</span>
+                        <span className="mt-1 block text-sm leading-snug text-muted-foreground">{c.city} · {c.tagline}</span>
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
     </div>
   </section>

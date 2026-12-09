@@ -4058,6 +4058,18 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_public_buy_price_guide: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          below_cemetery_percent: number
+          cemetery: string
+          city: string
+          listings: number
+          spaces: number
+          typical_high: number
+          typical_low: number
+        }[]
+      }
       get_public_featured_plot_ranges: {
         Args: Record<PropertyKey, never>
         Returns: {

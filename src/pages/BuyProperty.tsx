@@ -1,7 +1,8 @@
-import teamWalkthroughAsset from "@/assets/team/tcb-plot-walkthrough-v2.jpg.asset.json";
-import heroPhoto from "@/assets/sparkman/sparkman-oak-lawn.jpg.asset.json";
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
+import BayerTeamCard from "@/components/BayerTeamCard";
+import BuyPriceGuide from "@/components/buy/BuyPriceGuide";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Seo from "@/components/Seo";
@@ -41,58 +42,43 @@ const BuyProperty = () => {
           },
         ]}
       />
-      <Navbar framed />
+      <Navbar framed editorial />
 
-      {/* Opening: a full-width photograph in the homepage's style, headline lower left. */}
-      <header className="relative flex min-h-[92svh] flex-col justify-end overflow-hidden bg-foreground pt-28 text-primary-foreground">
-        <img
-          src={heroPhoto.url}
-          alt="Mature oaks over the open lawn at Sparkman-Hillcrest Memorial Park in Dallas, Texas"
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/35" />
+      {/* Opening: the Sparkman-Hillcrest photograph, composed like the home page. */}
+      <header className="relative flex h-[100svh] min-h-[680px] flex-col items-center justify-center overflow-hidden bg-foreground px-5 text-primary-foreground">
+        <img src={SPARKMAN_HERO.src} alt={SPARKMAN_HERO.alt} fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-foreground/50" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-foreground/70 to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-foreground/90 via-foreground/50 to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-foreground/40 to-transparent" />
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="relative grid w-full items-end gap-7 px-5 pb-24 sm:px-8 sm:pb-32 lg:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.7fr)] lg:gap-16 lg:px-12 xl:px-16"
+          className="relative flex max-w-5xl flex-col items-center pb-16 pt-20 text-center"
         >
-          <div className="min-w-0">
-            <p className={`${eyebrow} text-primary-foreground/80`}>Texas buyer concierge · No fee</p>
-            <h1 className="mt-4 font-display text-[2.75rem] font-normal sm:mt-5 leading-[1.02] sm:text-6xl lg:text-7xl xl:text-[5.25rem] 2xl:text-[6.5rem]">
-              The plot you want,<br />
-              <span className="italic font-light">for thousands less.</span>
-            </h1>
-          </div>
-
-          <div className="border-t border-primary-foreground/40 pt-5 lg:pb-2">
-            <p className={`${eyebrow} text-primary-foreground/80`}>The private resale advantage</p>
-            <p className="mt-3 flex items-baseline gap-4">
-              <span className="whitespace-nowrap font-display text-5xl italic sm:text-6xl font-light leading-none">30–50%</span>
-              <span className="max-w-[11rem] text-sm leading-snug text-primary-foreground/85">less than the price the cemetery quotes, often thousands</span>
-            </p>
-            <p className="mt-3 text-xs leading-relaxed text-primary-foreground/70">Savings depend on the cemetery, the section and the property.</p>
-            <a
-              href="#buyer-inquiry"
-              className="group mt-6 inline-flex h-12 items-center gap-2 border border-primary-foreground/60 px-5 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors hover:bg-primary-foreground hover:text-foreground"
-            >
-              Start your search <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-            </a>
-            <nav aria-label="Browse by city" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {METROS.map((m) => (
-                <Link key={m.slug} to={metroHref(m.slug)} className="inline-flex items-center gap-1 border-b border-primary-foreground/40 pb-0.5 text-primary-foreground/90 transition-colors hover:border-primary-foreground hover:text-primary-foreground">
-                  {m.short} <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              ))}
-            </nav>
-          </div>
+          <p className="font-display text-8xl font-normal leading-none lg:text-[8rem]" aria-hidden>Buy</p>
+          <h1 className="mt-5 font-display text-3xl font-normal leading-tight sm:text-4xl lg:text-5xl">
+            The plot you want, <span className="italic font-light">for thousands less.</span>
+          </h1>
+          <p className="mt-5 max-w-md text-sm leading-snug text-primary-foreground/90">
+            Privately resold spaces, typically 30–50% below the price the cemetery quotes. Savings depend on the cemetery, the section and the property.
+          </p>
+          <a
+            href="#buyer-inquiry"
+            className="group mt-7 inline-flex h-12 items-center gap-2 border border-primary-foreground/60 px-5 text-[10px] font-medium uppercase tracking-[0.12em] transition-colors duration-500 hover:bg-background hover:text-foreground"
+          >
+            Start your search <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+          </a>
+          <nav aria-label="Browse by city" className="mt-9 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+            {METROS.map((m) => (
+              <Link key={m.slug} to={metroHref(m.slug)} className="inline-flex items-center gap-1 border-b border-primary-foreground/40 pb-0.5 text-primary-foreground/90 transition-colors hover:border-primary-foreground hover:text-primary-foreground">
+                {m.short} <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            ))}
+          </nav>
         </motion.div>
-        <p className="absolute bottom-24 right-5 hidden text-[10px] uppercase tracking-[0.16em] text-primary-foreground/60 sm:right-8 lg:right-12 lg:block xl:right-16">Sparkman-Hillcrest Memorial Park · Dallas</p>
+        <p className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 whitespace-nowrap text-[10px] uppercase tracking-[0.16em] text-primary-foreground/60 sm:block">Sparkman-Hillcrest Memorial Park · Dallas</p>
       </header>
 
       <main className="flex-1 min-h-0">
@@ -125,6 +111,7 @@ const BuyProperty = () => {
           <MetroShortcuts links="buy" className="mt-10" />
         </section>
 
+        <BuyPriceGuide />
         <BuyCemeteryProfiles />
         <BuyerVsl ctaHref="#buyer-inquiry" />
       </main>
@@ -142,19 +129,15 @@ const BuyProperty = () => {
               People look at where the plot is positioned, how it’s being kept and looked after, and if it’s a place they feel some sort of bond with. One family can find an absolute perfect fit, while another family finds it just doesn’t work for them. It’s a deeply personal decision.
             </p>
           </div>
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 border-t border-foreground/20 pt-8 sm:pt-10">
-            <figure className="m-0 lg:col-span-5">
-              <img loading="lazy" decoding="async" src={teamWalkthroughAsset.url} alt="A Texas Cemetery Brokers team member walking the cemetery grounds" className="w-full aspect-[4/3] object-cover rounded-lg" />
-              <figcaption className="mt-3 text-xs text-muted-foreground leading-relaxed">Personal guidance, on the grounds and throughout the transfer.</figcaption>
-            </figure>
-            <div className="lg:col-span-7 divide-y divide-foreground/20">
+          <div className="border-t border-foreground/20 pt-8 sm:pt-10">
+            <div className="grid gap-x-12 md:grid-cols-3 max-md:divide-y max-md:divide-foreground/20">
               {[
                 { title: "The cemetery you want. Less to pay.", text: "Private resale means buying from an existing owner, rather than the cemetery’s own inventory. A comparable space can cost meaningfully less — we help you compare the location, property and full purchase costs before you decide." },
                 { title: "See the place. Make it personal.", text: "Some want to be near a tree, others want to be as far away as possible. Some want to be near a curb, some don’t. Some would like a slope with a view, others want it as flat as possible. There’s a great deal about relatives visiting and the ease of getting to the plot. We can walk the sections with you before you commit.", review: true },
                 { title: "A clear path from choice to ownership.", text: "Cemeteries want to be very precise, making sure the person selling has the full and complete authority and that any other co-owners give the required consent. We organize the paperwork and coordinate the transfer. On selected pre-need properties, financing is available for up to two years at 0% interest; our buyer concierge is free.", review: true },
               ].map((item, index) => (
-                <article key={item.title} className={index === 0 ? "pb-6 sm:pb-8" : "py-6 sm:py-8"}>
-                  <div className="flex gap-4 sm:gap-6 items-baseline">
+                <article key={item.title} className="py-6 md:py-0">
+                  <div className="flex flex-col gap-3">
                     <span className="font-display italic text-xl text-primary shrink-0">{String(index + 1).padStart(2, "0")}</span>
                     <div>
                       <h3 className="font-display text-2xl sm:text-3xl text-foreground leading-tight">{item.title}</h3>
@@ -165,6 +148,8 @@ const BuyProperty = () => {
               ))}
             </div>
           </div>
+
+          <BayerTeamCard className="mt-12 sm:mt-16" />
 
           <div className="mt-12 sm:mt-16 grid lg:grid-cols-12 gap-6 lg:gap-12 border-t border-foreground/20 pt-8">
             <div className="lg:col-span-5">

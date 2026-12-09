@@ -1,0 +1,108 @@
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { flagshipByName } from "@/data/flagshipCemeteries";
+import { RESTLAND_HERO } from "@/data/restlandDossierPhotos";
+import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
+import { BLUEBONNET_HERO } from "@/data/bluebonnetPhotos";
+import { LAUREL_LAND_HERO } from "@/data/laurelLandPhotos";
+
+/**
+ * Buy page price guide. Figures come only from get_public_buy_price_guide:
+ * a typical price per space for each cemetery, never a single listing.
+ */
+const PHOTOS: Record<string, { src: string; alt: string }> = {
+  "Bluebonnet Hills Memorial Park": BLUEBONNET_HERO,
+  "Sparkman-Hillcrest Memorial Park": SPARKMAN_HERO,
+  "Restland Memorial Park": RESTLAND_HERO,
+  "Laurel Land Memorial Park Dallas": LAUREL_LAND_HERO,
+};
+const PHOTO_ORDER = Object.keys(PHOTOS);
+
+const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+const priceLabel = (low: number, high: number) => (low === high ? `Around ${usd(low)}` : `${usd(low)}–${usd(high)}`);
+const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
+
+const BuyPriceGuide = () => {
+  const { data } = useQuery({
+    queryKey: ["buy-price-guide"],
+    staleTime: 10 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_public_buy_price_guide");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const rows = (data ?? []).filter((r) => r.typical_low > 0);
+  if (rows.length === 0) return null;
+
+  const pictured = rows.filter((r) => PHOTOS[r.cemetery]).sort((a, b) => PHOTO_ORDER.indexOf(a.cemetery) - PHOTO_ORDER.indexOf(b.cemetery));
+  const listed = rows.filter((r) => !PHOTOS[r.cemetery]);
+  const hrefFor = (name: string) => {
+    const f = flagshipByName(name);
+    return f ? `/cemeteries/${f.slug}` : "#buyer-inquiry";
+  };
+  const below = (pct: number | null) => (pct ? `About ${pct}% below the cemetery’s price` : "Below the cemetery’s price");
+
+  return (
+    <section aria-labelledby="buy-prices-heading" className="border-t border-foreground/15 bg-background">
+      <div className="mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10">
+        <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
+          <div className="lg:col-span-7">
+            <p className={eyebrow}>Available now · Burial spaces</p>
+            <h2 id="buy-prices-heading" className="mt-3 font-display text-4xl leading-none text-foreground sm:text-5xl lg:text-6xl">
+              What a space costs,<br className="hidden sm:block" /> <span className="italic text-primary">cemetery by cemetery.</span>
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed text-muted-foreground lg:col-span-5">
+            The typical price for one burial space among those listed with us today, with the cemetery’s transfer fee and our fee already included.
+          </p>
+        </div>
+
+        {pictured.length > 0 && (
+          <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {pictured.map((r) => (
+              <li key={r.cemetery}>
+                <Link to={hrefFor(r.cemetery)} className="group block">
+                  <div className="overflow-hidden bg-muted">
+                    <img src={PHOTOS[r.cemetery].src} alt={PHOTOS[r.cemetery].alt} loading="lazy" width={600} height={450} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                  </div>
+                  <p className={`${eyebrow} mt-4`}>{r.city} · {r.spaces} spaces listed</p>
+                  <p className="mt-1.5 flex items-start justify-between gap-3 font-display text-xl leading-tight text-foreground lg:min-h-[3.1rem]">
+                    {r.cemetery}
+                    <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
+                  </p>
+                  <p className="mt-4 border-t border-foreground/15 pt-4 font-display text-3xl leading-none text-foreground">{priceLabel(r.typical_low, r.typical_high)}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">per space · {below(r.below_cemetery_percent).replace(/^A/, "a").replace(/^B/, "b")}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {listed.length > 0 && (
+          <ul className="mt-12 border-t border-foreground/15">
+            {listed.map((r) => (
+              <li key={r.cemetery} className="border-b border-foreground/10">
+                <Link to={hrefFor(r.cemetery)} className="group grid items-baseline gap-x-8 gap-y-1 py-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+                  <span className="font-display text-xl leading-tight text-foreground transition-colors group-hover:text-primary">{r.cemetery}</span>
+                  <span className="text-sm text-muted-foreground">{r.city} · {r.spaces} spaces listed</span>
+                  <span className="text-sm text-muted-foreground">{below(r.below_cemetery_percent)}</span>
+                  <span className="font-display text-xl text-foreground sm:text-right">{priceLabel(r.typical_low, r.typical_high)} <span className="font-sans text-sm text-muted-foreground">per space</span></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+          Prices are a guide, not an offer on a particular space. The exact figure depends on the section and the space; crypts, niches and other cemeteries are quoted on request.{" "}
+          <a href="#buyer-inquiry" className="text-foreground underline underline-offset-4 hover:text-primary">Ask about a cemetery</a>
+        </p>
+      </div>
+    </section>
+  );
+};
+
+export default BuyPriceGuide;

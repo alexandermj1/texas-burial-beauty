@@ -1,11 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import simonPhoto from "@/assets/simon-james-headshot.jpg.asset.json";
 import bayerLogo from "@/assets/partners/bayer-cemetery-brokers-logo-transparent.png";
-import emmaPhoto from "@/assets/emma-maclaren-professional.jpg.asset.json";
-import cathyPhoto from "@/assets/bayer-team-cathy.jpg.asset.json";
-import yvonnePhoto from "@/assets/bayer-team-yvonne.jpg.asset.json";
+import BayerTeamCard from "@/components/BayerTeamCard";
 import MetroShortcuts, { regionHref } from "@/components/MetroShortcuts";
 
 /**
@@ -15,13 +12,6 @@ import MetroShortcuts, { regionHref } from "@/components/MetroShortcuts";
  * for headings, one text face and one weight for everything else.
  */
 const EL_PASO = "El Paso & West Texas";
-
-const team = [
-  { name: "Simon James", role: "Chief Executive Officer", photo: simonPhoto.url, position: "object-top" },
-  { name: "Emma Maclaren", role: "SoCal Portfolio Manager", photo: emmaPhoto.url, position: "object-top" },
-  { name: "Cathy", role: "Head of Operations and Notary", photo: cathyPhoto.url, position: "object-top" },
-  { name: "Yvonne", role: "Cemetery Broker and Notary", photo: yvonnePhoto.url, position: "object-top" },
-];
 
 const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
 const body = "text-base leading-relaxed text-muted-foreground";
@@ -117,38 +107,7 @@ const AboutSeoSection = () => (
       </div>
 
       {/* Bayer Cemetery Brokers partnership — framed like the annual report */}
-      <div className="mt-20 grid gap-10 border border-foreground/20 bg-valuation-paper px-5 py-9 shadow-soft sm:mt-24 sm:px-8 lg:grid-cols-[minmax(280px,0.9fr)_2fr] lg:items-center lg:gap-14 lg:px-12 lg:py-12">
-        <div>
-          <p className={eyebrow}>In partnership with Bayer Cemetery Brokers</p>
-          <h3 className="mt-3 font-display text-3xl leading-tight text-foreground sm:text-4xl">Real people handle every transfer.</h3>
-          <p className={`mt-4 ${body}`}>
-            Every transaction is handled in partnership with{" "}
-            <a href="https://bayercemeterybrokers.com" target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4">
-              Bayer Cemetery Brokers
-            </a>
-            , a licensed California brokerage that has closed thousands of cemetery property transfers since 1996. Real people answer the phone, read the paperwork and see each transfer through. These are some of them.
-          </p>
-          <Link to="/partners" className={`mt-5 ${textLink}`}>About the partnership <ArrowUpRight className="h-4 w-4" /></Link>
-        </div>
-        <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-4">
-          {team.map((person) => (
-            <li key={person.name}>
-              <div className="overflow-hidden bg-muted">
-                <img
-                  src={person.photo}
-                  alt={`${person.name}, ${person.role}, Bayer Cemetery Brokers`}
-                  loading="lazy"
-                  width={300}
-                  height={400}
-                  className={`aspect-[3/4] w-full object-cover ${person.position}`}
-                />
-              </div>
-              <p className="mt-4 text-sm font-medium text-foreground">{person.name}</p>
-              <p className="mt-1 text-xs leading-snug text-muted-foreground">{person.role}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <BayerTeamCard className="mt-20 sm:mt-24" />
 
       <a href="https://bayercemeterybrokers.com" target="_blank" rel="noopener noreferrer" className="group mx-auto mt-10 flex w-fit items-center gap-4">
         <img src={bayerLogo} alt="Bayer Cemetery Brokers logo" loading="lazy" width={67} height={56} className="h-14 w-auto shrink-0" />

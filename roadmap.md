@@ -315,3 +315,10 @@
 - [x] Buy page: major cemetery profiles section
 - [x] Count each step of the selling form
 - [x] Cemetery directory: city shortcuts (already has in-place metro cards — report, no change)
+
+## Buy page round 2 (9 Dec 2026)
+- [x] Opening: Sparkman-Hillcrest fountain photo, homepage-style centred design and menu
+- [x] Profiles grid: Bluebonnet as lead photo; redesign "More profiles"
+- [x] Film: clearer cover, larger layout
+- [x] Replace walkthrough photo with the Bayer team card (shared with homepage)
+- [x] Price guide: typical price per space per cemetery, with photos (confirmed format)

@@ -29,7 +29,7 @@ const BuyerVsl = ({ embedded = false, ctaHref = "/buy#buyer-inquiry" }: BuyerVsl
   return (
     <section id="buyer-vsl" aria-labelledby="buyer-vsl-title" className={cn("border-y border-border bg-secondary/25 py-7 md:py-12 scroll-mt-24", embedded && "bg-transparent")}>
       <div className={cn("mx-auto w-full max-w-screen-2xl px-6 lg:px-10", embedded && "max-w-none px-0 lg:px-0")}>
-        <div className="mx-auto max-w-5xl">
+        <div className={cn("mx-auto", embedded ? "max-w-5xl" : "max-w-none")}>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="font-medium uppercase text-accent">The buyer film</span>
             <span className="inline-flex items-center gap-2"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />1 min 46 sec</span>
@@ -39,7 +39,7 @@ const BuyerVsl = ({ embedded = false, ctaHref = "/buy#buyer-inquiry" }: BuyerVsl
           </h2>
           <p className="mb-6 max-w-3xl text-sm leading-relaxed text-muted-foreground md:text-base">Explore private resale, see the grounds before you decide, and let our team guide the paperwork and transfer.</p>
           <figure className="m-0">
-            <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-secondary shadow-soft">
+            <div className="relative aspect-video overflow-hidden border border-border bg-secondary shadow-soft">
               <video ref={videoRef} src={buyerVsl.video} poster={buyerVsl.cover} controls={started} playsInline preload="none"
                 title={buyerVsl.title} aria-label={`${buyerVsl.title}, 1 minute 46 seconds`} aria-describedby="buyer-vsl-summary"
                 onPlay={() => { setStarted(true); setFailed(false); }} onEnded={() => setStarted(false)}
@@ -49,9 +49,11 @@ const BuyerVsl = ({ embedded = false, ctaHref = "/buy#buyer-inquiry" }: BuyerVsl
               {!started && !failed && <Button type="button" variant="ghost" onClick={play} aria-label={`Play video: ${buyerVsl.title}`}
                 className="group absolute inset-0 h-full w-full whitespace-normal rounded-none p-0 focus-visible:ring-inset focus-visible:ring-4">
                 <img src={buyerVsl.cover} alt="Illustrated cemetery map in the Texas Cemetery Brokers buyer film, showing a plot location and the words ‘We walk the grounds with you, before you decide.’" width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute bottom-3 left-3 flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-foreground shadow-soft md:bottom-6 md:left-6 md:px-4 md:py-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground md:h-11 md:w-11"><Play className="h-4 w-4 fill-current" aria-hidden="true" /></span>
-                  <span className="text-left"><span className="block text-sm font-semibold">Watch the buyer film</span><span className="hidden text-xs text-muted-foreground sm:block">Private resale. Personal guidance.</span></span>
+                <span aria-hidden className="absolute inset-0 bg-foreground/70 transition-colors duration-500 group-hover:bg-foreground/60" />
+                <span className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-primary-foreground">
+                  <span className="grid h-16 w-16 place-items-center rounded-full border border-primary-foreground/70 transition-colors duration-500 group-hover:bg-background group-hover:text-foreground md:h-24 md:w-24"><Play className="h-6 w-6 translate-x-0.5 fill-current md:h-8 md:w-8" aria-hidden="true" /></span>
+                  <span className="mt-5 font-display text-2xl leading-tight sm:text-4xl lg:text-5xl">How buying a resold plot works</span>
+                  <span className="mt-3 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/85 sm:text-xs">Watch the film · 1 min 46 sec</span>
                 </span>
               </Button>}
             </div>
