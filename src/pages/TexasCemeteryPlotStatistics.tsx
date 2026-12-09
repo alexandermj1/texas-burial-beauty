@@ -413,9 +413,9 @@ const TexasCemeteryPlotStatistics = () => (
 
         <section id="expert-supply-demand-perspective" aria-labelledby="expert-supply-demand-perspective-title" className="scroll-mt-28 border-t border-foreground/25 py-10 md:py-12">
           <p className={LABEL}>Further perspective · Supply and demand</p>
-          <div className="mt-7 grid items-start gap-7 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10 lg:gap-12">
+          <div className="mt-7 grid items-start gap-7 md:grid-cols-[160px_minmax(0,1fr)] md:gap-8">
             <div>
-              <img src={bruecknerPhoto.url} alt="Jan Brueckner standing outdoors on campus" width={402} height={832} loading="lazy" className="mx-auto h-auto w-32 rounded-sm md:mx-0" />
+              <img src={bruecknerPhoto.url} alt="Jan Brueckner standing outdoors on campus" width={402} height={832} loading="lazy" className="mx-auto h-auto w-32 rounded-sm md:mx-0 md:w-full" />
               <div className="mt-5">
                 <a href={BRUECKNER_PROFILE} className="text-lg font-semibold leading-snug text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Jan Brueckner</a>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Distinguished Professor of Economics, Emeritus · University of California, Irvine</p>
@@ -423,7 +423,7 @@ const TexasCemeteryPlotStatistics = () => (
             </div>
             <div className="min-w-0">
               <h2 id="expert-supply-demand-perspective-title" className="font-body text-2xl font-semibold leading-tight text-foreground md:text-3xl">Limited supply and changing demand</h2>
-              <figure className="mt-6 border-l-2 border-report-navy/25 pl-5 md:pl-7">
+              <figure className="mt-6 border-t border-report-navy/25 pt-5">
                 <blockquote className="space-y-5 text-xl leading-relaxed text-foreground">
                   <p>“{BRUECKNER_QUOTE[0]}</p>
                   <p>{BRUECKNER_QUOTE[1]}”</p>
