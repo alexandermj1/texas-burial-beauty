@@ -48,12 +48,15 @@ const BuyerVsl = ({ embedded = false, ctaHref = "/buy#buyer-inquiry" }: BuyerVsl
               </video>
               {!started && !failed && <Button type="button" variant="ghost" onClick={play} aria-label={`Play video: ${buyerVsl.title}`}
                 className="group absolute inset-0 h-full w-full whitespace-normal rounded-none p-0 focus-visible:ring-inset focus-visible:ring-4">
-                <img src={buyerVsl.cover} alt="The lake and colonnade at Bluebonnet Hills Memorial Park in Colleyville, Texas" width={1100} height={825} className="absolute inset-0 h-full w-full object-cover" />
-                <span aria-hidden className="absolute inset-0 bg-foreground/50 transition-colors duration-500 group-hover:bg-foreground/40" />
-                <span className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-primary-foreground">
-                  <span className="grid h-16 w-16 place-items-center rounded-full border border-primary-foreground/70 transition-colors duration-500 group-hover:bg-background group-hover:text-foreground md:h-24 md:w-24"><Play className="h-6 w-6 translate-x-0.5 fill-current md:h-8 md:w-8" aria-hidden="true" /></span>
-                  <span className="mt-5 font-display text-2xl leading-tight sm:text-4xl lg:text-5xl">How buying a resold plot works</span>
-                  <span className="mt-3 text-[10px] font-medium uppercase tracking-[0.16em] text-primary-foreground/85 sm:text-xs">Watch the film · 1 min 46 sec</span>
+                <img src={buyerVsl.cover} alt="A Tudor-style memorial park building behind a clipped hedge, a curving path and a wide lawn under a clear sky" width={1168} height={660} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                <span aria-hidden className="absolute inset-0 bg-foreground/25" />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-4/5 bg-gradient-to-t from-foreground via-foreground/70 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 text-left text-primary-foreground sm:gap-7 sm:p-9 lg:p-14">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-background text-foreground shadow-soft transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none sm:h-20 sm:w-20 lg:h-24 lg:w-24"><Play className="h-5 w-5 translate-x-0.5 fill-current sm:h-7 sm:w-7" aria-hidden="true" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-primary-foreground/90 sm:text-xs">Watch the film · 1 min 46 sec</span>
+                    <span className={cn("mt-2 block font-display text-2xl leading-[1.05] sm:mt-3 sm:text-5xl", !embedded && "lg:text-7xl")}>How buying a <span className="italic font-light">resold plot</span> works</span>
+                  </span>
                 </span>
               </Button>}
             </div>

@@ -1,5 +1,5 @@
 import video from "@/assets/buy/tcb-buyer-video-v1.mp4.asset.json";
-import cover from "@/assets/bluebonnet/bluebonnet-lake-colonnade.jpg.asset.json";
+import cover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.json";
 
 export const buyerVsl = {
   video: video.url,
