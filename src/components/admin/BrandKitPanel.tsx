@@ -9,6 +9,21 @@ import hibiscus from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import bayerNavy from "@/assets/bayer-logo-navy.png.asset.json";
 import bayerWhite from "@/assets/bayer-logo-white-v2.png.asset.json";
 import bayerTransparent from "@/assets/partners/bayer-cemetery-brokers-logo-transparent.png";
+import simonPortrait from "@/assets/simon-james-portrait.jpg.asset.json";
+import alexanderPortrait from "@/assets/alexander-james.jpg.asset.json";
+import emmaPortrait from "@/assets/emma-maclaren-professional.jpg.asset.json";
+import cathyPortrait from "@/assets/bayer-team-cathy.jpg.asset.json";
+import yvonnePortrait from "@/assets/bayer-team-yvonne.jpg.asset.json";
+import waldenPortrait from "@/assets/michael-walden-portrait.jpg.asset.json";
+import grubbPortrait from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
+import millerPortrait from "@/assets/norman-miller-portrait.png.asset.json";
+import harveyPortrait from "@/assets/campbell-harvey-portrait.jpg.asset.json";
+import bruecknerPortrait from "@/assets/jan-brueckner-campus.png.asset.json";
+import yahooFinanceLogo from "@/assets/press/yahoo-finance-logo.svg.asset.json";
+import moneywiseLogo from "@/assets/press/moneywise-logo-yellow.svg.asset.json";
+import aolLogo from "@/assets/press/aol-logo.svg.asset.json";
+import njLogo from "@/assets/press/nj-logo.png.asset.json";
+import clevelandLogo from "@/assets/press/cleveland-logo.png.asset.json";
 
 type Pointer = { url: string; original_filename?: string };
 const glob = (m: Record<string, unknown>) => Object.entries(m).map(([path, mod]) => {
@@ -34,6 +49,26 @@ const LOGOS = [
   { url: bayerNavy.url, name: "bayer-logo-navy.png", label: "Bayer logo (navy)" },
   { url: bayerWhite.url, name: "bayer-logo-white.png", label: "Bayer logo (white)", dark: true },
 ];
+const PEOPLE = [
+  { group: "Team", name: "Simon James", role: "Chief Executive Officer, Bayer Cemetery Brokers", url: simonPortrait.url, file: "team-simon-james.jpg", note: "Buyer contact. His comment in the 2026 report says Texas trends largely reflect what Bayer has seen in California, particularly the gap between major city metros and more rural areas." },
+  { group: "Team", name: "Alexander James", role: "Texas Cemetery Brokers — data analysis for the 2026 report", url: alexanderPortrait.url, file: "team-alexander-james.jpg", note: "Credited publicly in the report as Alexander M, with Texas Cemetery Brokers only and no job title. Wrote the report's introduction and section openings." },
+  { group: "Team", name: "Emma", role: "SoCal Portfolio Manager, Bayer Cemetery Brokers", url: emmaPortrait.url, file: "team-emma.jpg", note: "Shown publicly by first name. Supplied the report's commentary on transfer fees and endowment care, drawn from California experience." },
+  { group: "Team", name: "Cathy", role: "Head of Operations and Notary, Bayer Cemetery Brokers", url: cathyPortrait.url, file: "team-cathy.jpg", note: "Shown publicly by first name." },
+  { group: "Team", name: "Yvonne", role: "Cemetery Broker and Notary, Bayer Cemetery Brokers", url: yvonnePortrait.url, file: "team-yvonne.jpg", note: "Shown publicly by first name." },
+  { group: "Academic commentators", name: "Michael L. Walden", role: "William Neal Reynolds Distinguished Professor Emeritus, North Carolina State University", url: waldenPortrait.url, file: "academic-michael-walden.jpg", note: "Supplied an economist's perspective on plot price inflation for the 2026 report." },
+  { group: "Academic commentators", name: "Farley Grubb", role: "Professor of Economics (Retired), University of Delaware", url: grubbPortrait.url, file: "academic-farley-grubb.jpg", note: "Supplied a supply-and-demand reading of rising plot prices for the 2026 report." },
+  { group: "Academic commentators", name: "Norman Miller", role: "Professor Emeritus of Real Estate Finance, University of San Diego", url: millerPortrait.url, file: "academic-norman-miller.png", note: "Commented on the report and raised the research question of buying a plot in advance." },
+  { group: "Academic commentators", name: "Campbell Harvey", role: "Professor of Finance, Duke University", url: harveyPortrait.url, file: "academic-campbell-harvey.jpg", note: "Gave a cautious critique of burial plots as inflation protection: a longer sample is needed and the asset is niche and highly illiquid." },
+  { group: "Academic commentators", name: "Jan Brueckner", role: "Distinguished Professor of Economics, Emeritus, University of California, Irvine", url: bruecknerPortrait.url, file: "academic-jan-brueckner.png", note: "Agreed with the supply-and-demand diagnosis; doubts a shift from cremation to burial is happening and notes rising household incomes may raise demand. Shown in his own section of the report, added 9 Dec 2026." },
+];
+const PRESS = [
+  { name: "Moneywise", url: moneywiseLogo.url, file: "moneywise-logo.svg", href: "https://moneywise.com/investing/real-estate/cemetery-plot-flipping-investment" },
+  { name: "AOL", url: aolLogo.url, file: "aol-logo.svg", href: "https://www.aol.com/articles/forget-flipping-houses-people-now-113500000.html" },
+  { name: "Yahoo Finance", url: yahooFinanceLogo.url, file: "yahoo-finance-logo.svg", href: "https://finance.yahoo.com/real-estate/articles/cemetery-plot-prices-jumped-65-113500939.html" },
+  { name: "NJ.com", url: njLogo.url, file: "nj-logo.png", href: "https://www.nj.com/news/2026/09/even-dying-has-gotten-more-expensive-in-the-us.html" },
+  { name: "Cleveland.com", url: clevelandLogo.url, file: "cleveland-logo.png", href: "https://www.cleveland.com/news/2026/09/even-dying-has-gotten-more-expensive-in-the-us.html" },
+];
+const PEOPLE_GROUPS = Array.from(new Set(PEOPLE.map(p => p.group)));
 const COLOURS = [
   { name: "Sage", hex: "#457358", hsl: "145 25% 36%", token: "bg-primary", use: "Primary identity, buttons and botanical details", group: "Core" },
   { name: "Terracotta", hex: "#C97B5E", hsl: "16 50% 58%", token: "bg-accent", use: "Warm accents; use sparingly", group: "Core" },
@@ -95,6 +130,17 @@ const CONTEXT = [
     "Listing fees exist and seller commission is separate; do not claim selling has no upfront fees. Verify current fees, financing terms and any offer deadline before including them. Do not rewrite historical signed terms.",
     "An uploaded photograph or scan is a copy, not proof that a physical original has arrived at Glendale. Keep upload status and physical-original receipt separate in customer-facing explanations.",
   ] },
+  { title: "Recent developments (to 10 December 2026)", points: [
+    "2026 Annual Report: the company published its Texas cemetery plot market report at texascemeterybrokers.com/texas-cemetery-plot-statistics, shown in the menu as 2026 Market Report. It is free to cite with a link. Texas burial plot prices have risen about 8% a year since 2021 (6% in 2022, 8% in 2023–24, 9% in 2025–26), set against official core inflation and against Bayer Cemetery Brokers' published California analysis.",
+    "The report looks like a research paper: white background, numbered sections and figures, plain headings, navy, blue, teal and gold charts. No botanical backgrounds, gradients or italic accent words there. Give area-level rounded figures only, never one cemetery's prices.",
+    "Five academics supplied comments on the report: Michael L. Walden, Farley Grubb, Norman Miller, Campbell Harvey and Jan Brueckner. Say 'comments by' and never 'reviewed by' or 'endorsed by'. Use their words only as published, with their caveats, and do not write new quotes for them.",
+    "Research in the press: Moneywise (Becky Robertson, 16 September 2026), carried by Yahoo Finance and AOL, and a separate NJ.com and Cleveland.com story cite Bayer Cemetery Brokers' research. Describe this as coverage of Bayer's research, not as an endorsement of Texas Cemetery Brokers.",
+    "The homepage now opens with a full-screen film split into Buy and Sell, a menu that changes as the page scrolls, a row of the report's contributors, team portraits with Simon's and Emma's own wording, and a report feature styled like the report cover. That feature must not reveal findings: no percentages, prices or 'the most' claims.",
+    "The Buy page was redesigned with a Sparkman-Hillcrest photo opening and the single word 'Save', a framed enquiry form, city shortcuts, a per-cemetery price guide and major cemetery profiles. Film covers across the site now use real cemetery photographs with a bottom-left title.",
+    "Content criticising classified listing sites, including the seller film and the broker-against-private-sale comparisons, is switched off for now and may return. Until told otherwise, do not write copy that criticises classified listings or named listing sites.",
+    "The Cemetery Exchange is preparing a page describing Texas Cemetery Brokers as a trusted provider. Treat it as a friendly listing service, not a competitor to attack; it is not a broker.",
+    "A Community Forum is built but not yet public; do not announce or link to it. New login accounts are closed.",
+  ] },
 ];
 
 function brandText() {
@@ -106,6 +152,10 @@ function brandText() {
     ...COLOURS.map(c => `${c.group} / ${c.name}: ${c.hex} (HSL ${c.hsl}) — ${c.use}`), "",
     "Fonts are free from Google Fonts: https://fonts.google.com/specimen/DM+Serif+Display and https://fonts.google.com/specimen/DM+Sans", "",
     ...CONTEXT.flatMap(section => [section.title.toUpperCase(), ...section.points.map(point => `- ${point}`), ""]),
+    "PEOPLE", "Portraits are in 04-people. Use a portrait only beside that person's own name and published role; do not imply the academics or press outlets endorse the company.",
+    ...PEOPLE_GROUPS.flatMap(group => [`${group}:`, ...PEOPLE.filter(p => p.group === group).map(p => `- ${p.name} — ${p.role}. ${p.note} Photo: 04-people/${p.file}`)]), "",
+    "RESEARCH IN THE PRESS", "Outlet logos are in 05-press-logos. They belong only beside a link to the article.",
+    ...PRESS.map(o => `- ${o.name}: ${o.href} — 05-press-logos/${o.file}`), "",
     "PHOTO COLLECTION", ...FAVOURITES.map(f => `Favourite: ${f.label} — 01-favourites/${f.name}`),
     ...CEMETERIES.map(c => `${c.name}, ${c.city}: ${c.photos.length} photos in 03-cemetery-photos/${c.name}`), "",
     "The hibiscus mark represents Texas Cemetery Brokers; Bayer logo files represent the partner brokerage. Keep logo proportions and transparent backgrounds intact.",
@@ -149,6 +199,8 @@ export default function BrandKitPanel() {
         ...FAVOURITES.map(f => add("01-favourites", f.url, f.name)),
         ...LOGOS.map(l => add("02-logos", l.url, l.name)),
         ...CEMETERIES.flatMap(c => c.photos.map(p => add(`03-cemetery-photos/${c.name}`, p.url, p.name))),
+        ...PEOPLE.map(p => add("04-people", p.url, p.file)),
+        ...PRESS.map(o => add("05-press-logos", o.url, o.file)),
       ]);
       setReady(await zip.generateAsync({ type: "blob", compression: "STORE" }));
       toast.success("Brand kit ready — click Download");
@@ -162,7 +214,7 @@ export default function BrandKitPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl">Brand kit</h2>
-          <p className="text-sm text-muted-foreground">Our details, colours, logos and the photos we use — all in one download.</p>
+          <p className="text-sm text-muted-foreground">Our details, colours, logos, people and the photos we use — all in one download.</p>
         </div>
         {ready
           ? <Button onClick={() => saveBlob(ready, "texas-cemetery-brokers-brand-kit.zip")}><Download className="h-4 w-4 mr-2" />Download brand kit</Button>
@@ -209,6 +261,23 @@ export default function BrandKitPanel() {
         <h3 className="font-display text-lg mb-3">Logos</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {LOGOS.map(l => <a key={l.name} href={l.url} download={l.name} className={`rounded-xl border p-4 flex flex-col items-center gap-2 text-xs ${l.dark ? "bg-foreground text-background" : "bg-card"}`}><img src={l.url} alt={l.label} className="h-16 object-contain" />{l.label}</a>)}
+        </div>
+      </section>
+
+      {PEOPLE_GROUPS.map(group => (
+        <section key={group}>
+          <h3 className="font-display text-lg mb-3">{group}</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {PEOPLE.filter(p => p.group === group).map(p => <a key={p.file} href={p.url} download={p.file} className="group min-w-0 rounded-xl overflow-hidden border bg-card"><img src={p.url} alt={`${p.name}, ${p.role}`} loading="lazy" className="w-full aspect-[3/4] object-cover object-top group-hover:opacity-90" /><div className="p-3"><p className="text-sm font-medium">{p.name}</p><p className="mt-1 text-xs leading-snug text-muted-foreground">{p.role}</p></div></a>)}
+          </div>
+        </section>
+      ))}
+
+      <section>
+        <h3 className="font-display text-lg">Research in the press</h3>
+        <p className="text-xs text-muted-foreground mb-3">Coverage of Bayer Cemetery Brokers' research — each logo opens the article.</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          {PRESS.map(o => <a key={o.file} href={o.href} target="_blank" rel="noopener noreferrer" className="rounded-xl border bg-card p-4 flex flex-col items-center justify-center gap-2 text-xs"><img src={o.url} alt={`${o.name} logo`} loading="lazy" className="h-10 max-w-full object-contain" />{o.name}</a>)}
         </div>
       </section>
 
