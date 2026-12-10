@@ -1,7 +1,6 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
-import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck, ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
+import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck } from "lucide-react";
+import TrustedProvidersMenu from "@/components/TrustedProvidersMenu";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -149,23 +148,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
       : "text-[hsl(var(--parchment)/0.65)] hover:text-[hsl(var(--gold))]";
 
   const trustedMenu = (mobile: boolean, className: string) => (
-    <DropdownMenu onOpenChange={(open) => { if (open) closeMenu(); }}>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" aria-label="Trusted providers" className={className}>
-          {mobile && <ShieldCheck className="h-5 w-5" />}
-          Trusted <ChevronDown className="h-3.5 w-3.5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align={mobile ? "start" : "end"} sideOffset={12} className="w-72 max-w-[calc(100vw-2rem)]">
-        <DropdownMenuLabel className="text-xs text-muted-foreground">Trusted providers</DropdownMenuLabel>
-        <DropdownMenuItem asChild>
-          <Link to={CEMETERY_EXCHANGE_PATH} onClick={() => setMenuOpen(false)} className="flex flex-col items-start gap-1 py-3">
-            <span className="font-semibold">The Cemetery Exchange</span>
-            <span className="whitespace-normal text-xs leading-5 text-muted-foreground">For families who prefer a classified listing service.</span>
-          </Link>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <TrustedProvidersMenu key={location.pathname} mobile={mobile} className={className} onNavigate={() => setMenuOpen(false)} onOpen={closeMenu} />
   );
 
   return (
