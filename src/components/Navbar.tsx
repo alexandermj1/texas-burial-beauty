@@ -1,6 +1,8 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
 import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck } from "lucide-react";
 import TrustedProvidersMenu from "@/components/TrustedProvidersMenu";
+import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo.png.asset.json";
+import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -319,11 +321,11 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                         </aside>
                         <div className="grid grid-cols-3 gap-7">
                           {[
-                            { title: "The Cemetery Exchange", description: "For families who prefer a classified listing service.", to: CEMETERY_EXCHANGE_PATH },
-                            { title: "Bayer Cemetery Brokers", description: "Our partner brokerage · Established 1996", to: "https://bayercemeterybrokers.com/" },
-                            { title: "Our partnership", description: "Meet Bayer and our industry partners.", to: "/partners" },
+                            { title: "The Cemetery Exchange", description: "For families who prefer a classified listing service.", to: CEMETERY_EXCHANGE_PATH, logo: cemeteryExchangeLogo.url },
+                            { title: "Bayer Cemetery Brokers", description: "Our partner brokerage · Established 1996", to: "https://bayercemeterybrokers.com/", logo: bayerLogo.url },
+                            { title: "Our partnership", description: "Meet Bayer and our industry partners.", to: "/partners", logo: bayerLogo.url },
                           ].map((provider, i) => {
-                            const content = <><span className="mb-3 block text-xs opacity-60">0{i + 1}</span><span className="block font-display text-2xl leading-tight">{provider.title}</span><span className="mt-2 block text-xs leading-5 opacity-80">{provider.description}</span><ArrowUpRight className="mt-4 h-4 w-4 transition-transform group-hover/provider:-translate-y-0.5 group-hover/provider:translate-x-0.5" /></>;
+                            const content = <><span className="mb-3 block text-xs opacity-60">0{i + 1}</span><span className="flex min-h-14 items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-popover p-1.5"><img src={provider.logo} alt="" className="h-full w-full object-contain" /></span><span className="min-w-0 font-display text-2xl leading-tight">{provider.title}</span></span><span className="mt-2 block text-xs leading-5 opacity-80">{provider.description}</span><ArrowUpRight className="mt-4 h-4 w-4 transition-transform group-hover/provider:-translate-y-0.5 group-hover/provider:translate-x-0.5" /></>;
                             const itemClass = `group/provider block h-full border-t pt-4 transition-colors ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))] hover:text-[hsl(var(--gold))]" : "border-border text-foreground hover:text-primary"}`;
                             return <div key={provider.to} {...reveal(i)}>{provider.to.startsWith("https:") ? <a href={provider.to} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className={itemClass}>{content}</a> : <Link to={provider.to} onClick={closeMenu} className={itemClass}>{content}</Link>}</div>;
                           })}

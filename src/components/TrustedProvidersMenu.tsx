@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
+import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo.png.asset.json";
+import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
 
 export default function TrustedProvidersMenu({ mobile, className, onNavigate, onOpen }: {
   mobile: boolean;
@@ -35,15 +37,18 @@ export default function TrustedProvidersMenu({ mobile, className, onNavigate, on
           <div className="rounded-md border border-primary/25 bg-popover p-2 text-popover-foreground shadow-lg">
             <p className="px-4 pb-2 pt-2 text-xs font-semibold text-foreground/70">Trusted providers</p>
             <Link to={CEMETERY_EXCHANGE_PATH} onClick={navigate} className={itemClass}>
+              <img src={cemeteryExchangeLogo.url} alt="" className="h-10 w-10 shrink-0 object-contain" />
               <span><span className="block text-sm font-semibold">The Cemetery Exchange</span><span className="mt-1 block text-xs leading-5 text-foreground/80">For families who prefer a classified listing service.</span></span>
               <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-primary" />
             </Link>
             <a href="https://bayercemeterybrokers.com/" target="_blank" rel="noopener noreferrer" onClick={navigate} className={itemClass}>
+              <img src={bayerLogo.url} alt="" className="h-10 w-10 shrink-0 object-contain" />
               <span><span className="block text-sm font-semibold">Bayer Cemetery Brokers</span><span className="mt-1 block text-xs leading-5 text-foreground/80">Our partner brokerage · Established 1996</span></span>
               <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-primary" />
             </a>
             <div className="mx-4 my-1 border-t border-border" />
             <Link to="/partners" onClick={navigate} className={itemClass}>
+              <img src={bayerLogo.url} alt="" className="h-10 w-10 shrink-0 object-contain" />
               <span><span className="block text-sm font-semibold">Our partnership</span><span className="mt-1 block text-xs leading-5 text-foreground/80">Meet Bayer and our industry partners.</span></span>
               <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-primary" />
             </Link>
