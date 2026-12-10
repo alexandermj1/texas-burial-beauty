@@ -19,6 +19,11 @@ describe("The Cemetery Exchange recommendation", () => {
     expect(CEMETERY_EXCHANGE_SEO.description.length).toBeLessThanOrEqual(160);
   });
 
+  it("keeps the safety guide off this partner recommendation page", () => {
+    expect(pageSource).not.toContain('to="/cemetery-plot-scams"');
+    expect(pageSource).not.toContain('href="/cemetery-plot-scams"');
+  });
+
   it("uses the owner-approved direct website link with safe new-tab behavior", () => {
     expect(CEMETERY_EXCHANGE_WEBSITE).toBe("thecemeteryexchange.com");
     expect(CEMETERY_EXCHANGE_URL).toBe("https://thecemeteryexchange.com/");
