@@ -149,6 +149,12 @@ export default function BuyerAiDraftCard({ submissionId }: { submissionId: strin
 
       {proposed && (
         <div className="rounded-xl border border-indigo-500/30 bg-card p-4 space-y-2.5">
+          {draft.error && (
+            <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
+              {draft.error.startsWith("Retry failed:") ? "The automatic retry could not send this reply. Review it below, then use Draft again or approve it manually." : "Automatic sending was blocked. Safe pre-send checks get one retry; otherwise review the reply below."}
+              <span className="mt-1 block">{draft.error.replace(/^Retry failed: /, "")}</span>
+            </p>
+          )}
           <div className="flex items-center gap-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300"><Mail className="w-3.5 h-3.5" />Reply email</div>
           <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
           <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[220px] text-sm leading-relaxed" />

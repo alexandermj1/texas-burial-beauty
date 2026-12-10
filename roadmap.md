@@ -322,6 +322,7 @@
 
 ## Buyer AI reply audit (10 Dec 2026)
 - [x] Fix saved partial-offer comparisons that blocked automatic replies; retry the three affected buyers and verify sent emails
+- [x] Add one safe automatic redraft for pre-send validation failures, with a staff-visible warning after a failed retry; scheduled sweep and no-duplicate check verified
 
 ## Buy page round 2 (9 Dec 2026)
 - [x] Opening: Sparkman-Hillcrest fountain photo, homepage-style centred design and menu

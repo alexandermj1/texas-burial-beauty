@@ -2,6 +2,7 @@ import { scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch, labelRun } from "../_shared/aiRunLabel.ts";
 import { generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.11";
 import { recoverBuyerCredits, retryableBuyerCreditDraft } from "./creditRecovery.ts";
+import { automaticSendError, retryableAutomaticSendDraft } from "./sendRecovery.ts";
 // Buyer AI: prepares one approval-only reply for a buyer inquiry using real seller inventory.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -354,9 +355,11 @@ async function draft(db: any, apiKey: string, id: string, force: boolean) {
   ]);
   const lastContact = [ours?.[0]?.received_at, staffNotes?.[0]?.created_at].filter(Boolean).sort().pop() ?? null;
   const { data: old } = await db.from("buyer_ai_drafts").select("id,status,error,decision_reason,excluded_listing_ids").eq("submission_id", id).maybeSingle();
-  if (old && !force && !retryableBuyerCreditDraft(old)) return { status: "skipped", reason: "Already drafted" };
+  const sendRetry = retryableAutomaticSendDraft(old);
+  if (old && !force && !retryableBuyerCreditDraft(old) && !sendRetry) return { status: "skipped", reason: "Already drafted" };
   if (["sent", "sending", "send_failed"].includes(old?.status)) return { status: "skipped", reason: "A reply was already sent or attempted; check the email thread" };
-  const row = { submission_id: id, status: "processing", error: null, updated_at: new Date().toISOString(), deleted_at: null };
+  // Preserve the first pre-send error during the single retry so a second failure becomes visible instead of looping.
+  const row = { submission_id: id, status: "processing", error: sendRetry ? old.error : null, updated_at: new Date().toISOString(), deleted_at: null };
   // A run whose request died mid-flight leaves the row stuck on "processing"; let a stale one be re-claimed.
   const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
   const { data: claimed, error } = old ? await db.from("buyer_ai_drafts").update(row).eq("id", old.id).or(`status.neq.processing,updated_at.lt.${staleBefore}`).select("id").maybeSingle() : await db.from("buyer_ai_drafts").insert(row).select("id").maybeSingle();
@@ -403,9 +406,21 @@ async function draft(db: any, apiKey: string, id: string, force: boolean) {
   }
 }
 
+async function sendAutomatically(db: any, url: string, service: string, d: any) {
+  const sent = await sendDraft(db, url, `Bearer ${service}`, d, d.subject, d.body, "Buyer AI (automatic)", "Buyer AI reply emailed automatically.", { decided_by_name: "Buyer AI (automatic)", decided_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+  if ("error" in sent) {
+    // A pre-delivery validation failure gets one fresh draft on the next sweep. Gmail failures
+    // remain send_failed and are never retried because delivery may be ambiguous.
+    const error = automaticSendError(d.error, sent.error);
+    await db.from("buyer_ai_drafts").update({ error, updated_at: new Date().toISOString() }).eq("id", d.id).eq("status", "proposed");
+    console.error("buyer automatic send blocked", d.id, error);
+  }
+  return sent;
+}
+
 // Scheduled every 10 minutes: replies automatically to new buyer inquiries about 20 minutes after they arrive.
-// Covers every open buyer record, newest first, first-round outreach only (one AI look per buyer/address), at most 3 per run, single-flight,
-// and every safety check of the approval path (prior contact, file review, duplicate address, inventory) still applies.
+// Covers every open buyer record, newest first, first-round outreach plus one safe pre-send redraft, at most 3 per run,
+// single-flight, with every approval-path safety check (prior contact, file review, duplicate address, inventory).
 async function sweep(db: any, url: string, service: string, apiKey?: string) {
   if (!apiKey) return { status: "skipped", reason: "AI is not configured" };
   const run = crypto.randomUUID();
@@ -430,10 +445,10 @@ async function sweep(db: any, url: string, service: string, apiKey?: string) {
     if (!recovery.ready) return { status: "paused", reason: state?.pause_reason, recovered: false };
     const due = new Date(Date.now() - BUYER_REPLY_MIN_DELAY_MS).toISOString();
     const { data: cands } = await db.from("contact_submissions").select("id,email,customer_kind,source").eq("buyer_ai_auto_reply_disabled", false).is("deleted_at", null).is("archived_at", null).is("closed_at", null).is("ai_paused_at", null).not("email", "is", null).lte("created_at", due).order("created_at", { ascending: false }).limit(1000);
-    // First round of outreach only: any buyer (or email address) the AI has already looked at is never re-read.
+    // Skip completed first-round outreach; only credit recovery and one safe pre-send redraft are reconsidered.
     const buyers = (cands ?? []).filter(isBuyer);
     const { data: had } = await db.from("buyer_ai_drafts").select("submission_id,status,error").limit(5000);
-    const seenIds = new Set((had ?? []).filter((h: any) => !retryableBuyerCreditDraft(h)).map((h: any) => h.submission_id));
+    const seenIds = new Set((had ?? []).filter((h: any) => !retryableBuyerCreditDraft(h) && !retryableAutomaticSendDraft(h)).map((h: any) => h.submission_id));
     const seenEmails = new Set(buyers.filter((b: any) => seenIds.has(b.id)).map((b: any) => String(b.email).toLowerCase().trim()));
     const todo: string[] = [];
     for (const b of buyers) {
@@ -446,7 +461,7 @@ async function sweep(db: any, url: string, service: string, apiKey?: string) {
       const r: any = await draft(db, apiKey, id, false);
       if (r.status !== "proposed") { done.push({ id, ...r }); continue; }
       const { data: d } = await db.from("buyer_ai_drafts").select("*").eq("id", r.draft_id).maybeSingle();
-      const sent = await sendDraft(db, url, `Bearer ${service}`, d, d.subject, d.body, "Buyer AI (automatic)", "Buyer AI reply emailed automatically.", { decided_by_name: "Buyer AI (automatic)", decided_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+      const sent = await sendAutomatically(db, url, service, d);
       done.push({ id, sent: !("error" in sent), error: (sent as any).error });
     }
     return { status: "ok", recovered: recovery.recovered, done };
@@ -499,7 +514,7 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
     const res = await fetch(`${url}/functions/v1/gmail-action`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: auth, apikey: auth === `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` ? (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "") : (Deno.env.get("SUPABASE_ANON_KEY") ?? "") }, body: JSON.stringify({ action: "send", to: s.email, subject: subject, body: text_, htmlBody: html, submissionId: s.id, actorName: actor }) });
     const text = await res.text();
     if (!res.ok || /"error"/.test(text)) { console.error("buyer send failed", d.id, res.status, text.slice(0, 1000)); await db.from("buyer_ai_drafts").update({ status: "send_failed", error: `Send failed (${res.status}): ${text.slice(0, 400)}` }).eq("id", d.id); return fail(`Email failed: ${text.slice(0, 300)}` , 502); }
-    await db.from("buyer_ai_drafts").update({ ...decided, status: "sent", subject: subject, body: text_ }).eq("id", d.id);
+    await db.from("buyer_ai_drafts").update({ ...decided, status: "sent", error: null, subject: subject, body: text_ }).eq("id", d.id);
     // Internal copy for the owners: a separate summary email (not a BCC), so it is clear who the AI replied to.
     try {
       const fmt = (v: string) => new Date(v).toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "medium", timeStyle: "short" }) + " (Texas time)";
@@ -540,7 +555,7 @@ Deno.serve(async (req) => {
         const r: any = await draft(db, apiKey, b.submission_id, false);
         if (r.status !== "proposed") return json(r);
         const { data: d } = await db.from("buyer_ai_drafts").select("*").eq("id", r.draft_id).maybeSingle();
-        const sent = await sendDraft(db, url, `Bearer ${service}`, d, d.subject, d.body, "Buyer AI (automatic)", "Buyer AI reply emailed automatically.", { decided_by_name: "Buyer AI (automatic)", decided_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+        const sent = await sendAutomatically(db, url, service, d);
         return json({ ...r, sent: !("error" in sent), error: (sent as any).error });
       }
       finally { await db.rpc("release_automation_job", { _job_name: job, _run_id: run, _completed: true }); }
