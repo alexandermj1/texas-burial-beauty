@@ -10,7 +10,7 @@ import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import plumeriaCluster from "@/assets/flowers/plumeria-cluster.png.asset.json";
 import pinkBlossom from "@/assets/flowers/pink-blossom.png.asset.json";
 
-type MenuKey = "cemeteries" | "guides";
+type MenuKey = "cemeteries" | "guides" | "trusted";
 
 // Most-read guides, styled like the cards on /guides
 const featuredGuides = [
@@ -213,11 +213,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                     ? solid || warm ? "text-foreground font-medium" : "text-primary-foreground font-medium"
                     : solid || warm ? "text-foreground/65 hover:text-foreground" : "text-primary-foreground/70 hover:text-primary-foreground"
               }`;
-              const key: MenuKey | null = link.to === "/cemeteries" ? "cemeteries" : link.to === "/guides" ? "guides" : null;
-
-              if (link.to === CEMETERY_EXCHANGE_PATH) {
-                return <Fragment key={link.to}>{trustedMenu(false, `${cls} h-auto rounded-none px-0 py-2 hover:bg-transparent`)}</Fragment>;
-              }
+              const key: MenuKey | null = link.to === "/cemeteries" ? "cemeteries" : link.to === "/guides" ? "guides" : link.to === CEMETERY_EXCHANGE_PATH ? "trusted" : null;
 
               if (!key) {
                 return (
@@ -306,7 +302,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               className="relative transition-[height] duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
               style={{ height: panelHeights[openMenu ?? lastMenu], transitionDuration: reduceMotion ? "0ms" : "500ms" }}
             >
-              {(["cemeteries", "guides"] as MenuKey[]).map((k) => {
+              {(["cemeteries", "guides", "trusted"] as MenuKey[]).map((k) => {
                 const shown = (openMenu ?? lastMenu) === k;
                 const offset = shown ? "translate-x-0 opacity-100" : k === "cemeteries" ? "-translate-x-12 opacity-0 pointer-events-none" : "translate-x-12 opacity-0 pointer-events-none";
                 const reveal = (i: number) => ({
@@ -315,7 +311,25 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 });
                 return (
                   <div key={k} ref={(el) => { panelRefs.current[k] = el; }} {...(!shown ? { inert: "" } : {})} className={`${shown ? "relative" : "absolute inset-x-0 top-0"} transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
-                    {k === "cemeteries" ? (
+                    {k === "trusted" ? (
+                      <div aria-label="Trusted providers" className="container mx-auto grid grid-cols-[14rem_minmax(0,1fr)] gap-7 px-6 py-6">
+                        <aside className={`border-l pl-5 ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))]" : "border-border text-foreground"}`}>
+                          <p className="text-[10px] font-medium uppercase tracking-[0.3em] opacity-75">Trusted providers</p>
+                          <p className="mt-3 font-display text-2xl leading-tight">People we recommend</p>
+                        </aside>
+                        <div className="grid grid-cols-3 gap-7">
+                          {[
+                            { title: "The Cemetery Exchange", description: "For families who prefer a classified listing service.", to: CEMETERY_EXCHANGE_PATH },
+                            { title: "Bayer Cemetery Brokers", description: "Our partner brokerage · Established 1996", to: "https://bayercemeterybrokers.com/" },
+                            { title: "Our partnership", description: "Meet Bayer and our industry partners.", to: "/partners" },
+                          ].map((provider, i) => {
+                            const content = <><span className="mb-3 block text-xs opacity-60">0{i + 1}</span><span className="block font-display text-2xl leading-tight">{provider.title}</span><span className="mt-2 block text-xs leading-5 opacity-80">{provider.description}</span><ArrowUpRight className="mt-4 h-4 w-4 transition-transform group-hover/provider:-translate-y-0.5 group-hover/provider:translate-x-0.5" /></>;
+                            const itemClass = `group/provider block h-full border-t pt-4 transition-colors ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))] hover:text-[hsl(var(--gold))]" : "border-border text-foreground hover:text-primary"}`;
+                            return <div key={provider.to} {...reveal(i)}>{provider.to.startsWith("https:") ? <a href={provider.to} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className={itemClass}>{content}</a> : <Link to={provider.to} onClick={closeMenu} className={itemClass}>{content}</Link>}</div>;
+                          })}
+                        </div>
+                      </div>
+                    ) : k === "cemeteries" ? (
                       <div className="container mx-auto grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-center gap-8 px-6 py-5">
                         {menuPhoto && (
                           <figure className="min-w-0">

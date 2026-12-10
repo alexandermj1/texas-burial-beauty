@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Matched Trusted to the shared Guides full-width panel, arrow and animation; compact three-column provider layout is 183px versus Guides 290px. Desktop provider/Trusted navigation and phone partnership navigation verified; three tests pass, build OK.
 - [x] Fixed Trusted hover with an opaque, clean panel and readable highlights; label goes directly to Cemetery Exchange, arrow toggles separately. Added Bayer website and partnership page. Desktop/phone hover, link navigation, no overflow/errors verified; three tests pass, build OK.
 - [x] Replaced the top Contact link with compact Trusted providers dropdown including The Cemetery Exchange; classified-listing recommendation now leads the introduction and precedes Trusted provider. Desktop/phone dropdown navigation verified, no overflow or errors; three existing tests pass, build OK.
 - [x] Expanded the Cemetery Exchange recommendation with original angel/logo/BBB/flag artwork and resource buttons, adding founder, resource and trust sections; all graphics and five external destinations verified.
