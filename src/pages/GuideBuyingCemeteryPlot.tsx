@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowLeft, Plus, MapPin, ShieldCheck, Eye, Wallet, Search, FileCheck2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -76,10 +77,10 @@ const faqs = [
     q: "Do you offer financing on cemetery plots?",
     a: "Yes. Pre-need (planning-ahead) buyers can spread the cost over 24 months at 0% interest — no interest, no finance charges — on top of our best pricing, which is typically around 40% below what the cemetery charges for a comparable space. At-need purchases are handled as quickly as possible to avoid delaying a burial.",
   },
-  {
+  ...(classifiedContentEnabled() ? [  {
     q: "Is buying through a broker safer than Craigslist or a marketplace?",
     a: "Yes. On a marketplace you verify the seller, confirm the plot, handle payment and do the transfer paperwork yourself — and plot-sale scams are common. We verify ownership, manage payment, show you the property in person, and complete the recorded transfer for you.",
-  },
+  }] : []),
   {
     q: "What's the difference between buying at-need and pre-need?",
     a: "At-need means buying now because a death has occurred; we move quickly to complete the transfer. Pre-need means planning ahead, which unlocks our best pricing — around 40% off cemetery retail — plus 0% interest financing over 24 months, and spares your family the decision later.",
@@ -235,7 +236,7 @@ const GuideBuyingCemeteryPlot = () => (
                 { href: "#timing", t: "At-need vs pre-need" },
                 { href: "#preneed", t: "Pre-need savings" },
 
-                { href: "#vs-marketplace", t: "Broker vs Craigslist" },
+                ...(classifiedContentEnabled() ? [{ href: "#vs-marketplace", t: "Broker vs Craigslist" }] : []),
                 { href: "#what-you-buy", t: "What you're buying" },
                 { href: "#types", t: "Property types" },
                 { href: "#coverage", t: "Coverage" },
@@ -260,7 +261,7 @@ const GuideBuyingCemeteryPlot = () => (
     <article className="py-16">
       <div className="container mx-auto px-6 max-w-5xl">
         <p className="text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 first-letter:font-display first-letter:text-6xl first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85] first-letter:text-primary">
-          Buying a cemetery plot is one of the few major purchases most families make with no experience and, often, no time. Whether you're planning ahead or facing an unexpected loss, the price the cemetery quotes is rarely the only option — and almost never the lowest. Across Texas, families are buying the exact same plots, niches and crypts on the resale market for 30–50% less than cemetery retail, in the cemetery and section they actually want. This guide explains how it works, what to watch for, and why buying through a broker is safer and cheaper than a marketplace or a private listing.
+          Buying a cemetery plot is one of the few major purchases most families make with no experience and, often, no time. Whether you're planning ahead or facing an unexpected loss, the price the cemetery quotes is rarely the only option — and almost never the lowest. Across Texas, families are buying the exact same plots, niches and crypts on the resale market for 30–50% less than cemetery retail, in the cemetery and section they actually want. {classifiedContentEnabled() ? "This guide explains how it works, what to watch for, and why buying through a broker is safer and cheaper than a marketplace or a private listing." : "This guide explains how buying on the resale market works and what to consider."}
         </p>
 
         {/* Short answer */}
@@ -328,6 +329,7 @@ const GuideBuyingCemeteryPlot = () => (
         </Section>
 
         {/* Trust pillars — visual block */}
+        {classifiedContentEnabled() && (
         <section id="vs-marketplace" className="my-16 scroll-mt-24">
           <Eyebrow>Broker vs Craigslist or marketplace</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl lg:text-5xl tracking-tight text-foreground mb-6 leading-[1.05]">A marketplace charges you to do the hard part yourself</h2>
@@ -350,6 +352,7 @@ const GuideBuyingCemeteryPlot = () => (
           </div>
           <p className="mt-6 text-foreground/85 leading-relaxed">We're reachable and accountable — not an anonymous listing that vanishes after the sale.</p>
         </section>
+        )}
 
         <PreneedBlock id="preneed" eyebrow="Planning ahead · Pre-need" />
 

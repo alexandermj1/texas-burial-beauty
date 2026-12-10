@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowLeft, ArrowUpRight, Mail, Plus, CheckCircle2, MapPin, ShieldCheck, FileSearch, BadgeCheck } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -397,9 +398,9 @@ const GuideSellingCemeteryPlot = () => (
           <p data-simon-review>The third option is to use a broker. There’s a lot of paperwork to get through, and the cemetery wants to be precise about who has the authority to sell. We help organize that work and find a third-party buyer. The broker’s role is explained in more detail below.</p>
           <h3 data-simon-review className="font-display text-2xl">4. Arrange a private sale</h3>
           <p data-simon-review>There are a bunch of internet-based marketplaces and sites focused just on cemetery plots. You have the freedom to say what you want about your plot; usually you can pick your own price and put up your own pictures. So that part is attractive. Check each site’s current listing rules before paying or posting.</p>
-          <p data-simon-review>You also have to put up with scam artists and members of the public who aren’t going to behave honorably. It’s very difficult to verify people and legitimize their interest in your plots, and you get a lot of individuals who aren’t serious about buying. You have to be very cautious of scams — there’s a large amount of money involved. Be very, very cautious.</p>
+          {classifiedContentEnabled() && <p data-simon-review>You also have to put up with scam artists and members of the public who aren’t going to behave honorably. It’s very difficult to verify people and legitimize their interest in your plots, and you get a lot of individuals who aren’t serious about buying. You have to be very cautious of scams — there’s a large amount of money involved. Be very, very cautious.</p>}
           <p data-simon-review>The other headache is the paperwork. It doesn’t matter whether you sell your plot to your brother, to a third party, or go through a broker. There’s a lot of paperwork to get through. Cemeteries want to be very precise, making sure the person selling has the full and complete authority, and that any other co-owners or individuals give the required consent.</p>
-          <p data-simon-review>If you’re dealing on a marketplace, you’re going to have to organize all that paperwork yourself. Getting it right is tough even for a broker, and we see many cases and deal with many cemeteries. Be cautious about that part.</p>
+          {classifiedContentEnabled() && <p data-simon-review>If you’re dealing on a marketplace, you’re going to have to organize all that paperwork yourself. Getting it right is tough even for a broker, and we see many cases and deal with many cemeteries. Be cautious about that part.</p>}
           <h3 data-simon-review className="font-display text-2xl">5. Consider a donation</h3>
           <p data-simon-review>The fifth way is a donation. Churches and other institutions may accept plots. If you want the tax benefit of a donation, you’ve got to be very careful with the paperwork and valuation requirements. Ask a tax adviser whether the gift qualifies and whether a qualified appraisal is required. You still need to transfer the plots, even to a church — which means the cemetery’s paperwork again.</p>
         </section>
@@ -412,7 +413,7 @@ const GuideSellingCemeteryPlot = () => (
           <p data-simon-review>One buyer can look at the plot and find an absolute perfect fit — but another family can come along and it just doesn’t work for them.</p>
         </section>
 
-        <section id="broker-or-marketplace" className="scroll-mt-24 mt-16 space-y-5 text-lg leading-relaxed">
+{classifiedContentEnabled() && (        <section id="broker-or-marketplace" className="scroll-mt-24 mt-16 space-y-5 text-lg leading-relaxed">
           <h2 className="font-display text-3xl md:text-4xl">Broker or marketplace? Three things to weigh</h2>
           <p>When friends and family, the cemetery and a donation don’t fit, the choice usually comes down to two routes. A seller can use a broker, or go it alone on a marketplace such as Facebook Marketplace, Craigslist, eBay, or a specialist site like Grave Solutions or Burial Link. Texas Cemetery Brokers’ view is straightforward: for most sellers, a broker is the better route. That comes down to three things, and they are worth taking separately.</p>
           <h3 className="font-display text-2xl">1. Scams</h3>
@@ -426,7 +427,7 @@ const GuideSellingCemeteryPlot = () => (
           <p>The strongest argument for a broker is the simplest: finding the buyer. Texas Cemetery Brokers has ongoing relationships with independent funeral homes and pre-need insurance agents, which is where real buyers come from. Marketing one property to every funeral home and every potential buyer is practically impossible for an individual; a broker does it as a matter of routine, built on repeated transactions and trust. A funeral home can offer a bereaved family a discounted property through a broker, a pre-need agent can do the same for a client planning ahead, and the broker can do things a lone seller can’t, such as showing the plot to a prospective buyer.</p>
           <p>A broker also brings credibility a private seller can’t build quickly: a track record, reviews and references, with funeral homes and cemeteries able to vouch for the business. Sending details of a single plot to a string of funeral homes, by contrast, is like throwing seed on barren land. It very rarely takes root.</p>
           <p>Then there is pricing. Experience of the resale market lets a broker set a fair price, one where buyer and seller both understand it is a good transaction. Without it, pricing is guesswork for the seller and a gamble for the buyer. Add the paperwork, handled as part of the service, and protection from scams, and the case is less about convenience than outcome: a quicker sale, and usually a better one.</p>
-        </section>
+        </section>)}
 
         <section id="why" className="scroll-mt-24 mt-20">
           <Eyebrow>Chapter 03 · The case for a broker</Eyebrow>
@@ -456,7 +457,7 @@ const GuideSellingCemeteryPlot = () => (
               <div>
                 <Eyebrow>Verified before listed</Eyebrow>
                 <p className="font-display text-2xl md:text-3xl text-foreground leading-snug">Every plot we list is verified — ownership confirmed, transfer cleared.</p>
-                <p className="text-foreground/75 leading-relaxed mt-2">Buyers transacting on a private classified have no way to know if a plot is real, available, or transferable. When you list with us, that question is already answered — which is how families feel safe committing.</p>
+                {classifiedContentEnabled() && <p className="text-foreground/75 leading-relaxed mt-2">Buyers transacting on a private classified have no way to know if a plot is real, available, or transferable. When you list with us, that question is already answered — which is how families feel safe committing.</p>}
               </div>
             </div>
             <div className="grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-primary/10">

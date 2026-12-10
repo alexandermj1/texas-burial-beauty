@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingUp, Clock, ShieldCheck, Sparkles, Handshake, Eye } from "lucide-react";
@@ -52,6 +53,8 @@ export const WhyBrokerStrip = () => {
   }, []);
   const active = STATS[idx];
   const Icon = active.icon;
+
+  if (!classifiedContentEnabled()) return null;
 
   return (
     <div className="relative overflow-hidden rounded-[28px] border border-primary/20 bg-gradient-to-br from-primary/95 via-primary to-primary/80 text-primary-foreground shadow-soft">

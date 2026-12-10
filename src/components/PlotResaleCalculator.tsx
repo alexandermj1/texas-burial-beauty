@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -33,6 +34,7 @@ function AnimatedMoney({ value }: { value: number }) {
 }
 
 function SaleTimelines({ broker = "1 month – 2 years", privateSale = "5 – 7 years" }: { broker?: string; privateSale?: string }) {
+  if (!classifiedContentEnabled()) return null;
   return <div className="mt-6 pt-5 border-t border-primary/20 text-center">
     <p className="text-xs text-foreground/60 flex items-center justify-center gap-2 mb-4"><Clock className="w-4 h-4" /> Estimated time to sell</p>
     <div className="grid grid-cols-2 divide-x divide-primary/20">
@@ -95,7 +97,7 @@ const PlotResaleCalculator = ({ compact = false, heading = "What is your cemeter
         <div className={`relative z-10 flex flex-col items-center max-w-3xl ${compact ? "px-5 py-6 md:py-7 gap-3" : "px-6 py-8 md:py-10 gap-4"}`}>
           <p className="flex items-center justify-center gap-2 text-[11px] font-semibold tracking-[0.22em] uppercase text-primary"><Sparkles className="w-4 h-4" /> Free instant estimate</p>
           <h2 className={`font-display ${compact ? "text-3xl md:text-4xl" : "text-4xl md:text-5xl"} leading-[1.08] text-foreground`}>{heading}</h2>
-          <p className={`${compact ? "text-sm" : "text-lg md:text-xl"} text-muted-foreground leading-relaxed max-w-xl`}>{compact ? "Compare resale value and time to sell." : "See what yours could sell for — compare a broker sale with selling privately, in seconds."}</p>
+          <p className={`${compact ? "text-sm" : "text-lg md:text-xl"} text-muted-foreground leading-relaxed max-w-xl`}>{classifiedContentEnabled() ? (compact ? "Compare resale value and time to sell." : "See what yours could sell for — compare a broker sale with selling privately, in seconds.") : "See an estimate of your cemetery property’s resale value."}</p>
           {!compact && <span className="inline-flex gap-2 items-center text-xs font-medium text-foreground/75 rounded-full border border-primary/30 bg-background/70 backdrop-blur px-4 py-1.5"><ShieldCheck className="w-4 h-4 text-primary" /> No contact details needed</span>}
         </div>
       </div>
@@ -136,8 +138,8 @@ const PlotResaleCalculator = ({ compact = false, heading = "What is your cemeter
               {!compact && <>
                 <p className="text-xs text-valuation-teal mb-3">YOUR RESALE POTENTIAL</p>
                 <h3 className="font-body font-medium text-2xl md:text-3xl leading-tight max-w-sm mx-auto">A clearer view of<br />value and time.</h3>
-                <ValuationGraphic />
-                <div className="flex justify-center flex-wrap gap-x-5 gap-y-2 text-xs text-foreground/70"><span className="inline-flex items-center gap-2"><span className="w-5 h-0.5 rounded-full bg-valuation-teal" /> Broker resale</span><span className="inline-flex items-center gap-2"><span className="w-5 h-0.5 rounded-full bg-valuation-coral" /> Private resale</span></div>
+                {classifiedContentEnabled() && <ValuationGraphic />}
+{classifiedContentEnabled() && (                <div className="flex justify-center flex-wrap gap-x-5 gap-y-2 text-xs text-foreground/70"><span className="inline-flex items-center gap-2"><span className="w-5 h-0.5 rounded-full bg-valuation-teal" /> Broker resale</span><span className="inline-flex items-center gap-2"><span className="w-5 h-0.5 rounded-full bg-valuation-coral" /> Private resale</span></div>)}
               </>}
               <SaleTimelines />
               {loading && <p className="text-sm text-foreground/60 mt-5">Preparing your estimate…</p>}
@@ -147,8 +149,8 @@ const PlotResaleCalculator = ({ compact = false, heading = "What is your cemeter
               <p className="text-[38px] sm:text-[46px] font-medium tabular-nums leading-tight mt-2"><AnimatedMoney value={est.broker.total.mid} /></p>
               <p className="text-sm text-foreground/65 mt-2">{money(est.broker.total.low)} – {money(est.broker.total.high)}</p>
               <p className="text-xs text-foreground/55 mt-1">{money(est.broker.per_space.mid)} per space</p>
-               <ValuationGraphic broker={est.broker.total.mid} privateSale={est.private.total.mid} />
-              <div className="border-t border-primary/20 mt-5 pt-5"><p className="text-sm text-valuation-coral">Estimated private sale</p><p className="text-3xl font-medium tabular-nums mt-2"><AnimatedMoney value={est.private.total.mid} /></p><p className="text-xs text-foreground/60 mt-2">{money(est.private.total.low)} – {money(est.private.total.high)}</p></div>
+               {classifiedContentEnabled() && <ValuationGraphic broker={est.broker.total.mid} privateSale={est.private.total.mid} />}
+{classifiedContentEnabled() && (              <div className="border-t border-primary/20 mt-5 pt-5"><p className="text-sm text-valuation-coral">Estimated private sale</p><p className="text-3xl font-medium tabular-nums mt-2"><AnimatedMoney value={est.private.total.mid} /></p><p className="text-xs text-foreground/60 mt-2">{money(est.private.total.low)} – {money(est.private.total.high)}</p></div>)}
               <SaleTimelines broker={est.broker.timeline} privateSale={est.private.timeline} />
               <p className="text-xs text-foreground/55 mt-5 leading-relaxed">Indicative uncertainty: ±{est.confidence.accuracy_pct}%. Not a verified prediction of your final sale price.</p>
               <Button asChild className="mt-5 w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12"><Link to={sellHref}>Get my free broker valuation <ArrowRight /></Link></Button>

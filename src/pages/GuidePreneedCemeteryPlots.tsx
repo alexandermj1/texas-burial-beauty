@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowLeft, Mail, Plus, CheckCircle2, MapPin, ShieldCheck, FileSearch, BadgeCheck, Footprints } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -79,7 +80,7 @@ const buyerReasons = [
     h: "We verify ownership before a space is ever offered to you",
     p: [
       "Buying by owner is where the savings are, and it is also where the risk sits if nobody checks. Before we represent a space, we review the original deed or certificate, confirm the names on file at the cemetery office, secure written consent from any co-owners, and clear any right-of-first-refusal held by the cemetery.",
-      "That is the difference between a verified resale space and a classified listing from a stranger. When you pay, the cemetery records the conveyance in your name — because we confirmed in advance that it could.",
+      ...(classifiedContentEnabled() ? ["That is the difference between a verified resale space and a classified listing from a stranger. When you pay, the cemetery records the conveyance in your name — because we confirmed in advance that it could."] : []),
     ],
   },
   {
@@ -466,9 +467,9 @@ const GuidePreneedCemeteryPlots = () => {
           <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
             A great many people searching for "cemetery plots for sale by owner" are doing exactly the right thing and are not quite sure why. The reason is straightforward: the cemetery sells its own new inventory at its current retail price, while owners who no longer need their spaces sell the identical property in the identical section for less. Same cemetery, same garden, same view — different seller.
           </p>
-          <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
+          {classifiedContentEnabled() && <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
             There is a catch, and it is worth being honest about. On a classified or auction site, nobody has checked anything. The person listing the space may not be the recorded owner. There may be co-owners under Texas community property rules who have to consent in writing. The cemetery may hold a right of first refusal. The space may have been informally handed down within a family and never actually recorded. Any one of those will stop a transfer, usually after the buyer has already paid.
-          </p>
+          </p>}
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
             That is the entire reason we exist. We take the by-owner price and remove the by-owner risk — every space we represent has been checked before it is offered.
           </p>

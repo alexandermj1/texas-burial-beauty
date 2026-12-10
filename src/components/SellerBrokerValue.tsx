@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -42,6 +43,7 @@ export default function SellerBrokerValue() {
         </div>
       </div>
 
+      {classifiedContentEnabled() && (
       <div className="order-3 md:order-none bg-primary text-primary-foreground">
         <div className="container px-6 py-12 md:py-16">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:gap-16">
@@ -71,6 +73,7 @@ export default function SellerBrokerValue() {
           </div>
         </div>
       </div>
+      )}
 
       <div className="order-2 md:order-none container px-6 py-10 md:py-24">
         <div className="mx-auto max-w-7xl">

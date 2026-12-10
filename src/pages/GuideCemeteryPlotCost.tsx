@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Plus, Phone, ExternalLink, MapPin, Receipt, Landmark, TrendingUp, Lightbulb, CircleHelp } from "lucide-react";
@@ -250,7 +251,7 @@ const GuideCemeteryPlotCost = () => (
             Read the grave plot price-increase analysis <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
-        <p>
+        {classifiedContentEnabled() && <p>
           Selling back to the cemetery generally returns your original purchase price rather than today's value, and a
           classifieds listing leaves you to verify the buyer, handle funds and complete the transfer alone — the setting where
           most plot-sale fraud happens. Full detail in the{" "}
@@ -258,7 +259,7 @@ const GuideCemeteryPlotCost = () => (
             guide to selling a cemetery plot in Texas
           </Link>
           .
-        </p>
+        </p>}
       </Section>
 
       <div className="border-t border-border/60 pt-10 md:pt-14">

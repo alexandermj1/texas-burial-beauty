@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
 import { useLocation, Link, Navigate } from "react-router-dom";
@@ -382,7 +383,7 @@ const CityPlotsPage = () => {
               <h3 className="font-display text-2xl text-foreground mb-3">If you're selling</h3>
               <ul className="space-y-3 text-foreground/80">
                 <li className="flex gap-3"><Wallet className="w-5 h-5 text-accent shrink-0 mt-0.5" /> Free valuation against current {data.city} retail pricing — no upfront appraisal fee.</li>
-                <li className="flex gap-3"><ShieldCheck className="w-5 h-5 text-accent shrink-0 mt-0.5" /> We market to real buyers, not a classifieds listing that invites scams.</li>
+                {classifiedContentEnabled() && <li className="flex gap-3"><ShieldCheck className="w-5 h-5 text-accent shrink-0 mt-0.5" /> We market to real buyers, not a classifieds listing that invites scams.</li>}
                 <li className="flex gap-3"><FileCheck2 className="w-5 h-5 text-accent shrink-0 mt-0.5" /> We handle the paperwork, the funds and the cemetery transfer.</li>
               </ul>
               <Link to="/sell" className="mt-6 inline-flex items-center gap-2 text-accent font-medium hover:gap-3 transition-all">

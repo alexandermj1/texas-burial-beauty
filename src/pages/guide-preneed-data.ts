@@ -1,3 +1,4 @@
+import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { MapPin, Building2, Layers, Sparkles, TrendingUp, Wallet, Clock3, HeartHandshake, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 
 export const PHONE = "+12142304740";
@@ -77,7 +78,7 @@ export const priceFactors: IconItem[] = [
 export const myths = [
   { t: "\u201CBuying early means paying twice.\u201D", d: "You pay once. What you are buying is the exclusive right of sepulture in a specific space, recorded in your name at the cemetery — it does not expire and it is not a subscription." },
   { t: "\u201CIf we move, we lose it.\u201D", d: "You do not. The property can be sold on the secondary market, and we broker exactly those sales every week." },
-  { t: "\u201CBy-owner plots are risky.\u201D", d: "They are risky on classified sites, where nobody has checked who really owns the space. Every space we represent has had the deed, the cemetery record and any co-owner consent verified before it is offered." },
+  ...(classifiedContentEnabled() ? [{ t: "\u201CBy-owner plots are risky.\u201D", d: "They are risky on classified sites, where nobody has checked who really owns the space. Every space we represent has had the deed, the cemetery record and any co-owner consent verified before it is offered." }] : []),
   { t: "\u201CThe cemetery is the only place to buy.\u201D", d: "The cemetery sells its own new inventory at its current price list. Owners resell existing spaces in the same cemetery, often for considerably less." },
 ];
 
