@@ -1,5 +1,8 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
-import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2 } from "lucide-react";
+import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
+import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
 import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
@@ -112,11 +115,11 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
     { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
     { to: "/texas-cemetery-plot-statistics", label: "2026 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
-    { to: "/contact", label: "Contact", desc: "Talk to our team", Icon: Mail },
+    { to: CEMETERY_EXCHANGE_PATH, label: "Trusted", desc: "Our recommended providers", Icon: ShieldCheck },
   ];
 
   const desktopLinks = framed
-    ? links.filter((link) => ["/buy", "/sell", "/cemeteries", "/guides", "/property-types", "/texas-cemetery-plot-statistics", "/contact"].includes(link.to))
+    ? links.filter((link) => ["/buy", "/sell", "/cemeteries", "/guides", "/property-types", "/texas-cemetery-plot-statistics", CEMETERY_EXCHANGE_PATH].includes(link.to))
     : links;
 
   // Local city landing pages — surfaced inside the existing "Cemeteries" item
@@ -144,6 +147,26 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
     isActive
       ? "text-[hsl(var(--parchment))] font-medium"
       : "text-[hsl(var(--parchment)/0.65)] hover:text-[hsl(var(--gold))]";
+
+  const trustedMenu = (mobile: boolean, className: string) => (
+    <DropdownMenu onOpenChange={(open) => { if (open) closeMenu(); }}>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" aria-label="Trusted providers" className={className}>
+          {mobile && <ShieldCheck className="h-5 w-5" />}
+          Trusted <ChevronDown className="h-3.5 w-3.5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align={mobile ? "start" : "end"} sideOffset={12} className="w-72 max-w-[calc(100vw-2rem)]">
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Trusted providers</DropdownMenuLabel>
+        <DropdownMenuItem asChild>
+          <Link to={CEMETERY_EXCHANGE_PATH} onClick={() => setMenuOpen(false)} className="flex flex-col items-start gap-1 py-3">
+            <span className="font-semibold">The Cemetery Exchange</span>
+            <span className="whitespace-normal text-xs leading-5 text-muted-foreground">For families who prefer a classified listing service.</span>
+          </Link>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
   return (
     <>
@@ -208,6 +231,10 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                     : solid || warm ? "text-foreground/65 hover:text-foreground" : "text-primary-foreground/70 hover:text-primary-foreground"
               }`;
               const key: MenuKey | null = link.to === "/cemeteries" ? "cemeteries" : link.to === "/guides" ? "guides" : null;
+
+              if (link.to === CEMETERY_EXCHANGE_PATH) {
+                return <Fragment key={link.to}>{trustedMenu(false, `${cls} h-auto rounded-none px-0 py-2 hover:bg-transparent`)}</Fragment>;
+              }
 
               if (!key) {
                 return (
@@ -421,6 +448,9 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
               {links.map(link => {
                 const active = location.pathname === link.to;
                 const Icon = link.Icon;
+                if (link.to === CEMETERY_EXCHANGE_PATH) {
+                  return <li key={link.to}>{trustedMenu(true, "h-14 w-full justify-start rounded-md border border-border bg-card px-4 text-base text-foreground")}</li>;
+                }
                 return (
                   <li key={link.to}>
                     <Link

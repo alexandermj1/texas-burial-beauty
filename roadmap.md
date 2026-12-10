@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Replaced the top Contact link with compact Trusted providers dropdown including The Cemetery Exchange; classified-listing recommendation now leads the introduction and precedes Trusted provider. Desktop/phone dropdown navigation verified, no overflow or errors; three existing tests pass, build OK.
 - [x] Expanded the Cemetery Exchange recommendation with original angel/logo/BBB/flag artwork and resource buttons, adding founder, resource and trust sections; all graphics and five external destinations verified.
 - [x] Removed both safety-guide content links and verified the richer design at 1381px, 390px and 320px; nine tests pass, crawler content and build verified.
 - [x] Built and verified a polished, indexable recommendation page for The Cemetery Exchange, with verified trust reasons, clear broker/listing-service distinction and safety guidance; desktop/390px/320px checks and eight tests pass.

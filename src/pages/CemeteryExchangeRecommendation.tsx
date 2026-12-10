@@ -188,10 +188,10 @@ const CemeteryExchangeRecommendation = () => {
                   The Cemetery<br className="hidden sm:block" /> Exchange
                 </h1>
                 <p className="mt-8 max-w-xl font-display text-2xl leading-snug text-primary-foreground md:text-3xl">
-                  A trusted place to list or find privately owned cemetery property.
+                  We recommend them for families who prefer a classified listing service.
                 </p>
                 <p className="mt-5 max-w-xl text-base leading-8 text-primary-foreground/90 md:text-lg">
-                  For families who prefer an established classified listing service with real people behind it, The Cemetery Exchange is the name we are comfortable recommending.
+                  A trusted place to list or find privately owned cemetery property, with an established nationwide service and real people behind it.
                 </p>
 
                 <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-primary-foreground/35 py-5 text-xs font-medium uppercase tracking-[0.15em] text-primary-foreground/90">
@@ -226,6 +226,7 @@ const CemeteryExchangeRecommendation = () => {
                     className="mx-auto h-20 w-20 rounded-full border-2 border-report-gold object-cover shadow-[0_10px_30px_-12px_hsl(var(--foreground)/0.25)]"
                   />
                   <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/80">Texas Cemetery Brokers</p>
+                  <p className="mx-auto mt-4 max-w-xs text-sm font-semibold leading-6 text-primary">Recommended for families who prefer a classified listing service</p>
                   <p className="mt-3 font-display text-4xl leading-tight text-primary sm:text-5xl">Trusted provider</p>
                   <div className="mx-auto my-6 h-px w-20 bg-primary/30" />
                   <p className="font-display text-2xl leading-tight">The Cemetery Exchange</p>
