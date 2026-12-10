@@ -320,6 +320,9 @@
 - [x] Count each step of the selling form
 - [x] Cemetery directory: city shortcuts (already has in-place metro cards — report, no change)
 
+## Buyer AI reply audit (10 Dec 2026)
+- [x] Fix saved partial-offer comparisons that blocked automatic replies; retry the three affected buyers and verify sent emails
+
 ## Buy page round 2 (9 Dec 2026)
 - [x] Opening: Sparkman-Hillcrest fountain photo, homepage-style centred design and menu
 - [x] Profiles grid: Bluebonnet as lead photo; redesign "More profiles"

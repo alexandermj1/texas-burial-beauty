@@ -1,7 +1,18 @@
 import { BUYER_PRICING_VERSION } from "../_shared/buyerQuotePricing.ts";
 
 type Offer = { pricing_version?: string; our_total?: string | null; retail_total?: string | null; our_price_per_space?: string | null; retail_per_space?: string | null; transfer_fee?: string | null; add_on_fees?: string[]; partial_offer?: { our_total: string; retail_total?: string; add_on_fees?: string[] } | null };
+type InventoryOffer = Offer & { listing_id?: string; spaces?: number; readiness?: string; partial_offer?: (NonNullable<Offer["partial_offer"]> & { spaces?: number }) | null };
 const amounts = (text: string) => [...text.matchAll(/\$\s*(\d[\d,]*(?:\.\d{1,2})?)/g)].map(m => Math.round(Number(m[1].replace(/,/g, "")) * 100));
+
+/** JSONB reorders object keys, so compare every partial-offer field explicitly. */
+export function inventoryOfferKey(x: InventoryOffer): string {
+  return JSON.stringify([
+    x.listing_id, x.spaces, x.our_total, x.retail_total, x.transfer_fee, x.readiness,
+    x.partial_offer?.spaces ?? null, x.partial_offer?.our_total ?? null,
+    x.partial_offer?.retail_total ?? null, x.partial_offer?.add_on_fees ?? null,
+    x.add_on_fees, x.pricing_version,
+  ]);
+}
 
 /** Reject stale/altered quoted figures before either automatic or approved sending. */
 export function buyerQuoteTextError(text: string, offers: Offer[]): string | null {

@@ -9,7 +9,7 @@ import { z } from "npm:zod@3";
 import { createLovableAiGatewayRunIdFetch } from "./run-id.ts";
 import { normalizeBuyerFees } from "./quoteFigures.ts";
 import { buyerQuotePricing, BUYER_PRICING_VERSION } from "../_shared/buyerQuotePricing.ts";
-import { buyerQuoteTextError } from "./quoteValidation.ts";
+import { buyerQuoteTextError, inventoryOfferKey } from "./quoteValidation.ts";
 import { automaticReplyTiming, BUYER_REPLY_MIN_DELAY_MS } from "./replyTiming.ts";
 import { buyerReplyAllowed } from "./autoReplyPreference.ts";
 import { buyerDocumentReadiness, countBuyerDocuments } from "./documentReadiness.ts";
@@ -480,7 +480,7 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
         if (current.items.some((x: any) => !x.nearby_alternative && !x.also_nearby)) return fail("Matching spaces exist at the requested cemetery. Staff must review this zero-option reply before sending.", 409);
       } catch (e) { return fail(String((e as Error).message), 409); }
     }
-    const key = (x: any) => JSON.stringify([x.listing_id, x.spaces, x.our_total, x.retail_total, x.transfer_fee, x.readiness, x.partial_offer, x.add_on_fees, x.pricing_version]);
+    const key = inventoryOfferKey;
     for (const g of [...new Set(snap.map((x: any) => JSON.stringify([x.cemetery ?? s.cemetery, x.type])))]) {
       const [cem, type] = JSON.parse(g);
       let live: any[] = [];
