@@ -7,6 +7,7 @@ import { SCAM_GUIDE_PATH, SCAM_GUIDE_SEO } from "../src/data/scamGuide";
 import { FORUM_PATH, FORUM_SEO } from "../src/lib/forumMeta";
 import { FORUM_PUBLIC_ENABLED } from "../src/lib/forumAvailability";
 import { STATS_PATH, STATS_SEO } from "../src/data/texasPlotStatistics";
+import { CEMETERY_EXCHANGE_PATH, CEMETERY_EXCHANGE_SEO } from "../src/data/cemeteryExchangeRecommendation";
 
 export interface RouteMeta {
   path: string; // url path, e.g. "/buy"
@@ -152,6 +153,11 @@ export const STATIC_ROUTES: RouteMeta[] = [
   {
     path: SCAM_GUIDE_PATH,
     ...SCAM_GUIDE_SEO,
+    type: "article",
+  },
+  {
+    path: CEMETERY_EXCHANGE_PATH,
+    ...CEMETERY_EXCHANGE_SEO,
     type: "article",
   },
   ...(FORUM_PUBLIC_ENABLED ? [{ path: FORUM_PATH, ...FORUM_SEO }] : []),

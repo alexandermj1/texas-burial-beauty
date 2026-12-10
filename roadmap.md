@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Current request
+- [x] Built and verified a polished, indexable recommendation page for The Cemetery Exchange, with verified trust reasons, clear broker/listing-service distinction and safety guidance; desktop/390px/320px checks and eight tests pass.
+- [x] Added the owner-approved clickable Cemetery Exchange website link on this dedicated page only; retained no-link treatment elsewhere.
 - [x] Temporarily hid classified-listing criticism, seller film and marketing comparisons behind one release switch; original passages/photos/positions retained and restoration map saved. Eight routes verified at 1381/390px, two switch tests pass, build OK. Buyer/Dallas films, factual report and general scam guidance unchanged; publication needed, no automatic restore scheduled.
 - [x] Updated remaining public seller covers to approved Tudor photograph/title style and Dallas tour to Sparkman photograph with matching treatment; buyer covers already shared. Fifteen routes verified desktop/390px, three films played, no overflow/page errors, build OK; document instructions and video content unchanged. Existing SEO checks: three pass, two fail on earlier homepage title/report press-schema expectations, unrelated to cover changes.
 - [x] Integrated compact press logos directly below Sell introduction and after Buy search, before prices; removed redundant seller pull quote/stat strip, retained ownership text in expandable section. Desktop/390px: five logos loaded, Yahoo central, no overflow or page errors; build OK.

@@ -1,0 +1,373 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpenCheck,
+  Check,
+  FileCheck2,
+  Globe2,
+  HeartHandshake,
+  Landmark,
+  Phone,
+  ShieldCheck,
+  UserRoundCheck,
+} from "lucide-react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import Seo, { SITE_URL } from "@/components/Seo";
+import {
+  CEMETERY_EXCHANGE_PATH,
+  CEMETERY_EXCHANGE_PHONE_DISPLAY,
+  CEMETERY_EXCHANGE_PHONE_TEL,
+  CEMETERY_EXCHANGE_SEO,
+  CEMETERY_EXCHANGE_URL,
+  CEMETERY_EXCHANGE_WEBSITE,
+} from "@/data/cemeteryExchangeRecommendation";
+
+const FULL_URL = `${SITE_URL}${CEMETERY_EXCHANGE_PATH}`;
+
+const reasons = [
+  {
+    icon: Landmark,
+    title: "Established in 2011",
+    text: "Founded by Maureen Walton, The Cemetery Exchange has operated as a nationwide cemetery-property listing service for well over a decade. That singular focus matters in a field most families encounter only once or twice.",
+  },
+  {
+    icon: UserRoundCheck,
+    title: "A human-run service",
+    text: "The company describes its listings as human-run and human-edited, with its staff reviewing incoming submissions and helping sellers present their property clearly. Real people remain part of the process.",
+  },
+  {
+    icon: BookOpenCheck,
+    title: "Practical public safety guidance",
+    text: "Its public Scam Alerts resource gives buyers and sellers a place to check reported contacts before responding. We have cited that work in our own Texas scam guide because it helps families pause before a costly mistake.",
+  },
+] as const;
+
+const safeguards = [
+  {
+    icon: Phone,
+    number: "01",
+    title: "Start with a conversation",
+    text: "Call the service, ask your questions and make sure you are comfortable with the person answering. A listing should never feel rushed.",
+  },
+  {
+    icon: FileCheck2,
+    number: "02",
+    title: "Get the current terms in writing",
+    text: "Confirm the listing fee, what it includes, how long the listing remains active and whether any other charge can apply before you pay.",
+  },
+  {
+    icon: Landmark,
+    number: "03",
+    title: "Finish with the cemetery",
+    text: "Confirm ownership, resale permission, transfer requirements and fees with the cemetery office. Only the cemetery can record the transfer.",
+  },
+] as const;
+
+function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+const CemeteryExchangeRecommendation = () => {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div className="min-h-screen bg-background font-body text-foreground">
+      <Seo
+        {...CEMETERY_EXCHANGE_SEO}
+        path={CEMETERY_EXCHANGE_PATH}
+        type="article"
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: "The Cemetery Exchange — a trusted provider",
+            description: CEMETERY_EXCHANGE_SEO.description,
+            mainEntityOfPage: FULL_URL,
+            url: FULL_URL,
+            inLanguage: "en-US",
+            datePublished: "2026-12-10",
+            dateModified: "2026-12-10",
+            isAccessibleForFree: true,
+            author: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE_URL}/` },
+            publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE_URL}/` },
+            about: {
+              "@type": "Organization",
+              name: "The Cemetery Exchange LLC",
+              description: "A nationwide cemetery-property listing service founded by Maureen Walton in 2011.",
+              foundingDate: "2011",
+              founder: { "@type": "Person", name: "Maureen Walton" },
+            },
+            citation: [
+              { "@type": "CreativeWork", name: "The Cemetery Exchange — About Us" },
+              { "@type": "CreativeWork", name: "The Cemetery Exchange — Frequently Asked Questions" },
+              { "@type": "CreativeWork", name: "The Cemetery Exchange — Scam Alerts" },
+            ],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name: "Our recommendation", item: FULL_URL },
+            ],
+          },
+        ]}
+      />
+      <Navbar forceScrolled />
+
+      <main>
+        <section className="relative isolate overflow-hidden bg-primary pt-24 text-primary-foreground md:pt-28">
+          <div aria-hidden className="absolute -left-48 top-24 h-[540px] w-[540px] rounded-full border border-primary-foreground/10" />
+          <div aria-hidden className="absolute -left-32 top-40 h-[380px] w-[380px] rounded-full border border-primary-foreground/10" />
+          <div aria-hidden className="absolute bottom-0 left-0 right-0 h-px bg-primary-foreground/15" />
+
+          <div className="container relative mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-10">
+            <div className="grid items-center gap-14 py-14 md:py-20 lg:grid-cols-[1.12fr_0.88fr] lg:gap-20 lg:py-24">
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+                animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-3xl"
+              >
+                <div className="mb-7 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-primary-foreground/70">
+                  <ShieldCheck className="h-4 w-4" />
+                  Our recommendation · Trusted provider
+                </div>
+                <h1 className="font-display text-[clamp(3.5rem,7.2vw,7rem)] leading-[0.9] tracking-[-0.035em]">
+                  The Cemetery<br className="hidden sm:block" /> Exchange
+                </h1>
+                <p className="mt-8 max-w-xl font-display text-2xl leading-snug text-primary-foreground md:text-3xl">
+                  A trusted place to list or find privately owned cemetery property.
+                </p>
+                <p className="mt-5 max-w-xl text-base leading-8 text-primary-foreground/75 md:text-lg">
+                  For families who prefer an established classified listing service with real people behind it, The Cemetery Exchange is the name we are comfortable recommending.
+                </p>
+
+                <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-primary-foreground/20 py-5 text-xs font-medium uppercase tracking-[0.15em] text-primary-foreground/80">
+                  {['Founded in 2011', 'Nationwide', 'Human-reviewed listings'].map((item) => (
+                    <span key={item} className="inline-flex items-center gap-2">
+                      <Check className="h-3.5 w-3.5" /> {item}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href="#why-we-recommend"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-sand-light px-6 text-sm font-semibold text-foreground transition-colors hover:bg-background"
+                  >
+                    Why we recommend them <ArrowDown className="h-4 w-4" />
+                  </a>
+                  <Link
+                    to="/cemetery-plot-scams"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary-foreground/35 px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10"
+                  >
+                    Read our safety guide <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 20 }}
+                animate={reduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                className="relative mx-auto w-full max-w-[480px] lg:mx-0 lg:ml-auto"
+              >
+                <div aria-hidden className="absolute -inset-3 rounded-b-[30px] rounded-t-[230px] border border-primary-foreground/25" />
+                <div className="relative overflow-hidden rounded-b-[26px] rounded-t-[220px] border border-primary/15 bg-sand-light px-7 pb-9 pt-16 text-center text-foreground shadow-[0_32px_80px_-30px_hsl(var(--foreground)/0.35)] sm:px-12 sm:pb-11 sm:pt-20">
+                  <div className="mx-auto grid h-20 w-20 place-items-center rounded-full border border-primary/25 bg-primary text-primary-foreground shadow-[0_10px_30px_-12px_hsl(var(--foreground)/0.25)]">
+                    <ShieldCheck className="h-9 w-9" strokeWidth={1.5} />
+                  </div>
+                  <p className="mt-7 text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground">Texas Cemetery Brokers</p>
+                  <p className="mt-3 font-display text-4xl leading-tight text-primary sm:text-5xl">Trusted provider</p>
+                  <div className="mx-auto my-6 h-px w-20 bg-primary/30" />
+                  <p className="font-display text-2xl leading-tight">The Cemetery Exchange</p>
+                  <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted-foreground">Nationwide cemetery property listings · Established 2011</p>
+                  <div className="mt-8 border-t border-primary/20 pt-5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary">Our editorial recommendation</p>
+                    <p className="mt-2 text-xs leading-5 text-muted-foreground">An established service with a human approach</p>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-b border-border bg-background">
+          <Reveal className="container mx-auto max-w-[1060px] px-6 py-20 text-center md:py-28">
+            <HeartHandshake className="mx-auto mb-7 h-7 w-7 text-primary" strokeWidth={1.5} />
+            <h2 className="font-display text-[clamp(2rem,4.4vw,4rem)] leading-[1.12] tracking-[-0.025em]">
+              “We recommend The Cemetery Exchange to families who want an established, human-run way to advertise or search for privately owned cemetery property.”
+            </h2>
+            <p className="mt-7 text-[11px] font-semibold uppercase tracking-[0.25em] text-muted-foreground">Texas Cemetery Brokers · Our recommendation</p>
+          </Reveal>
+        </section>
+
+        <section id="why-we-recommend" className="scroll-mt-24 border-b border-border bg-sand-light">
+          <div className="container mx-auto grid max-w-[1280px] gap-12 px-6 py-20 md:py-28 lg:grid-cols-[0.72fr_1.28fr] lg:gap-20">
+            <Reveal>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-primary">Why we recommend them</p>
+              <h2 className="mt-5 font-display text-4xl leading-[1.05] tracking-tight md:text-5xl">A service with a person behind it.</h2>
+              <p className="mt-6 max-w-md text-base leading-8 text-muted-foreground">
+                Trust is not a badge we hand out lightly. These are the specific, published parts of The Cemetery Exchange's service that give us confidence in making this recommendation.
+              </p>
+            </Reveal>
+
+            <div className="border-t border-foreground/15">
+              {reasons.map((reason, index) => (
+                <Reveal key={reason.title} delay={index * 0.07}>
+                  <article className="grid gap-5 border-b border-foreground/15 py-8 sm:grid-cols-[auto_1fr] sm:gap-7 md:py-10">
+                    <div className="flex items-center justify-between sm:block">
+                      <span className="font-display text-3xl text-primary/45">0{index + 1}</span>
+                      <reason.icon className="h-6 w-6 text-primary sm:mt-6" strokeWidth={1.5} />
+                    </div>
+                    <div>
+                      <h3 className="font-display text-2xl leading-tight md:text-3xl">{reason.title}</h3>
+                      <p className="mt-4 text-base leading-8 text-muted-foreground">{reason.text}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-background">
+          <div className="container mx-auto max-w-[1280px] px-6 py-20 md:py-28">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-primary">Choose the right kind of help</p>
+              <h2 className="mt-5 font-display text-4xl leading-tight tracking-tight md:text-5xl">A listing service is not a broker.</h2>
+              <p className="mt-5 text-base leading-8 text-muted-foreground">
+                Both can help a family move forward. The difference is how much of the sale you want to manage yourself.
+              </p>
+            </Reveal>
+
+            <div className="mt-14 grid overflow-hidden rounded-[28px] border border-border bg-card md:grid-cols-2">
+              <Reveal className="border-b border-border p-8 md:border-b-0 md:border-r md:p-12">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">The Cemetery Exchange</p>
+                <h3 className="mt-4 font-display text-3xl">For a more hands-on sale</h3>
+                <ul className="mt-7 space-y-5 text-sm leading-7 text-muted-foreground">
+                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /> Advertises privately owned cemetery property to potential buyers nationwide.</li>
+                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /> Offers a listing service rather than brokerage, negotiation or collection of sale funds.</li>
+                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /> Lets you manage buyer conversations and complete the transfer with the cemetery.</li>
+                </ul>
+              </Reveal>
+              <Reveal className="p-8 md:p-12" delay={0.08}>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-primary">Texas Cemetery Brokers</p>
+                <h3 className="mt-4 font-display text-3xl">For guided, full-service help</h3>
+                <ul className="mt-7 space-y-5 text-sm leading-7 text-muted-foreground">
+                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /> Helps Texas owners understand resale value and prepare their property for market.</li>
+                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /> Assists with marketing, buyer enquiries, paperwork and sale coordination.</li>
+                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-primary" /> Explains our listing fee and commission clearly before you choose a package.</li>
+                </ul>
+                <Link to="/sell" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+                  See how our brokerage helps <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-y border-border bg-secondary/35">
+          <div className="container mx-auto max-w-[1280px] px-6 py-20 md:py-24">
+            <Reveal className="max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-primary">Before you buy or sell</p>
+              <h2 className="mt-4 font-display text-4xl leading-tight md:text-5xl">Three steps worth taking.</h2>
+            </Reveal>
+            <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+              {safeguards.map((step, index) => (
+                <Reveal key={step.number} delay={index * 0.07} className="border-t border-foreground/20 pt-6">
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-3xl text-primary/50">{step.number}</span>
+                    <step.icon className="h-6 w-6 text-primary" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="mt-7 font-display text-2xl">{step.title}</h3>
+                  <p className="mt-4 text-sm leading-7 text-muted-foreground">{step.text}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-primary text-primary-foreground">
+          <div className="container mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-12 px-6 py-20 md:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-20">
+            <Reveal className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-primary-foreground/65">Our trusted recommendation</p>
+              <h2 className="mt-5 font-display text-4xl leading-[1.05] md:text-5xl">A name worth knowing.<br />A company you can call.</h2>
+              <p className="mt-6 max-w-md text-base leading-8 text-primary-foreground/75">
+                Find current listing information directly from The Cemetery Exchange using these published contact details.
+              </p>
+            </Reveal>
+
+            <Reveal delay={0.08} className="min-w-0 rounded-[26px] border border-primary-foreground/25 bg-primary-foreground/5 p-7 md:p-10">
+              <div className="flex items-start gap-4 border-b border-primary-foreground/20 pb-6">
+                <Globe2 className="mt-1 h-5 w-5 shrink-0 text-primary-foreground/75" />
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary-foreground/60">Website</p>
+                  <a
+                    href={CEMETERY_EXCHANGE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex max-w-full whitespace-nowrap font-display text-[15px] leading-tight underline decoration-primary-foreground/35 underline-offset-8 transition-colors hover:text-primary-foreground/80 min-[380px]:text-xl sm:text-2xl lg:text-4xl"
+                  >
+                    {CEMETERY_EXCHANGE_WEBSITE}
+                  </a>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 pt-6">
+                <Phone className="mt-1 h-5 w-5 shrink-0 text-primary-foreground/75" />
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-primary-foreground/60">Toll-free telephone</p>
+                  <a href={`tel:${CEMETERY_EXCHANGE_PHONE_TEL}`} className="mt-2 inline-block font-display text-3xl underline-offset-4 hover:underline md:text-4xl">
+                    {CEMETERY_EXCHANGE_PHONE_DISPLAY}
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+          <div className="container mx-auto max-w-[1280px] px-6 pb-16 md:pb-20">
+            <p className="max-w-5xl border-t border-primary-foreground/20 pt-7 text-xs leading-6 text-primary-foreground/65">
+              This is Texas Cemetery Brokers' editorial recommendation, based on The Cemetery Exchange's published service information and its public scam-alert resource. It is not a guarantee of availability, sale time, price or transaction outcome. The Cemetery Exchange and Texas Cemetery Brokers are separate businesses. Confirm current prices, terms and cemetery requirements directly before paying or signing anything. Source information: The Cemetery Exchange, “About Us”, “Frequently Asked Questions” and “Scam Alerts”, reviewed December 10, 2026.
+            </p>
+          </div>
+        </section>
+
+        <section className="bg-background">
+          <Reveal className="container mx-auto flex max-w-[1060px] flex-col items-center px-6 py-20 text-center md:py-24">
+            <ShieldCheck className="h-7 w-7 text-primary" strokeWidth={1.5} />
+            <h2 className="mt-6 font-display text-3xl leading-tight md:text-4xl">Good decisions start with good information.</h2>
+            <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">
+              Read the warning signs we share with Texas families, or speak with our team if you would prefer guided help with a sale.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link to="/cemetery-plot-scams" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/30 px-6 text-sm font-semibold text-primary transition-colors hover:bg-primary/5">
+                Read the Texas scam guide <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/contact" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+                Talk to our Texas team <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </Reveal>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default CemeteryExchangeRecommendation;
