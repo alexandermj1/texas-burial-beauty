@@ -314,10 +314,10 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                 return (
                   <div key={k} ref={(el) => { panelRefs.current[k] = el; }} {...(!shown ? { inert: "" } : {})} className={`${shown ? "relative" : "absolute inset-x-0 top-0"} transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
                     {k === "trusted" ? (
-                      <div aria-label="Trusted providers" className="container mx-auto grid grid-cols-[14rem_minmax(0,1fr)] gap-7 px-6 py-6">
+                      <div aria-label="Trusted providers" className="container mx-auto grid grid-cols-[12rem_minmax(0,1fr)] gap-6 px-6 py-4">
                         <aside className={`border-l pl-5 ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))]" : "border-border text-foreground"}`}>
                           <p className="text-[10px] font-medium uppercase tracking-[0.3em] opacity-75">Trusted providers</p>
-                          <p className="mt-3 font-display text-2xl leading-tight">People we recommend</p>
+                          <p className="mt-2 font-display text-xl leading-tight">People we recommend</p>
                         </aside>
                         <div className="grid grid-cols-3 gap-7">
                           {[
@@ -325,8 +325,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                             { title: "Bayer Cemetery Brokers", description: "Our partner brokerage · Established 1996", to: "https://bayercemeterybrokers.com/", logo: bayerLogo.url },
                             { title: "Our partnership", description: "Meet Bayer and our industry partners.", to: "/partners", logo: bayerLogo.url },
                           ].map((provider, i) => {
-                            const content = <><span className="mb-3 block text-xs opacity-60">0{i + 1}</span><span className="flex min-h-14 items-center gap-3"><span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-popover p-1.5"><img src={provider.logo} alt="" className="h-full w-full object-contain" /></span><span className="min-w-0 font-display text-2xl leading-tight">{provider.title}</span></span><span className="mt-2 block text-xs leading-5 opacity-80">{provider.description}</span><ArrowUpRight className="mt-4 h-4 w-4 transition-transform group-hover/provider:-translate-y-0.5 group-hover/provider:translate-x-0.5" /></>;
-                            const itemClass = `group/provider block h-full border-t pt-4 transition-colors ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))] hover:text-[hsl(var(--gold))]" : "border-border text-foreground hover:text-primary"}`;
+                            const content = <><span className="flex min-h-10 items-center gap-3"><img src={provider.logo} alt="" className="h-10 w-10 shrink-0 object-contain" /><span className="min-w-0 flex-1 font-display text-xl leading-tight">{provider.title}</span><ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover/provider:-translate-y-0.5 group-hover/provider:translate-x-0.5" /></span><span className="mt-2 block text-xs leading-5 opacity-80">{provider.description}</span></>;
+                            const itemClass = `group/provider block h-full border-t pt-2 transition-colors ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))] hover:text-[hsl(var(--gold))]" : "border-border text-foreground hover:text-primary"}`;
                             return <div key={provider.to} {...reveal(i)}>{provider.to.startsWith("https:") ? <a href={provider.to} target="_blank" rel="noopener noreferrer" onClick={closeMenu} className={itemClass}>{content}</a> : <Link to={provider.to} onClick={closeMenu} className={itemClass}>{content}</Link>}</div>;
                           })}
                         </div>

@@ -16,7 +16,7 @@ export default function TrustedProvidersMenu({ mobile, className, onNavigate, on
   const id = useId();
   const show = () => { setOpen(true); onOpen(); };
   const navigate = () => { setOpen(false); onNavigate(); };
-  const itemClass = "group flex items-start justify-between gap-3 rounded-md px-4 py-3 text-foreground transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  const itemClass = "group flex items-start justify-between gap-3 rounded-md px-4 py-2 text-foreground transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
     <div className={`relative ${mobile ? "w-full" : ""}`} onMouseEnter={() => { if (!mobile) show(); }} onMouseLeave={() => { if (!mobile) setOpen(false); }}
