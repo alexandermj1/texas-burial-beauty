@@ -17,6 +17,8 @@ import grubbPhoto from "@/assets/farley-grubb-profile-portrait.jpg.asset.json";
 import bruecknerPhoto from "@/assets/jan-brueckner-campus.png.asset.json";
 import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
 import harveyPhoto from "@/assets/campbell-harvey-portrait.jpg.asset.json";
+import sorensenPhoto from "@/assets/bent-sorensen-portrait.jpg.asset.json";
+import weeksPhoto from "@/assets/shelton-weeks-portrait.jpg.asset.json";
 import { GrowthComparisonChart, InflationGapChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, INFLATION_GAP, INFLATION_GAP_SUMMARY, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -60,6 +62,23 @@ const HARVEY_QUOTE = [
 const MILLER_QUOTE = [
   "This is an unusual market with a lot of regulation, a very narrowly defined use, so a supply monopoly to some extent, and one where we would not expect speculation nor much liquidity. Plot owners are pretty much at the mercy of local managers and operators.",
   "The interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
+];
+
+const furtherComments = [
+  {
+    id: "regulation-supply-adjustment", name: "H. Shelton Weeks",
+    role: "Lucas Professor of Real Estate", university: "Florida Gulf Coast University",
+    title: "Regulation and slow supply adjustment", photo: weeksPhoto.url,
+    quote: "As Norm Miller noted, I suspect it is characterized by significant regulation. Whenever a market is subjected to high levels of government regulation, the probability of slow adjustment of supply to changes in demand increases. This is likely what your data reflects.",
+    note: "Weeks suggests that regulation may slow the supply response to changing demand. He noted that he is not familiar with the characteristics of the burial plot market; this is a possible explanation, not a finding established by the report.",
+  },
+  {
+    id: "growing-texas-cities", name: "Bent E. Sorensen",
+    role: "Lay Professor of Economics", university: "University of Houston",
+    title: "Demand, supply and growing Texas cities", photo: sorensenPhoto.url,
+    quote: "It must be demand and supply. Could congested cities have less space, that is, less supply? And with population growing in the big Texas cities, more people likely die, so more demand?",
+    note: "Sorensen offers an initial demand-and-supply interpretation of the city pattern, rather than a conclusion from a separate study of this market. His questions point to limited space and population growth as possible pressures.",
+  },
 ];
 
 const keyFacts = [
@@ -145,7 +164,15 @@ const jsonLd: Record<string, unknown>[] = [
         jobTitle: "Professor of Finance",
         affiliation: { "@type": "CollegeOrUniversity", name: "Duke University" },
       },
-    }],
+    }, ...furtherComments.map((comment) => ({
+      "@type": "Quotation", "@id": `${FULL}#${comment.id}`,
+      text: comment.quote, dateCreated: "2026-12-11",
+      description: "Comments supplied to Texas Cemetery Brokers on December 11, 2026. Edited for clarity from the contributor’s written response.",
+      author: {
+        "@type": "Person", name: comment.name, jobTitle: comment.role,
+        affiliation: { "@type": "CollegeOrUniversity", name: comment.university },
+      },
+    }))],
     about: ["Burial plot price trends", "Burial plot price inflation", "Burial plot prices adjusted for inflation", "Burial plot cost in Texas", "Cemetery plot prices in Texas", "Cemetery plot resale prices", "Houston cemetery plot prices", "Dallas cemetery plot prices", "Texas cemetery transfer fees"],
   },
   {
@@ -184,7 +211,7 @@ const jsonLd: Record<string, unknown>[] = [
 
 const chapters = [
   ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["inflation-gap", "Prices and inflation"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
-  ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Research questions and critiques"], ["questions", "Questions"], ["cite", "How to cite"],
+  ["further-academic-comments", "Further academic comments"], ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Research questions and critiques"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
 const H2 = "max-w-3xl font-body text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[2rem]";
@@ -432,6 +459,30 @@ const TexasCemeteryPlotStatistics = () => (
               </figure>
               <p className="mt-7 border-t border-foreground/10 pt-5 text-sm leading-relaxed text-foreground/80">Brueckner agrees with Grubb’s supply-and-demand diagnosis. He identifies possible demand pressures, while doubting that a shift from cremation to burial is occurring; these are possible explanations, not findings established by this report.</p>
             </div>
+          </div>
+        </section>
+
+        <section id="further-academic-comments" aria-labelledby="further-academic-comments-title" className={SECTION}>
+          <p className={LABEL}>Further academic comments · December 11, 2026</p>
+          <h2 id="further-academic-comments-title" className={`mt-3 ${H2}`}>Supply constraints and growing cities</h2>
+          <div className="mt-7 grid gap-8 lg:grid-cols-2 lg:gap-10">
+            {furtherComments.map((comment) => (
+              <section key={comment.id} id={comment.id} aria-labelledby={`${comment.id}-title`} className="min-w-0 scroll-mt-28 border-t border-report-navy/25 pt-6">
+                <div className="flex items-center gap-4">
+                  <img src={comment.photo} alt={comment.name} width={80} height={96} loading="lazy" className="h-24 w-20 shrink-0 rounded-sm object-cover object-top" />
+                  <div className="min-w-0">
+                    <p className="text-lg font-semibold leading-snug text-report-blue">{comment.name}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-foreground/80">{comment.role}<br />{comment.university}</p>
+                  </div>
+                </div>
+                <h3 id={`${comment.id}-title`} className="mt-5 font-body text-xl font-semibold leading-snug text-foreground">{comment.title}</h3>
+                <figure className="mt-4">
+                  <blockquote className="text-lg leading-relaxed text-foreground"><p>“{comment.quote}”</p></blockquote>
+                  <figcaption className="mt-4 text-xs leading-relaxed text-muted-foreground">Comments supplied to Texas Cemetery Brokers on December 11, 2026. Edited for clarity from his written response.</figcaption>
+                </figure>
+                <p className="mt-5 border-t border-foreground/10 pt-4 text-sm leading-relaxed text-foreground/80">{comment.note}</p>
+              </section>
+            ))}
           </div>
         </section>
 

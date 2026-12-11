@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Added Weeks and Sorensen in a compact supplementary article section, preserving existing expert layouts and cautious meaning; lightly corrected Bent’s first photograph without generative changes. Both portraits load at 1140px/390px, no overflow or page errors; 16 report tests pass and build OK.
 - [x] Removed Trusted logo frames and compacted spacing; desktop panel is 139px, all logos load without borders, desktop/phone partnership links work and build OK.
 - [x] Added existing Cemetery Exchange and Bayer logos beside each Trusted dropdown name, including Bayer on the partnership link; all three images load, desktop/phone layout inspected, no overflow, three tests pass and build OK.
 - [x] Matched Trusted to the shared Guides full-width panel, arrow and animation; compact three-column provider layout is 183px versus Guides 290px. Desktop provider/Trusted navigation and phone partnership navigation verified; three tests pass, build OK.
