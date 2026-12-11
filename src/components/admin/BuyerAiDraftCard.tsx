@@ -106,7 +106,7 @@ export default function BuyerAiDraftCard({ submissionId }: { submissionId: strin
       <div className="flex items-center justify-between gap-3 border-y border-border py-3">
         <div className="space-y-1">
           <Label htmlFor={`buyer-auto-${submissionId}`} className="text-sm">Automatic AI replies</Label>
-          <p className="text-xs text-muted-foreground">{autoReplyEnabled === null ? "Loading reply setting…" : autoReplyEnabled ? "On · first reply after at least 20 minutes" : "Off for this buyer · manual review still available"}</p>
+          <p className="text-xs text-muted-foreground">{autoReplyEnabled === null ? "Loading reply setting…" : autoReplyEnabled ? "On · first reply normally within 10–15 minutes" : "Off for this buyer · manual review still available"}</p>
         </div>
         <Switch id={`buyer-auto-${submissionId}`} checked={autoReplyEnabled === true} onCheckedChange={toggleAutoReply} disabled={preferenceBusy || autoReplyEnabled === null} aria-label="Automatic AI replies" />
       </div>

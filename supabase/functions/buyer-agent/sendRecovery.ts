@@ -7,6 +7,12 @@ const RETRYABLE_PREFIXES = [
   "The email is missing a verified total",
 ];
 
+export const AUTOMATIC_SEND_PENDING = "Automatic pre-send check pending.";
+/** Only our marked automatic pre-send work can resume; manual proposals and attempted sends cannot. */
+export function resumableAutomaticSendDraft(draft: DraftState): boolean {
+  return draft?.status === "proposed" && draft.error === AUTOMATIC_SEND_PENDING;
+}
+
 /** Only pre-delivery validation failures are safe to redraft; never retry an ambiguous Gmail send. */
 export function retryableAutomaticSendDraft(draft: DraftState): boolean {
   const error = String(draft?.error ?? "");
@@ -15,5 +21,5 @@ export function retryableAutomaticSendDraft(draft: DraftState): boolean {
 
 export function automaticSendError(previous: string | null | undefined, error: unknown): string {
   const message = String(error ?? "Unknown automatic send error").slice(0, 500);
-  return previous ? `Retry failed: ${message}` : message;
+  return previous && previous !== AUTOMATIC_SEND_PENDING ? `Retry failed: ${message}` : message;
 }

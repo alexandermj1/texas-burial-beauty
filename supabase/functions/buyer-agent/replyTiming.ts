@@ -1,4 +1,4 @@
-export const BUYER_REPLY_MIN_DELAY_MS = 20 * 60 * 1000;
+export const BUYER_REPLY_MIN_DELAY_MS = 10 * 60 * 1000;
 
 /** Invalid timestamps fail closed; automatic replies cannot precede the deadline. */
 export function automaticReplyTiming(createdAt: unknown, now = Date.now()) {

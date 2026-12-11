@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Set buyer eligibility to 10 minutes and existing sweep to every 2 minutes; indexed/memoized cemetery identity and reused send directory to prevent CPU exhaustion, with marked automatic-only pre-send resumption. Deployed, 64 buyer tests pass, build OK; Mayra’s existing AI draft sent through signed-in staff approval and confirmed in UI/email record at 22:51 UTC. New-inquiry 10–15-minute automatic timing not yet observed live; root AGENTS note skipped because its size budget is full.
 - [x] Added Weeks and Sorensen in a compact supplementary article section, preserving existing expert layouts and cautious meaning; lightly corrected Bent’s first photograph without generative changes. Both portraits load at 1140px/390px, no overflow or page errors; 16 report tests pass and build OK.
 - [x] Removed Trusted logo frames and compacted spacing; desktop panel is 139px, all logos load without borders, desktop/phone partnership links work and build OK.
 - [x] Added existing Cemetery Exchange and Bayer logos beside each Trusted dropdown name, including Bayer on the partnership link; all three images load, desktop/phone layout inspected, no overflow, three tests pass and build OK.

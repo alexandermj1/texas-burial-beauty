@@ -9,11 +9,11 @@ describe("minimum automatic buyer reply delay", () => {
     expect(automaticReplyTiming(created, Date.parse("2026-10-16T20:55:13.259Z")).due).toBe(false);
   });
 
-  it("waits at least 20 full minutes, including the last millisecond", () => {
-    expect(automaticReplyTiming(created, start + 20 * 60 * 1000 - 1).due).toBe(false);
-    expect(automaticReplyTiming(created, start + 20 * 60 * 1000).due).toBe(true);
-    expect(automaticReplyTiming(created, start + 30 * 60 * 1000).due).toBe(true);
-    expect(automaticReplyTiming(created, start).eligibleAt).toBe("2026-10-16T21:14:22.348Z");
+  it("waits 10 full minutes and is eligible within the requested 10–15 minute window", () => {
+    expect(automaticReplyTiming(created, start + 10 * 60 * 1000 - 1).due).toBe(false);
+    expect(automaticReplyTiming(created, start + 10 * 60 * 1000).due).toBe(true);
+    expect(automaticReplyTiming(created, start + 15 * 60 * 1000).due).toBe(true);
+    expect(automaticReplyTiming(created, start).eligibleAt).toBe("2026-10-16T21:04:22.348Z");
   });
 
   it("blocks missing, invalid and future creation times", () => {

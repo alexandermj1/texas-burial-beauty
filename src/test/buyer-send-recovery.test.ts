@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { automaticSendError, retryableAutomaticSendDraft } from "../../supabase/functions/buyer-agent/sendRecovery";
+import { automaticSendError, retryableAutomaticSendDraft, resumableAutomaticSendDraft, AUTOMATIC_SEND_PENDING } from "../../supabase/functions/buyer-agent/sendRecovery";
 
 describe("Buyer AI automatic send recovery", () => {
+  it("resumes only marked automatic work before delivery, never manual or ambiguous sends", () => {
+    expect(resumableAutomaticSendDraft({ status: "proposed", error: AUTOMATIC_SEND_PENDING })).toBe(true);
+    expect(resumableAutomaticSendDraft({ status: "proposed", error: null })).toBe(false);
+    expect(resumableAutomaticSendDraft({ status: "sending", error: AUTOMATIC_SEND_PENDING })).toBe(false);
+    expect(resumableAutomaticSendDraft({ status: "send_failed", error: AUTOMATIC_SEND_PENDING })).toBe(false);
+    expect(automaticSendError(AUTOMATIC_SEND_PENDING, "Inventory changed. Draft again before approving.")).toBe("Inventory changed. Draft again before approving.");
+  });
   it("redrafts once when unchanged saved inventory was rejected by the old comparison", () => {
     expect(retryableAutomaticSendDraft({ status: "proposed", error: "Inventory changed. Draft again before approving." })).toBe(true);
   });

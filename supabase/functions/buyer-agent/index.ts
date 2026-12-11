@@ -2,7 +2,7 @@ import { scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch, labelRun } from "../_shared/aiRunLabel.ts";
 import { generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.11";
 import { recoverBuyerCredits, retryableBuyerCreditDraft } from "./creditRecovery.ts";
-import { automaticSendError, retryableAutomaticSendDraft } from "./sendRecovery.ts";
+import { automaticSendError, retryableAutomaticSendDraft, resumableAutomaticSendDraft, AUTOMATIC_SEND_PENDING } from "./sendRecovery.ts";
 // Buyer AI: prepares one approval-only reply for a buyer inquiry using real seller inventory.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
@@ -418,7 +418,7 @@ async function sendAutomatically(db: any, url: string, service: string, d: any) 
   return sent;
 }
 
-// Scheduled every 10 minutes: replies automatically to new buyer inquiries about 20 minutes after they arrive.
+// Scheduled every 2 minutes: eligible after 10 minutes, normally sent within 10–15 minutes.
 // Covers every open buyer record, newest first, first-round outreach plus one safe pre-send redraft, at most 3 per run,
 // single-flight, with every approval-path safety check (prior contact, file review, duplicate address, inventory).
 async function sweep(db: any, url: string, service: string, apiKey?: string) {
@@ -448,7 +448,7 @@ async function sweep(db: any, url: string, service: string, apiKey?: string) {
     // Skip completed first-round outreach; only credit recovery and one safe pre-send redraft are reconsidered.
     const buyers = (cands ?? []).filter(isBuyer);
     const { data: had } = await db.from("buyer_ai_drafts").select("submission_id,status,error").limit(5000);
-    const seenIds = new Set((had ?? []).filter((h: any) => !retryableBuyerCreditDraft(h) && !retryableAutomaticSendDraft(h)).map((h: any) => h.submission_id));
+    const seenIds = new Set((had ?? []).filter((h: any) => !retryableBuyerCreditDraft(h) && !retryableAutomaticSendDraft(h) && !resumableAutomaticSendDraft(h)).map((h: any) => h.submission_id));
     const seenEmails = new Set(buyers.filter((b: any) => seenIds.has(b.id)).map((b: any) => String(b.email).toLowerCase().trim()));
     const todo: string[] = [];
     for (const b of buyers) {
@@ -458,9 +458,16 @@ async function sweep(db: any, url: string, service: string, apiKey?: string) {
       if (todo.length >= 3) break;
     }
     for (const id of todo) {
+      const { data: pending } = await db.from("buyer_ai_drafts").select("*").eq("submission_id", id).maybeSingle();
+      if (resumableAutomaticSendDraft(pending)) {
+        const sent = await sendAutomatically(db, url, service, pending);
+        done.push({ id, sent: !("error" in sent), error: (sent as any).error });
+        continue;
+      }
       const r: any = await draft(db, apiKey, id, false);
       if (r.status !== "proposed") { done.push({ id, ...r }); continue; }
       const { data: d } = await db.from("buyer_ai_drafts").select("*").eq("id", r.draft_id).maybeSingle();
+      if (d && !d.error) await db.from("buyer_ai_drafts").update({ error: AUTOMATIC_SEND_PENDING }).eq("id", d.id).eq("status", "proposed");
       const sent = await sendAutomatically(db, url, service, d);
       done.push({ id, sent: !("error" in sent), error: (sent as any).error });
     }
@@ -477,7 +484,7 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
     if (!buyerReplyAllowed(s.buyer_ai_auto_reply_disabled, automatic)) return fail("Automatic AI replies are off for this buyer", 409);
     if (!isBuyer(s) || s.deleted_at || s.archived_at || s.closed_at || s.ai_paused_at) return fail("Buyer record is closed or paused" , 409);
     // Final shared guard before inventory work, claiming or Gmail.
-    if (automatic && !automaticReplyTiming(s.created_at).due) return fail("Automatic replies must wait at least 20 minutes after the buyer inquiry arrived.", 409);
+    if (automatic && !automaticReplyTiming(s.created_at).due) return fail("Automatic replies must wait at least 10 minutes after the buyer inquiry arrived.", 409);
     // One person, one reply: block if anything already went to this email address since this draft was made (e.g. a second form they filled in).
     const { data: already } = await db.from("email_messages").select("id").ilike("to_email", `%${String(s.email).toLowerCase()}%`).or("from_email.ilike.%texascemeterybrokers%,from_email.ilike.%bayercemeterybrokers%").gte("received_at", d.created_at).is("deleted_at", null).limit(1);
     if (already?.length) return fail("We have already emailed this address since this draft was made (they may have another inquiry on file). Not sent, to avoid a duplicate." , 409);
@@ -496,10 +503,11 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
       } catch (e) { return fail(String((e as Error).message), 409); }
     }
     const key = inventoryOfferKey;
+    const sendDirectory = snap.length ? await cemeteryDirectory(db) : [];
     for (const g of [...new Set(snap.map((x: any) => JSON.stringify([x.cemetery ?? s.cemetery, x.type])))]) {
       const [cem, type] = JSON.parse(g);
       let live: any[] = [];
-      try { live = (await inventory(db, { ...s, cemetery: cem, property_type: type }, d.excluded_listing_ids ?? [])).items; } catch { /* pricing needs staff */ }
+      try { live = (await inventory(db, { ...s, cemetery: cem, property_type: type }, d.excluded_listing_ids ?? [], sendDirectory)).items; } catch { /* pricing needs staff */ }
       const liveKeys = new Set(live.map(key));
       if (snap.filter((x: any) => JSON.stringify([x.cemetery ?? s.cemetery, x.type]) === g).some((x: any) => !liveKeys.has(key(x)))) return fail("Inventory changed. Draft again before approving.", 409);
     }
@@ -546,7 +554,7 @@ Deno.serve(async (req) => {
       if (inquiryError) throw new Error(inquiryError.message);
       if (!buyerReplyAllowed(inquiry?.buyer_ai_auto_reply_disabled, true)) return json({ status: "skipped", reason: "Automatic AI replies are off for this buyer" });
       const timing = automaticReplyTiming(inquiry?.created_at);
-      if (!timing.due) return json({ status: "deferred", reason: "Automatic replies wait at least 20 minutes after inquiry creation; the scheduled sweep will process this inquiry.", eligible_at: timing.eligibleAt });
+      if (!timing.due) return json({ status: "deferred", reason: "Automatic replies wait at least 10 minutes after inquiry creation; the scheduled sweep will process this inquiry.", eligible_at: timing.eligibleAt });
       const run = crypto.randomUUID(), job = `buyer-ai-${b.submission_id}`;
       const { data: locked, error } = await db.rpc("claim_automation_job", { _job_name: job, _run_id: run, _lease_seconds: 600 });
       if (error) throw new Error(error.message);
@@ -555,6 +563,7 @@ Deno.serve(async (req) => {
         const r: any = await draft(db, apiKey, b.submission_id, false);
         if (r.status !== "proposed") return json(r);
         const { data: d } = await db.from("buyer_ai_drafts").select("*").eq("id", r.draft_id).maybeSingle();
+        if (d && !d.error) await db.from("buyer_ai_drafts").update({ error: AUTOMATIC_SEND_PENDING }).eq("id", d.id).eq("status", "proposed");
         const sent = await sendAutomatically(db, url, service, d);
         return json({ ...r, sent: !("error" in sent), error: (sent as any).error });
       }

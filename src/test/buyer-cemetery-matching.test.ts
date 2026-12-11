@@ -4,6 +4,16 @@ import { resolveBuyerCemetery, buyerCemeteryNames, MAX_BUYER_CEMETERIES } from "
 const bluebonnet = { name: "Bluebonnet Hills Memorial Park", city: "Colleyville", region: "Dallas–Fort Worth" };
 const directory = [bluebonnet, { name: "Forest Park East", city: "Houston" }, { name: "Forest Park West", city: "Houston" }];
 describe("buyer cemetery identity", () => {
+  it("indexes exact inventory names once instead of rescanning the registry for each listing", () => {
+    let reads = 0;
+    const registry = Array.from({ length: 2000 }, (_, i) => ({ get name() { reads++; return `Meadow ${i} Cemetery`; }, city: "Houston" }));
+    expect(resolveBuyerCemetery("Meadow 500 Cemetery", registry)?.city).toBe("Houston");
+    const initial = reads;
+    for (let i = 0; i < 100; i++) expect(resolveBuyerCemetery("Meadow 500 Cemetery", registry)?.city).toBe("Houston");
+    expect(reads).toBe(initial);
+    expect(resolveBuyerCemetery("Meadow 501 Cemetery", registry)?.city).toBe("Houston");
+    expect(reads - initial).toBeLessThan(20);
+  });
   it("resolves Bruce's typed Bluebonnet Memorial Park to the inventory cemetery", () => {
     expect(resolveBuyerCemetery("Bluebonnet Memorial Park", directory, "Dallas–Fort Worth")).toEqual(bluebonnet);
   });
