@@ -2,7 +2,7 @@
 // expandable in place so staff never leave the buyer record. Sellers are
 // colour-coded by their pipeline stage.
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ExternalLink, Globe, Users, X, Check } from "lucide-react";
+import { ChevronDown, Globe, Users, X, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminListing } from "@/hooks/useActiveListings";
 import type { Submission } from "./SubmissionsPanel";
@@ -164,14 +164,6 @@ const BuyerCemeteryInventory = ({ cemetery, listings, sellers, manualIds, onRemo
                         <Field k="Asking" v={money(l.asking_price)} />
                       </div>
                       {l.description && <p className="text-xs text-muted-foreground whitespace-pre-line">{l.description}</p>}
-                      <a
-                        href={`/properties?listing=${l.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                      >
-                        <ExternalLink className="w-3 h-3" /> Public listing page (new tab)
-                      </a>
                     </div>
                   )}
                 </li>

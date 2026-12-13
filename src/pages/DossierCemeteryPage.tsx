@@ -383,7 +383,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
               Plots for sale, prices and transfers in {cemetery.city}, Texas — {cemetery.tagline}.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link to={`/listings?cemetery=${cemetery.slug}`} className={goldBtn}>
+              <Link to="/buy#buyer-inquiry" className={goldBtn}>
                 Buy a space here
               </Link>
               <a href="#valuation" className={ghostBtn}>
@@ -752,8 +752,8 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
                   <MapPin className="w-4 h-4 mt-0.5 text-[hsl(var(--gold))]" /> {cemetery.address}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <Link to={`/listings?cemetery=${cemetery.slug}`} className={`${goldBtn} px-5 py-3 text-[15px]`}>
-                    See spaces here
+                  <Link to="/buy#buyer-inquiry" className={`${goldBtn} px-5 py-3 text-[15px]`}>
+                    Ask about available spaces
                   </Link>
                   <a
                     href={`https://maps.google.com/?q=${encodeURIComponent(cemetery.address)}`}

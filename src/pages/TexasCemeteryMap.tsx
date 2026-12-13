@@ -286,10 +286,10 @@ const TexasCemeteryMap = () => {
                   Get a free valuation <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  to="/properties"
+                  to="/buy#buyer-inquiry"
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
-                  <Search className="h-4 w-4" /> Browse plots for sale
+                  <Search className="h-4 w-4" /> Find a burial plot
                 </Link>
               </div>
             </div>

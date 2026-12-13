@@ -3,7 +3,7 @@
 // this shows: incoming context, recommended plots we've sent, and activity notes.
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Send, Sparkles, ExternalLink, Trash2, ThumbsUp, ThumbsDown, MessageSquare } from "lucide-react";
+import { Send, Sparkles, Trash2, ThumbsUp, ThumbsDown, MessageSquare } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
@@ -111,15 +111,6 @@ const BuyerJourneyPanel = ({ submission, onOpenSend }: { submission: Submission;
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <a
-                      href={`/properties?listing=${r.listing_id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 text-muted-foreground hover:text-foreground"
-                      title="View listing"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
                     <button
                       onClick={() => removeRec(r.id)}
                       className="p-1.5 text-muted-foreground/60 hover:text-destructive"

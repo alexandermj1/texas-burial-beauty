@@ -111,8 +111,8 @@ const Cemeteries = () => {
                       <span key={f} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">{f}</span>
                     ))}
                   </div>
-                  <Link to={`/listings?search=${encodeURIComponent(cem.name)}`} className="inline-flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-3 transition-all">
-                    View plots <ArrowRight className="w-4 h-4" />
+                  <Link to="/buy#buyer-inquiry" className="inline-flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-3 transition-all">
+                    Ask about plots <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </motion.div>

@@ -115,7 +115,7 @@ const CarouselRow = ({ title, subtitle, children }: { title: string; subtitle?: 
     <section className="mb-12">
       <div className="flex items-end justify-between mb-4">
         <div>
-          <Link to="/properties" className="group inline-flex items-center gap-2">
+          <Link to="/buy#buyer-inquiry" className="group inline-flex items-center gap-2">
             <h2 className="font-display text-2xl md:text-[26px] font-semibold text-foreground group-hover:underline">{title}</h2>
             <ArrowRight className="w-5 h-5 text-foreground transition-transform group-hover:translate-x-0.5" />
           </Link>

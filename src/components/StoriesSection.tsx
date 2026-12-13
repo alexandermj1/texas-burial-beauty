@@ -11,7 +11,7 @@ const stories = [
     img: featuredImg,
     eyebrow: "Browsing",
     title: "Finding the right plot, from the comfort of home.",
-    to: "/properties",
+    to: "/buy#buyer-inquiry",
     span: "md:col-span-7",
     aspect: "md:aspect-[16/10]",
   },

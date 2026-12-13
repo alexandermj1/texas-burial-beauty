@@ -13,12 +13,10 @@ import { FORUM_PUBLIC_ENABLED } from "@/lib/forumAvailability";
 
 // Eagerly load landing-priority pages — first hits for crawlers and users.
 import Index from "./pages/Index";
-import Properties from "./pages/Properties";
 import NotFound from "./pages/NotFound";
 
 // Lazy-load secondary public pages and all private dashboards. Trims the
 // initial JS payload, improving LCP and Core Web Vitals (good for SEO).
-const Properties2 = lazyPage(() => import("./pages/Properties2"));
 const CommunityForum = lazyPage(() => import("./pages/CommunityForum"));
 const ForumThread = lazyPage(() => import("./pages/ForumThread"));
 const BuyProperty = lazyPage(() => import("./pages/BuyProperty"));
@@ -82,8 +80,8 @@ const routeElements = (
                 <Route path="/" element={<Index />} />
                 <Route path="/home2" element={<Home2 />} />
                 <Route path="/property-types" element={<PropertyTypes />} />
-                <Route path="/properties" element={<Properties />} />
-                <Route path="/properties-2" element={<Properties2 />} />
+                <Route path="/properties" element={<Navigate to="/buy#buyer-inquiry" replace />} />
+                <Route path="/properties-2" element={<Navigate to="/buy#buyer-inquiry" replace />} />
                 <Route path="/buy" element={<BuyProperty />} />
                 <Route path="/sell" element={<SellProperty />} />
                 <Route path="/auth" element={<Auth />} />
@@ -139,7 +137,7 @@ const routeElements = (
                 <Route path="/purchase-agreement/:token" element={<SignPurchaseAgreement />} />
                 <Route path="/buying-a-cemetery-plot-in-texas" element={<Navigate to="/cemetery-plots-for-sale-texas" replace />} />
                 {/* Redirects for old routes */}
-                <Route path="/listings" element={<Navigate to="/properties" replace />} />
+                <Route path="/listings" element={<Navigate to="/buy#buyer-inquiry" replace />} />
                 <Route path="/blog" element={<Navigate to="/guides" replace />} />
                 <Route path="/blog/sell-cemetery-plot-texas" element={<Navigate to="/sell-cemetery-plot-texas" replace />} />
                 <Route path="/blog/:slug" element={<Navigate to="/guides" replace />} />

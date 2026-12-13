@@ -122,7 +122,6 @@ const buildListingBlock = (listings: AdminListing[]) =>
         `   Price: ${formatMoney(l.asking_price)}`,
       ];
       if (l.description) lines.push(`   ${l.description.slice(0, 140)}${l.description.length > 140 ? "…" : ""}`);
-      lines.push(`   View: https://texascemeterybrokers.com/properties?listing=${l.id}`);
       return lines.join("\n");
     })
     .join("\n\n");
