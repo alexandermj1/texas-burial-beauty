@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Integrate the annual report, team and eligible local price guides across all four metro pages.
 - [x] Keep the larger opening model steady and check both buyer versions, attribution and property details.
 - [x] Compare classic and interactive buyer openings, save specifics and verify desktop/mobile enquiry paths.
 - [x] Set buyer eligibility to 10 minutes and existing sweep to every 2 minutes; indexed/memoized cemetery identity and reused send directory to prevent CPU exhaustion, with marked automatic-only pre-send resumption. Deployed, 64 buyer tests pass, build OK; Mayra’s existing AI draft sent through signed-in staff approval and confirmed in UI/email record at 22:51 UTC. New-inquiry 10–15-minute automatic timing not yet observed live; root AGENTS note skipped because its size budget is full.

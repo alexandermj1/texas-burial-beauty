@@ -3,6 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { flagshipByName } from "@/data/flagshipCemeteries";
+import { bayCemeteries } from "@/data/cemeteries";
+import type { CityPageData } from "@/pages/city-page-data";
 import { RESTLAND_HERO } from "@/data/restlandDossierPhotos";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 import { BLUEBONNET_HERO } from "@/data/bluebonnetPhotos";
@@ -24,7 +26,11 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 const priceLabel = (low: number, high: number) => (low === high ? `Around ${usd(low)}` : `${usd(low)}–${usd(high)}`);
 const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground";
 
-const BuyPriceGuide = () => {
+export const eligibleLocalPrice = (row: { cemetery: string; city: string; listings: number; typical_low: number; typical_high: number }, regions: string[]) =>
+  row.listings >= 3 && row.typical_low > 0 && row.typical_high >= row.typical_low &&
+  bayCemeteries.some(c => c.name === row.cemetery && c.city === row.city && regions.includes(c.region));
+
+const BuyPriceGuide = ({ area }: { area?: CityPageData }) => {
   const { data } = useQuery({
     queryKey: ["buy-price-guide"],
     staleTime: 10 * 60 * 1000,
@@ -34,7 +40,7 @@ const BuyPriceGuide = () => {
       return data ?? [];
     },
   });
-  const rows = (data ?? []).filter((r) => r.typical_low > 0);
+  const rows = (data ?? []).filter((r) => area ? eligibleLocalPrice(r, area.regions) : r.typical_low > 0);
   if (rows.length === 0) return null;
 
   const pictured = rows.filter((r) => PHOTOS[r.cemetery]).sort((a, b) => PHOTO_ORDER.indexOf(a.cemetery) - PHOTO_ORDER.indexOf(b.cemetery));
@@ -47,16 +53,16 @@ const BuyPriceGuide = () => {
 
   return (
     <section aria-labelledby="buy-prices-heading" className="border-t border-foreground/15 bg-background">
-      <div className="mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10">
+      <div className={area ? "mx-auto max-w-[1280px] px-6 py-12 lg:px-10 lg:py-16" : "mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10"}>
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
-            <p className={eyebrow}>Available now · Burial spaces</p>
+            <p className={eyebrow}>{area ? "Local price guide · Burial spaces" : "Available now · Burial spaces"}</p>
             <h2 id="buy-prices-heading" className="mt-3 font-display text-4xl leading-none text-foreground sm:text-5xl lg:text-6xl">
-              What a space costs,<br className="hidden sm:block" /> <span className="italic text-primary">cemetery by cemetery.</span>
+              {area ? <>Resale prices in <span className="text-primary">{area.metro}</span></> : <>What a space costs,<br className="hidden sm:block" /> <span className="italic text-primary">cemetery by cemetery.</span></>}
             </h2>
           </div>
           <p className="text-base leading-relaxed text-muted-foreground lg:col-span-5">
-            The typical price for one burial space among those listed with us today, with the cemetery’s transfer fee and our fee already included.
+            {area ? "These estimates include the cemetery’s transfer fee and our fee. We show a typical price per burial space only where we have at least three listings." : "The typical price for one burial space among those listed with us today, with the cemetery’s transfer fee and our fee already included."}
           </p>
         </div>
 

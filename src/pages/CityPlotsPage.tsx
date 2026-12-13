@@ -12,6 +12,9 @@ import FeaturedDallasCemeteries from "@/components/FeaturedDallasCemeteries";
 import CemeteryTransferDirectory from "@/components/guides/CemeteryTransferDirectory";
 import GuideBuyerForm from "@/components/guides/GuideBuyerForm";
 import BuyerVsl from "@/components/BuyerVsl";
+import BuyPriceGuide from "@/components/buy/BuyPriceGuide";
+import BayerTeamCard from "@/components/BayerTeamCard";
+import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import { buyerVslJsonLd } from "@/data/buyerVsl";
 import { emmaMetroNotes } from "@/data/emmaEditorial";
 
@@ -275,11 +278,7 @@ const CityPlotsPage = () => {
       )}
 
       <BuyerVsl key={data.slug} />
-
-
-
-
-
+      <BuyPriceGuide area={data} />
 
       {/* Coverage map */}
       <section className="border-b border-border/60 bg-background">
@@ -324,7 +323,9 @@ const CityPlotsPage = () => {
 
 
 
-        <GuideBuyerForm key={data.slug} source={`${data.slug}_metro_wizard`} inquiryChannel={`texas_${data.slug.replace(/-/g, "_")}_metro`} />
+        <div id="buyer-inquiry" className="scroll-mt-24">
+          <GuideBuyerForm key={data.slug} source={`${data.slug}_metro_wizard`} inquiryChannel={`texas_${data.slug.replace(/-/g, "_")}_metro`} />
+        </div>
 
         {/* Pricing */}
         {data.slug === "dallas" && <FeaturedDallasCemeteries />}
@@ -353,6 +354,10 @@ const CityPlotsPage = () => {
             .
           </p>
         </Section>
+
+        <div className="-mx-4 -mt-10 mb-12 sm:-mx-8">
+          <MarketReportHomeSection intro={`Compare ${data.metro} with other Texas regions in our annual report. See average and median prices by area, how resale prices compare with buying from a cemetery, and what economists say about rising burial costs.`} />
+        </div>
 
         {/* Transfer fees */}
         {TRANSFER_SCOPES[data.slug] && (
@@ -392,6 +397,8 @@ const CityPlotsPage = () => {
             </div>
           </div>
         </Section>
+
+        <BayerTeamCard />
 
         {/* Areas served */}
         <Section id="areas" eyebrow="Areas served" title={`Serving families across ${data.metro}`}>
