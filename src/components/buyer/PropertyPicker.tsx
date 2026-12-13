@@ -24,9 +24,7 @@ function Model({ choice }: { choice: Choice }) {
   const model = useRef<ReturnType<typeof mount>>();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [rotated, setRotated] = useState(false);
   const property = properties[choice.index];
-  useEffect(() => setRotated(false), [property]);
   useEffect(() => {
     let active = true;
     const state = {
@@ -65,13 +63,7 @@ function Model({ choice }: { choice: Choice }) {
         ref={canvas}
         tabIndex={ready ? 0 : -1}
         aria-label={`${property.name} in 3D. Drag or use arrow keys to rotate.`}
-        onPointerMoveCapture={event => { if (event.buttons) setRotated(true); }}
-        onKeyDownCapture={event => {
-          if (event.key.startsWith("Arrow")) setRotated(true);
-          if (event.key === "Home") setRotated(false);
-        }}
-        onDoubleClickCapture={() => setRotated(false)}
-        className={`h-full w-full cursor-grab active:cursor-grabbing motion-safe:transition-transform motion-safe:duration-300 ${property.type === "private" && !rotated ? "scale-[1.20]" : ""} ${ready ? "" : "invisible"}`}
+        className={`h-full w-full cursor-grab active:cursor-grabbing scale-[1.035] ${ready ? "" : "invisible"}`}
       />
       {!ready && failed && (
         <img
@@ -87,7 +79,7 @@ function Model({ choice }: { choice: Choice }) {
           aria-label="Reset view"
           title="Reset view"
           className="absolute bottom-0 right-0 rounded-full text-primary"
-          onClick={() => { setRotated(false); model.current?.reset(); }}
+          onClick={() => model.current?.reset()}
         >
           <RotateCcw />
         </Button>
@@ -201,7 +193,7 @@ export default function PropertyPicker({
             <ArrowRight />
           </Button>
         </div>
-        <div className="relative aspect-[1.32] max-h-[410px] w-full overflow-hidden">
+        <div className="relative aspect-[1.15] max-h-[475px] w-full overflow-hidden">
           <Model choice={choice} />
         </div>
       </div>
