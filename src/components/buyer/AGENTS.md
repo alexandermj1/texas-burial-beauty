@@ -1,0 +1,1 @@
+Keep the supplied garden renderer lazy and isolated from form state so the original opening never loads the renderer. Measure the Buy page by stable anonymous browser assignment and successful inserts, excluding explicit previews so testing does not distort results.

@@ -762,6 +762,28 @@ export type Database = {
           },
         ]
       }
+      buyer_opening_events: {
+        Row: {
+          created_at: string
+          milestone: string
+          version: string
+          visitor: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          milestone: string
+          version: string
+          visitor: string
+        }
+        Update: {
+          created_at?: string
+          milestone?: string
+          version?: string
+          visitor?: string
+        }
+        Relationships: []
+      }
       buyer_recommendations: {
         Row: {
           asking_price: number | null
@@ -3901,6 +3923,17 @@ export type Database = {
       }
     }
     Views: {
+      buyer_opening_results: {
+        Row: {
+          answered: number | null
+          completed: number | null
+          completion_percent: number | null
+          version: string | null
+          visitors: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       listings_internal: {
         Row: {
           asking_price: number | null
@@ -4128,6 +4161,10 @@ export type Database = {
         Returns: undefined
       }
       opaque_listing_ref: { Args: { _id: string }; Returns: string }
+      record_buyer_opening: {
+        Args: { p_milestone: string; p_version: string; p_visitor: string }
+        Returns: undefined
+      }
       release_automation_job: {
         Args: { _completed?: boolean; _job_name: string; _run_id: string }
         Returns: undefined

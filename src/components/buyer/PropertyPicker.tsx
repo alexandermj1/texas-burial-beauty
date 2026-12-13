@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+  RotateCcw,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { layouts, properties, type Choice } from "./properties";
+import type { mount } from "./garden";
+
+function Model({ choice }: { choice: Choice }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const model = useRef<ReturnType<typeof mount>>();
+  const [ready, setReady] = useState(false);
+  const property = properties[choice.index];
+  useEffect(() => {
+    let active = true;
+    const state = {
+      type: property.type,
+      variant: choice.variant,
+      count: choice.count,
+      layout: choice.layout,
+    };
+    import("./garden.js")
+      .then(({ mount }) => {
+        if (!active || !canvas.current) return;
+        if (!model.current) model.current = mount(canvas.current, state);
+        else model.current.update(state);
+        setReady(true);
+      })
+      .catch(() => {
+        if (active) setReady(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [choice, property]);
+  useEffect(
+    () => () => {
+      model.current?.destroy();
+      model.current = undefined;
+    },
+    [],
+  );
+  return (
+    <>
+      <canvas
+        ref={canvas}
+        tabIndex={ready ? 0 : -1}
+        aria-label={`${property.name} in 3D. Drag or use arrow keys to rotate.`}
+        className={`h-full w-full cursor-grab active:cursor-grabbing ${ready ? "" : "invisible"}`}
+      />
+      {!ready && (
+        <img
+          className="absolute inset-0 w-full h-full object-contain p-8"
+          src={property.image.url}
+          alt={property.name}
+        />
+      )}
+      {ready && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Reset view"
+          title="Reset view"
+          className="absolute bottom-0 right-0 rounded-full text-primary"
+          onClick={() => model.current?.reset()}
+        >
+          <RotateCcw />
+        </Button>
+      )}
+      {choice.count > 12 && (
+        <span className="absolute bottom-1 left-1 text-xs text-muted-foreground">
+          Showing 12 of {choice.count}
+        </span>
+      )}
+    </>
+  );
+}
+
+export default function PropertyPicker({
+  saved,
+  onChoose,
+}: {
+  saved: Choice | null;
+  onChoose: (choice: Choice | null) => void;
+}) {
+  const [choice, set] = useState<Choice>(
+    saved ?? { index: 0, variant: "single", count: 1, layout: "together" },
+  );
+  const [quantity, setQuantity] = useState(String(choice.count));
+  const { index, variant, count, layout } = choice;
+  const property = properties[index];
+  const select = (i: number) => {
+    const next = (i + properties.length) % properties.length;
+    if (next !== index)
+      set({
+        ...choice,
+        index: next,
+        variant: Object.keys(properties[next].options)[0],
+      });
+  };
+  const adjust = (value: string) => {
+    if (!/^\d{0,6}$/.test(value)) return;
+    setQuantity(value);
+    if (+value > 0)
+      set({
+        ...choice,
+        count: +value,
+        layout: +value === 1 ? "together" : layout,
+      });
+  };
+  const arrow =
+    "absolute top-1/2 -translate-y-1/2 rounded-full border-primary/25 bg-background/90 text-primary hover:bg-muted hover:text-primary";
+  return (
+    <div>
+      <div className="grid items-center gap-4 md:grid-cols-[1.35fr_1fr] md:gap-9 lg:gap-14">
+        <div className="relative h-[220px] sm:h-[340px] lg:h-[390px] min-w-0">
+          <Model choice={choice} />
+          <Button
+            className={`${arrow} -left-2 sm:left-0`}
+            size="icon"
+            variant="outline"
+            aria-label="Previous property type"
+            onClick={() => select(index - 1)}
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            className={`${arrow} -right-2 sm:right-0`}
+            size="icon"
+            variant="outline"
+            aria-label="Next property type"
+            onClick={() => select(index + 1)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+        <div className="min-w-0 space-y-4">
+          <div aria-live="polite" className="text-center md:text-left">
+            <h3 className="font-display text-3xl leading-tight text-foreground">
+              {property.name}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {property.description}
+            </p>
+          </div>
+          {Object.keys(property.options).length > 1 && (
+            <div
+              role="group"
+              aria-label="Configuration"
+              className="flex flex-wrap gap-2"
+            >
+              {Object.entries(property.options).map(([key, label]) => (
+                <Button
+                  key={key}
+                  variant={key === variant ? "default" : "outline"}
+                  className="flex-1 rounded-full px-3 text-xs sm:text-sm"
+                  aria-pressed={key === variant}
+                  onClick={() => set({ ...choice, variant: key })}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <label htmlFor="model-count">Number of {property.plural}</label>
+            <div className="flex items-center rounded-full border border-border">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                disabled={count <= 1}
+                aria-label="Remove one"
+                onClick={() => adjust(String(count - 1))}
+              >
+                <Minus />
+              </Button>
+              <input
+                id="model-count"
+                inputMode="numeric"
+                className="w-14 bg-transparent text-center text-base"
+                value={quantity}
+                onChange={(e) => adjust(e.target.value)}
+                onBlur={() => setQuantity(String(count))}
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="rounded-full"
+                disabled={count >= 999999}
+                aria-label="Add one"
+                onClick={() => adjust(String(count + 1))}
+              >
+                <Plus />
+              </Button>
+            </div>
+          </div>
+          {count > 1 && (
+            <label className="flex items-center justify-between gap-2 text-sm">
+              Arrangement
+              <select
+                className="h-10 rounded-md border border-border bg-background px-3"
+                value={layout}
+                onChange={(e) => set({ ...choice, layout: e.target.value })}
+              >
+                {Object.entries(layouts).map(([key, label]) => (
+                  <option value={key} key={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3">
+            <Button
+              size="lg"
+              className="flex-1 rounded-full px-5"
+              disabled={!Number(quantity)}
+              onClick={() => onChoose(choice)}
+            >
+              Choose this type <ArrowRight />
+            </Button>
+            <Button
+              variant="link"
+              className="mx-auto px-2"
+              onClick={() => onChoose(null)}
+            >
+              I’m not sure
+            </Button>
+          </div>
+        </div>
+      </div>
+      <div className="mt-6 grid grid-cols-4 gap-1 border-t border-border pt-3 md:grid-cols-8">
+        {properties.map((item, i) => (
+          <Button
+            key={item.type}
+            variant="ghost"
+            aria-pressed={i === index}
+            onClick={() => select(i)}
+            className={`h-auto min-w-0 flex-col justify-start whitespace-normal rounded-none border-b-2 px-0 py-2 text-[11px] leading-tight hover:bg-primary/5 hover:text-primary sm:text-xs ${i === index ? "border-primary bg-primary/5 text-primary" : "border-transparent text-muted-foreground"}`}
+          >
+            <img
+              src={item.image.url}
+              alt=""
+              className="h-12 w-full object-contain sm:h-16"
+            />
+            {item.name}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}

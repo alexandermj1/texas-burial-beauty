@@ -67,3 +67,24 @@ describe("Embedded buyer enquiries", () => {
     expect(row.details).toContain("Cemeteries: Third Cemetery; Test Cemetery");
   });
 });
+
+it('saves the chosen 3D configuration and quantity through the buyer flow', async () => {
+  render(<MemoryRouter initialEntries={['/buy?opening=3d']}><BuyerWizard /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button',{name:'Cremation niche'}));
+  fireEvent.click(screen.getByRole('button',{name:'Two urns'}));
+  fireEvent.click(screen.getByRole('button',{name:'Add one'}));
+  fireEvent.change(screen.getByRole('combobox'),{target:{value:'separate'}});
+  fireEvent.click(screen.getByRole('button',{name:'Choose this type'}));
+  fireEvent.click(await screen.findByRole('button',{name:/At-Need \(Now\)/}));
+  fireEvent.click(await screen.findByRole('button',{name:/Flexible \/ Not Sure/}));
+  fireEvent.click(await screen.findByRole('button',{name:/Greater Houston 3 cemeteries/}));
+  fireEvent.click(await screen.findByRole('button',{name:/Any cemetery in Greater Houston/}));
+  fireEvent.change(await screen.findByRole('textbox',{name:'Full name'}),{target:{value:'Test Buyer'}});
+  fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
+  fireEvent.click(screen.getByRole('button',{name:'Submit Request'}));
+  await waitFor(()=>expect(insert).toHaveBeenCalledOnce());
+  const row=insert.mock.calls[0][0];
+  expect(row.property_type).toBe('Niche');
+  expect(row.details).toContain('Configuration: Two urns · Separate');
+  expect(row.details).toContain('Plots wanted: 2');
+});

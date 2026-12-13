@@ -239,6 +239,13 @@
       "when": 1796776593392,
       "tag": "0033_public_buy_price_guide",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797199470333,
+      "tag": "0034_buyer_opening_test",
+      "breakpoints": true
     }
   ]
 }

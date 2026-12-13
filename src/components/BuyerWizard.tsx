@@ -1,5 +1,8 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
-import { useEffect, useMemo, useState } from "react";
+import PropertyPicker from "./buyer/PropertyPicker";
+import { assignOpening, measure } from "./buyer/opening";
+import { properties, describeChoice, type Choice } from "./buyer/properties";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
@@ -78,6 +81,29 @@ const BuyerWizard = ({
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<Step>(1);
+  const [opening] = useState(() => assignOpening(variant === "page", searchParams.get("opening")));
+  const interactive = opening.version === "3d";
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const previousStep = useRef(step);
+  const heading = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!opening.visitor || !heading.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        void measure(opening, "view");
+      }
+    }, { threshold: 0.5 });
+    observer.observe(heading.current);
+    return () => observer.disconnect();
+  }, [opening]);
+  useEffect(() => {
+    if (step === 2) void measure(opening, "answer");
+    if (interactive && step !== 5 && previousStep.current !== step && (heading.current?.getBoundingClientRect().top ?? 0) < 75) {
+      heading.current?.scrollIntoView?.({ block: "start" });
+    }
+    previousStep.current = step;
+  }, [step, interactive, opening]);
   const [locating, setLocating] = useState(false);
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [selections, setSelections] = useState({
@@ -235,13 +261,16 @@ const BuyerWizard = ({
 
   const canSubmit = selections.name.trim() && (selections.phone.trim() || selections.email.trim());
 
+  const typeLabel = propertyTypes.find(t => t.id === selections.propertyType)?.label
+    || (choice ? properties[choice.index].name : selections.propertyType);
+  const specifics = choice ? describeChoice(choice) : "";
   const submit = async () => {
     setSubmitting(true);
-    const typeLabel = propertyTypes.find(t => t.id === selections.propertyType)?.label || selections.propertyType;
     const timelineLabel = timelines.find(t => t.id === selections.timeline)?.label || selections.timeline;
     const budgetLabel = budgets.find(b => b.id === selections.budget)?.label || selections.budget;
     const details = [
       `Property type: ${typeLabel}`,
+      specifics ? `Configuration: ${specifics}` : null,
       `Timeline: ${timelineLabel}`,
       `Budget: ${budgetLabel}`,
       `Plots wanted: ${selections.quantity || "1"}`,
@@ -275,6 +304,7 @@ const BuyerWizard = ({
       toast({ title: "Something went wrong", description: "Please call or email us directly.", variant: "destructive" });
       return;
     }
+    void measure(opening, "complete");
     const { error: emailError } = await supabase.functions.invoke("inquiry-notification-email", { body: { submission_id: submissionId } });
     if (emailError) console.warn("inquiry email failed", emailError);
     toast({ title: "Request submitted!", description: "We'll be in touch within 24 hours. You can also call (214) 230-4740." });
@@ -288,12 +318,12 @@ const BuyerWizard = ({
 
   return (
     <div className={variant === "embedded" ? "flex flex-col" : "contents"}>
-      <div className="max-w-5xl mx-auto w-full border-t border-foreground/20 pt-6 sm:pt-8 text-center">
+      <div ref={heading} className="scroll-mt-24 max-w-5xl mx-auto w-full border-t border-foreground/20 pt-6 sm:pt-8 text-center">
         <p className="text-xs text-accent font-medium mb-3">Find your property / {String(step).padStart(2, "0")} of 05</p>
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-foreground leading-tight">
           {titles[step]}
         </h2>
-        <p className="text-sm sm:text-base text-muted-foreground mt-2">{subtitles[step]}</p>
+        <p className="text-sm sm:text-base text-muted-foreground mt-2">{step === 1 && interactive ? "Choose a property type and tell us how many you need." : subtitles[step]}</p>
       </div>
 
       <div className="max-w-5xl mx-auto w-full flex items-center gap-2 mt-5">
@@ -317,7 +347,16 @@ const BuyerWizard = ({
       <div className="w-full max-w-5xl mx-auto pt-4 sm:pt-6 pb-10 sm:pb-14">
         <AnimatePresence mode="wait">
           {/* STEP 1 — Type */}
-          {step === 1 && (
+          {step === 1 && interactive && (
+            <motion.div key="model" exit={{opacity:0}} transition={{duration:0.18}}>
+              <PropertyPicker saved={choice} onChoose={next => {
+                setChoice(next);
+                setSelections(prev => ({...prev, propertyType: next ? properties[next.index].type : "unsure", quantity: String(next?.count ?? 1)}));
+                setStep(2);
+              }} />
+            </motion.div>
+          )}
+          {step === 1 && !interactive && (
             <motion.div key="s1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}
               className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
             >
@@ -384,7 +423,10 @@ const BuyerWizard = ({
               className="w-full"
             >
               {/* How many plots — stylised quantity selector */}
-              <div className="mb-4 rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5">
+              {choice ? <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3 text-sm">
+                <span>{choice.count} × {properties[choice.index].name}{specifics && ` · ${specifics}`}</span>
+                <Button variant="link" onClick={() => setStep(1)}>Change</Button>
+              </div> : <div className="mb-4 rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Quantity</p>
@@ -421,7 +463,7 @@ const BuyerWizard = ({
                     className="mt-3 w-full sm:w-56 px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                   />
                 )}
-              </div>
+              </div>}
 
               <p className="mb-5 text-sm text-muted-foreground leading-relaxed">
                 Private resale offers meaningful savings over buying directly from the cemetery. We’ll help you compare the available options.
@@ -605,10 +647,10 @@ const BuyerWizard = ({
                 <div className="p-5 rounded-2xl bg-gradient-sage border border-primary/15">
                   <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-3">Your selections</p>
                   <div className="space-y-2.5 text-sm">
-                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Type</span><span className="text-foreground font-medium text-right">{propertyTypes.find(t => t.id === selections.propertyType)?.label || "—"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Type</span><span className="text-foreground font-medium text-right">{typeLabel}{specifics && ` · ${specifics}`}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Timeline</span><span className="text-foreground font-medium text-right">{timelines.find(t => t.id === selections.timeline)?.label || "—"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Budget</span><span className="text-foreground font-medium text-right">{budgets.find(b => b.id === selections.budget)?.label || "—"}</span></div>
-                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Plots</span><span className="text-foreground font-medium text-right">{selections.quantity || "1"}</span></div>
+                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">{choice ? "Quantity" : "Plots"}</span><span className="text-foreground font-medium text-right">{selections.quantity || "1"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Location</span><span className="text-foreground font-medium text-right max-w-[60%]">{chosenCemeteries.length ? chosenCemeteries.join(", ") : selections.region || "—"}</span></div>
                   </div>
                 </div>
