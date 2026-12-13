@@ -16,7 +16,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { layouts, properties, type Choice } from "./properties";
+import { initialChoice, layouts, properties, type Choice } from "./properties";
 import type { mount } from "./garden";
 
 function Model({ choice }: { choice: Choice }) {
@@ -63,7 +63,7 @@ function Model({ choice }: { choice: Choice }) {
       />
       {!ready && (
         <img
-          className="absolute inset-0 w-full h-full object-contain p-8"
+          className="absolute inset-0 w-full h-full object-contain p-2"
           src={property.image.url}
           alt={property.name}
         />
@@ -96,9 +96,7 @@ export default function PropertyPicker({
   saved: Choice | null;
   onChoose: (choice: Choice | null) => void;
 }) {
-  const [choice, set] = useState<Choice>(
-    saved ?? { index: 0, variant: "single", count: 1, layout: "together" },
-  );
+  const [choice, set] = useState<Choice>(saved ?? initialChoice);
   const [quantity, setQuantity] = useState(String(choice.count));
   const { index, variant, count, layout } = choice;
   const property = properties[index];
@@ -124,13 +122,30 @@ export default function PropertyPicker({
   const arrow =
     "rounded-none text-primary hover:bg-primary/5 hover:text-primary [&_svg]:size-5";
   return (
-    <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(290px,35%)] md:gap-8 lg:gap-10">
+    <div className="grid items-center gap-1 -mt-2 -mb-7 sm:-mb-10 md:grid-cols-[minmax(0,1fr)_minmax(290px,39%)] md:gap-5 lg:gap-7">
       <div className="min-w-0">
-        <div className="flex items-center justify-between border-b border-primary/20 pb-1">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-stretch border-y border-primary/25 bg-primary/5">
+          <Button
+            className={`${arrow} h-auto min-h-12 justify-start px-1 lg:px-3 whitespace-normal text-left text-xs lg:text-sm`}
+            variant="ghost"
+            aria-label="Previous property type"
+            onClick={() => select(index - 1)}
+          >
+            <ArrowLeft />{" "}
+            <span>
+              {
+                properties[(index + properties.length - 1) % properties.length]
+                  .name
+              }
+            </span>
+          </Button>
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="link" className="px-0 sm:text-base">
-                <LayoutGrid /> All property types
+              <Button
+                variant="link"
+                className="h-full px-2 text-sm font-semibold underline underline-offset-4 lg:px-4 lg:text-base"
+              >
+                <LayoutGrid /> View all 8
               </Button>
             </DialogTrigger>
             <DialogContent
@@ -164,35 +179,21 @@ export default function PropertyPicker({
               </div>
             </DialogContent>
           </Dialog>
-          <div className="flex items-center">
-            <Button
-              className={arrow}
-              size="icon"
-              variant="ghost"
-              aria-label="Previous property type"
-              onClick={() => select(index - 1)}
-            >
-              <ArrowLeft />
-            </Button>
-            <span className="text-sm tabular-nums text-muted-foreground">
-              {index + 1} / {properties.length}
-            </span>
-            <Button
-              className={arrow}
-              size="icon"
-              variant="ghost"
-              aria-label="Next property type"
-              onClick={() => select(index + 1)}
-            >
-              <ArrowRight />
-            </Button>
-          </div>
+          <Button
+            className={`${arrow} h-auto min-h-12 justify-end px-1 lg:px-3 whitespace-normal text-right text-xs lg:text-sm`}
+            variant="ghost"
+            aria-label="Next property type"
+            onClick={() => select(index + 1)}
+          >
+            <span>{properties[(index + 1) % properties.length].name}</span>{" "}
+            <ArrowRight />
+          </Button>
         </div>
-        <div className="relative h-[275px] sm:h-[380px] lg:h-[450px]">
+        <div className="relative aspect-[1.32] max-h-[410px] w-full">
           <Model choice={choice} />
         </div>
       </div>
-      <div className="min-w-0 space-y-5">
+      <div className="min-w-0 space-y-3 lg:space-y-4">
         <div aria-live="polite" className="text-center md:text-left">
           <h3 className="font-display text-3xl lg:text-4xl leading-tight text-foreground">
             {property.name}

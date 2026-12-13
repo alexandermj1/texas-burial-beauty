@@ -1,5 +1,10 @@
 import { expect, it, vi, afterEach } from "vitest";
 import { assignOpening } from "@/components/buyer/opening";
+import { initialChoice, properties } from "@/components/buyer/properties";
+it("opens the 3D selector on a private mausoleum", () => {
+  expect(properties[initialChoice.index].type).toBe("private");
+  expect(initialChoice.variant).toBe("standard");
+});
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 afterEach(() => {
   localStorage.clear();

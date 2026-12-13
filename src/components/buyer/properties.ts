@@ -24,6 +24,15 @@ export const properties: {
   options: Record<string, string>;
 }[] = [
   {
+    type: "private",
+    name: "Private mausoleum",
+    plural: "buildings",
+    image: family,
+    description:
+      "A freestanding building with burial chambers for one family. Count the whole building as one property.",
+    options: standard,
+  },
+  {
     type: "plot",
     name: "Burial plot",
     plural: "plots",
@@ -94,15 +103,6 @@ export const properties: {
       "Several burial spaces in a private family area. Count the whole estate as one property.",
     options: standard,
   },
-  {
-    type: "private",
-    name: "Private mausoleum",
-    plural: "buildings",
-    image: family,
-    description:
-      "A freestanding building with burial chambers for one family. Count the whole building as one property.",
-    options: standard,
-  },
 ];
 export type Choice = {
   index: number;
@@ -110,6 +110,13 @@ export type Choice = {
   layout: string;
   count: number;
 };
+export const initialChoice: Choice = {
+  index: 0,
+  variant: Object.keys(properties[0].options)[0],
+  count: 1,
+  layout: "together",
+};
+
 export function describeChoice(choice: Choice) {
   const property = properties[choice.index];
   return [
