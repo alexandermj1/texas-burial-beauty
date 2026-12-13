@@ -1,6 +1,53 @@
 {
   "schema_version": 1,
   "events": {
+    "project.metro_trial": {
+      "event_schema_version": 1,
+      "description": "Regional layout v1 assignment shown, buyer form milestones, or intent to call. Compare distinct visits by arm and first metro, joining later page views by session.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          },
+          "metro": {
+            "enum": [
+              "houston",
+              "dallas",
+              "austin",
+              "san-antonio"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "assigned",
+              "form_seen",
+              "answered",
+              "contact",
+              "saved",
+              "phone"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "arm",
+          "metro",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
     "project.seller_form_sent": {
       "event_schema_version": 1,
       "description": "A visitor sent the selling (valuation) form successfully.",

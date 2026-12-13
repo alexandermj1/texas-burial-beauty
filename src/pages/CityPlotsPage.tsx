@@ -1,3 +1,5 @@
+import { useEffect, useMemo } from "react";
+import { metroArm } from "@/components/buyer/metroTrial";
 import { classifiedContentEnabled } from "@/config/classifiedContent";
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
@@ -45,9 +47,23 @@ const Section: React.FC<{ id?: string; eyebrow?: string; title: React.ReactNode;
 );
 
 const CityPlotsPage = () => {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const isCityRoute = pathname.startsWith("/cemetery-plots-for-sale-");
   const data = getCityPage(pathname.replace(/^\/cemetery-plots-for-sale-/, "").replace(/\/$/, ""));
+
+  const preview = new URLSearchParams(search).get("layout");
+  const trial = useMemo(() => ({ ...metroArm(preview), metro: data?.slug ?? "" }), [preview, data?.slug]);
+  useEffect(() => {
+    if (!trial.measured || !trial.metro) return;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", onVisible);
+      window.__lovableEvents?.track?.("project.metro_trial", { arm: trial.arm, metro: trial.metro, stage: "assigned" });
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    onVisible();
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [trial]);
 
   // During exit transitions this page can briefly render on another route —
   // never redirect unless we're genuinely on a city route.
@@ -55,6 +71,11 @@ const CityPlotsPage = () => {
 
 
   const path = `/cemetery-plots-for-sale-${data.slug}`;
+  const enquiry = (
+    <div id="buyer-inquiry" className="scroll-mt-24">
+          <GuideBuyerForm key={`${data.slug}-${trial.arm}`} metroTrial={trial} source={`${data.slug}_metro_wizard`} inquiryChannel={`texas_${data.slug.replace(/-/g, "_")}_metro`} />
+        </div>
+  );
   const full = `${SITE}${path}`;
 
   const faqs = [
@@ -120,7 +141,11 @@ const CityPlotsPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col [&>footer]:mt-auto">
+    <div className="min-h-screen bg-background flex flex-col [&>footer]:mt-auto" onClickCapture={event => {
+      if (trial.measured && event.target instanceof Element && event.target.closest('a[href^="tel:"]')) {
+        window.__lovableEvents?.track?.("project.metro_trial", { arm: trial.arm, metro: trial.metro, stage: "phone" });
+      }
+    }}>
       <Seo title={data.title} description={data.description} path={path} type="article" jsonLd={[...jsonLd, buyerVslJsonLd(path), ...(data.slug === "dallas" ? [dallasFilmJsonLd(path)] : [])]} />
       <Navbar forceScrolled />
 
@@ -151,9 +176,9 @@ const CityPlotsPage = () => {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/buy" className="inline-flex items-center px-7 py-3.5 bg-primary text-primary-foreground rounded-full font-medium text-[15px] hover:opacity-90 transition-all">
+                <a href="#buyer-inquiry" className="inline-flex items-center px-7 py-3.5 bg-primary text-primary-foreground rounded-full font-medium text-[15px] hover:opacity-90 transition-all">
                   Find a plot
-                </Link>
+                </a>
 
                 <Link to="/sell" className="inline-flex items-center px-7 py-3.5 rounded-full border border-accent/50 text-accent font-medium text-[15px] hover:bg-accent/5 transition-all">
                   Sell a plot
@@ -170,8 +195,8 @@ const CityPlotsPage = () => {
                   ["Cemeteries covered", `${data.metroCemeteryCount}+ in ${data.metro}`],
                 ].map(([label, value]) => (
                   <div key={label as string} className="flex items-baseline gap-6 border-b border-foreground/10 py-4">
-                    <dt className="w-44 shrink-0 text-[10px] uppercase tracking-[0.22em] text-foreground/45">{label}</dt>
-                    <dd className="font-display text-xl md:text-2xl text-foreground">{value}</dd>
+                    <dt className="w-28 sm:w-44 shrink-0 text-[10px] uppercase tracking-[0.22em] text-foreground/45">{label}</dt>
+                    <dd className="min-w-0 break-words font-display text-xl md:text-2xl text-foreground">{value}</dd>
                   </div>
                 ))}
               </dl>
@@ -244,9 +269,9 @@ const CityPlotsPage = () => {
               <p className="text-lg md:text-xl text-foreground/75 leading-relaxed mb-8 font-light">{data.intro}</p>
 
               <div className="flex flex-col sm:flex-row items-start gap-3">
-                <Link to="/contact#buy-inquiry" className="inline-flex items-center gap-2 px-7 py-3.5 bg-accent text-accent-foreground rounded-2xl font-medium text-[15px] shadow-[0_10px_28px_-8px_hsl(var(--accent)/0.55)] hover:-translate-y-0.5 transition-all">
+                <a href="#buyer-inquiry" className="inline-flex items-center gap-2 px-7 py-3.5 bg-accent text-accent-foreground rounded-2xl font-medium text-[15px] shadow-[0_10px_28px_-8px_hsl(var(--accent)/0.55)] hover:-translate-y-0.5 transition-all">
                   <Plus className="w-4 h-4" /> Find a plot in {data.city}
-                </Link>
+                </a>
                 <Link to="/sell" className="inline-flex items-center gap-2 px-7 py-3.5 bg-background/80 backdrop-blur border border-border rounded-2xl font-medium text-[15px] text-foreground hover:bg-muted/50 transition-all">
                   Sell a plot in {data.city} <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -277,6 +302,7 @@ const CityPlotsPage = () => {
       </section>
       )}
 
+      {trial.arm !== "A" && <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">{enquiry}</div>}
       <BuyerVsl key={data.slug} />
       <BuyPriceGuide area={data} />
 
@@ -292,7 +318,7 @@ const CityPlotsPage = () => {
         </div>
       </section>
 
-      <article className="container mx-auto px-6 lg:px-10 max-w-[1120px] pb-8">
+      <article className="mx-auto w-full px-6 lg:px-10 max-w-[1280px] pb-8">
 
         <div>
 
@@ -323,13 +349,11 @@ const CityPlotsPage = () => {
 
 
 
-        <div id="buyer-inquiry" className="scroll-mt-24">
-          <GuideBuyerForm key={data.slug} source={`${data.slug}_metro_wizard`} inquiryChannel={`texas_${data.slug.replace(/-/g, "_")}_metro`} />
-        </div>
+        {trial.arm === "A" && enquiry}
 
         {/* Pricing */}
         {data.slug === "dallas" && <FeaturedDallasCemeteries />}
-        {data.slug === "dallas" && <div className="my-6"><DallasFilm embedded ctaHref="#cemeteries" /></div>}
+        {data.slug === "dallas" && <div className="my-6 [&_#dallas-film>div>div]:max-w-none"><DallasFilm embedded ctaHref="#cemeteries" /></div>}
 
         <Section id="pricing" eyebrow="What it costs" title={`Cemetery plot prices in ${data.city}`}>
           <p>
@@ -380,9 +404,9 @@ const CityPlotsPage = () => {
                 <li className="flex gap-3"><MapPin className="w-5 h-5 text-primary shrink-0 mt-0.5" /> We meet you at the cemetery and walk the section with you.</li>
                 <li className="flex gap-3"><FileCheck2 className="w-5 h-5 text-primary shrink-0 mt-0.5" /> We complete the cemetery's transfer forms and confirm it's recorded.</li>
               </ul>
-              <Link to="/contact#buy-inquiry" className="mt-6 inline-flex items-center gap-2 text-primary font-medium hover:gap-3 transition-all">
+              <a href="#buyer-inquiry" className="mt-6 inline-flex items-center gap-2 text-primary font-medium hover:gap-3 transition-all">
                 Tell us what you're looking for <ArrowRight className="w-4 h-4" />
-              </Link>
+              </a>
             </div>
             <div className="p-6 rounded-3xl bg-card border border-border/60">
               <h3 className="font-display text-2xl text-foreground mb-3">If you're selling</h3>
@@ -606,7 +630,7 @@ const CityPlotsPage = () => {
         </section>
       </article>
 
-      {emmaMetroNotes[data.slug] && <section data-emma-editorial="metro" className="border-t border-border py-10 md:py-14"><div className="container mx-auto max-w-5xl px-6"><h2 data-simon-review className="mb-5 font-display text-3xl leading-tight text-foreground">{emmaMetroNotes[data.slug].title}</h2><p data-simon-review className="text-base leading-relaxed text-muted-foreground">{emmaMetroNotes[data.slug].text}</p><Link to="/guides/what-does-a-cemetery-broker-do" className="mt-5 inline-block text-sm text-primary underline underline-offset-4">What a cemetery broker handles for the family</Link></div></section>}
+      {emmaMetroNotes[data.slug] && <section data-emma-editorial="metro" className="border-t border-border py-10 md:py-14"><div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10"><h2 data-simon-review className="mb-5 font-display text-3xl leading-tight text-foreground">{emmaMetroNotes[data.slug].title}</h2><p data-simon-review className="text-base leading-relaxed text-muted-foreground">{emmaMetroNotes[data.slug].text}</p><Link to="/guides/what-does-a-cemetery-broker-do" className="mt-5 inline-block text-sm text-primary underline underline-offset-4">What a cemetery broker handles for the family</Link></div></section>}
       <Footer />
     </div>
   );

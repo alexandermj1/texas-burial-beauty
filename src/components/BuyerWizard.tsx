@@ -1,6 +1,7 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import PropertyPicker from "./buyer/PropertyPicker";
-import { assignOpening, measure } from "./buyer/opening";
+import type { MetroTrial } from "./buyer/metroTrial";
+import { assignOpening, measure, type Opening } from "./buyer/opening";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -68,10 +69,12 @@ function haversine(lat1: number, lng1: number, lat2: number, lng2: number) {
  * admin panel can tell where the inquiry came from.
  */
 const BuyerWizard = ({
+  metroTrial,
   variant = "page",
   source = "buy_property_wizard",
   inquiryChannel = "texas_buy_wizard",
 }: {
+  metroTrial?: MetroTrial;
   variant?: "page" | "embedded";
   source?: string;
   inquiryChannel?: string;
@@ -81,29 +84,40 @@ const BuyerWizard = ({
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<Step>(1);
-  const [opening] = useState(() => assignOpening(variant === "page", searchParams.get("opening")));
+  const [opening] = useState<Opening>(() => metroTrial
+    ? { version: metroTrial.arm === "C" ? "3d" : "classic" }
+    : assignOpening(variant === "page", searchParams.get("opening")));
   const interactive = opening.version === "3d";
   const [choice, setChoice] = useState<Choice | null>(null);
+  const reached = useRef(new Set<number>());
   const previousStep = useRef(step);
   const heading = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!opening.visitor || !heading.current || typeof IntersectionObserver === "undefined") return;
+    if ((!opening.visitor && !metroTrial?.measured) || !heading.current || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(entries => {
       if (entries.some(entry => entry.isIntersecting)) {
         observer.disconnect();
+        if (metroTrial?.measured && !reached.current.has(1)) {
+          reached.current.add(1);
+          window.__lovableEvents?.track?.("project.metro_trial", { arm: metroTrial.arm, metro: metroTrial.metro, stage: "form_seen" });
+        }
         void measure(opening, "view");
       }
     }, { threshold: 0.5 });
     observer.observe(heading.current);
     return () => observer.disconnect();
-  }, [opening]);
+  }, [opening, metroTrial]);
   useEffect(() => {
+    if (metroTrial?.measured && (step === 2 || step === 5) && !reached.current.has(step)) {
+      reached.current.add(step);
+      window.__lovableEvents?.track?.("project.metro_trial", { arm: metroTrial.arm, metro: metroTrial.metro, stage: step === 2 ? "answered" : "contact" });
+    }
     if (step === 2) void measure(opening, "answer");
     if (interactive && step !== 5 && previousStep.current !== step && (heading.current?.getBoundingClientRect().top ?? 0) < 75) {
       heading.current?.scrollIntoView?.({ block: "start" });
     }
     previousStep.current = step;
-  }, [step, interactive, opening]);
+  }, [step, interactive, opening, metroTrial]);
   const [locating, setLocating] = useState(false);
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [selections, setSelections] = useState({
@@ -304,6 +318,9 @@ const BuyerWizard = ({
       toast({ title: "Something went wrong", description: "Please call or email us directly.", variant: "destructive" });
       return;
     }
+    if (metroTrial?.measured) {
+      window.__lovableEvents?.track?.("project.metro_trial", { arm: metroTrial.arm, metro: metroTrial.metro, stage: "saved" });
+    }
     void measure(opening, "complete");
     const { error: emailError } = await supabase.functions.invoke("inquiry-notification-email", { body: { submission_id: submissionId } });
     if (emailError) console.warn("inquiry email failed", emailError);
@@ -317,7 +334,7 @@ const BuyerWizard = ({
   const cardActive = "border-primary bg-primary/5 shadow-soft";
 
   return (
-    <div className={variant === "embedded" ? "flex flex-col" : "contents"}>
+    <div className={metroTrial ? "flex flex-col [&>div]:max-w-none" : variant === "embedded" ? "flex flex-col" : "contents"}>
       <div ref={heading} className="scroll-mt-24 max-w-5xl mx-auto w-full border-t border-foreground/20 pt-6 sm:pt-8 text-center">
         <p className="text-xs text-accent font-medium mb-3">Find your property / {String(step).padStart(2, "0")} of 05</p>
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-foreground leading-tight">
