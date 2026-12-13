@@ -19,6 +19,7 @@ import millerPhoto from "@/assets/norman-miller-portrait.png.asset.json";
 import harveyPhoto from "@/assets/campbell-harvey-portrait.jpg.asset.json";
 import sorensenPhoto from "@/assets/bent-sorensen-portrait.jpg.asset.json";
 import weeksPhoto from "@/assets/shelton-weeks-portrait.jpg.asset.json";
+import hummelPhoto from "@/assets/jeffrey-rogers-hummel.png.asset.json";
 import { GrowthComparisonChart, InflationGapChart, PriceTrendChart } from "@/components/statistics/TrendCharts";
 import {
   AVERAGE_SPACES_OWNED, BROKER_SHARE, CALIFORNIA, CLASSIFIED_SHARE, INFLATION_GAP, INFLATION_GAP_SUMMARY, PLOT_GROWTH, PLOT_GROWTH_BY_YEAR, PLOT_GROWTH_LATEST, PLOT_GROWTH_YEARS_TEXT, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SAMPLE, SHARE_AT_OR_ABOVE_15K,
@@ -62,6 +63,11 @@ const HARVEY_QUOTE = [
 const MILLER_QUOTE = [
   "This is an unusual market with a lot of regulation, a very narrowly defined use, so a supply monopoly to some extent, and one where we would not expect speculation nor much liquidity. Plot owners are pretty much at the mercy of local managers and operators.",
   "The interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
+];
+
+const HUMMEL_QUOTE = [
+  "Keep in mind the distinction between relative prices and the price level. The price level is an average, and the prices of individual goods and services can be rising faster or slower than the price level.",
+  "So you have to look elsewhere for why the price of burial plots is rising relative to the price level. Since it is happening in both Texas and California, my first best guess is the increase in the relative number of aging people (like myself).",
 ];
 
 const furtherComments = [
@@ -163,6 +169,13 @@ const jsonLd: Record<string, unknown>[] = [
         "@type": "Person", name: "Campbell Harvey",
         jobTitle: "Professor of Finance",
         affiliation: { "@type": "CollegeOrUniversity", name: "Duke University" },
+      },
+    }, {
+      "@type": "Quotation", "@id": `${FULL}#relative-prices`,
+      text: HUMMEL_QUOTE.join(" […] "),
+      author: {
+        "@type": "Person", name: "Jeffrey Rogers Hummel", jobTitle: "Professor Emeritus of Economics",
+        affiliation: { "@type": "CollegeOrUniversity", name: "San Jose State University" },
       },
     }, ...furtherComments.map((comment) => ({
       "@type": "Quotation", "@id": `${FULL}#${comment.id}`,
@@ -522,6 +535,27 @@ const TexasCemeteryPlotStatistics = () => (
             </table>
           </div>
         </Stat>
+
+        <section id="relative-prices" aria-labelledby="relative-prices-title" className={SECTION}>
+          <p className={LABEL}>Expert perspective · Texas and California</p>
+          <h2 id="relative-prices-title" className={`mt-3 ${H2}`}>Could an aging population help explain why plot prices rose faster than inflation?</h2>
+          <figure className="mt-7 grid items-start gap-6 lg:grid-cols-[16rem_1fr] lg:gap-10">
+            <figcaption className="flex items-center gap-4 lg:flex-col lg:items-start">
+              <img src={hummelPhoto.url} alt="Jeffrey Rogers Hummel" width={96} height={112} loading="lazy" className="h-28 w-24 shrink-0 rounded-sm object-cover object-top" />
+              <div>
+                <p className="text-lg font-semibold leading-snug text-report-blue">Jeffrey Rogers Hummel</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground/80">Professor Emeritus of Economics<br />San Jose State University</p>
+              </div>
+            </figcaption>
+            <div className="max-w-3xl">
+              <blockquote className="space-y-4 text-lg leading-relaxed text-foreground">
+                <p>“{HUMMEL_QUOTE[0]} […]</p>
+                <p>{HUMMEL_QUOTE[1]}”</p>
+              </blockquote>
+              <p className="mt-5 border-t border-foreground/15 pt-4 text-sm leading-relaxed text-foreground/80">Table 2 shows how far plot prices outpaced inflation in each state. It doesn’t tell us how much, if any, of that gap an aging population explains.</p>
+            </div>
+          </figure>
+        </section>
 
         <Stat ownerWritten id="resale-price" n={3} eyebrow="Resale prices" figure="Average price of one Texas plot by how it is sold."
           title="What does a Texas cemetery plot resell for?"
