@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Current request
+- [x] Remove space counts, explain typical burial ranges and align team copy with portraits.
 - [x] Integrate the annual report, team and eligible local price guides across all four metro pages.
 - [x] Keep the larger opening model steady and check both buyer versions, attribution and property details.
 - [x] Compare classic and interactive buyer openings, save specifics and verify desktop/mobile enquiry paths.

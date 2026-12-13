@@ -56,13 +56,14 @@ const BuyPriceGuide = ({ area }: { area?: CityPageData }) => {
       <div className={area ? "mx-auto max-w-[1280px] px-6 py-12 lg:px-10 lg:py-16" : "mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10"}>
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
-            <p className={eyebrow}>{area ? "Local price guide · Burial spaces" : "Available now · Burial spaces"}</p>
+            <p className={eyebrow}>Typical resale prices · In-ground burial plots</p>
             <h2 id="buy-prices-heading" className="mt-3 font-display text-4xl leading-none text-foreground sm:text-5xl lg:text-6xl">
               {area ? <>Resale prices in <span className="text-primary">{area.metro}</span></> : <>What a space costs,<br className="hidden sm:block" /> <span className="italic text-primary">cemetery by cemetery.</span></>}
             </h2>
           </div>
           <p className="text-base leading-relaxed text-muted-foreground lg:col-span-5">
-            {area ? "These estimates include the cemetery’s transfer fee and our fee. We show a typical price per burial space only where we have at least three listings." : "The typical price for one burial space among those listed with us today, with the cemetery’s transfer fee and our fee already included."}
+            <strong className="font-medium text-foreground">Less expensive plots may be available.</strong>{" "}
+            Each range shows the middle 50% of our listed prices for one in-ground burial space at that cemetery, rounded to the nearest $250. Prices include the cemetery’s transfer fee and our fee.
           </p>
         </div>
 
@@ -74,7 +75,7 @@ const BuyPriceGuide = ({ area }: { area?: CityPageData }) => {
                   <div className="overflow-hidden bg-muted">
                     <img src={PHOTOS[r.cemetery].src} alt={PHOTOS[r.cemetery].alt} loading="lazy" width={600} height={450} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                   </div>
-                  <p className={`${eyebrow} mt-4`}>{r.city} · {r.spaces} spaces listed</p>
+                  <p className={`${eyebrow} mt-4`}>{r.city}</p>
                   <p className="mt-1.5 flex items-start justify-between gap-3 font-display text-xl leading-tight text-foreground lg:min-h-[3.1rem]">
                     {r.cemetery}
                     <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
@@ -93,7 +94,7 @@ const BuyPriceGuide = ({ area }: { area?: CityPageData }) => {
               <li key={r.cemetery} className="border-b border-foreground/10">
                 <Link to={hrefFor(r.cemetery)} className="group grid items-baseline gap-x-8 gap-y-1 py-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto]">
                   <span className="font-display text-xl leading-tight text-foreground transition-colors group-hover:text-primary">{r.cemetery}</span>
-                  <span className="text-sm text-muted-foreground">{r.city} · {r.spaces} spaces listed</span>
+                  <span className="text-sm text-muted-foreground">{r.city}</span>
                   <span className="text-sm text-muted-foreground">{below(r.below_cemetery_percent)}</span>
                   <span className="font-display text-xl text-foreground sm:text-right">{priceLabel(r.typical_low, r.typical_high)} <span className="font-sans text-sm text-muted-foreground">per space</span></span>
                 </Link>
