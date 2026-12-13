@@ -89,3 +89,39 @@ it('saves the chosen 3D configuration and quantity through the buyer flow', asyn
   expect(row.details).toContain('Configuration: Two urns · Separate');
   expect(row.details).toContain('Plots wanted: 2');
 });
+
+it.each([
+  ['0', 'classic', 'Burial Plot'],
+  ['8', '3d', 'Private mausoleum'],
+])('tracks the %s assignment through a successful buyer submission only', async (digit, version, expected) => {
+  const visitor = `${digit}0000000-0000-4000-8000-000000000000`;
+  localStorage.setItem('tcb:buyer-opening:v1',visitor);
+  const rpc = vi.fn().mockResolvedValue({error:null});
+  const {supabase} = await import('@/integrations/supabase/client');
+  Object.assign(supabase, {rpc});
+  vi.stubGlobal('location',{hostname:'texascemeterybrokers.com'});
+  vi.stubGlobal('IntersectionObserver',class {
+    constructor(private cb: (entries: {isIntersecting:boolean}[])=>void) {}
+    observe(){this.cb([{isIntersecting:true}]);}
+    disconnect(){}
+  });
+  try {
+    render(<MemoryRouter initialEntries={['/buy']}><BuyerWizard /></MemoryRouter>);
+    const click = async (name:RegExp) => fireEvent.click(await screen.findByRole('button',{name}));
+    await click(version==='3d'? /Choose this type/:/Burial Plot Traditional/);
+    await click(/At-Need \(Now\)/);
+    await click(/Flexible \/ Not Sure/);
+    await click(/Greater Houston 3 cemeteries/);
+    await click(/Any cemetery in Greater Houston/);
+    fireEvent.change(await screen.findByRole('textbox',{name:'Full name'}),{target:{value:'Test Buyer'}});
+    fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
+    insert.mockResolvedValueOnce({error:{message:'test failure'}});
+    await click(/Submit Request/);
+    await waitFor(()=>expect(insert).toHaveBeenCalledTimes(1));
+    expect(rpc).toHaveBeenCalledTimes(2);
+    await click(/Submit Request/);
+    await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(3));
+    expect(insert.mock.calls[1][0]).toMatchObject({property_type:expected,customer_kind:'buyer',source:'buy_property_wizard'});
+    expect(rpc.mock.calls).toEqual(['view','answer','complete'].map(p_milestone=>['record_buyer_opening',{p_visitor:visitor,p_version:version,p_milestone}]));
+  } finally {localStorage.clear();vi.unstubAllGlobals();}
+},10000);
