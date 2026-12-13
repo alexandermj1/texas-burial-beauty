@@ -1,12 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
+  ArrowLeft,
+  LayoutGrid,
+  Check,
   Minus,
   Plus,
   RotateCcw,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { layouts, properties, type Choice } from "./properties";
 import type { mount } from "./garden";
@@ -114,144 +122,170 @@ export default function PropertyPicker({
       });
   };
   const arrow =
-    "absolute top-1/2 -translate-y-1/2 rounded-full border-primary/25 bg-background/90 text-primary hover:bg-muted hover:text-primary";
+    "rounded-none text-primary hover:bg-primary/5 hover:text-primary [&_svg]:size-5";
   return (
-    <div>
-      <div className="grid items-center gap-4 md:grid-cols-[1.35fr_1fr] md:gap-9 lg:gap-14">
-        <div className="relative h-[220px] sm:h-[340px] lg:h-[390px] min-w-0">
-          <Model choice={choice} />
-          <Button
-            className={`${arrow} -left-2 sm:left-0`}
-            size="icon"
-            variant="outline"
-            aria-label="Previous property type"
-            onClick={() => select(index - 1)}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            className={`${arrow} -right-2 sm:right-0`}
-            size="icon"
-            variant="outline"
-            aria-label="Next property type"
-            onClick={() => select(index + 1)}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-        <div className="min-w-0 space-y-4">
-          <div aria-live="polite" className="text-center md:text-left">
-            <h3 className="font-display text-3xl leading-tight text-foreground">
-              {property.name}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              {property.description}
-            </p>
-          </div>
-          {Object.keys(property.options).length > 1 && (
-            <div
-              role="group"
-              aria-label="Configuration"
-              className="flex flex-wrap gap-2"
+    <div className="grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_minmax(290px,35%)] md:gap-8 lg:gap-10">
+      <div className="min-w-0">
+        <div className="flex items-center justify-between border-b border-primary/20 pb-1">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="link" className="px-0 sm:text-base">
+                <LayoutGrid /> All property types
+              </Button>
+            </DialogTrigger>
+            <DialogContent
+              aria-describedby={undefined}
+              className="max-h-[92dvh] w-[96%] max-w-5xl grid-rows-[auto_minmax(0,1fr)] gap-2 p-3 sm:p-7 sm:rounded-none"
             >
-              {Object.entries(property.options).map(([key, label]) => (
-                <Button
-                  key={key}
-                  variant={key === variant ? "default" : "outline"}
-                  className="flex-1 rounded-full px-3 text-xs sm:text-sm"
-                  aria-pressed={key === variant}
-                  onClick={() => set({ ...choice, variant: key })}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-          )}
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <label htmlFor="model-count">Number of {property.plural}</label>
-            <div className="flex items-center rounded-full border border-border">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                disabled={count <= 1}
-                aria-label="Remove one"
-                onClick={() => adjust(String(count - 1))}
-              >
-                <Minus />
-              </Button>
-              <input
-                id="model-count"
-                inputMode="numeric"
-                className="w-14 bg-transparent text-center text-base"
-                value={quantity}
-                onChange={(e) => adjust(e.target.value)}
-                onBlur={() => setQuantity(String(count))}
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full"
-                disabled={count >= 999999}
-                aria-label="Add one"
-                onClick={() => adjust(String(count + 1))}
-              >
-                <Plus />
-              </Button>
-            </div>
-          </div>
-          {count > 1 && (
-            <label className="flex items-center justify-between gap-2 text-sm">
-              Arrangement
-              <select
-                className="h-10 rounded-md border border-border bg-background px-3"
-                value={layout}
-                onChange={(e) => set({ ...choice, layout: e.target.value })}
-              >
-                {Object.entries(layouts).map(([key, label]) => (
-                  <option value={key} key={key}>
-                    {label}
-                  </option>
+              <DialogTitle className="pr-7 font-display text-2xl font-normal tracking-normal sm:text-3xl">
+                Select a property type
+              </DialogTitle>
+              <div className="grid grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-1 md:grid-cols-4">
+                {properties.map((item, i) => (
+                  <DialogClose asChild key={item.type}>
+                    <Button
+                      variant="ghost"
+                      aria-pressed={i === index}
+                      onClick={() => select(i)}
+                      className={`group relative h-auto min-w-0 flex-col justify-start whitespace-normal rounded-none border-b-2 px-1 py-3 font-display text-lg font-normal leading-tight hover:bg-primary/5 hover:text-primary sm:text-xl ${i === index ? "border-primary bg-primary/5 text-primary" : "border-border text-foreground"}`}
+                    >
+                      <img
+                        src={item.image.url}
+                        alt=""
+                        className="h-28 w-full object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:h-40"
+                      />
+                      {item.name}
+                      {i === index && (
+                        <Check className="absolute right-2 top-2" />
+                      )}
+                    </Button>
+                  </DialogClose>
                 ))}
-              </select>
-            </label>
-          )}
-          <div className="flex flex-wrap items-center gap-x-3">
+              </div>
+            </DialogContent>
+          </Dialog>
+          <div className="flex items-center">
             <Button
-              size="lg"
-              className="flex-1 rounded-full px-5"
-              disabled={!Number(quantity)}
-              onClick={() => onChoose(choice)}
+              className={arrow}
+              size="icon"
+              variant="ghost"
+              aria-label="Previous property type"
+              onClick={() => select(index - 1)}
             >
-              Choose this type <ArrowRight />
+              <ArrowLeft />
             </Button>
+            <span className="text-sm tabular-nums text-muted-foreground">
+              {index + 1} / {properties.length}
+            </span>
             <Button
-              variant="link"
-              className="mx-auto px-2"
-              onClick={() => onChoose(null)}
+              className={arrow}
+              size="icon"
+              variant="ghost"
+              aria-label="Next property type"
+              onClick={() => select(index + 1)}
             >
-              I’m not sure
+              <ArrowRight />
             </Button>
           </div>
+        </div>
+        <div className="relative h-[275px] sm:h-[380px] lg:h-[450px]">
+          <Model choice={choice} />
         </div>
       </div>
-      <div className="mt-6 grid grid-cols-4 gap-1 border-t border-border pt-3 md:grid-cols-8">
-        {properties.map((item, i) => (
-          <Button
-            key={item.type}
-            variant="ghost"
-            aria-pressed={i === index}
-            onClick={() => select(i)}
-            className={`h-auto min-w-0 flex-col justify-start whitespace-normal rounded-none border-b-2 px-0 py-2 text-[11px] leading-tight hover:bg-primary/5 hover:text-primary sm:text-xs ${i === index ? "border-primary bg-primary/5 text-primary" : "border-transparent text-muted-foreground"}`}
+      <div className="min-w-0 space-y-5">
+        <div aria-live="polite" className="text-center md:text-left">
+          <h3 className="font-display text-3xl lg:text-4xl leading-tight text-foreground">
+            {property.name}
+          </h3>
+          <p className="mt-2 text-base leading-relaxed text-foreground/80">
+            {property.description}
+          </p>
+        </div>
+        {Object.keys(property.options).length > 1 && (
+          <div
+            role="group"
+            aria-label="Configuration"
+            className="flex flex-wrap gap-x-5 gap-y-1 border-b border-primary/20"
           >
-            <img
-              src={item.image.url}
-              alt=""
-              className="h-12 w-full object-contain sm:h-16"
+            {Object.entries(property.options).map(([key, label]) => (
+              <Button
+                key={key}
+                variant="ghost"
+                className={`-mb-px rounded-none border-b-2 px-0 hover:bg-transparent hover:text-primary ${key === variant ? "border-primary text-primary font-semibold" : "border-transparent text-muted-foreground"}`}
+                aria-pressed={key === variant}
+                onClick={() => set({ ...choice, variant: key })}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <label htmlFor="model-count">Number of {property.plural}</label>
+          <div className="flex items-center border-b border-primary/30">
+            <Button
+              variant="ghost"
+              size="icon"
+              className={arrow}
+              disabled={count <= 1}
+              aria-label="Remove one"
+              onClick={() => adjust(String(count - 1))}
+            >
+              <Minus />
+            </Button>
+            <input
+              id="model-count"
+              inputMode="numeric"
+              className="w-14 bg-transparent text-center text-base"
+              value={quantity}
+              onChange={(e) => adjust(e.target.value)}
+              onBlur={() => setQuantity(String(count))}
             />
-            {item.name}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={arrow}
+              disabled={count >= 999999}
+              aria-label="Add one"
+              onClick={() => adjust(String(count + 1))}
+            >
+              <Plus />
+            </Button>
+          </div>
+        </div>
+        {count > 1 && (
+          <label className="flex items-center justify-between gap-2 text-sm">
+            Arrangement
+            <select
+              className="h-10 rounded-none border-b border-primary/30 bg-background px-2"
+              value={layout}
+              onChange={(e) => set({ ...choice, layout: e.target.value })}
+            >
+              {Object.entries(layouts).map(([key, label]) => (
+                <option value={key} key={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="flex flex-col items-center gap-1">
+          <Button
+            size="lg"
+            className="w-full h-12 justify-between rounded-none px-5 text-base"
+            disabled={!Number(quantity)}
+            onClick={() => onChoose(choice)}
+          >
+            Choose this type <ArrowRight />
           </Button>
-        ))}
+          <Button
+            variant="link"
+            className="mx-auto px-2"
+            onClick={() => onChoose(null)}
+          >
+            I’m not sure
+          </Button>
+        </div>
       </div>
     </div>
   );

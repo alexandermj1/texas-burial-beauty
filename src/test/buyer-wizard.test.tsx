@@ -70,6 +70,7 @@ describe("Embedded buyer enquiries", () => {
 
 it('saves the chosen 3D configuration and quantity through the buyer flow', async () => {
   render(<MemoryRouter initialEntries={['/buy?opening=3d']}><BuyerWizard /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button',{name:'All property types'}));
   fireEvent.click(screen.getByRole('button',{name:'Cremation niche'}));
   fireEvent.click(screen.getByRole('button',{name:'Two urns'}));
   fireEvent.click(screen.getByRole('button',{name:'Add one'}));
