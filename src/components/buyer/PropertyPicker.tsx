@@ -127,29 +127,22 @@ export default function PropertyPicker({
     "rounded-none text-primary hover:bg-primary/5 hover:text-primary [&_svg]:size-5";
   return (
     <div className="grid items-center gap-1 -mt-2 -mb-7 sm:-mb-10 md:grid-cols-[minmax(0,1fr)_minmax(290px,39%)] md:gap-5 lg:gap-7">
-      <div className="min-w-0">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-stretch border-y border-primary/25 bg-primary/5">
-          <Button
-            className={`${arrow} h-auto min-h-12 justify-start px-1 lg:px-3 whitespace-normal text-left text-xs lg:text-sm`}
-            variant="ghost"
-            aria-label="Previous property type"
-            onClick={() => select(index - 1)}
-          >
-            <ArrowLeft />{" "}
-            <span>
-              {
-                properties[(index + properties.length - 1) % properties.length]
-                  .name
-              }
-            </span>
-          </Button>
+      <div className="relative aspect-[1.15] max-h-[475px] w-full min-w-0 overflow-hidden">
+        <Model choice={choice} />
+      </div>
+      <div className="min-w-0 space-y-3 lg:space-y-4 md:self-start md:pt-5 lg:pt-8">
+        <div
+          role="group"
+          aria-label="Browse property types"
+          className="flex items-center justify-between border-b border-primary/30 pb-1.5"
+        >
           <Dialog>
             <DialogTrigger asChild>
               <Button
                 variant="link"
-                className="h-full px-2 text-sm font-semibold underline underline-offset-4 lg:px-4 lg:text-base"
+                className="h-11 px-0 text-sm font-semibold lg:text-base"
               >
-                <LayoutGrid /> View all 8
+                <LayoutGrid /> View all {properties.length}
               </Button>
             </DialogTrigger>
             <DialogContent
@@ -183,21 +176,36 @@ export default function PropertyPicker({
               </div>
             </DialogContent>
           </Dialog>
-          <Button
-            className={`${arrow} h-auto min-h-12 justify-end px-1 lg:px-3 whitespace-normal text-right text-xs lg:text-sm`}
-            variant="ghost"
-            aria-label="Next property type"
-            onClick={() => select(index + 1)}
-          >
-            <span>{properties[(index + 1) % properties.length].name}</span>{" "}
-            <ArrowRight />
-          </Button>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Previous property type"
+              title={
+                properties[(index + properties.length - 1) % properties.length]
+                  .name
+              }
+              onClick={() => select(index - 1)}
+              className="h-11 w-11 rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground [&_svg]:size-5"
+            >
+              <ArrowLeft />
+            </Button>
+            <span className="min-w-12 text-center text-sm tabular-nums text-muted-foreground">
+              <span className="font-semibold text-foreground">{index + 1}</span>{" "}
+              / {properties.length}
+            </span>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Next property type"
+              title={properties[(index + 1) % properties.length].name}
+              onClick={() => select(index + 1)}
+              className="h-11 w-11 rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground [&_svg]:size-5"
+            >
+              <ArrowRight />
+            </Button>
+          </div>
         </div>
-        <div className="relative aspect-[1.15] max-h-[475px] w-full overflow-hidden">
-          <Model choice={choice} />
-        </div>
-      </div>
-      <div className="min-w-0 space-y-3 lg:space-y-4">
         <div aria-live="polite" className="text-center md:text-left">
           <h3 className="font-display text-3xl lg:text-4xl leading-tight text-foreground">
             {property.name}
