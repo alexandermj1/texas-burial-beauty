@@ -5,6 +5,32 @@ const seller = { id: "seller", name: "Seller", customer_kind: "seller", cemetery
 const directory = [{ name: "Restland Memorial Park", city: "Dallas", region: "Dallas–Fort Worth", transfer_fee: 350 }];
 const docs = [{ submission_id: "seller", doc_code: "D1", status: "received", manual_override: "received" }, { submission_id: "seller", doc_code: "POA", status: "received", manual_override: "received" }];
 describe("private price sheet", () => {
+  it("shows the saved cemetery price per space and for the whole bundle", () => {
+    const row = buildSheetRow(seller, docs, directory);
+    expect(row.retail).toBe(10000);
+    expect(row.retailTotal).toBe(20000);
+    expect(buildSheetRow({ ...seller, cemetery_retail: null }, docs, directory).retailTotal).toBeNull();
+  });
+  it("subtracts one transfer fee from the final adjusted bundle total", () => {
+    const row = buildSheetRow(seller, docs, directory);
+    expect(row.buyerTotal).toBe(14000);
+    expect(row.buyerTotalExcludingTransfer).toBe(13650);
+    expect(row.buyerPerSpaceExcludingTransfer).toBe(6650);
+    expect(row.adjustmentFee).toBe(3247);
+  });
+  it("keeps added fees and higher unadjusted prices when excluding transfer", () => {
+    const row = buildSheetRow({ ...seller, cemetery_retail: 5000, buyer_fees: [{ id: "notary", label: "Notary", amount: 150 }] }, docs, directory);
+    expect(row.buyerTotal).toBe(10903);
+    expect(row.buyerTotalExcludingTransfer).toBe(10553);
+  });
+  it("distinguishes an unknown transfer fee from a confirmed zero", () => {
+    const unknown = buildSheetRow({ ...seller, transfer_fee_amount: null }, docs, []);
+    expect(unknown.buyerTotalExcludingTransfer).toBeNull();
+    expect(unknown.buyerPerSpaceExcludingTransfer).toBeNull();
+    const zero = buildSheetRow({ ...seller, transfer_fee_amount: 0 }, docs, []);
+    expect(zero.buyerTotalExcludingTransfer).toBe(14000);
+    expect(zero.buyerPerSpaceExcludingTransfer).toBe(7000);
+  });
   it("includes signed sellers without an accepted pipeline marker", () => expect(sheetEligible({ ...seller, quote_response: null, la_signed_at: "2026-11-21" })).toBe(true));
   it("excludes buyers and soft-deleted / archived records", () => {
     for (const changes of [{ customer_kind: "buyer" }, { customer_kind: null, source: "buy_inquiry" }, { deleted_at: "2026-11-21" }, { archived_at: "2026-11-21" }]) expect(sheetEligible({ ...seller, ...changes })).toBe(false);

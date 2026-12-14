@@ -69,6 +69,10 @@ export function buildSheetRow(s: SheetRecord, docs: SheetDocument[], directory: 
   const profit = sellerCommission !== null && buyerCommission !== null && adjustmentFee !== null ? sellerCommission + buyerCommission + adjustmentFee : null;
   const buyerEach = pricing.ready ? pricing.single.buyerPriceTotal : null;
   const buyerTotal = priceReady ? f.buyerPriceTotal : null;
+  // Exclude only the one-time transfer fee, keeping commissions, saved fees and adjustment intact.
+  const buyerPerSpaceExcludingTransfer = buyerEach !== null && pricing.transferFee !== null ? buyerEach - pricing.transferFee : null;
+  const buyerTotalExcludingTransfer = buyerTotal !== null && pricing.transferFee !== null ? buyerTotal - pricing.transferFee : null;
+  const retailTotal = retail !== null && pricing.count !== null ? retail * pricing.count : null;
   const pctRetail = retail && buyerEach !== null ? buyerEach / retail * 100 : null;
   const pctRetailBundle = retail && pricing.count && buyerTotal !== null ? buyerTotal / (retail * pricing.count) * 100 : null;
   const status = s.sold_at ? "Sold" : s.closed_at ? "Closed" : reserved ? "Reserved" : s.listing_live_at ? "Listed" : s.la_signed_at ? "Agreement signed" : "Accepted";
@@ -78,7 +82,7 @@ export function buildSheetRow(s: SheetRecord, docs: SheetDocument[], directory: 
     location: [s.lawn, s.section, s.space_numbers].filter(Boolean).join(" · "), propertyType: s.property_type || "", plots: pricing.count,
     netPerSpace: pricing.single.hasQuote ? pricing.single.netPerSpace : null, transferFee: pricing.transferFee, savedTransferFee: s.transfer_fee_amount,
     sellerTotal: f?.hasQuote ? f.netTotal : null, sellerProceeds: f?.hasQuote && sellerCommission !== null ? f.netTotal - sellerCommission : null,
-    buyerPerSpace: buyerEach, buyerTotal, buyerCommission, sellerCommission, profit, adjustmentFee, adjustmentPerSpace, extraFees: pricing.single.buyerFeesTotal - pricing.single.adjustmentFee, retail, pctRetail, pctRetailBundle,
+    buyerPerSpace: buyerEach, buyerTotal, buyerPerSpaceExcludingTransfer, buyerTotalExcludingTransfer, buyerCommission, sellerCommission, profit, adjustmentFee, adjustmentPerSpace, extraFees: pricing.single.buyerFeesTotal - pricing.single.adjustmentFee, retail, retailTotal, pctRetail, pctRetailBundle,
     acceptedAt: s.quote_responded_at || null, status, stage, listingNumber: s.listing_number || "", paperwork, docsReceived: paperwork.progress.uploaded, docsTotal: paperwork.progress.total, docsAtGlendale: paperwork.progress.atGlendale, docsSellerPosted: paperwork.progress.sellerPostedOnly,
     documentState: paperwork.state, issues, active, reserved, aiEligible: active && !reserved && agreementEligible && !!cemetery && pricing.ready && !!retail && !!pricing.count,
     pricing,

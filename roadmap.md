@@ -1,5 +1,8 @@
 # Roadmap
 
+## Price-sheet breakdown (14 Dec 2026)
+- [x] Show saved cemetery prices per space/all spaces and final adjusted buyer totals excluding the one-time transfer fee in the sheet, details and CSV. Twenty-four tests pass; signed-in details/export verified across 145 active rows (143 priced totals), desktop/phone checked, build OK. Existing pricing, commissions and adjustment rules unchanged.
+
 ## Mortuary changes (in progress)
 - [x] "Photo of the mortuary" photo choice (visit page, phone page, profile).
 - [x] Bayer Mortuaries view inside the Bayer tab with the Southern California list and a Bayer-named visit link.
