@@ -1,7 +1,7 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
 import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck } from "lucide-react";
 import TrustedProvidersMenu from "@/components/TrustedProvidersMenu";
-import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo.png.asset.json";
+import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo-hq.png.asset.json";
 import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
 import { Link, useLocation } from "react-router-dom";

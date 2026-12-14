@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
-import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo.png.asset.json";
+import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo-hq.png.asset.json";
 import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
 
 export default function TrustedProvidersMenu({ mobile, className, onNavigate, onOpen }: {

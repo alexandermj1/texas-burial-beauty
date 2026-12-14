@@ -27,7 +27,7 @@ import {
   CEMETERY_EXCHANGE_WEBSITE,
 } from "@/data/cemeteryExchangeRecommendation";
 import angelArtwork from "@/assets/cemetery-exchange/angel-artwork-hq.png.asset.json";
-import roundLogo from "@/assets/cemetery-exchange/round-logo.png.asset.json";
+import roundLogo from "@/assets/cemetery-exchange/round-logo-hq.png.asset.json";
 import bbbLogo from "@/assets/cemetery-exchange/bbb-logo.png.asset.json";
 import usFlag from "@/assets/cemetery-exchange/us-flag.png.asset.json";
 import sellResource from "@/assets/cemetery-exchange/sell-resource.png.asset.json";
@@ -252,9 +252,9 @@ const CemeteryExchangeRecommendation = () => {
         </section>
 
         <section className="border-b border-primary/25 bg-card">
-          <div className="container mx-auto grid max-w-[1180px] items-center gap-12 px-6 py-20 md:py-24 lg:grid-cols-[390px_minmax(0,1fr)] lg:gap-20">
+          <div className="container mx-auto grid max-w-[1180px] items-center gap-12 px-6 py-20 md:py-24 lg:grid-cols-[440px_minmax(0,1fr)] lg:gap-16">
             <Reveal>
-              <figure className="relative mx-auto max-w-[360px] rounded-[26px] border border-report-gold/60 bg-report-navy p-3 shadow-[0_24px_60px_-30px_hsl(var(--report-navy)/0.55)]">
+              <figure className="relative mx-auto max-w-[420px] rounded-[26px] border border-report-gold/60 bg-report-navy p-3 shadow-[0_24px_60px_-30px_hsl(var(--report-navy)/0.55)]">
                 <div className="overflow-hidden rounded-[18px] border border-report-gold/35">
                   <img
                     src={angelArtwork.url}
