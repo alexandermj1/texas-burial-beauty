@@ -80,7 +80,7 @@ const steps: Step[] = [
     before: (ctx) => { ctx.goToSubmissions(); },
     body: (
       <>
-        <p>The <strong>Menu</strong> button (top-left) is your section switcher. Open it to jump between Submissions, Gmail Inbox, Listings, Performance, Customers, Cemeteries, and more.</p>
+        <p>The <strong>Menu</strong> button (top-left) is your section switcher. Open it to jump between Submissions, Gmail Inbox, Bayer, Customers, Cemeteries, and more.</p>
         <p className="text-sm text-muted-foreground">A small number on each tab tells you how many items in that section need attention.</p>
       </>
     ),
@@ -100,7 +100,7 @@ const steps: Step[] = [
             [Inbox, "Submissions", "Customer enquiries"],
             [Mail, "Gmail Inbox", "Synced emails"],
             [Building2, "Listings", "Active inventory"],
-            [Trophy, "Performance", "Agent stats"],
+            [Trophy, "Bayer", "Agent stats"],
             [Users, "Customers", "Master CRM"],
             [ClipboardList, "Inv. Requests", "Buyer needs"],
             [MapPin, "Cemeteries", "Registry"],

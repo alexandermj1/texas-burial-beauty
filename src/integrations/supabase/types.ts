@@ -2852,6 +2852,229 @@ export type Database = {
           },
         ]
       }
+      mortuaries: {
+        Row: {
+          address: string | null
+          also_known_as: string | null
+          city: string | null
+          contact_note: string | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          email: string | null
+          fax: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          region: string | null
+          standing: string
+          updated_at: string
+          website: string | null
+          zip: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          also_known_as?: string | null
+          city?: string | null
+          contact_note?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          email?: string | null
+          fax?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          region?: string | null
+          standing?: string
+          updated_at?: string
+          website?: string | null
+          zip?: string | null
+        }
+        Update: {
+          address?: string | null
+          also_known_as?: string | null
+          city?: string | null
+          contact_note?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          email?: string | null
+          fax?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          region?: string | null
+          standing?: string
+          updated_at?: string
+          website?: string | null
+          zip?: string | null
+        }
+        Relationships: []
+      }
+      mortuary_contacts: {
+        Row: {
+          card_path: string | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          email: string | null
+          id: string
+          mortuary_id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          title: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          email?: string | null
+          id?: string
+          mortuary_id: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          card_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          email?: string | null
+          id?: string
+          mortuary_id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mortuary_contacts_mortuary_id_fkey"
+            columns: ["mortuary_id"]
+            isOneToOne: false
+            referencedRelation: "mortuaries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mortuary_photos: {
+        Row: {
+          caption: string | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          id: string
+          mortuary_id: string
+          storage_path: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          caption?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          id?: string
+          mortuary_id: string
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          caption?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          id?: string
+          mortuary_id?: string
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mortuary_photos_mortuary_id_fkey"
+            columns: ["mortuary_id"]
+            isOneToOne: false
+            referencedRelation: "mortuaries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mortuary_visits: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          deleted_by: string | null
+          id: string
+          met_by: string
+          mortuary_id: string
+          next_step: string | null
+          people_met: string | null
+          summary: string
+          updated_at: string
+          visited_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          id?: string
+          met_by: string
+          mortuary_id: string
+          next_step?: string | null
+          people_met?: string | null
+          summary: string
+          updated_at?: string
+          visited_on: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          deleted_by?: string | null
+          id?: string
+          met_by?: string
+          mortuary_id?: string
+          next_step?: string | null
+          people_met?: string | null
+          summary?: string
+          updated_at?: string
+          visited_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mortuary_visits_mortuary_id_fkey"
+            columns: ["mortuary_id"]
+            isOneToOne: false
+            referencedRelation: "mortuaries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_transactions: {
         Row: {
           amount_cents: number

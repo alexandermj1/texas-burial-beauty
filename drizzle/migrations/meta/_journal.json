@@ -246,6 +246,13 @@
       "when": 1797199470333,
       "tag": "0034_buyer_opening_test",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797267859556,
+      "tag": "0035_mortuary_outreach",
+      "breakpoints": true
     }
   ]
 }
