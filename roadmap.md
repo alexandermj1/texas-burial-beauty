@@ -348,7 +348,7 @@
 - [x] Price guide: typical price per space per cemetery, with photos (confirmed format)
 
 ## Mortuaries map (14 Dec 2026)
-- [ ] Load the 1,006-row master spreadsheet, merged with existing records
-- [ ] Map like the homepage cemetery map, by metro, pins green/red/grey
-- [ ] Clean Apple-style mortuary profile (no spreadsheet look)
-- [ ] Exact pins for Dallas–Fort Worth only (owner's answer); others approximate
+- [x] Load the 1,006-row master spreadsheet, merged with existing records
+- [x] Map like the homepage cemetery map, by metro, pins green/red/grey
+- [x] Clean Apple-style mortuary profile (no spreadsheet look)
+- [ ] Exact pins for Dallas–Fort Worth only — blocked: the linked Google Maps key refuses address lookups (website-restricted); needs the managed connection or an unrestricted server key
