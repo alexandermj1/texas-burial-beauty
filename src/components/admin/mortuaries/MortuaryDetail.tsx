@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
 import { softDelete } from "@/lib/softDelete";
-import { TONE_CHOICES, outreachTone, standingAfterVisit, type Tone } from "@/lib/mortuaryOutreach";
+import { PHOTO_KINDS, TONE_CHOICES, outreachTone, standingAfterVisit, type Tone } from "@/lib/mortuaryOutreach";
 
 export const BUCKET = "mortuary-files";
 type Row = Record<string, any>;
@@ -18,6 +18,7 @@ const today = () => new Date().toLocaleDateString("en-CA");
 export const niceDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 export const toneDot: Record<Tone, string> = {
+  partner: "bg-accent",
   positive: "bg-primary",
   negative: "bg-destructive",
   neutral: "bg-muted-foreground",
@@ -48,9 +49,12 @@ export async function uploadPhoto(mortuaryId: string, file: File): Promise<strin
 interface Props {
   m: Row; visits: Row[]; contacts: Row[]; photos: Row[];
   onBack: () => void; onPatch: (id: string, changes: Row) => Promise<unknown>; onReload: () => void;
+  /** Two-letter state for addresses, the group names already in use, and this mortuary's sister locations. */
+  state?: string; groups?: string[]; siblings?: Row[];
+  onSelect?: (id: string) => void; onPatchMany?: (ids: string[], changes: Row) => Promise<unknown>;
 }
 
-export default function MortuaryDetail({ m, visits, contacts, photos, onBack, onPatch, onReload }: Props) {
+export default function MortuaryDetail({ m, visits, contacts, photos, onBack, onPatch, onReload, state = "TX", groups = [], siblings = [], onSelect, onPatchMany }: Props) {
   const { user } = useAuth();
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [zoom, setZoom] = useState<string | null>(null);
@@ -70,7 +74,7 @@ export default function MortuaryDetail({ m, visits, contacts, photos, onBack, on
   }, [m.id, contacts, photos]);
 
   const tone = outreachTone(m.standing);
-  const place = [m.address, m.city, `TX ${m.zip ?? ""}`.trim()].filter(Boolean).join(", ");
+  const place = [m.address, m.city, `${state} ${m.zip ?? ""}`.trim()].filter(Boolean).join(", ");
   const site = m.website ? `https://${String(m.website).replace(/^https?:\/\//, "")}` : null;
   const people = String(m.owner_contact ?? "").split(";").map((s: string) => s.trim()).filter(Boolean);
   const flag = m.flags && !String(m.flags).startsWith("MET ") ? String(m.flags) : null;
@@ -110,11 +114,11 @@ export default function MortuaryDetail({ m, visits, contacts, photos, onBack, on
     onReload();
   };
 
-  const addPhoto = async (file: File) => {
+  const addPhoto = async (file: File, caption: string) => {
     setBusy(true);
     const storage_path = await uploadPhoto(m.id, file);
     if (storage_path) {
-      const { error } = await db("mortuary_photos").insert({ mortuary_id: m.id, storage_path, created_by: user?.id ?? null });
+      const { error } = await db("mortuary_photos").insert({ mortuary_id: m.id, storage_path, caption, created_by: user?.id ?? null });
       if (error) toast({ title: "Could not save the photo", description: error.message, variant: "destructive" });
     }
     setBusy(false);
@@ -169,15 +173,45 @@ export default function MortuaryDetail({ m, visits, contacts, photos, onBack, on
       <section>
         <p className={heading}>How it went</p>
         <div role="radiogroup" aria-label="How it went" className="grid grid-cols-4 gap-1 rounded-2xl bg-muted/60 p-1">
-          {TONE_CHOICES.map((c) => (
+          {TONE_CHOICES.filter((c) => c.tone !== "partner").map((c) => (
             <button key={c.tone} type="button" role="radio" aria-checked={tone === c.tone} onClick={() => tone !== c.tone && onPatch(m.id, { standing: c.standing })}
               className={`flex items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-[12px] font-medium transition-all ${tone === c.tone ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
               <span className={`h-2 w-2 shrink-0 rounded-full ${toneDot[c.tone]}`} />{c.label}
             </button>
           ))}
         </div>
-        {m.standing === "partner" && <p className="mt-2 px-1 text-xs text-muted-foreground">Marked as working with us.</p>}
+        <button type="button" aria-pressed={tone === "partner"} onClick={() => onPatch(m.id, { standing: tone === "partner" ? "interested" : "partner" })}
+          className={`mt-2 flex w-full items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-[13px] font-medium transition-colors ${tone === "partner" ? "bg-accent text-accent-foreground" : "bg-muted/60 text-muted-foreground hover:text-foreground"}`}>
+          <span className={`h-2 w-2 shrink-0 rounded-full ${tone === "partner" ? "bg-accent-foreground" : "bg-accent"}`} />Currently working with
+        </button>
         {flag && <p className="mt-2 rounded-xl bg-accent/10 px-3.5 py-2.5 text-[13px] text-foreground">{flag}</p>}
+      </section>
+
+      <section>
+        <p className={heading}>Group</p>
+        <input key={`${m.id}-group`} aria-label="Group" list="mortuary-groups" className={field} defaultValue={m.group_name ?? ""} placeholder="Part of a group? e.g. the family name"
+          onBlur={(e) => { const v = e.target.value.trim(); if (v !== (m.group_name ?? "")) onPatch(m.id, { group_name: v || null }); }} />
+        <datalist id="mortuary-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
+        {siblings.length > 0 && (
+          <>
+            <ul className={`${group} m-0 mt-2 list-none p-0`}>
+              {siblings.map((s) => (
+                <li key={s.id}>
+                  <button type="button" onClick={() => onSelect?.(s.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-muted/60">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${toneDot[outreachTone(s.standing)]}`} />
+                    <span className="min-w-0 flex-1 truncate text-foreground">{s.name}</span>
+                    <span className="shrink-0 text-[13px] text-muted-foreground">{s.city}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {tone === "partner" && onPatchMany && siblings.some((s) => s.standing !== "partner") && (
+              <button type="button" className={`${textButton} mt-2 px-1`} onClick={() => onPatchMany(siblings.filter((s) => s.standing !== "partner").map((s) => s.id), { standing: "partner" })}>
+                Mark all {siblings.length + 1} locations as working with
+              </button>
+            )}
+          </>
+        )}
       </section>
 
       <section>
@@ -276,10 +310,15 @@ export default function MortuaryDetail({ m, visits, contacts, photos, onBack, on
 
       <section>
         <p className={heading}>Photos
-          <label className={`${textButton} cursor-pointer`}>
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />} Add a photo
-            <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) addPhoto(f); }} />
-          </label>
+          <span className="flex items-center gap-3">
+            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            {PHOTO_KINDS.filter((k) => k.kind !== "card").map((k) => (
+              <label key={k.kind} className={`${textButton} cursor-pointer`}>
+                <Plus className="h-3.5 w-3.5" /> {k.kind === "mortuary" ? "Of the mortuary" : "Other"}
+                <input type="file" accept="image/*" aria-label={k.ask} className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) addPhoto(f, k.caption); }} />
+              </label>
+            ))}
+          </span>
         </p>
         {photos.length ? (
           <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0">

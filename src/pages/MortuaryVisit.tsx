@@ -1,8 +1,9 @@
 // Field page for logging a mortuary visit: pick (or add) the mortuary, say how it went, add notes
-// and photos — from this device or from a phone via a private QR code. Team sign-in required.
+// and photos — straight from the camera on a phone, or from a laptop with a private QR code for the phone.
+// One page serves both companies' lists; team sign-in required.
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import { Check, ChevronRight, Loader2, LocateFixed, Plus, Search, Smartphone } from "lucide-react";
+import { Camera, Check, ChevronRight, Loader2, LocateFixed, Plus, Search, Smartphone } from "lucide-react";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,7 +11,7 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { useStaff } from "@/hooks/useStaff";
 import { toast } from "@/hooks/use-toast";
 import { uploadPhoto } from "@/components/admin/mortuaries/MortuaryDetail";
-import { TONE_CHOICES, metroFor, mortuaryPhotoUrl, nearestMortuaries, type Tone } from "@/lib/mortuaryOutreach";
+import { MORTUARY_BRANDS, PHOTO_KINDS, TONE_CHOICES, isHandheld, metroFor, mortuaryPhotoUrl, nearestMortuaries, outreachTone, type MortuaryBrand, type Tone } from "@/lib/mortuaryOutreach";
 
 type Row = Record<string, any>;
 const db = (t: string) => supabase.from(t as any) as any;
@@ -20,14 +21,16 @@ const step = "mb-3 text-[13px] font-medium text-muted-foreground";
 const primary = "rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50";
 const today = () => new Date().toLocaleDateString("en-CA");
 const OUTCOMES = TONE_CHOICES.filter((c) => c.tone !== "none");
-const outcomeStyle: Record<string, string> = { positive: "bg-primary text-primary-foreground", neutral: "bg-muted-foreground text-background", negative: "bg-destructive text-destructive-foreground" };
+const outcomeStyle: Record<string, string> = { partner: "bg-accent text-accent-foreground", positive: "bg-primary text-primary-foreground", neutral: "bg-muted-foreground text-background", negative: "bg-destructive text-destructive-foreground" };
 const blank = { name: "", address: "", city: "", zip: "", phone: "" };
 
 const GoogleMark = () => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
 );
 
-export default function MortuaryVisit() {
+export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBrand }) {
+  const B = MORTUARY_BRANDS[brand];
+  const [handheld] = useState(() => isHandheld(navigator.userAgent, window.matchMedia("(pointer: coarse)").matches, window.innerWidth));
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdmin();
   const { isStaff, loading: staffLoading } = useStaff();
@@ -56,13 +59,13 @@ export default function MortuaryVisit() {
     (async () => {
       const out: Row[] = [];
       for (let from = 0; ; from += 1000) {
-        const { data } = await db("mortuaries").select("id,name,city,address,zip,latitude,longitude,standing").is("deleted_at", null).order("name").order("id").range(from, from + 999);
+        const { data } = await db("mortuaries").select("id,name,city,address,zip,latitude,longitude,standing").eq("brand", brand).is("deleted_at", null).order("name").order("id").range(from, from + 999);
         out.push(...(data ?? []));
         if (!data || data.length < 1000) break;
       }
       setRows(out);
     })();
-  }, [allowed]);
+  }, [allowed, brand]);
 
   // Photos added for this mortuary since the page opened — including ones arriving from the phone.
   useEffect(() => {
@@ -93,14 +96,15 @@ export default function MortuaryVisit() {
     );
   };
 
-  const choose = (m: Row) => { setPicked(m); setQr(""); setAdding(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  // Start from how the mortuary already stands, so a routine visit never drops a "working with" tag by accident.
+  const choose = (m: Row) => { const t = outreachTone(m.standing); setOutcome(t === "none" ? null : t); setPicked(m); setQr(""); setAdding(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const addMortuary = async () => {
     if (!form.name.trim()) return toast({ title: "Add the mortuary's name", variant: "destructive" });
     setBusy(true);
     let spot: { lat: number; lng: number } | null = null, precision: string | null = null;
     if (form.address.trim() || form.city.trim()) {
-      const place = [form.address, form.city, `TX ${form.zip}`].map((s) => s.trim()).filter(Boolean).join(", ");
+      const place = [form.address, form.city, `${B.state} ${form.zip}`].map((s) => s.trim()).filter(Boolean).join(", ");
       const { data } = await supabase.functions.invoke("map-geocode", { body: { target: "query", query: place } });
       const loc = (data as any)?.location;
       if (loc && typeof loc.lat === "number") { spot = loc; precision = "address"; }
@@ -109,7 +113,7 @@ export default function MortuaryVisit() {
     if (!spot && here) { spot = here; precision = "visit"; }
     const { data, error } = await db("mortuaries").insert({
       name: form.name.trim(), address: form.address.trim() || null, city: form.city.trim() || null, zip: form.zip.trim() || null, phone: form.phone.trim() || null,
-      metro: metroFor(spot), source: "Added during a visit", latitude: spot?.lat ?? null, longitude: spot?.lng ?? null, location_precision: precision, created_by: user?.id ?? null,
+      metro: metroFor(spot, brand), brand, source: "Added during a visit", latitude: spot?.lat ?? null, longitude: spot?.lng ?? null, location_precision: precision, created_by: user?.id ?? null,
     }).select("id,name,city,address,zip,latitude,longitude,standing").single();
     setBusy(false);
     if (error) return toast({ title: "Could not add it", description: error.message, variant: "destructive" });
@@ -135,7 +139,7 @@ export default function MortuaryVisit() {
     const { data, error } = await supabase.functions.invoke("mortuary-scan", { body: { action: "create_link", mortuaryId: picked.id } });
     setBusy(false);
     if (error || !data?.token) return toast({ title: "Could not make the phone code", description: "Please try again.", variant: "destructive" });
-    setQr(await QRCode.toDataURL(mortuaryPhotoUrl(data.token), { width: 240, margin: 2 }));
+    setQr(await QRCode.toDataURL(mortuaryPhotoUrl(data.token, brand), { width: 240, margin: 2 }));
   };
 
   const save = async () => {
@@ -163,15 +167,15 @@ export default function MortuaryVisit() {
 
   const signIn = async () => {
     const { lovable } = await import("@/integrations/lovable/index");
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/admin/mortuary-visit`, extraParams: { prompt: "select_account" } });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}${B.visitPath}`, extraParams: { prompt: "select_account" } });
     if (result.error) toast({ title: "Sign-in failed", description: String((result.error as any)?.message || result.error), variant: "destructive" });
   };
 
   const shell = (body: React.ReactNode) => (
-    <main className="min-h-svh bg-background px-4 py-8 text-foreground">
-      <Seo title="Log a mortuary visit | Texas Cemetery Brokers" description="Private team page." noindex />
+    <main className={`min-h-svh bg-background px-4 py-6 text-foreground sm:py-8 ${brand === "bayer" ? "bayer-performance" : ""}`}>
+      <Seo title={`Log a mortuary visit | ${B.company}`} description="Private team page." noindex />
       <div className="mx-auto max-w-xl">
-        <p className="mb-6 text-[11px] font-medium uppercase tracking-[0.28em] text-primary">Texas Cemetery Brokers</p>
+        <p className="mb-6 text-[11px] font-medium uppercase tracking-[0.28em] text-primary">{B.company}</p>
         {body}
       </div>
     </main>
@@ -199,7 +203,7 @@ export default function MortuaryVisit() {
       </button>
     </div>,
   );
-  if (!allowed) return shell(<div className={card}><p>This page is for the Texas Cemetery Brokers team. The account {user.email} doesn't have access.</p></div>);
+  if (!allowed) return shell(<div className={card}><p>This page is for the {B.company} team. The account {user.email} doesn't have access.</p></div>);
 
   if (done) return shell(
     <div className={`${card} text-center`}>
@@ -270,16 +274,18 @@ export default function MortuaryVisit() {
       <section className={card}>
         <p className={step}>How did it go?</p>
         <div role="radiogroup" aria-label="How did it go?" className="grid grid-cols-3 gap-2">
-          {OUTCOMES.map((o) => (
+          {OUTCOMES.filter((o) => o.tone !== "partner").map((o) => (
             <button key={o.tone} type="button" role="radio" aria-checked={outcome === o.tone} onClick={() => setOutcome(o.tone)}
               className={`rounded-2xl py-4 text-sm font-medium transition-colors ${outcome === o.tone ? outcomeStyle[o.tone] : "bg-muted/60 text-foreground hover:bg-muted"}`}>{o.label}</button>
           ))}
         </div>
+        <button type="button" role="radio" aria-checked={outcome === "partner"} onClick={() => setOutcome("partner")}
+          className={`mt-2 w-full rounded-2xl py-4 text-sm font-medium transition-colors ${outcome === "partner" ? outcomeStyle.partner : "bg-muted/60 text-foreground hover:bg-muted"}`}>Currently working with</button>
       </section>
 
       <section className={`${card} space-y-2`}>
         <p className={step}>The visit</p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <input type="date" aria-label="Date" className={field} value={visit.visited_on} onChange={(e) => setVisit({ ...visit, visited_on: e.target.value })} />
           <input aria-label="Your name" placeholder="Your name" className={field} value={me} onChange={(e) => setMe(e.target.value)} />
         </div>
@@ -290,15 +296,18 @@ export default function MortuaryVisit() {
 
       <section className={card}>
         <p className={step}>Business cards and photos{photos.length ? ` · ${photos.length} added` : ""}</p>
-        <div className="grid grid-cols-2 gap-2">
-          {[["Business card", "Add a card"], ["Photo", "Add a photo"]].map(([caption, text]) => (
-            <label key={caption} className="cursor-pointer rounded-2xl bg-muted/60 py-4 text-center text-sm font-medium text-foreground hover:bg-muted">
-              {text}
-              <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files; addFiles(f, caption).then(() => { e.target.value = ""; }); }} />
+        <div className="grid gap-2 sm:grid-cols-3">
+          {PHOTO_KINDS.map((k) => (
+            <label key={k.kind} className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-muted/60 px-3 py-4 text-center text-sm font-medium text-foreground hover:bg-muted">
+              <Camera className="h-4 w-4 shrink-0 text-primary" /> {k.ask}
+              <input type="file" accept="image/*" multiple aria-label={k.ask} className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files; addFiles(f, k.caption).then(() => { e.target.value = ""; }); }} />
             </label>
           ))}
         </div>
-        {qr ? (
+        {busy && <p role="status" className="mt-3 inline-flex items-center gap-2 text-[13px] text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving…</p>}
+        {handheld ? (
+          <p className="mt-3 text-[13px] text-muted-foreground">Each button opens your camera or your photo library.</p>
+        ) : qr ? (
           <div className="mt-4 flex items-center gap-4 rounded-2xl bg-muted/40 p-4">
             <img src={qr} alt="QR code to add photos from your phone" className="h-32 w-32 rounded-xl" />
             <p className="text-sm text-muted-foreground">Point your phone's camera at this code, then take the pictures. They appear here as they arrive. The code works for 24 hours and only for this mortuary.</p>

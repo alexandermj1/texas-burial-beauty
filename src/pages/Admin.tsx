@@ -65,6 +65,22 @@ const plotTypeOptions = [
   "Veteran Double Plot", "Veteran Companion Plot", "Cremation Niche"
 ];
 
+/** The Bayer tab: their sales figures, and their own mortuary outreach list in Bayer's colours. */
+function BayerTab() {
+  const [view, setView] = useState<"sales" | "mortuaries">(() => (new URLSearchParams(window.location.search).get("view") === "mortuaries" ? "mortuaries" : "sales"));
+  return (
+    <div className="bayer-performance">
+      <div className="mb-5 inline-flex gap-1 rounded-full bg-muted/60 p-1">
+        {([["sales", "Sales"], ["mortuaries", "Mortuaries"]] as const).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${view === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{label}</button>
+        ))}
+      </div>
+      {view === "sales" ? <AgentPerformancePanel /> : <MortuariesPanel brand="bayer" />}
+    </div>
+  );
+}
+
 const Admin = () => {
   const { user, loading: authLoading, signIn, signOut } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdmin();
@@ -879,7 +895,7 @@ const Admin = () => {
 
           <TeamTasksStartup onOpenList={() => setTeamMsgTasks(true)} />
           {tab === "rules_playground" && <RulesPlaygroundPanel />}
-          {tab === "performance" && <AgentPerformancePanel />}
+          {tab === "performance" && <BayerTab />}
           {tab === "brand_kit" && <BrandKitPanel />}
           {tab === "glendale_docs" && <GlendaleDocumentsPanel />}
           {tab === "activity_monitor" && user?.email?.toLowerCase() === "alexandermaclarenjames@gmail.com" && <ActivityMonitorPanel />}

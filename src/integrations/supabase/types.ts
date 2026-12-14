@@ -2856,6 +2856,7 @@ export type Database = {
         Row: {
           address: string | null
           also_known_as: string | null
+          brand: string
           city: string | null
           contact_note: string | null
           created_at: string
@@ -2867,6 +2868,7 @@ export type Database = {
           email2: string | null
           fax: string | null
           flags: string | null
+          group_name: string | null
           id: string
           latitude: number | null
           location_precision: string | null
@@ -2889,6 +2891,7 @@ export type Database = {
         Insert: {
           address?: string | null
           also_known_as?: string | null
+          brand?: string
           city?: string | null
           contact_note?: string | null
           created_at?: string
@@ -2900,6 +2903,7 @@ export type Database = {
           email2?: string | null
           fax?: string | null
           flags?: string | null
+          group_name?: string | null
           id?: string
           latitude?: number | null
           location_precision?: string | null
@@ -2921,6 +2925,7 @@ export type Database = {
         Update: {
           address?: string | null
           also_known_as?: string | null
+          brand?: string
           city?: string | null
           contact_note?: string | null
           created_at?: string
@@ -2932,6 +2937,7 @@ export type Database = {
           email2?: string | null
           fax?: string | null
           flags?: string | null
+          group_name?: string | null
           id?: string
           latitude?: number | null
           location_precision?: string | null

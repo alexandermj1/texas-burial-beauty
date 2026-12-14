@@ -7,10 +7,10 @@ import { z } from 'npm:zod@3.25.76';
 const BUCKET = 'mortuary-files';
 const LINK_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const MAX_PHOTOS_PER_LINK = 60;
-const KINDS = { card: 'Business card', photo: 'Photo' } as const;
+const KINDS = { card: 'Business card', mortuary: 'Mortuary', photo: 'Photo' } as const;
 const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const uuid = z.string().uuid();
-const kind = z.enum(['card', 'photo']);
+const kind = z.enum(['card', 'mortuary', 'photo']);
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('create_link'), mortuaryId: uuid }).strict(),
   z.object({ action: z.literal('validate'), token: tokenSchema }).strict(),
@@ -64,8 +64,8 @@ Deno.serve(async (req) => {
     const path = `${link.mortuary_id}/${'photoId' in body ? body.photoId : ''}.jpg`;
 
     if (body.action === 'validate') {
-      const { data: m } = await db.from('mortuaries').select('name,city').eq('id', link.mortuary_id).maybeSingle();
-      return json({ valid: true, name: m?.name ?? 'Mortuary', city: m?.city ?? null });
+      const { data: m } = await db.from('mortuaries').select('name,city,brand').eq('id', link.mortuary_id).maybeSingle();
+      return json({ valid: true, name: m?.name ?? 'Mortuary', city: m?.city ?? null, brand: m?.brand ?? 'texas' });
     }
 
     if (body.action === 'prepare') {

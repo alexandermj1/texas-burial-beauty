@@ -54,31 +54,85 @@ export function standingAfterVisit(current: string): string {
 }
 
 /** How a mortuary reads at a glance: the pin and dot colour on the Mortuaries map. */
-export type Tone = "positive" | "negative" | "neutral" | "none";
+export type Tone = "partner" | "positive" | "negative" | "neutral" | "none";
 
-/** Green = keen, red = said no, grey = spoken to with no clear answer, none = not spoken to yet. */
+/** Own colour = currently working with us, green = keen, red = said no, grey = spoken to with no clear answer, none = not spoken to yet. */
 export function outreachTone(standing: string): Tone {
-  if (standing === "interested" || standing === "partner") return "positive";
+  if (standing === "partner") return "partner";
+  if (standing === "interested") return "positive";
   if (standing === "declined") return "negative";
   if (standing === "contacted" || standing === "visited") return "neutral";
   return "none";
 }
 
-/** The four choices staff pick from, and the standing each one saves. */
+/** The choices staff pick from, and the standing each one saves. */
 export const TONE_CHOICES: { tone: Tone; label: string; standing: Standing }[] = [
   { tone: "none", label: "Not yet", standing: "not_visited" },
   { tone: "neutral", label: "Neutral", standing: "visited" },
   { tone: "positive", label: "Positive", standing: "interested" },
   { tone: "negative", label: "Negative", standing: "declined" },
+  { tone: "partner", label: "Currently working with", standing: "partner" },
 ];
 
 export const toneLabel = (tone: Tone) => TONE_CHOICES.find((t) => t.tone === tone)!.label;
 
-export const MORTUARY_METROS = ["Dallas–Fort Worth", "Houston", "San Antonio", "Austin", "Rest of Texas"] as const;
+/** List order: the mortuaries we work with first, then keen, declined, undecided, not yet spoken to. */
+export const TONE_ORDER: Record<Tone, number> = { partner: 0, positive: 1, negative: 2, neutral: 3, none: 4 };
 
-// Phones cannot open the protected preview, so the QR always points at the live site.
-export const mortuaryPhotoUrl = (token: string) => `https://texascemeterybrokers.com/mortuary-photos#${token}`;
-export const MORTUARY_VISIT_URL = "https://texascemeterybrokers.com/admin/mortuary-visit";
+export interface Grouped { id: string; group_name?: string | null }
+const groupKey = (name?: string | null) => (name ?? "").trim().toLowerCase();
+/** Every other location recorded under the same group name (spelling and capitals aside). */
+export function groupSiblings<T extends Grouped>(row: Grouped, rows: T[]): T[] {
+  const key = groupKey(row.group_name);
+  return key ? rows.filter((r) => r.id !== row.id && groupKey(r.group_name) === key) : [];
+}
+/** The group names in use, A–Z, one spelling each. */
+export function groupNames(rows: Grouped[]): string[] {
+  const seen = new Map<string, string>();
+  for (const r of rows) { const k = groupKey(r.group_name); if (k && !seen.has(k)) seen.set(k, r.group_name!.trim()); }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
+/** The two outreach lists share every screen; only the company name, state, areas and addresses differ. */
+export type MortuaryBrand = "texas" | "bayer";
+type Centre = [string, number, number, number];
+export const MORTUARY_BRANDS: Record<MortuaryBrand, {
+  key: MortuaryBrand; company: string; state: string; all: string; rest: string; metros: readonly string[];
+  centres: Centre[]; view: [number, number, number]; visitPath: string; photoPath: string;
+}> = {
+  texas: {
+    key: "texas", company: "Texas Cemetery Brokers", state: "TX", all: "All Texas", rest: "Rest of Texas",
+    metros: ["Dallas–Fort Worth", "Houston", "San Antonio", "Austin", "Rest of Texas"],
+    centres: [["Dallas–Fort Worth", 32.85, -97.03, 60], ["Houston", 29.76, -95.37, 50], ["San Antonio", 29.42, -98.49, 35], ["Austin", 30.27, -97.74, 35]],
+    view: [31.3, -99.2, 6], visitPath: "/admin/mortuary-visit", photoPath: "/mortuary-photos",
+  },
+  bayer: {
+    key: "bayer", company: "Bayer Cemetery Brokers", state: "CA", all: "All Southern California", rest: "Rest of California",
+    metros: ["Los Angeles", "Orange County", "Inland Empire", "San Diego", "Ventura", "Rest of California"],
+    centres: [["Orange County", 33.70, -117.80, 17], ["Los Angeles", 34.05, -118.30, 38], ["San Diego", 32.85, -117.10, 40], ["Ventura", 34.30, -119.10, 28], ["Inland Empire", 33.95, -117.00, 65]],
+    view: [33.9, -117.6, 8], visitPath: "/bayer/mortuary-visit", photoPath: "/bayer/mortuary-photos",
+  },
+};
+export const MORTUARY_METROS = MORTUARY_BRANDS.texas.metros;
+
+// Phones cannot open the protected preview, so shared links always point at the live site.
+const LIVE = "https://texascemeterybrokers.com";
+export const mortuaryPhotoUrl = (token: string, brand: MortuaryBrand = "texas") => `${LIVE}${MORTUARY_BRANDS[brand].photoPath}#${token}`;
+export const mortuaryVisitUrl = (brand: MortuaryBrand = "texas") => `${LIVE}${MORTUARY_BRANDS[brand].visitPath}`;
+export const MORTUARY_VISIT_URL = mortuaryVisitUrl();
+
+/** What a photo shows; the label is saved as its caption. */
+export const PHOTO_KINDS = [
+  { kind: "card", caption: "Business card", ask: "Business card" },
+  { kind: "mortuary", caption: "Mortuary", ask: "Photo of the mortuary" },
+  { kind: "photo", caption: "Photo", ask: "Other photo" },
+] as const;
+export type PhotoKind = (typeof PHOTO_KINDS)[number]["kind"];
+
+/** A phone or small tablet: the camera is already in hand, so no QR code is offered. */
+export function isHandheld(userAgent: string, coarsePointer: boolean, width: number): boolean {
+  return /Mobi|Android|iPhone|iPod/i.test(userAgent) || (coarsePointer && width < 820);
+}
 
 export interface Spot { latitude: number | null; longitude: number | null }
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -96,11 +150,9 @@ export function nearestMortuaries<T extends Spot>(here: { lat: number; lng: numb
     .slice(0, count);
 }
 
-const METRO_CENTRES: [string, number, number, number][] = [
-  ["Dallas–Fort Worth", 32.85, -97.03, 60], ["Houston", 29.76, -95.37, 50], ["San Antonio", 29.42, -98.49, 35], ["Austin", 30.27, -97.74, 35],
-];
-/** Which metro tab a map position belongs under; anywhere outside the four metros is "Rest of Texas". */
-export function metroFor(spot: { lat: number; lng: number } | null): string {
-  const hit = spot && METRO_CENTRES.find(([, lat, lng, miles]) => milesApart(spot, { lat, lng }) <= miles);
-  return hit ? hit[0] : "Rest of Texas";
+/** Which area tab a map position belongs under; anywhere outside the named areas is the list's "rest of state". */
+export function metroFor(spot: { lat: number; lng: number } | null, brand: MortuaryBrand = "texas"): string {
+  const b = MORTUARY_BRANDS[brand];
+  const hit = spot && b.centres.find(([, lat, lng, miles]) => milesApart(spot, { lat, lng }) <= miles);
+  return hit ? hit[0] : b.rest;
 }

@@ -97,6 +97,8 @@ const routeElements = (
                 <Route path="/admin/glendale-scan" element={<GlendaleScan />} />
                 <Route path="/admin/mortuary-visit" element={<MortuaryVisit />} />
                 <Route path="/mortuary-photos" element={<MortuaryPhotos />} />
+                <Route path="/bayer/mortuary-visit" element={<MortuaryVisit brand="bayer" />} />
+                <Route path="/bayer/mortuary-photos" element={<MortuaryPhotos />} />
                 <Route path="/admin/photos" element={<PhotoLibrary />} />
                 <Route path="/agent" element={<AgentDashboard />} />
                 <Route path="/partners" element={<Partners />} />

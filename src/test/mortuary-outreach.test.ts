@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nearestMortuaries, outreachSummary, outreachTone, sortForOutreach, standingAfterVisit } from "@/lib/mortuaryOutreach";
+import { groupSiblings, isHandheld, metroFor, mortuaryVisitUrl, nearestMortuaries, outreachSummary, outreachTone, sortForOutreach, standingAfterVisit } from "@/lib/mortuaryOutreach";
 
 const rows = [
   { id: "a", name: "Alpha Funeral Home", standing: "not_visited" },
@@ -28,7 +28,6 @@ describe("mortuary outreach", () => {
   });
   it("colours pins green for positive, red for negative, grey for neutral, and none before we have spoken", () => {
     expect(outreachTone("interested")).toBe("positive");
-    expect(outreachTone("partner")).toBe("positive");
     expect(outreachTone("declined")).toBe("negative");
     expect(outreachTone("visited")).toBe("neutral");
     expect(outreachTone("contacted")).toBe("neutral");
@@ -45,5 +44,25 @@ describe("mortuary outreach", () => {
     const near = nearestMortuaries(garland, places, 2);
     expect(near.map((p) => p.id)).toEqual(["garland", "richardson"]);
     expect(near[0].miles).toBeLessThan(1);
+  });
+  it("gives mortuaries we are currently working with their own tag, separate from positive", () => {
+    expect(outreachTone("partner")).toBe("partner");
+  });
+  it("groups every location of one business together, whatever the capitals", () => {
+    const all = [
+      { id: "1", group_name: "McKay's" }, { id: "2", group_name: "mckay's " }, { id: "3", group_name: "Guerra Gutierrez" }, { id: "4", group_name: null },
+    ];
+    expect(groupSiblings(all[0], all).map((r) => r.id)).toEqual(["2"]);
+    expect(groupSiblings(all[3], all)).toEqual([]);
+  });
+  it("gives Bayer its own link and California areas, leaving the Texas link unchanged", () => {
+    expect(mortuaryVisitUrl("bayer")).toBe("https://texascemeterybrokers.com/bayer/mortuary-visit");
+    expect(mortuaryVisitUrl("texas")).toBe("https://texascemeterybrokers.com/admin/mortuary-visit");
+    expect(metroFor({ lat: 34.05, lng: -118.24 }, "bayer")).toBe("Los Angeles");
+    expect(metroFor({ lat: 32.78, lng: -96.8 }, "texas")).toBe("Dallas–Fort Worth");
+  });
+  it("offers no QR code on a phone, but still does on a laptop", () => {
+    expect(isHandheld("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148", true, 390)).toBe(true);
+    expect(isHandheld("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", false, 1440)).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import type { Tone } from "@/lib/mortuaryOutreach";
 export interface MapItem { id: string; name: string; city: string | null; latitude: number; longitude: number; tone: Tone }
 
 const fill: Record<Tone, string> = {
+  partner: "hsl(var(--accent))",
   positive: "hsl(var(--primary))",
   negative: "hsl(var(--destructive))",
   neutral: "hsl(var(--muted-foreground))",
@@ -27,9 +28,9 @@ const pin = (tone: Tone, active = false) => {
   });
 };
 
-interface Props { items: MapItem[]; activeId: string | null; onSelect: (id: string) => void; label: string }
+interface Props { items: MapItem[]; activeId: string | null; onSelect: (id: string) => void; label: string; view?: [number, number, number] }
 
-export default function MortuaryMap({ items, activeId, onSelect, label }: Props) {
+export default function MortuaryMap({ items, activeId, onSelect, label, view = [31.3, -99.2, 6] }: Props) {
   const el = useRef<HTMLDivElement | null>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -42,7 +43,7 @@ export default function MortuaryMap({ items, activeId, onSelect, label }: Props)
   useEffect(() => {
     if (!el.current || map.current) return;
     try {
-      const m = L.map(el.current, { center: [31.3, -99.2], zoom: 6, zoomControl: true, scrollWheelZoom: false });
+      const m = L.map(el.current, { center: [view[0], view[1]], zoom: view[2], zoomControl: true, scrollWheelZoom: false });
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom: 19,
       }).addTo(m);
@@ -105,7 +106,8 @@ export default function MortuaryMap({ items, activeId, onSelect, label }: Props)
           <Maximize2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Reset view</span>
         </button>
       </div>
-      <ul className="pointer-events-none absolute bottom-3 left-3 z-[500] m-0 flex list-none flex-wrap gap-x-4 gap-y-1 rounded-full border border-border/60 bg-background/90 px-4 py-2 text-[11px] text-foreground/80 shadow-sm backdrop-blur sm:bottom-4 sm:left-4">
+      <ul className="pointer-events-none absolute bottom-3 left-3 z-[500] m-0 flex list-none flex-wrap gap-x-4 gap-y-1 rounded-2xl border border-border/60 bg-background/90 px-4 py-2 text-[11px] text-foreground/80 shadow-sm backdrop-blur sm:bottom-4 sm:left-4 sm:rounded-full mr-3">
+        <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-accent" />Working with</li>
         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" />Positive</li>
         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" />Neutral</li>
         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-destructive" />Negative</li>
