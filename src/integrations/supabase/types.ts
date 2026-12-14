@@ -3054,6 +3054,45 @@ export type Database = {
           },
         ]
       }
+      mortuary_scan_links: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          mortuary_id: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          mortuary_id: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          mortuary_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mortuary_scan_links_mortuary_id_fkey"
+            columns: ["mortuary_id"]
+            isOneToOne: false
+            referencedRelation: "mortuaries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mortuary_visits: {
         Row: {
           created_at: string

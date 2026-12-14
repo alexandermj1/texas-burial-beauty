@@ -29,6 +29,8 @@ const Blog = lazyPage(() => import("./pages/Blog"));
 const Team = lazyPage(() => import("./pages/Team"));
 const Admin = lazyPage(() => import("./pages/Admin"));
 const GlendaleScan = lazyPage(() => import("./pages/GlendaleScan"));
+const MortuaryVisit = lazyPage(() => import("./pages/MortuaryVisit"));
+const MortuaryPhotos = lazyPage(() => import("./pages/MortuaryPhotos"));
 const PhotoLibrary = lazyPage(() => import("./pages/admin/PhotoLibrary"));
 const AgentDashboard = lazyPage(() => import("./pages/AgentDashboard"));
 const Home2 = lazyPage(() => import("./pages/Home2"));
@@ -93,6 +95,8 @@ const routeElements = (
                 <Route path="/team" element={<Team />} />
 <Route path="/admin" element={<Admin />} />
                 <Route path="/admin/glendale-scan" element={<GlendaleScan />} />
+                <Route path="/admin/mortuary-visit" element={<MortuaryVisit />} />
+                <Route path="/mortuary-photos" element={<MortuaryPhotos />} />
                 <Route path="/admin/photos" element={<PhotoLibrary />} />
                 <Route path="/agent" element={<AgentDashboard />} />
                 <Route path="/partners" element={<Partners />} />

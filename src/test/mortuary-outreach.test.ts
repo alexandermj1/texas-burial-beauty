@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outreachSummary, outreachTone, sortForOutreach, standingAfterVisit } from "@/lib/mortuaryOutreach";
+import { nearestMortuaries, outreachSummary, outreachTone, sortForOutreach, standingAfterVisit } from "@/lib/mortuaryOutreach";
 
 const rows = [
   { id: "a", name: "Alpha Funeral Home", standing: "not_visited" },
@@ -33,5 +33,17 @@ describe("mortuary outreach", () => {
     expect(outreachTone("visited")).toBe("neutral");
     expect(outreachTone("contacted")).toBe("neutral");
     expect(outreachTone("not_visited")).toBe("none");
+  });
+  it("finds the nearest mortuaries first and skips ones with no map position", () => {
+    const garland = { lat: 32.9126, lng: -96.6389 };
+    const places = [
+      { id: "houston", latitude: 29.76, longitude: -95.37 },
+      { id: "richardson", latitude: 32.948, longitude: -96.73 },
+      { id: "nowhere", latitude: null, longitude: null },
+      { id: "garland", latitude: 32.913, longitude: -96.64 },
+    ];
+    const near = nearestMortuaries(garland, places, 2);
+    expect(near.map((p) => p.id)).toEqual(["garland", "richardson"]);
+    expect(near[0].miles).toBeLessThan(1);
   });
 });

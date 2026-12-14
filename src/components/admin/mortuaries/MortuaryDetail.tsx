@@ -25,7 +25,7 @@ export const toneDot: Record<Tone, string> = {
 };
 
 /** Re-encode a photo as a web-friendly JPEG (also shrinks phone photos). */
-async function toJpeg(file: File): Promise<Blob> {
+export async function toJpeg(file: File): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
@@ -35,7 +35,7 @@ async function toJpeg(file: File): Promise<Blob> {
   return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("encode"))), "image/jpeg", 0.88));
 }
 
-async function uploadPhoto(mortuaryId: string, file: File): Promise<string | null> {
+export async function uploadPhoto(mortuaryId: string, file: File): Promise<string | null> {
   let blob: Blob;
   try { blob = await toJpeg(file); }
   catch { toast({ title: "That photo could not be read", description: "Please save it as a JPG or PNG and try again.", variant: "destructive" }); return null; }
@@ -287,6 +287,7 @@ export default function MortuaryDetail({ m, visits, contacts, photos, onBack, on
               <li key={p.id} className="group relative overflow-hidden rounded-2xl bg-muted/60">
                 <button type="button" aria-label="Enlarge photo" onClick={() => urls[p.storage_path] && setZoom(urls[p.storage_path])} className="block aspect-[4/3] w-full">
                   {urls[p.storage_path] && <img src={urls[p.storage_path]} alt={p.caption || `${m.name} premises`} className="h-full w-full object-cover" />}
+                  {p.caption && <span className="absolute inset-x-0 bottom-0 bg-foreground/55 px-2.5 py-1 text-left text-[11px] text-background">{p.caption}</span>}
                 </button>
                 <button type="button" aria-label="Remove photo" onClick={() => hide("mortuary_photos", p.id, "photo")} className="absolute right-2 top-2 rounded-full bg-background/90 p-1.5 text-foreground opacity-0 shadow-sm transition-opacity focus:opacity-100 group-hover:opacity-100"><X className="h-3.5 w-3.5" /></button>
               </li>

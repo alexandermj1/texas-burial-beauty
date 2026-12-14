@@ -5,7 +5,7 @@ import { ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
-import { MORTUARY_METROS, lastVisitByMortuary, outreachTone, sortForOutreach, type Tone } from "@/lib/mortuaryOutreach";
+import { MORTUARY_METROS, MORTUARY_VISIT_URL, lastVisitByMortuary, outreachTone, sortForOutreach, type Tone } from "@/lib/mortuaryOutreach";
 import MortuaryMap, { type MapItem } from "./mortuaries/MortuaryMap";
 import MortuaryDetail, { niceDate, toneDot } from "./mortuaries/MortuaryDetail";
 
@@ -124,9 +124,14 @@ export default function MortuariesPanel() {
             {inMetro.length.toLocaleString("en-US")} in {metro} · {spoken.length} spoken to · {positive} positive
           </p>
         </div>
-        <button type="button" onClick={() => setAdding((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-          <Plus className="h-4 w-4" /> Add mortuary
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => navigator.clipboard.writeText(MORTUARY_VISIT_URL).then(() => toast({ title: "Link copied", description: "Send it to whoever is out visiting. They sign in with their team Google account." }))}
+            className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm font-medium text-foreground/80 hover:border-primary/50">Copy visit link</button>
+          <a href="/admin/mortuary-visit" target="_blank" rel="noreferrer" className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm font-medium text-foreground/80 hover:border-primary/50">Log a visit</a>
+          <button type="button" onClick={() => setAdding((v) => !v)} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+            <Plus className="h-4 w-4" /> Add mortuary
+          </button>
+        </div>
       </div>
 
       {adding && (

@@ -260,6 +260,13 @@
       "when": 1797268521342,
       "tag": "0036_mortuary_map_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797269479309,
+      "tag": "0037_mortuary_scan_links",
+      "breakpoints": true
     }
   ]
 }

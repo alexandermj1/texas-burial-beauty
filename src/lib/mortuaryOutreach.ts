@@ -75,3 +75,32 @@ export const TONE_CHOICES: { tone: Tone; label: string; standing: Standing }[] =
 export const toneLabel = (tone: Tone) => TONE_CHOICES.find((t) => t.tone === tone)!.label;
 
 export const MORTUARY_METROS = ["Dallas–Fort Worth", "Houston", "San Antonio", "Austin", "Rest of Texas"] as const;
+
+// Phones cannot open the protected preview, so the QR always points at the live site.
+export const mortuaryPhotoUrl = (token: string) => `https://texascemeterybrokers.com/mortuary-photos#${token}`;
+export const MORTUARY_VISIT_URL = "https://texascemeterybrokers.com/admin/mortuary-visit";
+
+export interface Spot { latitude: number | null; longitude: number | null }
+const rad = (d: number) => (d * Math.PI) / 180;
+export function milesApart(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+  return 2 * 3958.8 * Math.asin(Math.sqrt(h));
+}
+
+/** The closest mortuaries to where the visitor is standing, nearest first; records without a map position are left out. */
+export function nearestMortuaries<T extends Spot>(here: { lat: number; lng: number }, rows: T[], count = 5): (T & { miles: number })[] {
+  return rows
+    .filter((r) => r.latitude != null && r.longitude != null)
+    .map((r) => ({ ...r, miles: milesApart(here, { lat: r.latitude as number, lng: r.longitude as number }) }))
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, count);
+}
+
+const METRO_CENTRES: [string, number, number, number][] = [
+  ["Dallas–Fort Worth", 32.85, -97.03, 60], ["Houston", 29.76, -95.37, 50], ["San Antonio", 29.42, -98.49, 35], ["Austin", 30.27, -97.74, 35],
+];
+/** Which metro tab a map position belongs under; anywhere outside the four metros is "Rest of Texas". */
+export function metroFor(spot: { lat: number; lng: number } | null): string {
+  const hit = spot && METRO_CENTRES.find(([, lat, lng, miles]) => milesApart(spot, { lat, lng }) <= miles);
+  return hit ? hit[0] : "Rest of Texas";
+}
