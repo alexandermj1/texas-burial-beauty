@@ -26,7 +26,7 @@ import {
   CEMETERY_EXCHANGE_URL,
   CEMETERY_EXCHANGE_WEBSITE,
 } from "@/data/cemeteryExchangeRecommendation";
-import angelArtwork from "@/assets/cemetery-exchange/angel-artwork.png.asset.json";
+import angelArtwork from "@/assets/cemetery-exchange/angel-artwork-hq.png.asset.json";
 import roundLogo from "@/assets/cemetery-exchange/round-logo.png.asset.json";
 import bbbLogo from "@/assets/cemetery-exchange/bbb-logo.png.asset.json";
 import usFlag from "@/assets/cemetery-exchange/us-flag.png.asset.json";
@@ -259,7 +259,7 @@ const CemeteryExchangeRecommendation = () => {
                   <img
                     src={angelArtwork.url}
                     alt="Angel artwork used by The Cemetery Exchange"
-                    className="aspect-[1.18/1] h-full w-full object-cover"
+                    className="h-auto w-full object-contain"
                     loading="lazy"
                   />
                 </div>
