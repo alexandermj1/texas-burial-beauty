@@ -1,5 +1,14 @@
 # Roadmap
 
+## On hold — mortuary changes (owner requested discussion of Seller AI findings first)
+- [ ] Add “Upload photo of the mortuary” to the photo-upload choices.
+- [ ] Add an identical Mortuaries tab within Bayer, using Bayer’s cemeteries and a separate working visit-upload link branded Bayer rather than Texas Cemetery Brokers.
+- [ ] Add “Currently working with” alongside positive/neutral/negative and support grouping partner locations (including McKays and Guerra Gutierrez).
+- [ ] Make Texas and Bayer visit-upload links phone-friendly for photos and information; do not show a QR code when already on a phone.
+- [ ] Review the supplied socal-mortuaries-master-validated-2026-12-14.xlsx when this work is authorized; do not import or change records yet. Upload: /mnt/user-uploads/projects/a66048b0-ac11-4461-b2c5-4a2d314accf3/socal-mortuaries-master-validated-2026-12-14.xlsx.
+Blocker: explicitly on hold until the owner requests proceeding; no implementation or spreadsheet analysis authorized yet.
+
+
 ## Current request
 - [x] Align metro widths and verify pooled A/B/C layouts, enquiry milestones and onward navigation.
 - [x] Remove space counts, explain typical burial ranges and align team copy with portraits.
