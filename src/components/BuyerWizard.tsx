@@ -71,11 +71,13 @@ function haversine(lat1: number, lng1: number, lat2: number, lng2: number) {
 const BuyerWizard = ({
   metroTrial,
   variant = "page",
+  alternateOpening = false,
   source = "buy_property_wizard",
   inquiryChannel = "texas_buy_wizard",
 }: {
   metroTrial?: MetroTrial;
   variant?: "page" | "embedded";
+  alternateOpening?: boolean;
   source?: string;
   inquiryChannel?: string;
 }) => {
@@ -84,9 +86,12 @@ const BuyerWizard = ({
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<Step>(1);
-  const [opening] = useState<Opening>(() => metroTrial
-    ? { version: metroTrial.arm === "C" ? "3d" : "classic" }
-    : assignOpening(variant === "page", searchParams.get("opening")));
+  const [opening] = useState<Opening>(() => {
+    if (metroTrial) return { version: metroTrial.arm === "C" ? "3d" : "classic" };
+    const assigned = assignOpening(variant === "page" || alternateOpening, searchParams.get("opening"));
+    // Embedded placements share the buyer's opening, but never inflate the /buy experiment.
+    return variant === "page" ? assigned : { version: assigned.version };
+  });
   const interactive = opening.version === "3d";
   const [choice, setChoice] = useState<Choice | null>(null);
   const reached = useRef(new Set<number>());

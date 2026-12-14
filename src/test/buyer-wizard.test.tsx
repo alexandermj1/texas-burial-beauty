@@ -93,6 +93,32 @@ it('saves the chosen 3D configuration and quantity through the buyer flow', asyn
 it.each([
   ['0', 'classic', 'Burial Plot'],
   ['8', '3d', 'Private mausoleum'],
+])('uses the shared %s opening on the homepage without counting it in the Buy-page test', async (digit, version, expected) => {
+  localStorage.setItem('tcb:buyer-opening:v1', `${digit}0000000-0000-4000-8000-000000000000`);
+  const rpc = vi.fn().mockResolvedValue({error:null});
+  const {supabase} = await import('@/integrations/supabase/client');
+  Object.assign(supabase, {rpc});
+  vi.stubGlobal('location', {hostname:'texascemeterybrokers.com'});
+  try {
+    render(<MemoryRouter initialEntries={['/']}><BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" /></MemoryRouter>);
+    const click = async (name: RegExp) => fireEvent.click(await screen.findByRole('button', {name}));
+    await click(version === '3d' ? /Choose this type/ : /Burial Plot Traditional/);
+    await click(/At-Need \(Now\)/);
+    await click(/Flexible \/ Not Sure/);
+    await click(/Greater Houston 3 cemeteries/);
+    await click(/Any cemetery in Greater Houston/);
+    fireEvent.change(await screen.findByRole('textbox', {name:'Full name'}), {target:{value:'Homepage Check'}});
+    fireEvent.change(screen.getByRole('textbox', {name:'Email'}), {target:{value:'homepage-check@example.invalid'}});
+    await click(/Submit Request/);
+    await waitFor(() => expect(insert).toHaveBeenCalledOnce());
+    expect(insert.mock.calls[0][0]).toMatchObject({property_type:expected, source:'homepage_buy_wizard', inquiry_channel:'texas_home_buy_wizard', customer_kind:'buyer'});
+    expect(rpc).not.toHaveBeenCalled();
+  } finally {localStorage.clear(); vi.unstubAllGlobals();}
+}, 10000);
+
+it.each([
+  ['0', 'classic', 'Burial Plot'],
+  ['8', '3d', 'Private mausoleum'],
 ])('tracks the %s assignment through a successful buyer submission only', async (digit, version, expected) => {
   const visitor = `${digit}0000000-0000-4000-8000-000000000000`;
   localStorage.setItem('tcb:buyer-opening:v1',visitor);

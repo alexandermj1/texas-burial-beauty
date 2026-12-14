@@ -18,6 +18,7 @@ import Footer from "@/components/Footer";
 import StoryStrip from "@/components/StoryStrip";
 import HomeCemeteryMap from "@/components/HomeCemeteryMap";
 import FeaturedDallasCemeteries from "@/components/FeaturedDallasCemeteries";
+import BuyerWizard from "@/components/BuyerWizard";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import ReportContributorsStrip from "@/components/ReportContributorsStrip";
 import PressFeature from "@/components/PressFeature";
@@ -115,6 +116,12 @@ const Index = () => {
       <ReportContributorsStrip />
 
       <FeaturedDallasCemeteries variant="compact" />
+
+      <section id="buyer-inquiry" aria-label="Find a cemetery property" className="scroll-mt-24 border-y border-border bg-background">
+        <div className="mx-auto w-full max-w-screen-2xl px-6 py-16 lg:px-10">
+          <BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" />
+        </div>
+      </section>
 
       <StoryStrip
         img={propertyTypesImg}
