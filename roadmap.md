@@ -346,3 +346,9 @@
 - [x] Film: clearer cover, larger layout
 - [x] Replace walkthrough photo with the Bayer team card (shared with homepage)
 - [x] Price guide: typical price per space per cemetery, with photos (confirmed format)
+
+## Mortuaries map (14 Dec 2026)
+- [ ] Load the 1,006-row master spreadsheet, merged with existing records
+- [ ] Map like the homepage cemetery map, by metro, pins green/red/grey
+- [ ] Clean Apple-style mortuary profile (no spreadsheet look)
+- [ ] Exact pins for Dallas–Fort Worth only (owner's answer); others approximate

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { outreachSummary, sortForOutreach, standingAfterVisit } from "@/lib/mortuaryOutreach";
+import { outreachSummary, outreachTone, sortForOutreach, standingAfterVisit } from "@/lib/mortuaryOutreach";
 
 const rows = [
   { id: "a", name: "Alpha Funeral Home", standing: "not_visited" },
@@ -25,5 +25,13 @@ describe("mortuary outreach", () => {
     expect(standingAfterVisit("not_visited")).toBe("visited");
     expect(standingAfterVisit("partner")).toBe("partner");
     expect(standingAfterVisit("declined")).toBe("declined");
+  });
+  it("colours pins green for positive, red for negative, grey for neutral, and none before we have spoken", () => {
+    expect(outreachTone("interested")).toBe("positive");
+    expect(outreachTone("partner")).toBe("positive");
+    expect(outreachTone("declined")).toBe("negative");
+    expect(outreachTone("visited")).toBe("neutral");
+    expect(outreachTone("contacted")).toBe("neutral");
+    expect(outreachTone("not_visited")).toBe("none");
   });
 });

@@ -52,3 +52,26 @@ export function outreachSummary(rows: MortuaryLike[], visits: VisitLike[]) {
 export function standingAfterVisit(current: string): string {
   return current === "not_visited" || current === "contacted" ? "visited" : current;
 }
+
+/** How a mortuary reads at a glance: the pin and dot colour on the Mortuaries map. */
+export type Tone = "positive" | "negative" | "neutral" | "none";
+
+/** Green = keen, red = said no, grey = spoken to with no clear answer, none = not spoken to yet. */
+export function outreachTone(standing: string): Tone {
+  if (standing === "interested" || standing === "partner") return "positive";
+  if (standing === "declined") return "negative";
+  if (standing === "contacted" || standing === "visited") return "neutral";
+  return "none";
+}
+
+/** The four choices staff pick from, and the standing each one saves. */
+export const TONE_CHOICES: { tone: Tone; label: string; standing: Standing }[] = [
+  { tone: "none", label: "Not yet", standing: "not_visited" },
+  { tone: "neutral", label: "Neutral", standing: "visited" },
+  { tone: "positive", label: "Positive", standing: "interested" },
+  { tone: "negative", label: "Negative", standing: "declined" },
+];
+
+export const toneLabel = (tone: Tone) => TONE_CHOICES.find((t) => t.tone === tone)!.label;
+
+export const MORTUARY_METROS = ["Dallas–Fort Worth", "Houston", "San Antonio", "Austin", "Rest of Texas"] as const;

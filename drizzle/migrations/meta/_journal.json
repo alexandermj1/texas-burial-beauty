@@ -253,6 +253,13 @@
       "when": 1797267859556,
       "tag": "0035_mortuary_outreach",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797268521342,
+      "tag": "0036_mortuary_map_fields",
+      "breakpoints": true
     }
   ]
 }

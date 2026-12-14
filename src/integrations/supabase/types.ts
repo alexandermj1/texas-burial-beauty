@@ -2863,12 +2863,23 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           email: string | null
+          email_status: string | null
+          email2: string | null
           fax: string | null
+          flags: string | null
           id: string
+          latitude: number | null
+          location_precision: string | null
+          longitude: number | null
+          metro: string | null
           name: string
+          named_staff: string | null
           notes: string | null
+          owner_contact: string | null
           phone: string | null
           region: string | null
+          research_notes: string | null
+          source: string | null
           standing: string
           updated_at: string
           website: string | null
@@ -2885,12 +2896,23 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
+          email_status?: string | null
+          email2?: string | null
           fax?: string | null
+          flags?: string | null
           id?: string
+          latitude?: number | null
+          location_precision?: string | null
+          longitude?: number | null
+          metro?: string | null
           name: string
+          named_staff?: string | null
           notes?: string | null
+          owner_contact?: string | null
           phone?: string | null
           region?: string | null
+          research_notes?: string | null
+          source?: string | null
           standing?: string
           updated_at?: string
           website?: string | null
@@ -2906,12 +2928,23 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           email?: string | null
+          email_status?: string | null
+          email2?: string | null
           fax?: string | null
+          flags?: string | null
           id?: string
+          latitude?: number | null
+          location_precision?: string | null
+          longitude?: number | null
+          metro?: string | null
           name?: string
+          named_staff?: string | null
           notes?: string | null
+          owner_contact?: string | null
           phone?: string | null
           region?: string | null
+          research_notes?: string | null
+          source?: string | null
           standing?: string
           updated_at?: string
           website?: string | null
