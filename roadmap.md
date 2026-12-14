@@ -352,3 +352,4 @@
 - [x] Map like the homepage cemetery map, by metro, pins green/red/grey
 - [x] Clean Apple-style mortuary profile (no spreadsheet look)
 - [ ] Exact pins for Dallas–Fort Worth only — blocked: the linked Google Maps key refuses address lookups (website-restricted); needs the managed connection or an unrestricted server key
+- [x] Visit page for Simon: sign-in, nearest mortuary, add new, outcome, notes, phone QR photos
