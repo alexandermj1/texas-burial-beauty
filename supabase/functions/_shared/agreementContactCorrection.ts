@@ -16,5 +16,11 @@ export function repairedUnsignedAgreement(c: Parameters<typeof correctedAgreemen
     if (!value || value.length > 500) throw new Error(`Invalid ${key}`);
     fill[key] = value;
   }
+  // The co-owner line may be corrected or cleared (a seller is never their own co-owner).
+  if (patch.co_owner_name != null) {
+    const value = String(patch.co_owner_name).trim();
+    if (value.length > 500) throw new Error("Invalid co_owner_name");
+    fill.co_owner_name = value;
+  }
   return fill;
 }

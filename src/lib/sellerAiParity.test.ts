@@ -49,9 +49,10 @@ describe("which new admin steps the seller AI may propose", () => {
   it("cannot send the document request before the family tree is complete", () => {
     expect(parityAllowed({ ...base, ownership_answers: { v2: tree } }, []).has("send_document_request")).toBe(false);
   });
-  it("can correct the family tree but not after paperwork is complete", () => {
+  it("can correct the family tree, even after paperwork was marked complete, but not after the sale", () => {
     expect(parityAllowed({ ...base, ownership_answers: { v2: tree } }, []).has("edit_family_tree")).toBe(true);
-    expect(parityAllowed({ ...base, documents_completed_at: "2026-03-01", ownership_answers: { v2: tree } }, []).has("edit_family_tree")).toBe(false);
+    expect(parityAllowed({ ...base, documents_completed_at: "2026-03-01", ownership_answers: { v2: tree } }, []).has("edit_family_tree")).toBe(true);
+    expect(parityAllowed({ ...base, sold_at: "2026-03-01", ownership_answers: { v2: tree } }, []).has("edit_family_tree")).toBe(false);
   });
   it("prepares a listing agreement only when none exists", () => {
     expect(parityAllowed(base, []).has("prepare_listing_agreement")).toBe(true);

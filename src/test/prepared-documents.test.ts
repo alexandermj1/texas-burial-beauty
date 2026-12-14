@@ -75,3 +75,25 @@ describe("prepared seller documents must match the record", () => {
     expect(out.contacts["darla goolishian"].legal).toBe("Darla Jo Goolishian");
   });
 });
+
+import { otherOwners } from "../../supabase/functions/_shared/preparedCheck";
+import { repairedUnsignedAgreement } from "../../supabase/functions/_shared/agreementContactCorrection";
+
+describe("the co-owner line never repeats the seller", () => {
+  it("a deed naming only the seller has no co-owner", () => {
+    expect(otherOwners("Linda Barns", "Linda K. Barns")).toBe("");
+  });
+  it("a deed naming the seller and a sister lists only the sister", () => {
+    expect(otherOwners("Alexander Maclaren James and Emily Rose James", "Alexander Maclaren James")).toBe("Emily Rose James");
+    expect(otherOwners("John E. Laffity, Loreda R. Laffity", "Loreda Laffity")).toBe("John E. Laffity");
+  });
+  it("other owners and lists that cannot be split safely are left exactly as recorded", () => {
+    expect(otherOwners("Simon James", "Alexander James")).toBe("Simon James");
+    expect(otherOwners("Smith, John", "John Smith")).toBe("Smith, John");
+  });
+  it("an unsigned agreement's co-owner can be corrected or cleared without touching its price", () => {
+    const c = { kind: "listing_agreement", status: "sent", fill_data: { email: "a@example.com", seller_name: "Old Name", co_owner_name: "Simon James", authorized_min_total: 11000 } };
+    expect(repairedUnsignedAgreement(c, { seller_name: "Alexander Maclaren James", co_owner_name: "Emily Rose James" })).toMatchObject({ seller_name: "Alexander Maclaren James", co_owner_name: "Emily Rose James", authorized_min_total: 11000 });
+    expect(repairedUnsignedAgreement(c, { co_owner_name: "" }).co_owner_name).toBe("");
+  });
+});

@@ -31,6 +31,21 @@ export function compatibleNames(a: unknown, b: unknown): boolean {
   return small.every((w) => big.includes(w) || (w.length === 1 && big.some((h) => h.startsWith(w))) || big.some((h) => h.length === 1 && w.startsWith(h)));
 }
 
+/**
+ * The deed owners other than the signer, for the "co-owner" line. A deed that names only the
+ * seller gives "", and a deed naming the seller and others gives just the others — the seller
+ * is never printed as their own co-owner. A list we cannot split safely is returned unchanged.
+ */
+export function otherOwners(deedOwners: unknown, seller: unknown): string {
+  const raw = String(deedOwners ?? "").trim();
+  if (!raw) return "";
+  const parts = raw.split(/\s*(?:,|;|&|\band\b)\s*/i).map((p) => p.trim()).filter(Boolean);
+  if (parts.length < 2) return sameParty(raw, seller) ? "" : raw;
+  if (parts.some((p) => words(p).length < 2)) return raw;
+  const others = parts.filter((p) => !sameParty(p, seller));
+  return others.length === parts.length ? raw : others.join(" and ");
+}
+
 export type ExpectedFill = { names: string[]; plot: string; cemetery: string };
 
 /** Names printed on a prepared contract, from its saved fill data. */

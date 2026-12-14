@@ -7,7 +7,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
 import { buildFilledPdf, type FillData } from '../_shared/contract-fill.ts';
 import { buildAffidavitPdf, buildSpousalConsentPdf, buildJointPoaPdf } from '../_shared/affidavit-heirship.ts';
 import { contactFor, nameKey } from '../_shared/questionnaire-contacts.ts';
-import { missingFromPdf, missingInputs, pdfText, sameParty, type ExpectedFill } from '../_shared/preparedCheck.ts';
+import { missingFromPdf, missingInputs, otherOwners, pdfText, sameParty, type ExpectedFill } from '../_shared/preparedCheck.ts';
 import { formatPlotDescription } from '../_shared/plot-description.ts';
 import { isInternalCall } from '../_shared/internal-auth.ts';
 import { correctedAgreementEmail, repairedUnsignedAgreement } from '../_shared/agreementContactCorrection.ts';
@@ -250,6 +250,8 @@ Deno.serve(async (req) => {
       ? String(overrides.seller_name).trim()
       : fullName(rawPrincipal);
     const sellerContact = contactFor(ownership, principalName);
+    const recordContactIsSigner = kind !== 'poa' || !String(sub.name ?? '').trim() || sameParty(principalName, sub.name)
+      || (Array.isArray(overrides.joint_names) && (overrides.joint_names as string[]).some((n) => sameParty(n, sub.name)));
 
     // A submission can require one POA per signer. Keep each person's document
     // in its own contract row instead of letting the next generated POA replace
@@ -269,8 +271,10 @@ Deno.serve(async (req) => {
         ? '' : (overrides.address || sellerContact.address || ''),
       city_state_zip: kind === 'poa' && !(manualEdit && String(overrides.city_state_zip ?? '').trim())
         ? '' : (overrides.city_state_zip || sellerContact.city_state_zip || ''),
-      phone: overrides.phone || sellerContact.phone || sub.phone || '',
-      email: overrides.email || sellerContact.email || sub.email || '',
+      // The record's phone and email belong to the seller. Another signer's Power of Attorney
+      // shows that signer's own details when we hold them, never the seller's as if theirs.
+      phone: overrides.phone || sellerContact.phone || (recordContactIsSigner ? sub.phone : '') || '',
+      email: overrides.email || sellerContact.email || (recordContactIsSigner ? sub.email : '') || '',
       cemetery: overrides.cemetery ?? sub.cemetery ?? '',
       // POAs never carry a county: our stored county is frequently wrong, and the
       // acknowledgment county must be where the signing happens, not the cemetery.
@@ -292,7 +296,7 @@ Deno.serve(async (req) => {
     };
 
     // A deed that names only the seller must not print the seller again as a "co-owner".
-    if (sameParty(fill.co_owner_name, fill.seller_name)) fill.co_owner_name = '';
+    fill.co_owner_name = otherOwners(fill.co_owner_name, fill.seller_name);
     if (kind === 'affidavit_heirship') (fill as unknown as Record<string, unknown>).blank_by_design = true;
 
     // What this document is about to print — the single source for "is the saved copy still current?".

@@ -2384,6 +2384,21 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
   })();
 
 
+  // People who are in the family tree but not on the older signing roster (for example a
+  // relative the tree was corrected to include) are labelled by their place in the tree —
+  // only people in neither are "added by hand".
+  const treeRoleOf = (name: string): string | null => {
+    const tree = ((answers as unknown as { v2?: Record<string, unknown> }).v2 ?? {}) as Record<string, unknown>;
+    const lists: [string, string][] = [["deed", "On the deed"], ["kids", "Child"], ["sibs", "Sibling"], ["parents", "Parent"]];
+    for (const [list, label] of lists) {
+      for (const person of (Array.isArray(tree[list]) ? tree[list] : []) as { n?: string; kids?: { n?: string }[] }[]) {
+        if (person?.n && personKey(person.n) === personKey(name)) return label;
+        if ((person?.kids ?? []).some((g) => g?.n && personKey(g.n) === personKey(name))) return "Grandchild";
+      }
+    }
+    return null;
+  };
+
   /** Do we physically hold a certificate of ownership / plot deed already? */
   const deedOnFile = files.some((f) => codesForFile(f).includes("D1"));
 
@@ -3078,7 +3093,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
             {orphanGroups.map((g) => (
               <div key={`orphan-${g.name}`} className="space-y-1.5 pt-1">
                 <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-                  {g.name} · Added by hand
+                  {g.name} · {treeRoleOf(g.name) ?? "Added by hand"}
                 </p>
                 {g.items.map((r) => <Chip key={reqKey(r) + r.label} r={r} />)}
               </div>

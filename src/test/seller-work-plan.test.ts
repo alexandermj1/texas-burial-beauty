@@ -22,6 +22,13 @@ describe("independent seller work", () => {
     expect(workBlocker(action, [], [])).not.toBeNull();
     expect(workBlocker(action, [{ id: "tree", action_type: "edit_family_tree", status: "executed" }], [])).toBeNull();
   });
+  it("sends the corrected request once its own record fix is done, despite an unrelated open staff task", () => {
+    const send = { id: "send", action_type: "send_document_request", status: "proposed", payload: { execution: { ...plan, independent: false, depends_on_action_types: ["edit_family_tree"] } } };
+    expect(workBlocker(send, [{ id: "tree", action_type: "edit_family_tree", status: "proposed" }], [task])).not.toBeNull();
+    expect(workBlocker(send, [{ id: "tree", action_type: "edit_family_tree", status: "executed" }], [task])).toBeNull();
+    const vague = { ...send, payload: { execution: { ...plan, independent: false } } };
+    expect(workBlocker(vague, [], [task])).not.toBeNull();
+  });
   it("does not assume independence for old or malformed email proposals", () => {
     expect(parseExecutionPlan({ independent: true })).toBeNull();
     expect(workBlocker({ ...reply, payload: {} }, [], [task])).not.toBeNull();
