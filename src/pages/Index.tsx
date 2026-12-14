@@ -117,8 +117,8 @@ const Index = () => {
 
       <FeaturedDallasCemeteries variant="compact" />
 
-      <section id="buyer-inquiry" aria-label="Find a cemetery property" className="scroll-mt-24 border-y border-border bg-background">
-        <div className="mx-auto w-full max-w-screen-2xl px-6 py-16 lg:px-10">
+      <section id="buyer-inquiry" aria-label="Find a cemetery property" className="scroll-mt-24 bg-background px-4 py-8 sm:px-8 sm:py-10">
+        <div className="mx-auto w-full max-w-[1240px] border border-foreground/20 px-5 py-10 sm:px-8 sm:py-12 lg:px-10 [&>div>div:first-child]:border-t-0 [&>div>div:first-child]:pt-0">
           <BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" />
         </div>
       </section>

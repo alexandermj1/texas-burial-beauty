@@ -111,8 +111,8 @@ export type Choice = {
   count: number;
 };
 export const initialChoice: Choice = {
-  index: 0,
-  variant: Object.keys(properties[0].options)[0],
+  index: 1,
+  variant: "single",
   count: 1,
   layout: "together",
 };

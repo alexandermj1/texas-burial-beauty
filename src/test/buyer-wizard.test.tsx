@@ -92,7 +92,7 @@ it('saves the chosen 3D configuration and quantity through the buyer flow', asyn
 
 it.each([
   ['0', 'classic', 'Burial Plot'],
-  ['8', '3d', 'Private mausoleum'],
+  ['8', '3d', 'Burial Plot'],
 ])('uses the shared %s opening on the homepage without counting it in the Buy-page test', async (digit, version, expected) => {
   localStorage.setItem('tcb:buyer-opening:v1', `${digit}0000000-0000-4000-8000-000000000000`);
   const rpc = vi.fn().mockResolvedValue({error:null});
@@ -118,7 +118,7 @@ it.each([
 
 it.each([
   ['0', 'classic', 'Burial Plot'],
-  ['8', '3d', 'Private mausoleum'],
+  ['8', '3d', 'Burial Plot'],
 ])('tracks the %s assignment through a successful buyer submission only', async (digit, version, expected) => {
   const visitor = `${digit}0000000-0000-4000-8000-000000000000`;
   localStorage.setItem('tcb:buyer-opening:v1',visitor);

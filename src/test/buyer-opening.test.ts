@@ -1,9 +1,10 @@
 import { expect, it, vi, afterEach } from "vitest";
 import { assignOpening } from "@/components/buyer/opening";
 import { initialChoice, properties } from "@/components/buyer/properties";
-it("opens the 3D selector on a private mausoleum", () => {
-  expect(properties[initialChoice.index].type).toBe("private");
-  expect(initialChoice.variant).toBe("standard");
+it("opens every shared 3D buyer selector on one single-depth burial plot", () => {
+  expect(properties[initialChoice.index].type).toBe("plot");
+  expect(initialChoice.variant).toBe("single");
+  expect(initialChoice.count).toBe(1);
 });
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 afterEach(() => {
