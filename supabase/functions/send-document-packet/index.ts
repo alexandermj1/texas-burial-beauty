@@ -5,6 +5,7 @@ import { staffCaller } from '../_shared/callerAccess.ts';
 // seller never receives two competing emails.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
 import { isInternalCall } from '../_shared/internal-auth.ts';
+import { missingFromPdf, pdfText, printedNames, sameWording } from '../_shared/preparedCheck.ts';
 import { documentWalkthroughEmail, documentWalkthroughLink } from '../_shared/documentWalkthrough.ts';
 
 const corsHeaders = {
@@ -196,6 +197,26 @@ Deno.serve(async (req) => {
       const { data: file } = await svc.storage.from('contracts').download(p.path);
        if (!file) throw new Error(`The prepared power of attorney for ${p.name ?? 'the signer'} could not be attached. Nothing was sent.`);
       const bytes = new Uint8Array(await file.arrayBuffer());
+      // Last check before it leaves us, for staff and AI sends alike: the attached Power of Attorney
+      // must be the live copy, print its own signer and property, and still describe the property
+      // on the record. An out-of-date copy is never emailed.
+      {
+        const who = p.name ?? 'the signer';
+        const { data: doc } = await svc.from('contracts').select('status, fill_data, deleted_at')
+          .eq('submission_id', submissionId).eq('kind', 'poa').eq('filled_pdf_path', p.path).maybeSingle();
+        if (!doc || doc.deleted_at || doc.status === 'void') throw new Error(`The power of attorney for ${who} has been replaced by a newer copy. Refresh the document request and send again. Nothing was sent.`);
+        const fill = (doc.fill_data ?? {}) as Record<string, unknown>;
+        const { data: rec } = await svc.from('contact_submissions').select('plot_description').eq('id', submissionId).maybeSingle();
+        const recorded = String(rec?.plot_description ?? '').trim();
+        if (recorded && String(fill.plot_description ?? '').trim() && !sameWording(fill.plot_description, recorded)) {
+          throw new Error(`The power of attorney for ${who} still describes the property as "${String(fill.plot_description).trim()}", but the record now says "${recorded}". Rebuild it (open the document and save it, or re-sync the checklist) and send again. Nothing was sent.`);
+        }
+        // Older copies were stamped onto a scanned form and cannot be read back; those are left to the
+        // record check above. Every typeset copy must print what its record says.
+        const printed = await pdfText(bytes);
+        const absent = /attorney/i.test(printed) ? missingFromPdf(printed, { names: printedNames(fill), plot: String(fill.plot_description ?? ''), cemetery: String(fill.cemetery ?? '') }) : [];
+        if (absent.length) throw new Error(`The power of attorney for ${who} does not print ${absent.join('; ')}. Rebuild it and send again. Nothing was sent.`);
+      }
       let bin = '';
       for (let i = 0; i < bytes.length; i += 0x8000) {
         bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));

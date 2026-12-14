@@ -192,7 +192,7 @@ Deno.serve(async (req) => {
             const { data: tmpl } = await svc.storage.from('contracts').download(`_templates/${fd.listing_pricing_version === 'current' ? 'listing-agreement-current.pdf' : 'listing-agreement-template.pdf'}`);
             if (tmpl) {
               const rebuilt = await buildFilledPdf(new Uint8Array(await tmpl.arrayBuffer()), 'listing_agreement', cleaned);
-              const p = `${c.submission_id}/listing_agreement-${Date.now()}.pdf`;
+              const p = `${c.submission_id}/listing_agreement-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
               const { error: e2 } = await svc.storage.from('contracts')
                 .upload(p, rebuilt, { contentType: 'application/pdf', upsert: true });
               if (!e2) {
@@ -345,7 +345,7 @@ Deno.serve(async (req) => {
 
 
 
-      const newPath = `${c.submission_id}/${c.kind}-${Date.now()}.pdf`;
+      const newPath = `${c.submission_id}/${c.kind}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
       const { error: upE } = await svc.storage.from('contracts')
         .upload(newPath, filled, { contentType: 'application/pdf', upsert: true });
       if (upE) throw upE;
@@ -421,7 +421,7 @@ Deno.serve(async (req) => {
         throw new Error('unsupported document kind');
       }
 
-      const newPath = `${c.submission_id}/${c.kind}-${Date.now()}.pdf`;
+      const newPath = `${c.submission_id}/${c.kind}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
       const { error: upE } = await svc.storage.from('contracts')
         .upload(newPath, filled, { contentType: 'application/pdf', upsert: true });
       if (upE) throw upE;
@@ -705,7 +705,7 @@ Deno.serve(async (req) => {
 
       const out = await pdf.save();
       const outHash = await sha256Hex(out);
-      const outPath = `${c.submission_id}/${c.kind}-executed-${Date.now()}.pdf`;
+      const outPath = `${c.submission_id}/${c.kind}-executed-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
       const { error: upE } = await svc.storage.from('contracts')
         .upload(outPath, out, { contentType: 'application/pdf', upsert: true });
       if (upE) throw upE;
@@ -981,7 +981,7 @@ Deno.serve(async (req) => {
 
     const out = await pdf.save();
     const signedHash = await sha256Hex(out);
-    const signedPath = `${c.submission_id}/${c.kind}-signed-${Date.now()}.pdf`;
+    const signedPath = `${c.submission_id}/${c.kind}-signed-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
     const { error: upErr } = await svc.storage.from('contracts')
       .upload(signedPath, out, { contentType: 'application/pdf', upsert: true });
     if (upErr) throw upErr;

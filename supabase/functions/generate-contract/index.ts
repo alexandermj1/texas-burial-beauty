@@ -420,10 +420,13 @@ Deno.serve(async (req) => {
       if (absent.length) throw new Error(`The prepared Power of Attorney did not print ${absent.join('; ')}. Nothing was saved or replaced.`);
     }
 
-    const path = `${submission_id}/${kind}-${Date.now()}.pdf`;
+    // The name must be unique per document. It used to be the clock time alone, so POAs prepared
+    // for several signers in the same instant overwrote one another and every signer's row ended
+    // up pointing at one person's PDF.
+    const path = `${submission_id}/${kind}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
     const { error: upErr } = await svc.storage
       .from('contracts')
-      .upload(path, filled, { contentType: 'application/pdf', upsert: true });
+      .upload(path, filled, { contentType: 'application/pdf', upsert: false });
     if (upErr) throw upErr;
 
     // Both the Listing Agreement and the Power of Attorney get a signing token.
