@@ -42,6 +42,9 @@ Deno.serve(async (req) => {
     const { data: c } = await svc.from('contracts').select('*').eq('id', contract_id).maybeSingle();
     if (!c) throw new Error('contract not found');
     if (!c.sign_token) throw new Error('contract has no signing token yet');
+    // Never email a link to a document that was not actually prepared, or that has been retired.
+    if (!c.filled_pdf_path) throw new Error('This document has no prepared PDF yet. Prepare it first; nothing was sent.');
+    if (c.status === 'void' || c.deleted_at) throw new Error('This document has been replaced by a newer copy. Send the current one; nothing was sent.');
 
     const { data: sub } = await svc.from('contact_submissions')
       .select('email, name, cemetery').eq('id', c.submission_id).maybeSingle();

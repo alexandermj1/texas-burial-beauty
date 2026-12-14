@@ -106,3 +106,40 @@ export function hashOf(v: unknown): string {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(36);
 }
+
+// ── Repeated review failures ────────────────────────────────────────────────
+// A review that cannot finish (out of memory, timeout, provider error) is retried a couple of
+// times, then the record is handed to a person ONCE and left alone. Nothing re-arms it except a
+// person stepping in (a staff note, a staff email, or a staff-run review that succeeds).
+export const MAX_REVIEW_FAILURES = 3;
+export const REVIEW_STOPPED = "stopped_after_failures";
+export const REVIEW_FAILURE_CAUSE = "review_failure";
+export type HistoryEntry = { at?: string; error?: string; summary?: string; ok?: boolean };
+
+/** Failures in a row at the end of the history; any successful review in between ends the run. */
+export function failureStreak(history: HistoryEntry[] | null | undefined): number {
+  let n = 0;
+  for (const h of [...(history ?? [])].reverse()) { if (h?.error) n++; else break; }
+  return n;
+}
+
+/** Readable cause from whatever the failed call returned (keeps the platform's own wording). */
+export function failureText(status: number, body: any): string {
+  const detail = [body?.error, body?.message, body?.code].find((v) => typeof v === "string" && v.trim());
+  const known = status === 546 ? "ran out of memory or processing time" : status === 504 ? "timed out" : status === 0 ? "could not be reached" : "";
+  return [`error ${status}`, known, detail ? String(detail).trim() : ""].filter(Boolean).join(" — ").slice(0, 300);
+}
+
+/** After one more failure: the new history, and whether automatic reviews must now stop. */
+export function afterReviewFailure(history: HistoryEntry[] | null | undefined, error: string, at: string) {
+  const next = [...(history ?? []), { at, error: error.slice(0, 300) }].slice(-10);
+  const streak = failureStreak(next);
+  return { history: next, streak, stop: streak >= MAX_REVIEW_FAILURES };
+}
+
+/** A stopped record is reviewed again only after a person has acted on it since it stopped. */
+export function mayResumeAfterStop(o: { lastRoute: string | null | undefined; stoppedAt: string | null | undefined; lastHumanAt: number }): boolean {
+  if (o.lastRoute !== REVIEW_STOPPED) return true;
+  const stopped = Date.parse(String(o.stoppedAt ?? ""));
+  return Number.isFinite(stopped) && o.lastHumanAt > stopped;
+}

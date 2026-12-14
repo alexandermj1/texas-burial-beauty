@@ -1,5 +1,6 @@
 import { relatedRecordEvidence } from "./sellerWorkPlan.ts";
 import { aiFetch } from "./aiRunLabel.ts";
+import { BLANK_BY_DESIGN } from "./preparedCheck.ts";
 // Shared, READ-ONLY record toolkit + bounded tool-calling loop for AI agents.
 // Built so any agent (buyer-watch today; a future buyer/seller communications agent) can read
 // records the way staff do: the record, its email thread, staff notes, files, the deed, cemetery
@@ -7,6 +8,7 @@ import { aiFetch } from "./aiRunLabel.ts";
 import { resolveBuyerCemetery } from "./cemeteryMatching.ts";
 import { quoteFigures, normalizeBuyerFees } from "./quoteFigures.ts";
 
+const FILE_BYTES_PER_PASS = 14_000_000;
 export const AGENT_MODEL = "google/gemini-3.8-flash";
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/\s+\n/g, "\n").slice(0, n);
 const roundDown = (n: number) => { const step = n >= 1000 ? 100 : 50; return Math.floor(n / step) * step; };
@@ -35,7 +37,7 @@ export const ADMIN_READ_TOOLS = [
   { name: "nearby_cemeteries", description: "Cemeteries in our file within N miles (default 25) of a cemetery, nearest first, with how many active seller records each has.", parameters: { type: "object", properties: { cemetery: { type: "string" }, miles: { type: "number" } }, required: ["cemetery"] } },
 ] as const;
 
-export type ToolCtx = { db: any; apiKey: string; dir: any[]; deedReads: number; fileReads?: number; onUsage?: (model: string, usage: unknown) => void };
+export type ToolCtx = { db: any; apiKey: string; dir: any[]; deedReads: number; fileReads?: number; fileBytes?: number; onUsage?: (model: string, usage: unknown) => void };
 const US = /texascemeterybrokers|bayercemeterybrokers/i;
 export const sha256 = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 /** Files are immutable per stored path, so a vision read of the same file with the same prompt is reused across reviews. */
@@ -169,6 +171,8 @@ export async function runTool(ctx: ToolCtx, name: string, args: any): Promise<un
   }
   if (name === "read_file") {
     let path = String(args?.path ?? ""), bucket = "portal-uploads", fileName = path.split("/").pop() ?? "file", mime = "";
+    // Told to the agent with every prepared-contract reading, so deliberate blanks are never reported as a defect.
+    let design: Record<string, string> = {};
     if (args?.file_id) {
       const { data: f } = await db.from("customer_files").select("file_path,file_name,mime_type").eq("id", String(args.file_id)).is("deleted_at", null).maybeSingle();
       if (!f) return { error: "File not found." };
@@ -177,24 +181,30 @@ export async function runTool(ctx: ToolCtx, name: string, args: any): Promise<un
       const { data: c } = await db.from("contracts").select("filled_pdf_path,signed_pdf_path,notarized_pdf_path,countersigned_pdf_path,kind").eq("id", String(args.contract_id)).eq("submission_id", id).is("deleted_at", null).maybeSingle();
       if (!c?.filled_pdf_path) return { error: "Contract PDF missing on this record" };
       path = c.notarized_pdf_path ?? c.countersigned_pdf_path ?? c.signed_pdf_path ?? c.filled_pdf_path; bucket = "contracts"; fileName = `${c.kind}.pdf`; mime = "application/pdf";
+      if (BLANK_BY_DESIGN[c.kind]) design = { blank_on_purpose: BLANK_BY_DESIGN[c.kind] };
     } else if (!path || !path.startsWith(`${id}/`)) return { error: "Give a file_id from get_files or a checklist path from get_documents for this record." };
     if (!mime) mime = /\.pdf$/i.test(fileName) ? "application/pdf" : /\.png$/i.test(fileName) ? "image/png" : /\.webp$/i.test(fileName) ? "image/webp" : "image/jpeg";
     if (!/^(image\/(jpe?g|png|webp)|application\/pdf)$/i.test(mime)) return { error: `Can't read ${mime} files.` };
     const fileKey = `file:v1:${bucket}:${path}:${await sha256(String(clip(args?.question, 600)))}`;
     const hit = await cachedRead(db, fileKey);
-    if (hit) return { ...hit, reused_earlier_read: true };
+    if (hit) return { ...hit, ...design, reused_earlier_read: true };
     if ((ctx.fileReads ?? 0) >= 8) return { error: "Uncached file reading budget used; identify the exact remaining evidence, do not infer a document conflict from a reading limit." };
+    // Encoding large scans is what exhausts a review's processing allowance (the whole review then dies
+    // with error 546). Keep the total read in one pass bounded; findings are cached, so a later review
+    // carries on with the remaining files instead of starting again.
+    if ((ctx.fileBytes ?? 0) >= FILE_BYTES_PER_PASS) return { error: "File-reading allowance for this pass is used. Work from what has been read; the remaining files can be read on the next review. Do not treat unread files as missing or as a conflict." };
     const dl = await db.storage.from(bucket).download(path);
     if (dl.error || !dl.data) return { error: "Could not open the file." };
     const bytes = new Uint8Array(await dl.data.arrayBuffer());
     if (bytes.length > 8_000_000) return { error: "File too large to read." };
     ctx.fileReads = (ctx.fileReads ?? 0) + 1;
+    ctx.fileBytes = (ctx.fileBytes ?? 0) + bytes.length;
     const data = `data:${mime};base64,${b64(bytes)}`;
     const part = mime === "application/pdf" ? { type: "file", file: { filename: fileName, file_data: data } } : { type: "image_url", image_url: { url: data } };
     const out = await chat(ctx.apiKey, [{ role: "user", content: [{ type: "text", text: `You are checking a document for a cemetery-plot brokerage. Question: ${clip(args?.question, 600)}\nAnswer exactly from what is visible. Quote names, plot/lot/space wording, dates, signatures, notary seals as written. Say clearly what is missing or unreadable. Max 200 words.` }, part] }], { label: `AI checking a file: ${fileName}`, onUsage: ctx.onUsage });
     const res = { file: fileName, answer: clip(out.content, 2500) };
     if (out.content) await saveRead(db, fileKey, id, fileName, res);
-    return res;
+    return { ...res, ...design };
   }
   if (name === "cemetery_stock") {
     const c = resolveBuyerCemetery(String(args?.cemetery ?? ""), ctx.dir, null);

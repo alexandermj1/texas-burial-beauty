@@ -182,7 +182,11 @@ export const contractNameOf = (c: ContractRow) => String(c.signature_name
 export function preparedPoaFor(r: Requirement, contracts: ContractRow[]): ContractRow | undefined {
   const wanted = (r.jointNames?.join(" & ") ?? r.personName ?? "").toLowerCase();
   const list = contracts.filter((x) => x.kind === "poa" && x.status !== "void");
+  // Exact wording first, then the same people (first + last name of every signer), and only then
+  // the loose first-name match — so one signer's document is never picked for a namesake.
+  const people = (v: string) => v.split(/\s*&\s*/).map((n) => personKey(n)).filter(Boolean).sort().join("|");
   return list.find((x) => contractNameOf(x) === wanted)
+    ?? (wanted ? list.find((x) => people(contractNameOf(x)) === people(wanted)) : undefined)
     ?? (wanted ? list.find((x) => contractNameOf(x).includes(wanted.split(" ")[0])) : list[0]);
 }
 export function jointMismatch(r: Requirement, contracts: ContractRow[]): boolean {

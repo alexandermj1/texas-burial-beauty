@@ -9,7 +9,7 @@ import { workBlocker } from "../_shared/sellerWorkPlan.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { isInternalCall } from "../_shared/internal-auth.ts";
 import { recordFingerprint } from "../_shared/recordFingerprint.ts";
-import { routeWake, replySendAt, inConversation, isQuietTime, MAX_REMINDERS } from "../_shared/autopilotPolicy.ts";
+import { routeWake, replySendAt, inConversation, isQuietTime, MAX_REMINDERS, REVIEW_STOPPED, REVIEW_FAILURE_CAUSE, afterReviewFailure, failureText, mayResumeAfterStop } from "../_shared/autopilotPolicy.ts";
 import { sellerWakeCandidates, sellerMailOutgoing } from "../_shared/sellerWakeCandidates.ts";
 import { sellerQuoteBacklog } from "../_shared/sellerQuoteBacklog.ts";
 import { humanAttentionEnabled, parseHumanAttention } from "../_shared/humanAttention.ts";
@@ -60,6 +60,14 @@ const eligible = (s: any, mode: string) => s && !s.deleted_at && !s.archived_at 
 /** Put the record at the top of the staff list with a clear task (autopilot then leaves it alone). */
 async function flagHuman(sub: any, task: string, reason = "The AI autopilot stopped here so a person can take over.", priority: "urgent" | "high" | "normal" | "low" = "high", marker: Record<string, unknown> = {}) {
   const attention = { priority, importance: priority === "urgent" ? 90 : priority === "high" ? 70 : priority === "normal" ? 50 : 10, category: "human_task", task, reason, evidence: "AI notes and suggestions on this record" };
+  // One open task per cause: a repeat of the same problem updates that task instead of adding another.
+  if (marker.cause) {
+    const { data: open } = await db.from("ai_agent_actions").select("id,payload").eq("submission_id", sub.id).eq("action_type", "flag_human").eq("status", "proposed").is("deleted_at", null).eq("payload->>cause", String(marker.cause)).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (open) {
+      await db.from("ai_agent_actions").update({ reason: task, note_body: `Needs a person (${priority} priority): ${task}\n${reason}`, payload: { ...(open.payload ?? {}), human_attention: attention, ...marker } }).eq("id", open.id).eq("status", "proposed");
+      return;
+    }
+  }
   await db.from("ai_agent_actions").insert({ submission_id: sub.id, action_type: "flag_human", status: "proposed", reason: task, note_body: `Needs a person (${priority} priority): ${task}\n${reason}`, confidence: 1, payload: { source: "autopilot", human_attention: attention, ...marker } });
   await db.from("customer_notes").insert({ submission_id: sub.id, customer_profile_id: sub.customer_profile_id, body: `AI autopilot asked for a person: ${task}`, author_name: "AI agent (autopilot)" });
 }
@@ -93,7 +101,7 @@ async function sendDue(mode: string) {
   for (const st of stuck ?? []) {
     await db.from("ai_outbox").update({ status: "failed", status_reason: "Interrupted while sending — check what reached the seller" }).eq("id", st.id);
     const { data: sub } = await db.from("contact_submissions").select("id,customer_profile_id").eq("id", st.submission_id).maybeSingle();
-    if (sub) await flagHuman(sub, "An automatic AI step was interrupted part-way. Check the emails and notes to see what reached the seller, then finish it.", "The autopilot never repeats a step it can't confirm.");
+    if (sub) await flagHuman(sub, "An automatic AI step was interrupted part-way. Check the emails and notes to see what reached the seller, then finish it.", "The autopilot never repeats a step it can't confirm.", "high", { cause: "interrupted_step" });
   }
   if (isQuietTime(Date.now())) return out;
   const { data: due } = await db.from("ai_outbox").select("*").eq("status", "held").lte("send_at", new Date().toISOString()).order("send_at").limit(MAX_SENDS_PER_RUN);
@@ -131,7 +139,7 @@ async function sendDue(mode: string) {
     }
     if (failed) {
       await db.from("ai_outbox").update({ status: "failed", status_reason: `Stopped at ${failed}${done.length ? ` (already done: ${done.map(STEP_LABEL).join(", ")})` : ""}` }).eq("id", o.id);
-      await flagHuman(sub, `The AI couldn't finish a planned step (${failed}). Please check this step${done.includes("reply_email") ? " — an independent reply was sent" : " — no reply was confirmed"}.`, "Completed independent steps were retained; dependent work remains blocked. Check delivery before retrying any send.");
+      await flagHuman(sub, `The AI couldn't finish a planned step (${failed}). Please check this step${done.includes("reply_email") ? " — an independent reply was sent" : " — no reply was confirmed"}.`, "Completed independent steps were retained; dependent work remains blocked. Check delivery before retrying any send.", "high", { cause: "step_failure" });
       out.push({ id: o.id, failed }); continue;
     }
     if (!done.includes(act.action_type)) { await cancel("Dependent action is still waiting; independent changes were retained"); continue; }
@@ -151,8 +159,33 @@ async function sendDue(mode: string) {
 }
 
 async function callAgent(body: Record<string, unknown>) {
-  const res = await fetch(`${URL_}/functions/v1/seller-agent`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}`, apikey: KEY }, body: JSON.stringify({ action: "autopilot_review", ...body }) });
-  return { status: res.status, body: await res.json().catch(() => ({})) as any };
+  try {
+    const res = await fetch(`${URL_}/functions/v1/seller-agent`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}`, apikey: KEY }, body: JSON.stringify({ action: "autopilot_review", ...body }) });
+    const text = await res.text();
+    let parsed: any = {};
+    try { parsed = JSON.parse(text); } catch { parsed = text.trim() ? { error: text.trim().slice(0, 300) } : {}; }
+    return { status: res.status, body: parsed };
+  } catch (e) {
+    // A dropped connection is a failed review for this record, not a reason to abandon the whole sweep.
+    return { status: 0, body: { error: String((e as Error).message ?? e).slice(0, 300) } };
+  }
+}
+
+/** Reviews the platform killed mid-way never close themselves; mark them so they stop showing as "running". */
+async function closeAbandonedRuns() {
+  const { data } = await db.from("ai_agent_runs").update({ status: "error", error: "Review stopped before finishing (ran out of memory or time); nothing from it was saved or sent." })
+    .eq("status", "running").lt("created_at", new Date(Date.now() - 30 * 60_000).toISOString()).select("id");
+  return (data ?? []).length;
+}
+
+/** Latest moment a person (not the AI) wrote a note on, or emailed, this seller. */
+async function lastPersonTouch(sid: string): Promise<number> {
+  const [notes, mail, sent] = await Promise.all([
+    db.from("customer_notes").select("created_at").eq("submission_id", sid).is("deleted_at", null).not("author_name", "ilike", "AI agent%").order("created_at", { ascending: false }).limit(1),
+    db.from("email_messages").select("from_email,received_at").eq("matched_submission_id", sid).is("deleted_at", null).order("received_at", { ascending: false }).limit(40),
+    db.from("ai_agent_actions").select("executed_at").eq("submission_id", sid).eq("status", "executed").eq("decided_by_name", "AI autopilot").in("action_type", [...SELLER_EMAIL_ACTIONS]).is("deleted_at", null).order("executed_at", { ascending: false }).limit(40),
+  ]);
+  return lastHumanTouch({ staffNoteAts: (notes.data ?? []).map((n) => n.created_at), ourEmailAts: (mail.data ?? []).filter((m) => sellerMailOutgoing(m.from_email)).map((m) => m.received_at), autopilotSendAts: (sent.data ?? []).map((a) => a.executed_at).filter(Boolean) });
 }
 
 /** After an autopilot review: hold the review's steps with a natural delay, or hand them to a person. */
@@ -167,7 +200,7 @@ async function runRecordSteps(sub: any, list: { id: string; action_type: string;
     const r = await execute(a.id);
     if (r.ok) { done.push(a.action_type); a.status = "executed"; }
     else {
-      await flagHuman(sub, `The AI could not finish ${STEP_LABEL(a.action_type)}: ${r.error.slice(0, 180)}. Check this step before sending its reply.`, "Other completed changes are retained; no confirmation reply has been sent.");
+      await flagHuman(sub, `The AI could not finish ${STEP_LABEL(a.action_type)}: ${r.error.slice(0, 180)}. Check this step before sending its reply.`, "Other completed changes are retained; no confirmation reply has been sent.", "high", { cause: `step_failure:${a.action_type}` });
       continue;
     }
   }
@@ -297,6 +330,8 @@ async function wake(mode: string, dailyReviews: number, quoteTasksOnly = false) 
     const { count: held } = await db.from("ai_outbox").select("id", { count: "exact", head: true }).eq("submission_id", sid).eq("status", "held");
     const { data: memory } = await db.from("ai_record_memory").select("*").eq("submission_id", sid).maybeSingle();
     if (memory?.last_route === "error" && Date.parse(memory.updated_at) > Date.now() - 2 * 3600_000) continue; // back off after a failed review
+    // Stopped after repeated failures: left alone until a person has stepped in since.
+    if (memory?.last_route === REVIEW_STOPPED && !mayResumeAfterStop({ lastRoute: memory.last_route, stoppedAt: memory.updated_at, lastHumanAt: await lastPersonTouch(sid) })) continue;
     const proposed = openProposals.filter(p => p.submission_id === sid);
     const retired = proposed.filter(replacedAutomationBlocker);
     if (retired.length) {
@@ -313,7 +348,7 @@ async function wake(mode: string, dailyReviews: number, quoteTasksOnly = false) 
     if (held && route.kind === "checkback") continue;
     if (held) await db.from("ai_outbox").update({ status: "cancelled", status_reason: "File changed — redrafting" }).eq("submission_id", sid).eq("status", "held");
     if (route.kind === "escalate_reminders") {
-      await flagHuman(sub, `${MAX_REMINDERS} reminders sent with no reply about ${memory?.waiting_for ?? "the next step"} — please give ${String(sub.name ?? "them").split(" ")[0]} a call.`);
+      await flagHuman(sub, `${MAX_REMINDERS} reminders sent with no reply about ${memory?.waiting_for ?? "the next step"} — please give ${String(sub.name ?? "them").split(" ")[0]} a call.`, undefined, "high", { cause: "reminders_exhausted" });
       await db.from("ai_record_memory").update({ due_at: new Date(Date.now() + 7 * 86400_000).toISOString(), last_route: "escalated" }).eq("submission_id", sid);
       out.push({ sid, route: route.kind }); continue;
     }
@@ -332,10 +367,13 @@ async function wake(mode: string, dailyReviews: number, quoteTasksOnly = false) 
     await db.from("automation_job_state").update({ consecutive_rate_limits: 0 }).eq("job_name", JOB);
     if (r.status !== 200) {
       // Always leave a next step: retry later, and after repeated failures hand it to a person.
-      const fails = ((memory as any)?.history ?? []).filter((h: any) => h.error).length + 1;
-      await db.from("ai_record_memory").upsert({ submission_id: sid, summary: memory?.summary ?? "", fingerprint: memory?.fingerprint ?? null, last_route: "error", due_at: new Date(Date.now() + 2 * 3600_000).toISOString(), updated_at: new Date().toISOString(),
-        history: [...(((memory as any)?.history ?? []) as any[]), { at: new Date().toISOString(), error: String(r.body?.error ?? r.status).slice(0, 200) }].slice(-10) });
-      if (fails >= 3) await flagHuman(sub, `The AI couldn't finish reviewing this file ${fails} times (${String(r.body?.error ?? r.status).slice(0, 120)}) — please check it.`);
+      const why = failureText(r.status, r.body);
+      const f = afterReviewFailure((memory as any)?.history, why, new Date().toISOString());
+      // Two retries two hours apart; on the third failure in a row stop for good and tell staff once.
+      await db.from("ai_record_memory").upsert({ submission_id: sid, summary: memory?.summary ?? "", fingerprint: memory?.fingerprint ?? null,
+        last_route: f.stop ? REVIEW_STOPPED : "error", due_at: f.stop ? null : new Date(Date.now() + 2 * 3600_000).toISOString(), updated_at: new Date().toISOString(), history: f.history });
+      if (f.stop) await flagHuman(sub, `The AI could not finish reviewing ${sub.name || "this seller"}'s file ${f.streak} times in a row, so it has stopped trying. Please review the file and reply to the seller yourself. Technical cause: ${why}.`,
+        "Automatic reviews for this record are switched off until a person adds a note, emails the seller or runs a review from the record. Dismissing this task does not restart them.", "high", { cause: REVIEW_FAILURE_CAUSE, technical_error: why, failures: f.streak });
     }
     const q = r.status === 200 && r.body?.run_id ? await queueReply(sub, r.body.run_id) : null;
     out.push({ sid, route: route.kind, reason: route.reason, status: r.status, error: r.body?.error, reply: q });
@@ -453,10 +491,11 @@ Deno.serve(async (req) => {
     .eq("job_name", JOB).or(`lease_until.is.null,lease_until.lt.${nowIso}`).select("locked_by").maybeSingle();
   if (!lease) return json({ status: "busy" });
   try {
+    const abandoned = await closeAbandonedRuns();
     const sent = await sendDue(s.mode);
     const stranded = await finishStranded(s.mode);
     const woke = await wake(s.mode, s.dailyReviews);
-    return json({ status: "ok", recovered, stranded, sent, woke });
+    return json({ status: "ok", recovered, abandoned, stranded, sent, woke });
   } catch (e) {
     return json({ error: String((e as Error).message) }, 500);
   } finally {

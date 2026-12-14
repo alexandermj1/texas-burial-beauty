@@ -353,3 +353,12 @@
 - [x] Clean Apple-style mortuary profile (no spreadsheet look)
 - [ ] Exact pins for Dallas–Fort Worth only — blocked: the linked Google Maps key refuses address lookups (website-restricted); needs the managed connection or an unrestricted server key
 - [x] Visit page for Simon: sign-in, nearest mortuary, add new, outcome, notes, phone QR photos
+
+## Seller AI reliability (owner request 14 Dec 2026)
+- [ ] Repeated review failures: stop automatic retries after a threshold, raise ONE staff task, keep the real error
+- [ ] Clear stuck "running" reviews and duplicate open flags (soft, no deletes)
+- [ ] Document generation: diagnose blank/incorrect affidavits, POAs etc. from real cases; fix root causes
+- [ ] Document generation: read-back check blocks sending; no repeated rebuild loops
+- [ ] Seller AI has the tools to prepare docs / edit tree / update requests correctly
+- [ ] Tests for each rule; verify nothing broken
+- [ ] Estimate impact for owner

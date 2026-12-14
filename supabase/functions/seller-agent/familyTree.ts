@@ -68,7 +68,43 @@ export function validateTreeEdit(current: unknown, proposed: unknown): { tree: J
     for (const id of Object.keys(map)) if (!ids.has(id)) return { error: `${mapName} refers to a person who is not in the tree` };
   }
   if (JSON.stringify(next) === JSON.stringify(cur)) return { error: "The proposed family tree is identical to the current one" };
-  return { tree: next };
+  return { tree: syncLegalNames(cur, next, "contacts" in (proposed as Json)) };
+}
+
+const tokens = (s: unknown) => clean(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+const firstLast = (s: unknown) => { const t = tokens(s); return t.length > 1 ? `${t[0]} ${t[t.length - 1]}` : t[0] ?? ""; };
+function namesIn(v: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(v)) for (const x of v) namesIn(x, out);
+  else if (v && typeof v === "object") for (const [k, x] of Object.entries(v as Json)) {
+    if (k === "contacts" || k === "treeEdits") continue;
+    if (k === "n" && typeof x === "string" && clean(x)) out.add(clean(x)); else namesIn(x, out);
+  }
+  return out;
+}
+
+/**
+ * Prepared documents print the "name as on ID" saved in contacts ahead of the tree name. When a
+ * correction changes how a person's name is written, that saved spelling must follow it —
+ * otherwise the corrected tree still prints the old spelling. A longer legal name that already
+ * contains the corrected name (e.g. with a middle name) is kept.
+ */
+export function syncLegalNames(current: Json, next: Json, contactsSentByEditor = false): Json {
+  if (contactsSentByEditor || !next.contacts || typeof next.contacts !== "object") return next;
+  const before = namesIn(current);
+  const contacts: Json = { ...next.contacts };
+  let changed = false;
+  for (const name of namesIn(next)) {
+    if (before.has(name) || tokens(name).length < 2) continue;
+    const key = firstLast(name);
+    const hit = Object.keys(contacts).find((k) => firstLast(k) === key);
+    const legal = hit ? clean(contacts[hit]?.legal) : "";
+    if (!hit || !legal) continue;
+    const have = tokens(legal);
+    if (tokens(name).every((t) => have.includes(t))) continue;
+    contacts[hit] = { ...contacts[hit], legal: name };
+    changed = true;
+  }
+  return changed ? { ...next, contacts } : next;
 }
 
 const LIST_LABEL: Record<string, string> = { deed: "On the deed", kids: "Child", sibs: "Sibling", parents: "Parent" };

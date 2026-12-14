@@ -7,6 +7,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
 import { buildFilledPdf, type FillData } from '../_shared/contract-fill.ts';
 import { buildAffidavitPdf, buildSpousalConsentPdf, buildJointPoaPdf } from '../_shared/affidavit-heirship.ts';
 import { contactFor, nameKey } from '../_shared/questionnaire-contacts.ts';
+import { missingFromPdf, missingInputs, pdfText, sameParty, type ExpectedFill } from '../_shared/preparedCheck.ts';
 import { formatPlotDescription } from '../_shared/plot-description.ts';
 import { isInternalCall } from '../_shared/internal-auth.ts';
 import { correctedAgreementEmail, repairedUnsignedAgreement } from '../_shared/agreementContactCorrection.ts';
@@ -222,13 +223,19 @@ Deno.serve(async (req) => {
         return [...deed.map((d) => d.n), ...Object.values(legalByKey)];
       })(),
     ].filter((n) => typeof n === 'string' && n.trim());
+    const nameWords = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/\s*\([^)]*\)\s*/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
     const fullName = (n: string) => {
       const key = nameKey(n);
       if (legalByKey[key]) return legalByKey[key];
       const hits = rosterNames
         // A nickname in brackets is never part of a legal name.
         .map((c) => c.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim())
-        .filter((c) => nameKey(c) === key);
+        .filter((c) => nameKey(c) === key)
+        // Only a fuller form of the SAME name may replace it (it must contain every word asked
+        // for). A different spelling held on an older roster — "Lyn" for a corrected "Lynn" —
+        // used to win here and print the name we had already been told was wrong.
+        .filter((c) => { const have = nameWords(c); return nameWords(n).every((w) => have.includes(w) || (w.length === 1 && have.some((h) => h.startsWith(w)))); });
       // Prefer the most complete spelling (middle names included).
       return hits.sort((a, b) => b.trim().length - a.trim().length)[0] ?? n;
     };
@@ -284,6 +291,29 @@ Deno.serve(async (req) => {
       transfer_fee: transferFee ?? undefined,
     };
 
+    // A deed that names only the seller must not print the seller again as a "co-owner".
+    if (sameParty(fill.co_owner_name, fill.seller_name)) fill.co_owner_name = '';
+    if (kind === 'affidavit_heirship') (fill as unknown as Record<string, unknown>).blank_by_design = true;
+
+    // What this document is about to print — the single source for "is the saved copy still current?".
+    const jointList = kind === 'poa' && Array.isArray(overrides.joint_names)
+      ? (overrides.joint_names as string[]).filter(Boolean).slice(0, 2) : [];
+    const expected: ExpectedFill = {
+      names: jointList.length > 1
+        ? jointList.map((n) => (manualEdit ? String(n).trim() : fullName(n)))
+        : [fill.seller_name],
+      plot: String(fill.plot_description ?? ''),
+      cemetery: String(fill.cemetery ?? ''),
+    };
+    // dry_run: report what would be printed without building, saving or replacing anything.
+    if (overrides.dry_run === true) {
+      return new Response(JSON.stringify({ ok: true, dry_run: true, expected, missing: missingInputs(kind, expected) }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+    if (kind === 'poa' || kind === 'listing_agreement') {
+      const lacking = missingInputs(kind, expected);
+      if (lacking.length) throw new Error(`This document cannot be prepared yet: the record is missing ${lacking.join(' and ')}. Nothing was saved or replaced.`);
+    }
 
     let filled: Uint8Array;
     if (kind === 'affidavit_heirship') {
@@ -381,6 +411,13 @@ Deno.serve(async (req) => {
     } else {
       const templateBytes = await fetchTemplate(svc, 'listing_agreement', fill.listing_pricing_version === 'current');
       filled = await buildFilledPdf(templateBytes, 'listing_agreement', fill);
+    }
+
+    // Read the finished PDF back before it replaces anything: a Power of Attorney that does not
+    // print the signer, the cemetery and the property is never saved, linked or emailed.
+    if (kind === 'poa') {
+      const absent = missingFromPdf(await pdfText(filled), expected);
+      if (absent.length) throw new Error(`The prepared Power of Attorney did not print ${absent.join('; ')}. Nothing was saved or replaced.`);
     }
 
     const path = `${submission_id}/${kind}-${Date.now()}.pdf`;

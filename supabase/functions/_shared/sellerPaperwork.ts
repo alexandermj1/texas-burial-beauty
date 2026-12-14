@@ -11,6 +11,7 @@ import {
 import { DOC_GUIDE, ORIGINALS_MAIL_ADDRESS, reqKey, type CemeteryDocRules, type Requirement } from "./ownershipRules.ts";
 import { matchFilesToDocs, type CandidateFile } from "./matchFilesToDocs.ts";
 import { requiresPhysicalOriginal } from "./originalDocumentReceipt.ts";
+import { missingFromPdf, pdfText, printedNames, staleReasons, type ExpectedFill } from "./preparedCheck.ts";
 
 type Db = SupabaseClient<any, any, any>;
 type Hooks = {
@@ -73,6 +74,38 @@ async function saveAnswers(db: Db, bundle: Bundle, next: Answers, expected: Answ
   bundle.sub.ownership_answers = withEmails;
 }
 
+/**
+ * Saved values to carry into a rebuild. The property wording always comes from the record
+ * (staff edits are saved there too), so an old description can never be printed again or
+ * written back over a correction. The cemetery likewise comes from the record. Names are kept
+ * so the rebuilt document is still for the same signer.
+ */
+function carried(fill: Record<string, unknown> | null | undefined): Record<string, unknown> {
+  const { plot_description: _p, plot_count: _c, cemetery: _m, blank_by_design: _b, ...rest } = (fill ?? {}) as Record<string, unknown>;
+  return rest;
+}
+
+const namesOf = (r: Requirement): string[] => (r.jointNames?.length ? r.jointNames : [r.personName ?? ""]).filter(Boolean) as string[];
+/** Names to ask generate-contract for, from the checklist requirement. */
+const requested = (r: Requirement) => ({ ...(r.personName ? { seller_name: r.personName } : {}), ...(r.jointNames ? { joint_names: r.jointNames } : {}) });
+
+/** Ask the generator what it would print now, without building or saving anything. */
+async function expectedFor(hooks: Hooks, submissionId: string, r: Requirement): Promise<{ expected: ExpectedFill; missing: string[] }> {
+  const res = await hooks.generate({ submission_id: submissionId, kind: r.contractKind, overrides: { ...requested(r), dry_run: true } });
+  if (!res?.expected) throw new Error(`${r.label} could not be checked against the record.`);
+  return { expected: res.expected as ExpectedFill, missing: (res.missing ?? []) as string[] };
+}
+
+/** Download a saved Power of Attorney and confirm it prints what the record says. */
+async function readBackPdf(db: Db, label: string, path: string, expected: ExpectedFill) {
+  const { data: blob, error: e } = await db.storage.from("contracts").download(path);
+  if (e || !blob) throw new Error(`${label}: the saved PDF could not be opened. Nothing was emailed.`);
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  if (bytes.length < 1500) throw new Error(`${label}: the saved PDF is empty. Nothing was emailed.`);
+  const absent = missingFromPdf(await pdfText(bytes), expected);
+  if (absent.length) throw new Error(`${label}: the saved PDF does not print ${absent.join("; ")}. Nothing was emailed.`);
+}
+
 async function rebuildUnsigned(db: Db, hooks: Hooks, submissionId: string, changes: { cemetery?: string; cemeteryCity?: string | null; plotDescription?: string }) {
   const { data: contracts, error: e } = await db.from("contracts").select(CONTRACT_COLS).eq("submission_id", submissionId).is("deleted_at", null).neq("status", "void");
   error(e, "Prepared documents could not be checked");
@@ -86,7 +119,7 @@ async function rebuildUnsigned(db: Db, hooks: Hooks, submissionId: string, chang
       && (!countyState || String(fill.county_state ?? fill.county ?? "").trim() === countyState);
     if (unchanged) continue;
     await hooks.generate({ submission_id: submissionId, kind: c.kind, overrides: {
-      ...fill, ...(changes.cemetery ? { cemetery: changes.cemetery } : {}),
+      ...carried(fill), ...(changes.cemetery ? { cemetery: changes.cemetery } : {}),
       ...(countyState ? { county_state: countyState, county: countyState } : {}),
       ...(changes.plotDescription !== undefined ? { plot_description: changes.plotDescription } : {}),
       supersede_contract_id: c.id,
@@ -113,7 +146,7 @@ async function reconcileCemetery(db: Db, hooks: Hooks, bundle: Bundle): Promise<
     if (contractLocked(c)) continue;
     try {
       await hooks.generate({ submission_id: bundle.sub.id, kind: c.kind, overrides: {
-        ...(c.fill_data ?? {}), cemetery: current,
+        ...carried(c.fill_data), cemetery: current,
         ...(bundle.cemeteryCity ? { county_state: `${bundle.cemeteryCity}, TX`, county: `${bundle.cemeteryCity}, TX` } : {}),
         supersede_contract_id: c.id,
       } });
@@ -230,31 +263,52 @@ export async function preparePaperwork(db: Db, hooks: Hooks, submissionId: strin
   const states = documentStates(reqs, bundle.rows, bundle.contracts, bundle.answers);
   const outstanding = new Set(outstandingRequirements(reqs, states).map(reqDbKey));
   const wanted = reqs.filter((r) => r.contractKind && (opts.listingAgreement ? r.contractKind === "listing_agreement" : ["poa", "affidavit_heirship"].includes(r.contractKind) && outstanding.has(reqDbKey(r))));
-  const prepared: string[] = [];
+  const prepared: string[] = [], rebuilt: string[] = [], checked: string[] = [];
   for (const r of wanted) {
     bundle = await loadPaperwork(db, submissionId);
+    const isPoa = r.contractKind === "poa";
     let existing: ContractRow | undefined;
-    if (r.contractKind === "poa") {
+    if (isPoa) {
       existing = preparedPoaFor(r, bundle.contracts);
-      if (existing?.filled_pdf_path && !jointMismatch(r, bundle.contracts)) continue;
       if (existing && contractLocked(existing) && jointMismatch(r, bundle.contracts)) throw new Error(`${r.label} does not match an already-signed document; staff must check it.`);
     } else {
       existing = bundle.contracts.find((c) => c.kind === r.contractKind && c.status !== "void");
-      if (existing?.filled_pdf_path) continue;
       if (existing && contractLocked(existing) && !existing.filled_pdf_path) throw new Error(`${r.label} is signed but its stored PDF is missing; staff must check it.`);
     }
+    // Signed documents are history: never rebuilt, never re-verified against today's record.
+    if (existing && contractLocked(existing)) continue;
+    const { expected, missing } = opts.listingAgreement ? { expected: null, missing: [] as string[] } : await expectedFor(hooks, submissionId, r);
+    if (missing.length) throw new Error(`${r.label} cannot be prepared yet: the record is missing ${missing.join(" and ")}. Nothing was emailed.`);
+    // An existing copy only counts when it still says what the record says. A copy with an old
+    // spelling, an old signer or old property wording is rebuilt here, not handed out again.
+    const stale = existing?.filled_pdf_path && expected
+      ? [...staleReasons(String(r.contractKind), existing.fill_data, expected, namesOf(r)), ...(isPoa && jointMismatch(r, bundle.contracts) ? ["signers changed"] : [])]
+      : [];
+    if (existing?.filled_pdf_path && !stale.length) {
+      if (!isPoa || !expected) continue;
+      // The saved fill data matches; make sure the PDF itself does too, and rebuild it if it does not.
+      try { await readBackPdf(db, r.label, existing.filled_pdf_path, { ...expected, names: printedNames(existing.fill_data) }); checked.push(r.label); continue; }
+      catch { stale.push("the saved PDF did not show the recorded details"); }
+    }
+    // Staff-typed names stay exactly as typed unless the checklist now names someone else.
+    const keepTyped = existing?.fill_data?.manual_edit === true && !stale.some((x) => x === "signers changed" || x.startsWith("name typed as"));
     const result = await hooks.generate({ submission_id: submissionId, kind: r.contractKind, overrides: {
-      ...(r.personName ? { seller_name: r.personName } : {}), ...(r.jointNames ? { joint_names: r.jointNames } : {}),
-      ...(existing && !contractLocked(existing) ? { supersede_contract_id: existing.id } : {}),
+      ...(keepTyped ? carried(existing!.fill_data) : { ...requested(r), manual_edit: false }),
+      ...(existing ? { supersede_contract_id: existing.id } : {}),
     } });
     const id = result.contract_id ?? result.contract?.id;
     if (!id || !result.pdf_path) throw new Error(`${r.label} did not return a saved PDF.`);
-    const { data: saved, error: e } = await db.from("contracts").select("id,filled_pdf_path,status").eq("id", id).eq("submission_id", submissionId).maybeSingle();
+    const { data: saved, error: e } = await db.from("contracts").select("id,filled_pdf_path,status,fill_data").eq("id", id).eq("submission_id", submissionId).maybeSingle();
     if (e || !saved?.filled_pdf_path) throw new Error(`${r.label} could not be read back with its PDF. Nothing was emailed.`);
+    if (expected) {
+      const still = staleReasons(String(r.contractKind), saved.fill_data, keepTyped ? { ...expected, names: printedNames(saved.fill_data) } : expected);
+      if (still.length) throw new Error(`${r.label} was rebuilt but still differs from the record (${still.join("; ")}). Nothing was emailed.`);
+      if (isPoa) await readBackPdf(db, r.label, saved.filled_pdf_path, { ...expected, names: printedNames(saved.fill_data) });
+    }
     await markIssued(db, submissionId, r);
-    prepared.push(r.label);
+    (stale.length ? rebuilt : prepared).push(stale.length ? `${r.label} (${stale.join("; ")})` : r.label);
   }
-  return { prepared };
+  return { prepared, rebuilt, checked };
 }
 
 export async function buildPacket(db: Db, submissionId: string, siteUrl: string) {
