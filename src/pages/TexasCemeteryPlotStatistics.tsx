@@ -539,9 +539,9 @@ const TexasCemeteryPlotStatistics = () => (
         <section id="relative-prices" aria-labelledby="relative-prices-title" className={SECTION}>
           <p className={LABEL}>Expert perspective · Texas and California</p>
           <h2 id="relative-prices-title" className={`mt-3 ${H2}`}>Could an aging population help explain why plot prices rose faster than inflation?</h2>
-          <figure className="mt-7 grid max-w-[1120px] items-start gap-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-9">
-            <figcaption className="flex items-center gap-4 sm:gap-6 lg:flex-col lg:items-start lg:gap-4">
-              <img src={hummelPhoto.url} alt="Jeffrey Rogers Hummel" width={764} height={994} loading="lazy" className="aspect-[4/5] w-2/5 max-w-40 shrink-0 rounded-sm object-cover object-top lg:aspect-[12/13] lg:w-full lg:max-w-none" />
+          <figure className="mt-6 grid max-w-[1120px] items-start gap-5 lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6">
+            <figcaption className="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
+              <img src={hummelPhoto.url} alt="Jeffrey Rogers Hummel" width={764} height={994} loading="lazy" className="aspect-[4/5] w-28 shrink-0 rounded-sm object-cover object-top sm:w-32 lg:w-40" />
               <div>
                 <p className="text-lg font-semibold leading-snug text-report-blue">Jeffrey Rogers Hummel</p>
                 <p className="mt-2 text-sm leading-relaxed text-foreground/80">Professor Emeritus of Economics<br />San Jose State University</p>
