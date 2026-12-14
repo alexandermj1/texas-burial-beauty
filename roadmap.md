@@ -1,5 +1,9 @@
 # Roadmap
 
+## Mortuary price sheet (14 Dec 2026)
+- [x] "Mortuary price sheet" button on the internal price sheet: owner's 11 x 8.5 in design filled from the internal rows, permanent reference codes (118 carried over from the November sheet), checks list (left off / worth checking), both sheets re-read every minute and on tab focus. 35 tests pass; opened on live records (138 properties, 18 pages, PDF page size confirmed).
+- [ ] Owner to resolve records the check left off: Memorial Park Cemetery (Robert Gibson) and Mount Olivet (Cathy Spencer, Janet Mansir) are not matched to the cemetery directory; Billye Reynolds and Troy Fedrick have no sale price.
+
 ## Price-sheet breakdown (14 Dec 2026)
 - [x] Show saved cemetery prices per space/all spaces and final adjusted buyer totals excluding the one-time transfer fee in the sheet, details and CSV. Twenty-four tests pass; signed-in details/export verified across 145 active rows (143 priced totals), desktop/phone checked, build OK. Existing pricing, commissions and adjustment rules unchanged.
 

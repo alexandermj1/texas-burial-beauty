@@ -3381,6 +3381,36 @@ export type Database = {
         }
         Relationships: []
       }
+      price_sheet_refs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ref: string
+          submission_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ref: string
+          submission_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ref?: string
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "price_sheet_refs_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: true
+            referencedRelation: "contact_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

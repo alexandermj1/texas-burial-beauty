@@ -79,6 +79,8 @@ export function buildSheetRow(s: SheetRecord, docs: SheetDocument[], directory: 
   const stage = s.pipeline_stage_override || (s.sold_at ? "Sold" : s.closed_at ? "Closed" : s.listing_live_at ? "Listed" : s.contracts_completed_at ? "File compiled" : s.documents_completed_at ? "Docs complete" : s.documents_requested_at ? "Docs requested" : s.la_signed_at ? "Agreement signed" : "Quote accepted");
   return {
     id: s.id, seller: s.name || "Unknown", cemetery: s.cemetery || "—", city: s.cemetery_city || cemetery?.city || "", metro: cemetery?.region || "Unassigned",
+    internalTest: /\btest\b/i.test(String(s.name || "")) || /\+(ai)?test\d*@/i.test(String(s.email || "")),
+    directoryName: cemetery?.name || null, directoryCity: cemetery?.city || null, lawn: (s.lawn as string | null) || null, section: (s.section as string | null) || null, agreementEligible,
     location: [s.lawn, s.section, s.space_numbers].filter(Boolean).join(" · "), propertyType: s.property_type || "", plots: pricing.count,
     netPerSpace: pricing.single.hasQuote ? pricing.single.netPerSpace : null, transferFee: pricing.transferFee, savedTransferFee: s.transfer_fee_amount,
     sellerTotal: f?.hasQuote ? f.netTotal : null, sellerProceeds: f?.hasQuote && sellerCommission !== null ? f.netTotal - sellerCommission : null,
