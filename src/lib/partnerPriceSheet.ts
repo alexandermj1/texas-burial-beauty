@@ -110,7 +110,8 @@ export function rowChecks(r: SheetRow): string[] {
   if (n === 1 && all != null && cents(all) !== cents(each)) notes.push("Single-space total differs from the per-space price.");
   if (r.retail == null) notes.push("No cemetery retail price saved, so no saving is printed.");
   else {
-    if (cents(each) < cents(r.retail * 0.7)) notes.push("Price per space is below 70% of cemetery retail.");
+    // Rounding to end in 95 may sit up to $50 under the 70% line (owner rule, 15 Dec 2026).
+    if (cents(each) < cents(r.retail * 0.7) - 5000) notes.push("Price per space is below 70% of cemetery retail.");
     if (each >= r.retail) notes.push("Price per space is at or above cemetery retail, so no saving is printed.");
   }
   if (r.savedTransferFee != null && Number(r.savedTransferFee) !== fee) notes.push("Directory transfer fee differs from the fee saved on the quote; the directory fee is used.");
@@ -157,3 +158,12 @@ export function buildPartnerSheet(rows: SheetRow[], refs: Map<string, string>, n
   };
 }
 export type PartnerSheet = ReturnType<typeof buildPartnerSheet>;
+
+/** The same sheet narrowed to one area (by region code); every figure and code is unchanged. */
+export function partnerSheetForRegion(sheet: PartnerSheet, region: string | null): PartnerSheet {
+  if (!region) return sheet;
+  const cemeteries = sheet.cemeteries.filter(c => c.region === region);
+  const ids = new Set(cemeteries.map(c => c.id));
+  const listings = sheet.listings.filter(l => ids.has(l.cemetery));
+  return { ...sheet, cemeteries, listings, regions: sheet.regions.filter(r => r.code === region), ready: listings.filter(l => l.availability === "Ready now").length };
+}

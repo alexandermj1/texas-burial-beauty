@@ -50,14 +50,14 @@ describe("purchase agreement rules", () => {
   it("prices only the spaces the buyer asked for, using buyer pricing", () => {
     const f = defaultFields({ cemetery: "Grove Hill", plot_count: 4, quote_amount: 2000, transfer_fee_amount: 300 }, { name: "Ann", spaces: "2" });
     expect(f.property.spaces).toBe(2);
-    // (2*2000 + 300) * 1.15 = 4945 total, transfer fee shown separately
-    expect(chargeTotals(f.charges).totalDue).toBe(4945);
+    // (2*2000 + 300) * 1.15 = 4945, to the nearest price ending in 95; transfer fee shown separately
+    expect(chargeTotals(f.charges).totalDue).toBe(4995);
     expect(f.charges.transfer_fee).toBe(300);
   });
-  it("keeps an agreement for three spaces at or above 70% of their retail", () => {
+  it("prices an agreement for three spaces at 70% of their retail, ending in 95", () => {
     const f = defaultFields({ plot_count: 4, quote_amount: 2000, transfer_fee_amount: 300, cemetery_retail: 10000 }, { name: "Buyer", spaces: "3" });
     expect(f.property.spaces).toBe(3);
-    expect(chargeTotals(f.charges).totalDue).toBe(21000);
+    expect(chargeTotals(f.charges).totalDue).toBe(20895);
     expect(f.charges.adjustments_note).toContain("Brokerage adjustment fee");
   });
   it("fingerprint changes when the price changes", async () => {

@@ -177,3 +177,17 @@
   .contact .direct b { font-weight: 700; }
 
 @media screen { body { padding-top: 28px; } }
+
+/* ---------- black-and-white edition: pure black on white, no tints, for mono printers and photocopies ---------- */
+body.bw { --paper: #fff; --ink: #000; --muted: #333; --rule: #8a8a8a; --hair: #c9c9c9; --sage: #000; --sage-deep: #000; --sage-tint: #fff;
+          --terra: #000; --terra-tint: #fff; --sand: #fff; --sand-ink: #000; }
+body.bw img { filter: grayscale(1) contrast(1.08); }
+body.bw .pill { border: 1px solid #000; height: 22px; }
+body.bw .pill.ready { background: #000; color: #fff; }
+body.bw .pill.ready .dot { background: #fff; }
+body.bw .pill.d14 { border-style: dashed; }
+body.bw .row .ref, body.bw .row .save { color: #000; }
+body.bw .contact { background: #fff; color: #000; border: 1.5px solid #000; }
+body.bw .contact a.tel { background: #000; color: #fff; }
+body.bw .contact a.mail { border-color: #000; color: #000; }
+body.bw .back-photo span { border: 1px solid #000; }

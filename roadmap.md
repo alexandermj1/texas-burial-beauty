@@ -378,3 +378,8 @@
 - [x] Final check in the email sender for staff and AI sends
 - [x] Tests for each rule
 - [ ] Owner decision: staff Documents screen still reuses an existing prepared POA without comparing it to the record (the email sender now blocks a stale one, but staff must rebuild by hand)
+
+## Price sheet and 95 rounding (owner request 15 Dec 2026)
+- [x] Mortuary sheet: no cents; black-and-white version; pick one area; Save as PDF
+- [x] Round every buyer price to end in 95 everywhere (sheet, buyer emails, agreements)
+- [x] Email Simon (simonjamesphd@gmail.com) the black-and-white Dallas sheet PDF

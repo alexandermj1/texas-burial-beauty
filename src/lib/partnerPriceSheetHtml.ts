@@ -44,14 +44,10 @@ const refNum = (ref: string) => parseInt(String(ref).split("-").pop() || "", 10)
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const range = (a: number, b: number) => (a === b ? `${a}` : `${a}–${b}`);
 
-function money(v: number | null | undefined, { cents = true } = {}) {
+// Whole dollars only: buyer prices end in 95, so cents carry no information.
+function money(v: number | null | undefined) {
   if (v == null || isNaN(v)) return DASH;
-  const rounded = Math.round(v * 100) / 100;
-  const whole = Math.trunc(rounded);
-  const c = Math.round((rounded - whole) * 100);
-  const main = "$" + whole.toLocaleString("en-US");
-  if (!cents && c === 0) return main;
-  return `${main}<span class="cents">.${String(c).padStart(2, "0")}</span>`;
+  return "$" + Math.round(v).toLocaleString("en-US");
 }
 function pill(av: string) {
   const a = AVAILABILITY[av] || AVAILABILITY["7+ days"];
@@ -133,7 +129,7 @@ export function layoutPartnerSheet(sheet: Pick<PartnerSheet, "listings" | "cemet
   return { shown, pages, total: pages.length + 3, first: FIRST };
 }
 
-export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets): string {
+export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, options: { blackAndWhite?: boolean } = {}): string {
   const S = SETTINGS;
   const { shown, pages, total: TOTAL, first: FIRST } = layoutPartnerSheet(sheet);
   const head = () => `<div class="head"><div class="brand"><img src="${esc(assets.logo)}" alt=""><span>${esc(S.company)}</span></div>
@@ -157,7 +153,7 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets): st
         <div class="summary">
           <div class="r th"><div>Region</div><div>Properties</div><div class="ready">Ready now</div><div>Pages</div></div>
           ${rows}
-          <div class="r total"><div class="name">All Texas</div><div>${all.n}</div><div class="ready">${all.ready}</div><div></div></div>
+          <div class="r total"><div class="name">${shown.length === 1 ? "Total" : "All Texas"}</div><div>${all.n}</div><div class="ready">${all.ready}</div><div></div></div>
         </div>
       </div>
       <div class="foot"><div><span class="phone">${esc(S.phone)}</span>${SEP}${esc(S.email)}${SEP}${esc(S.website)}</div>
@@ -208,7 +204,7 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets): st
           const c = b.cem;
           return `<div class="cem"><div class="nm">${esc(c.name)}</div><div class="city">${esc(c.city)}</div>` +
             (b.continued ? '<span class="cont">continued</span>' : "") +
-            `<div class="grow"></div><div class="fee">Transfer fee <b>${money(c.transferFee, { cents: false })}</b>, included</div></div>`;
+            `<div class="grow"></div><div class="fee">Transfer fee <b>${money(c.transferFee)}</b>, included</div></div>`;
         }
         case "row": {
           const l = b.l;
@@ -216,7 +212,7 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets): st
           return `<div class="row${b.last ? " last" : ""}"><div class="ref">${esc(l.ref)}</div><div class="garden">${garden}</div>
             <div class="prop">${esc(l.property)}</div><div>${pill(l.availability)}</div>
             <div class="r per">${money(l.perSpace)}</div><div class="r all">${l.total == null ? DASH : money(l.total)}</div>
-            <div class="r retail">${money(l.retailPerSpace, { cents: false })}</div><div class="r save">${l.save == null ? DASH : l.save + "%"}</div></div>`;
+            <div class="r retail">${money(l.retailPerSpace)}</div><div class="r save">${l.save == null ? DASH : l.save + "%"}</div></div>`;
         }
       }
     }).join("");
@@ -245,6 +241,6 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets): st
   // Shrinks the index or cover summary slightly when a long list would overflow, once the fonts have loaded.
   const fit = `(function(){function fit(){var i=document.querySelector('.index');if(i){i.style.setProperty('--ix-row','20px');for(var h=20;h>14&&i.scrollHeight>i.clientHeight;h--)i.style.setProperty('--ix-row',h-1+'px');}var s=document.querySelector('.summary');if(s){s.style.setProperty('--sum-row','30px');for(var k=30;k>20&&s.scrollHeight>256;k--)s.style.setProperty('--sum-row',k-1+'px');}}window.addEventListener('load',function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);});})();`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(S.company)} — ${esc(S.title)} · ${esc(sheet.edition)}</title><base href="${esc(assets.base)}/partner-price-sheet/">
-<link rel="stylesheet" href="sheet.css"></head><body><main id="sheet">${coverPage()}${guidePage()}${pages.map(listingPage).join("")}${backPage()}</main><script>${fit}</script></body></html>`;
+<title>${esc(S.company)} — ${esc(S.title)}${shown.length === 1 && sheet.regions.length === 1 ? " · " + esc(shown[0].name) : ""} · ${esc(sheet.edition)}</title><base href="${esc(assets.base)}/partner-price-sheet/">
+<link rel="stylesheet" href="sheet.css"></head><body${options.blackAndWhite ? ' class="bw"' : ""}><main id="sheet">${coverPage()}${guidePage()}${pages.map(listingPage).join("")}${backPage()}</main><script>${fit}</script></body></html>`;
 }

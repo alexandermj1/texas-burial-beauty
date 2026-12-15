@@ -1932,7 +1932,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                               <ChevronRight className="ml-auto h-3.5 w-3.5 self-center text-muted-foreground transition-transform group-open:rotate-90" />
                             </summary>
                             <p className="mt-2 text-xs text-muted-foreground">{fmtMoney(figures.netTotal)} authorized + {fmtMoney(figures.transferFee)} transfer fee + {fmtMoney(figures.buyerPremiumTotal)} buyer's 15%{figures.buyerFeesTotal > 0 ? ` + ${fmtMoney(figures.buyerFeesTotal)} added fees` : ""}</p>
-                            {buyerFigures.adjustmentFee > 0 && <p className="mt-2 text-xs text-muted-foreground">Brokerage adjustment fee: {fmtMoney(buyerFigures.adjustmentFee)} · brings the final buyer total to 70% of saved retail.</p>}
+                            {buyerFigures.adjustmentFee > 0 && <p className="mt-2 text-xs text-muted-foreground">Brokerage adjustment fee: {fmtMoney(buyerFigures.adjustmentFee)} · brings the final buyer total to 70% of saved retail, rounded to end in 95.</p>}
                             {figures.buyerFees.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">
                               {figures.buyerFees.map(fee => (
                                 <button key={fee.id} type="button" onClick={() => saveBuyerFees(figures.buyerFees.filter(f => f.id !== fee.id))} className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-primary px-3 py-1 text-xs font-medium text-primary-foreground" title="Remove this fee">

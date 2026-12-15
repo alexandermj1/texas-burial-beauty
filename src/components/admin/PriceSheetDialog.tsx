@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { buildSheetRow, sheetEligible, type SheetRow, type SheetRecord, type SheetDocument, type SheetContract, type SheetCemetery, type PaperworkState } from "@/lib/priceSheet";
-import { assignRefs, buildPartnerSheet } from "@/lib/partnerPriceSheet";
+import { assignRefs, buildPartnerSheet, partnerSheetForRegion } from "@/lib/partnerPriceSheet";
 import { layoutPartnerSheet, renderPartnerSheet } from "@/lib/partnerPriceSheetHtml";
 import sheetLogo from "@/assets/price-sheet/logo.png.asset.json";
 import sheetCover from "@/assets/price-sheet/cover.jpg.asset.json";
@@ -16,6 +16,7 @@ const REFRESH_MS = 60_000; // both sheets re-read the live records this often wh
 
 interface Props { open: boolean; onClose: () => void; onOpenSubmission?: (id: string) => void }
 type Key = keyof SheetRow;
+const whole = (n: number | null) => n == null ? "—" : "$" + Math.round(n).toLocaleString("en-US");
 const money = (n: number | null) => n == null ? "—" : n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const date = (s: string | null) => s ? new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "—";
 const percent = (n: number | null) => n == null ? "—" : `${n.toFixed(1)}%`;
@@ -76,6 +77,8 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
   const [refs, setRefs] = useState<Map<string, string>>(new Map());
   const [mode, setMode] = useState<"internal" | "partner">("internal");
   const [refError, setRefError] = useState("");
+  const [area, setArea] = useState("all");
+  const [blackAndWhite, setBlackAndWhite] = useState(false);
   const [showChecks, setShowChecks] = useState(false);
   const quiet = useRef(false);
   const refAttempts = useRef(0);
@@ -146,9 +149,11 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
         return (typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv))) * sort.dir || a.cemetery.localeCompare(b.cemetery) || a.id.localeCompare(b.id);
       });
   }, [rows, refs, q, scope, metro, status, docsFilter, sort]);
-  const partner = useMemo(() => buildPartnerSheet(rows, refs), [rows, refs]);
+  const allAreas = useMemo(() => buildPartnerSheet(rows, refs), [rows, refs]);
+  const areas = useMemo(() => allAreas.regions.filter(r => allAreas.cemeteries.some(c => c.region === r.code && allAreas.listings.some(l => l.cemetery === c.id))), [allAreas]);
+  const partner = useMemo(() => partnerSheetForRegion(allAreas, area === "all" || !areas.some(r => r.code === area) ? null : area), [allAreas, area, areas]);
   const partnerPages = useMemo(() => layoutPartnerSheet(partner).total, [partner]);
-  const partnerHtml = useMemo(() => mode !== "partner" || partner.needRefs.length ? "" : renderPartnerSheet(partner, { base: window.location.origin, logo: sheetLogo.url, cover: sheetCover.url, back: sheetBack.url }), [mode, partner]);
+  const partnerHtml = useMemo(() => mode !== "partner" || partner.needRefs.length ? "" : renderPartnerSheet(partner, { base: window.location.origin, logo: sheetLogo.url, cover: sheetCover.url, back: sheetBack.url }, { blackAndWhite }), [mode, partner, blackAndWhite]);
   // A property new to the mortuary sheet gets its permanent reference code the first time the sheet is generated.
   useEffect(() => {
     if (mode !== "partner" || loading || error || !partner.needRefs.length) return;
@@ -194,6 +199,8 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
               : error || refError ? <p role="alert" className="font-medium text-destructive">The sheet could not be verified, so it is not shown. {error || refError}</p>
               : <p className="mr-auto"><span className="inline-flex items-center gap-1.5 font-semibold text-primary"><CheckCircle2 className="h-3.5 w-3.5" /> Checked against live records at {updated}</span><span className="text-muted-foreground"> · {partner.listings.length} properties · {partner.ready} ready now · {partnerPages} pages · updates every minute</span></p>}
             {!loading && !error && (partner.leftOff.length > 0 || partner.checks.length > 0) && <Button variant="link" size="sm" className="h-auto p-0 text-xs" aria-expanded={showChecks} onClick={() => setShowChecks(v => !v)}>{partner.leftOff.length} left off · {partner.checks.length} to check{showChecks ? <ChevronDown /> : <ChevronRight />}</Button>}
+            <Select value={area} onValueChange={setArea}><SelectTrigger className="h-9 w-52 text-xs" aria-label="Area shown on the sheet"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All Texas</SelectItem>{areas.map(r => <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>)}</SelectContent></Select>
+            <Button variant={blackAndWhite ? "default" : "outline"} size="sm" aria-pressed={blackAndWhite} onClick={() => setBlackAndWhite(v => !v)}>Black &amp; white</Button>
             <Button size="sm" onClick={savePdf} disabled={!partnerHtml || loading || !!error}><Download /> Save as PDF</Button>
           </div>
           {showChecks && !loading && !error && <div className="mt-3 grid max-h-56 gap-6 overflow-auto border-t border-border pt-3 sm:grid-cols-2">
@@ -227,7 +234,7 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
               <td className="px-3 py-4"><p className="text-sm font-semibold tabular-nums">{r.docsReceived}/{r.docsTotal} <span className="text-[10px] font-normal text-muted-foreground">uploaded</span></p><p className="mb-1 text-sm font-semibold tabular-nums">{r.docsAtGlendale}/{r.docsTotal} <span className="text-[10px] font-normal text-muted-foreground">at Glendale</span>{r.docsSellerPosted > 0 && <span className="block text-[10px] font-normal text-muted-foreground">{r.docsSellerPosted} counted from seller's "posted" tick</span>}</p><span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-medium ${p.cls}`}><p.Icon className="h-3.5 w-3.5" />{r.paperwork.staffComplete ? "Complete · staff confirmed" : r.paperwork.allAtGlendale ? "Complete · all at Glendale" : r.documentState === "not_requested" && r.status === "Agreement signed" ? "Agreement only" : p.label}</span>{r.docsTotal === 0 && <span className="mt-1 block text-[10px] text-muted-foreground">Checklist not confirmed</span>}{r.paperwork.staffComplete && r.paperwork.conflicts.length > 0 && <span className="mt-1 block text-[10px] text-muted-foreground">Checklist needs reconciling</span>}{r.issues.length > 0 && <Button variant="link" className="mt-1 h-auto p-0 text-[11px] text-muted-foreground" onClick={() => setExpanded(isOpen ? null : r.id)}>{r.issues.length} check{r.issues.length === 1 ? "" : "s"}</Button>}</td>
               <td className="px-3 py-4 text-right tabular-nums">{r.plots ?? "—"}</td>
               <td className="px-3 py-4 text-right tabular-nums">{money(r.retail)}<span className="block text-[10px] text-muted-foreground">per space</span><span className="mt-1 block text-[11px] text-muted-foreground">{money(r.retailTotal)} all spaces</span></td>
-              <td className="px-3 py-4 text-right tabular-nums">{money(r.buyerPerSpace)}<span className="mt-1 block text-[11px]">{money(r.buyerPerSpaceExcludingTransfer)}</span><span className="block text-[10px] text-muted-foreground">excluding transfer fee</span></td>
+              <td className="px-3 py-4 text-right tabular-nums">{whole(r.buyerPerSpace)}<span className="mt-1 block text-[11px]">{whole(r.buyerPerSpaceExcludingTransfer)}</span><span className="block text-[10px] text-muted-foreground">excluding transfer fee</span></td>
               <td className="px-3 py-4 text-right tabular-nums"><span className="text-sm font-semibold">{money(r.buyerTotal)}</span><span className="mt-1 block font-medium">{money(r.buyerTotalExcludingTransfer)}</span><span className="block text-[10px] text-muted-foreground">excluding transfer fee</span><span className="mt-1 block text-[10px] text-muted-foreground">Transfer fee: {money(r.transferFee)} once</span></td><td className="px-3 py-4 text-right tabular-nums">{money(r.adjustmentFee)}<span className="mt-1 block text-[10px] text-muted-foreground">{money(r.adjustmentPerSpace)} separate</span></td><td className="px-3 py-4 text-right text-sm font-semibold tabular-nums">{money(r.profit)}</td>
               <td className="px-3 py-4 text-right tabular-nums text-muted-foreground">{percent(r.pctRetail)}<span className="mt-1 block text-[10px] text-muted-foreground">{percent(r.pctRetailBundle)} bundle</span></td>
               <td className="px-3 py-4"><p className="whitespace-nowrap font-medium">{r.status}</p><p className="mt-1 max-w-32 text-[10px] text-muted-foreground">{!r.aiEligible ? "Pricing / listing check needed" : r.documentState === "complete" ? "Paperwork returned" : "Transfer not ready"}</p></td>

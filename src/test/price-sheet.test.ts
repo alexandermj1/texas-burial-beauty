@@ -13,23 +13,23 @@ describe("private price sheet", () => {
   });
   it("subtracts one transfer fee from the final adjusted bundle total", () => {
     const row = buildSheetRow(seller, docs, directory);
-    expect(row.buyerTotal).toBe(14000);
-    expect(row.buyerTotalExcludingTransfer).toBe(13650);
-    expect(row.buyerPerSpaceExcludingTransfer).toBe(6650);
-    expect(row.adjustmentFee).toBe(3247);
+    expect(row.buyerTotal).toBe(13895);
+    expect(row.buyerTotalExcludingTransfer).toBe(13545);
+    expect(row.buyerPerSpaceExcludingTransfer).toBe(6645);
+    expect(row.adjustmentFee).toBe(3142);
   });
   it("keeps added fees and higher unadjusted prices when excluding transfer", () => {
     const row = buildSheetRow({ ...seller, cemetery_retail: 5000, buyer_fees: [{ id: "notary", label: "Notary", amount: 150 }] }, docs, directory);
-    expect(row.buyerTotal).toBe(10903);
-    expect(row.buyerTotalExcludingTransfer).toBe(10553);
+    expect(row.buyerTotal).toBe(10895);
+    expect(row.buyerTotalExcludingTransfer).toBe(10545);
   });
   it("distinguishes an unknown transfer fee from a confirmed zero", () => {
     const unknown = buildSheetRow({ ...seller, transfer_fee_amount: null }, docs, []);
     expect(unknown.buyerTotalExcludingTransfer).toBeNull();
     expect(unknown.buyerPerSpaceExcludingTransfer).toBeNull();
     const zero = buildSheetRow({ ...seller, transfer_fee_amount: 0 }, docs, []);
-    expect(zero.buyerTotalExcludingTransfer).toBe(14000);
-    expect(zero.buyerPerSpaceExcludingTransfer).toBe(7000);
+    expect(zero.buyerTotalExcludingTransfer).toBe(13895);
+    expect(zero.buyerPerSpaceExcludingTransfer).toBe(6995);
   });
   it("includes signed sellers without an accepted pipeline marker", () => expect(sheetEligible({ ...seller, quote_response: null, la_signed_at: "2026-11-21" })).toBe(true));
   it("excludes buyers and soft-deleted / archived records", () => {
@@ -42,24 +42,24 @@ describe("private price sheet", () => {
   });
   it("charges transfer once in a bundle and keeps both 15% commissions separate", () => {
     const row = buildSheetRow(seller, docs, directory);
-    expect(row.buyerTotal).toBe(14000); // 70% of 2 x $10,000 retail
+    expect(row.buyerTotal).toBe(13895); // 70% of 2 x $10,000 retail, ending in 95 and not above two bought separately
     expect(row.sellerCommission).toBe(1350);
     expect(row.buyerCommission).toBe(1403);
-    expect(row.adjustmentFee).toBe(3247);
-    expect(row.profit).toBe(6000); // 2753 commissions + 3247 brokerage adjustment
+    expect(row.adjustmentFee).toBe(3142);
+    expect(row.profit).toBe(5895); // 2753 commissions + 3142 brokerage adjustment
     expect(row.sellerProceeds).toBe(7650);
-    expect(row.buyerPerSpace).toBe(7000);
-    expect(row.adjustmentPerSpace).toBe(1422);
-    expect(row.pctRetail).toBe(70);
-    expect(row.pctRetailBundle).toBe(70);
+    expect(row.buyerPerSpace).toBe(6995);
+    expect(row.adjustmentPerSpace).toBe(1417);
+    expect(row.pctRetail).toBeCloseTo(69.95);
+    expect(row.pctRetailBundle).toBeCloseTo(69.475);
   });
   it("includes added fees in the final buyer total but not in commission profit", () => {
     const row = buildSheetRow({ ...seller, buyer_fees: [{ id: "notary", label: "Notary", amount: 150 }] }, docs, directory);
-    expect(row.buyerTotal).toBe(14000);
-    expect(row.buyerPerSpace).toBe(7000);
+    expect(row.buyerTotal).toBe(13895);
+    expect(row.buyerPerSpace).toBe(6995);
     expect(row.extraFees).toBe(150);
-    expect(row.adjustmentFee).toBe(3097);
-    expect(row.profit).toBe(5850);
+    expect(row.adjustmentFee).toBe(2992);
+    expect(row.profit).toBe(5745);
   });
   it("uses the same directory fee as Buyer AI and flags differing saved quotes", () => {
     const row = buildSheetRow({ ...seller, transfer_fee_amount: 200 }, docs, directory);
@@ -107,12 +107,12 @@ describe("private price sheet", () => {
   it("keeps sold/closed history separate and reserved inventory out of Buyer AI eligibility", () => {
     for (const change of [{ sold_at: "2026-11-21" }, { closed_at: "2026-11-21" }, { reserved_until: "2099-01-01" }]) expect(buildSheetRow({ ...seller, ...change }, docs, directory).aiEligible).toBe(false);
   });
-  it("leaves buyer prices already above 70% of retail unchanged", () => {
+  it("rounds buyer prices already above 70% of retail to end in 95", () => {
     const row = buildSheetRow({ ...seller, cemetery_retail: 5000 }, docs, directory);
     expect(row.pctRetail).toBeGreaterThan(70);
-    expect(row.buyerTotal).toBe(10753);
-    expect(row.adjustmentFee).toBe(0);
-    expect(row.profit).toBe(2753);
+    expect(row.buyerTotal).toBe(10795);
+    expect(row.adjustmentFee).toBe(42);
+    expect(row.profit).toBe(2795);
   });
   it("does not show a signed agreement alone as completed paperwork", () => {
     const row = buildSheetRow({ ...seller, ownership_answers: {}, quote_response: null, la_signed_at: "2026-11-21" }, [], directory);

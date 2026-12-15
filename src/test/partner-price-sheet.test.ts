@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildSheetRow } from "../lib/priceSheet";
-import { printName, assignRefs, availabilityOf, buildPartnerSheet, gardenAndSection, leftOffReason, propertyLabel, rowChecks } from "../lib/partnerPriceSheet";
+import { partnerSheetForRegion, printName, assignRefs, availabilityOf, buildPartnerSheet, gardenAndSection, leftOffReason, propertyLabel, rowChecks } from "../lib/partnerPriceSheet";
 import { layoutPartnerSheet, renderPartnerSheet } from "../lib/partnerPriceSheetHtml";
 
 const seller = { id: "a", name: "Jane Seller", customer_kind: "seller", cemetery: "Restland", quote_response: "accepted", plot_count: 2, accepted_quote_amount: 4500, transfer_fee_amount: 350, cemetery_retail: 10000, lawn: "Garden of Faith", section: "Garden of Faith · Lot 12, Spaces 3 & 4", space_numbers: "3 & 4", property_type: "Burial Plot(s)" };
@@ -13,7 +13,7 @@ describe("mortuary price sheet", () => {
     const r = row();
     const sheet = buildPartnerSheet([r], new Map([["a", "DFW-14"]]));
     expect(sheet.listings).toHaveLength(1);
-    expect(sheet.listings[0]).toMatchObject({ ref: "DFW-14", perSpace: r.buyerPerSpace, allSpaces: 14000, retailPerSpace: 10000, property: "2 burial plots" });
+    expect(sheet.listings[0]).toMatchObject({ ref: "DFW-14", perSpace: r.buyerPerSpace, allSpaces: 13895, retailPerSpace: 10000, property: "2 burial plots" });
     expect(sheet.cemeteries[0]).toMatchObject({ name: "Restland Memorial Park", city: "Dallas", region: "DFW", transferFee: 350 });
   });
   it("shows no all-spaces price for a single space", () => {
@@ -92,5 +92,28 @@ describe("mortuary price sheet", () => {
     expect(printed).toHaveLength(40);
     expect(layout.total).toBe(layout.pages.length + 3);
     expect(layout.pages.length).toBeGreaterThan(1);
+  });
+});
+
+describe("mortuary price sheet: one area, black and white, whole dollars", () => {
+  const houston = buildSheetRow({ ...seller, id: "h", cemetery: "Forest Park" } as any, [], [{ name: "Forest Park", city: "Houston", region: "Greater Houston", transfer_fee: 350 }]);
+  const sheet = buildPartnerSheet([row(), houston], new Map([["a", "DFW-14"], ["h", "HOU-02"]]));
+  it("shows only the chosen area", () => {
+    const dallas = partnerSheetForRegion(sheet, "DFW");
+    expect(dallas.listings.map(l => l.ref)).toEqual(["DFW-14"]);
+    const html = renderPartnerSheet(dallas, assets);
+    expect(html).toContain("DFW-14");
+    expect(html).not.toContain("HOU-02");
+    expect(partnerSheetForRegion(sheet, null).listings).toHaveLength(2);
+  });
+  it("prints prices ending in 95 with no cents", () => {
+    const html = renderPartnerSheet(sheet, assets);
+    expect(sheet.listings.every(l => l.perSpace % 100 === 95 && (l.allSpaces == null || l.allSpaces % 100 === 95))).toBe(true);
+    expect(html).toContain("$6,995");
+    expect(html).not.toMatch(/\$[\d,]+\.\d\d/);
+  });
+  it("marks the black-and-white edition only when asked", () => {
+    expect(renderPartnerSheet(sheet, assets, { blackAndWhite: true })).toContain('<body class="bw">');
+    expect(renderPartnerSheet(sheet, assets)).not.toContain('class="bw"');
   });
 });
