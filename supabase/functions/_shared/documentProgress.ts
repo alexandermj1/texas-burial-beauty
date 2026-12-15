@@ -25,12 +25,14 @@ export function documentProgress(docs: ProgressDoc[], sub: { la_signed_at?: stri
     const signedPoa = code === "D21" && contracts.some(c => c.kind === "poa" && (c.signed_at || c.notarized_at) && (!d.person_name || !c.signer || norm(c.signer) === norm(d.person_name)));
     const laSigned = code === "LA" && (!!sub.la_signed_at || contracts.some(c => c.kind === "listing_agreement" && !!c.signed_at));
     const uploaded = laSigned || hasFile || signedPoa || ["received", "completed"].includes(String(d.status)) || ["received", "notarized", "complete"].includes(state);
+    // The request itself shows the item as in (signed with us, or marked received) — not merely a file attached.
+    const markedIn = laSigned || signedPoa || ["received", "completed"].includes(String(d.status)) || ["received", "notarized", "complete", "completed"].includes(state);
     const needsOriginal = !laSigned && requiresPhysicalOriginal(d, answers);
     const key = `${code}::${d.person_name ?? ""}`;
     const sellerPosted = !!mailed[key] || (code === "D21" && poaDocs.length === 1 && !!mailed["D21::"]);
     const staffLogged = physicalOriginalLogged(d);
     const atGlendale = needsOriginal ? staffLogged || sellerPosted : uploaded;
-    return { label: d.label ?? d.document_type ?? code, code, person: d.person_name ?? null, uploaded, needsOriginal, atGlendale, staffLogged, sellerPosted: needsOriginal && sellerPosted && !staffLogged };
+    return { label: d.label ?? d.document_type ?? code, code, person: d.person_name ?? null, uploaded, markedIn, needsOriginal, atGlendale, staffLogged, sellerPosted: needsOriginal && sellerPosted && !staffLogged };
   });
   return {
     items,

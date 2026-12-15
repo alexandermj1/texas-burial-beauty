@@ -10,13 +10,16 @@ export type CompletionVerdict = { verdict: "complete" | "close" | "not_ready"; t
 
 export function completionVerdict(docs: ProgressDoc[], sub: { la_signed_at?: string | null; ownership_answers?: ProgressAnswers }, contracts: ProgressContract[] = []): CompletionVerdict {
   const p = documentProgress(docs, sub, contracts);
-  const outstanding = p.items.filter(i => !i.atGlendale).map(i => i.person && !String(i.label).includes(i.person) ? `${i.label} (${i.person})` : String(i.label));
+  // Owner rule (15 Dec 2026): go with whichever side says the item is in — the office's receipt log, the
+  // seller's "sent" tick, or the request itself marking it received (an attached copy alone is not that) — and a
+  // missing deed never holds a file back.
+  const outstanding = p.items.filter(i => i.code !== "D1" && !i.atGlendale && !i.markedIn).map(i => i.person && !String(i.label).includes(i.person) ? `${i.label} (${i.person})` : String(i.label));
   // A deed or signed agreement alone is not completed transfer paperwork.
   const hasPaperwork = p.items.some(i => !NOT_PAPERWORK.includes(i.code));
   const base = { total: p.total, atGlendale: p.atGlendale, outstanding, sellerPostedOnly: p.sellerPostedOnly };
   if (!p.total || !hasPaperwork) return { ...base, verdict: "not_ready" };
   if (!outstanding.length) return { ...base, verdict: "complete" };
   // "Close" needs most of the request back, so a two-item request with nothing in is not close.
-  if (outstanding.length <= CLOSE_OUTSTANDING_MAX && p.atGlendale > outstanding.length) return { ...base, verdict: "close" };
+  if (outstanding.length <= CLOSE_OUTSTANDING_MAX && p.total - outstanding.length > outstanding.length) return { ...base, verdict: "close" };
   return { ...base, verdict: "not_ready" };
 }
