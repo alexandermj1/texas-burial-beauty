@@ -33,7 +33,7 @@ export const tiers: Tier[] = [
     tagline: "A straightforward start.",
     desc: "Your property is listed with a one-time upfront fee. Ideal for owners who want to test the market before committing.",
     benefits: ["Your cemetery property listed", "A straightforward way to test the market"],
-    cancel: "A $500 cancellation fee applies if you cancel before a sale.",
+    cancel: "A $299 cancellation fee applies if you cancel before a sale.",
   },
   {
     num: "02",
@@ -46,7 +46,7 @@ export const tiers: Tier[] = [
     tagline: "Actively marketed to Texas buyers.",
     desc: "One-time upfront fee. Actively marketed to Texas buyers and sent directly to local mortuaries and family counselors.",
     benefits: ["Active marketing to Texas buyers", "Direct outreach to local mortuaries", "Shared with family counselors"],
-    cancel: "A $500 cancellation fee applies if you cancel before a sale.",
+    cancel: "A $299 cancellation fee applies if you cancel before a sale.",
     featured: true,
   },
   {

@@ -104,8 +104,8 @@ While it's natural to compare our valuations to retail list prices or asking amo
 
 To begin the process, we offer flexible listing options designed to suit your preferences:
 
-• Starter — $299 one-time upfront fee. Standard listing. A $500 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work.
-• Pro — $399 one-time upfront fee. Active marketing and direct outreach to mortuaries and family counselors. A $500 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work.
+• Starter — $299 one-time upfront fee. Standard listing. A $299 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work.
+• Pro — $399 one-time upfront fee. Active marketing and direct outreach to mortuaries and family counselors. A $299 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work.
 • Featured — $499 one-time upfront fee. Everything in Pro, plus targeted digital advertising and priority placement. No cancellation fee applies; the listing fee is not refunded if you cancel.
 • Set Your Own Price — $799 one-time upfront fee. Everything in Featured, plus you set your own minimum asking price. No cancellation fee applies; the listing fee is not refunded if you cancel.
 

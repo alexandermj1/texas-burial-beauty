@@ -37,8 +37,8 @@ const parseSpaces = (s: string | null | undefined): number => {
 };
 
 export const TIERS = [
-  { id: "starter", label: "Starter", price: 299, priceLabel: "$299 One-Time Upfront Fee", blurb: "List your property with a one-time upfront fee. (Please note: a $500 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work)." },
-  { id: "pro", label: "Pro", price: 399, priceLabel: "$399 One-Time Upfront Fee", blurb: "Your property is actively marketed and sent directly to local mortuaries and family counselors. A $500 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work." },
+  { id: "starter", label: "Starter", price: 299, priceLabel: "$299 One-Time Upfront Fee", blurb: "List your property with a one-time upfront fee. (Please note: a $299 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work)." },
+  { id: "pro", label: "Pro", price: 399, priceLabel: "$399 One-Time Upfront Fee", blurb: "Your property is actively marketed and sent directly to local mortuaries and family counselors. A $299 cancellation fee applies if you cancel before a sale, as our team prepares your documents and handles the listing work." },
   { id: "custom_plus", label: "Featured", price: 499, priceLabel: "$499 One-Time Upfront Fee", blurb: "Our most aggressive marketing package. This tier includes active digital advertising (Google Ads and Meta Ads) specifically targeted for your plots. Additionally, your property will be featured at the very top of the priority list we send to local mortuaries and counselors, ensuring it is seen before any other available properties at your cemetery. No cancellation fee applies; the listing fee is not refunded if you cancel." },
   { id: "set_your_price", label: "Set Your Own Price", price: 799, priceLabel: "$799 One-Time Upfront Fee", blurb: "Everything in Featured, plus you set your own minimum asking price. A higher minimum may take longer to sell. No cancellation fee applies; the listing fee is not refunded if you cancel." },
 ] as const;
