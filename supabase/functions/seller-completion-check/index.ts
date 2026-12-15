@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     for (let i = 0; i < subs.length; i += 20) {
       const ids = subs.slice(i, i + 20).map(s => s.id);
       const docs = await pages((from, to) => db.from("submission_documents")
-        .select("id,submission_id,doc_code,document_type,label,person_name,status,manual_override,required_state,needs_notary,file_url,file_urls")
+        .select("id,submission_id,doc_code,document_type,label,person_name,status,manual_override,required_state,needs_notary,file_url,file_urls,copy_verified_at")
         .in("submission_id", ids).is("deleted_at", null).order("id").range(from, to));
       for (const d of docs) docsBy.set(d.submission_id, [...(docsBy.get(d.submission_id) ?? []), d]);
       const contracts = await pages((from, to) => db.from("contracts")

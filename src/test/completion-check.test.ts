@@ -52,3 +52,16 @@ describe("seller AI can move a file to Complete", () => {
     expect(completionVerdict(docs, { ownership_answers: {} }, []).verdict).toBe("complete");
   });
 });
+
+describe("uploaded copies and Complete", () => {
+  const poaCopy = (checked: boolean) => ({ doc_code: "D21", label: "Limited POA", person_name: "Jane Doe", status: "pending", needs_notary: true, file_urls: ["x/poa.pdf"], copy_verified_at: checked ? "2026-12-15T00:00:00Z" : null });
+  it("counts an uploaded copy that was checked and found correct, with no sent tick or office receipt", () => {
+    expect(completionVerdict([id, poaCopy(true)], { ownership_answers: {} }, []).verdict).toBe("complete");
+  });
+  it("does not count an uploaded copy nobody has checked", () => {
+    expect(completionVerdict([id, poaCopy(false)], { ownership_answers: {} }, []).verdict).not.toBe("complete");
+  });
+  it("does not count a checked mark with no file attached", () => {
+    expect(completionVerdict([id, { ...poaCopy(true), file_urls: [] }], { ownership_answers: {} }, []).verdict).not.toBe("complete");
+  });
+});

@@ -1,0 +1,1 @@
+ALTER TABLE public.submission_documents ADD COLUMN IF NOT EXISTS copy_verified_at timestamptz, ADD COLUMN IF NOT EXISTS copy_verified_by text;

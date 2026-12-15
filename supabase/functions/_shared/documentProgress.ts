@@ -6,7 +6,7 @@ import { requiresPhysicalOriginal, physicalOriginalLogged } from "./originalDocu
 export type ProgressDoc = {
   doc_code?: string | null; document_type?: string | null; label?: string | null; person_name?: string | null;
   status?: string | null; manual_override?: string | null; required_state?: string | null;
-  needs_notary?: boolean | null; file_url?: string | null; file_urls?: string[] | null;
+  needs_notary?: boolean | null; file_url?: string | null; file_urls?: string[] | null; copy_verified_at?: string | null;
 };
 export type ProgressContract = { kind?: string | null; status?: string | null; signed_at?: string | null; notarized_at?: string | null; signer?: string | null };
 export type ProgressAnswers = { mailSkip?: string[]; mailOriginals?: Record<string, unknown>; mailedConfirmed?: Record<string, string> } | null | undefined;
@@ -27,12 +27,14 @@ export function documentProgress(docs: ProgressDoc[], sub: { la_signed_at?: stri
     const uploaded = laSigned || hasFile || signedPoa || ["received", "completed"].includes(String(d.status)) || ["received", "notarized", "complete"].includes(state);
     // The request itself shows the item as in (signed with us, or marked received) — not merely a file attached.
     const markedIn = laSigned || signedPoa || ["received", "completed"].includes(String(d.status)) || ["received", "notarized", "complete", "completed"].includes(state);
+    // An uploaded copy that was opened and found correct (owner rule, 15 Dec 2026): counts toward Complete, never as an original at Glendale.
+    const copyChecked = hasFile && !!d.copy_verified_at;
     const needsOriginal = !laSigned && requiresPhysicalOriginal(d, answers);
     const key = `${code}::${d.person_name ?? ""}`;
     const sellerPosted = !!mailed[key] || (code === "D21" && poaDocs.length === 1 && !!mailed["D21::"]);
     const staffLogged = physicalOriginalLogged(d);
     const atGlendale = needsOriginal ? staffLogged || sellerPosted : uploaded;
-    return { label: d.label ?? d.document_type ?? code, code, person: d.person_name ?? null, uploaded, markedIn, needsOriginal, atGlendale, staffLogged, sellerPosted: needsOriginal && sellerPosted && !staffLogged };
+    return { label: d.label ?? d.document_type ?? code, code, person: d.person_name ?? null, uploaded, markedIn, copyChecked, needsOriginal, atGlendale, staffLogged, sellerPosted: needsOriginal && sellerPosted && !staffLogged };
   });
   return {
     items,

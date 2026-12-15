@@ -3919,6 +3919,8 @@ export type Database = {
       }
       submission_documents: {
         Row: {
+          copy_verified_at: string | null
+          copy_verified_by: string | null
           created_at: string
           deleted_at: string | null
           deleted_by: string | null
@@ -3946,6 +3948,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          copy_verified_at?: string | null
+          copy_verified_by?: string | null
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
@@ -3972,6 +3976,8 @@ export type Database = {
           why?: string | null
         }
         Update: {
+          copy_verified_at?: string | null
+          copy_verified_by?: string | null
           created_at?: string
           deleted_at?: string | null
           deleted_by?: string | null
