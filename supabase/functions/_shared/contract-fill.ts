@@ -3,6 +3,8 @@
 // underline rects; every stamp sits ~3pt above the printed line so the baseline
 // visually rests on the rule (matching how a person would hand-write into the blank).
 import { PDFDocument, StandardFonts, rgb, PDFPage, PDFFont } from 'npm:pdf-lib@1.17.1';
+import type { ListingTermsVersion } from './listingTerms.ts';
+export { listingAgreementTemplateFile, listingTermsVersion, type ListingTermsVersion } from './listingTerms.ts';
 
 export interface FillData {
   seller_name: string;
@@ -18,7 +20,7 @@ export interface FillData {
   authorized_min_per_plot?: number;
   authorized_min_total?: number;
   listing_option?: string;
-  listing_pricing_version?: 'current' | 'legacy';
+  listing_pricing_version?: ListingTermsVersion;
   quote_amount?: number;
   retail_price?: number;
   transfer_fee?: number;

@@ -33,7 +33,7 @@ export const tiers: Tier[] = [
     tagline: "A straightforward start.",
     desc: "Your property is listed with a one-time upfront fee. Ideal for owners who want to test the market before committing.",
     benefits: ["Your cemetery property listed", "A straightforward way to test the market"],
-    cancel: "Early cancellation fee applies if withdrawn within 36 months.",
+    cancel: "A $500 cancellation fee applies if you cancel before a sale.",
   },
   {
     num: "02",
@@ -46,7 +46,7 @@ export const tiers: Tier[] = [
     tagline: "Actively marketed to Texas buyers.",
     desc: "One-time upfront fee. Actively marketed to Texas buyers and sent directly to local mortuaries and family counselors.",
     benefits: ["Active marketing to Texas buyers", "Direct outreach to local mortuaries", "Shared with family counselors"],
-    cancel: "Cancel anytime at no charge.",
+    cancel: "A $500 cancellation fee applies if you cancel before a sale.",
     featured: true,
   },
   {
@@ -60,7 +60,7 @@ export const tiers: Tier[] = [
     tagline: "Maximum visibility for your listing.",
     desc: "One-time upfront fee. Includes targeted Google & Meta advertising for your plots, plus top placement on the priority list we send to local mortuaries and counselors.",
     benefits: ["Targeted Google & Meta advertising", "Top placement on our priority list", "Priority list sent to mortuaries & counselors"],
-    cancel: "Cancel anytime at no charge.",
+    cancel: "No cancellation fee. The listing fee is not refunded.",
   },
 ];
 

@@ -16,6 +16,7 @@ import { isInternalCall } from '../_shared/internal-auth.ts';
 import { PDFDocument, StandardFonts, rgb, PDFPage, PDFFont, PDFImage } from 'npm:pdf-lib@1.17.1';
 import {
   buildFilledPdf,
+  listingAgreementTemplateFile,
   saleTermsInitialsY,
   SALE_TERMS_PAGE_INDEX,
   SALE_TERMS_INITIALS_X,
@@ -189,7 +190,7 @@ Deno.serve(async (req) => {
         if (typeof fd.seller_name === 'string' && fd.seller_name.trim() && !supplied.includes('seller_name')) {
           try {
             const cleaned = { ...fd, seller_name: '' } as FillData;
-            const { data: tmpl } = await svc.storage.from('contracts').download(`_templates/${fd.listing_pricing_version === 'current' ? 'listing-agreement-current.pdf' : 'listing-agreement-template.pdf'}`);
+            const { data: tmpl } = await svc.storage.from('contracts').download(`_templates/${listingAgreementTemplateFile(fd.listing_pricing_version)}`);
             if (tmpl) {
               const rebuilt = await buildFilledPdf(new Uint8Array(await tmpl.arrayBuffer()), 'listing_agreement', cleaned);
               const p = `${c.submission_id}/listing_agreement-${Date.now()}-${crypto.randomUUID().slice(0, 8)}.pdf`;
@@ -305,7 +306,7 @@ Deno.serve(async (req) => {
         });
 
       } else {
-        const tmplFile = c.kind === 'poa' ? 'poa-template.pdf' : merged.listing_pricing_version === 'current' ? 'listing-agreement-current.pdf' : 'listing-agreement-template.pdf';
+        const tmplFile = c.kind === 'poa' ? 'poa-template.pdf' : listingAgreementTemplateFile(merged.listing_pricing_version);
         const { data: tmpl } = await svc.storage.from('contracts').download(`_templates/${tmplFile}`);
         if (!tmpl) throw new Error('template missing');
         const tmplBytes = new Uint8Array(await tmpl.arrayBuffer());

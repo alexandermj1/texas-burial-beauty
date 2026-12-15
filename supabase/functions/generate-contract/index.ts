@@ -4,7 +4,7 @@ import { staffCaller } from '../_shared/callerAccess.ts';
 // download link (POA). Also appends a plain-text "Seller Information Sheet" as a
 // tamper-check reference page.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
-import { buildFilledPdf, type FillData } from '../_shared/contract-fill.ts';
+import { buildFilledPdf, listingAgreementTemplateFile, listingTermsVersion, type FillData } from '../_shared/contract-fill.ts';
 import { buildAffidavitPdf, buildSpousalConsentPdf, buildJointPoaPdf } from '../_shared/affidavit-heirship.ts';
 import { contactFor, nameKey } from '../_shared/questionnaire-contacts.ts';
 import { missingFromPdf, missingInputs, otherOwners, pdfText, sameParty, type ExpectedFill } from '../_shared/preparedCheck.ts';
@@ -27,9 +27,9 @@ const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 async function fetchTemplate(
   svc: ReturnType<typeof createClient>,
   kind: 'listing_agreement' | 'poa',
-  currentFees = false,
+  version?: unknown,
 ): Promise<Uint8Array> {
-  const file = kind === 'poa' ? 'poa-template.pdf' : (currentFees ? 'listing-agreement-current.pdf' : 'listing-agreement-template.pdf');
+  const file = kind === 'poa' ? 'poa-template.pdf' : listingAgreementTemplateFile(version);
   const { data, error } = await svc.storage.from('contracts').download(`_templates/${file}`);
   if (error || !data) throw new Error(`Could not fetch contract template: ${error?.message ?? 'missing'}`);
   const buf = new Uint8Array(await data.arrayBuffer());
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
       const { data: c, error: ce } = await svc.from('contracts').select('*').eq('id', overrides.contract_id).eq('submission_id', submission_id).is('deleted_at', null).maybeSingle();
       if (ce || !c) throw new Error('Agreement not found');
       const fill = overrides.repair_unsigned === true ? repairedUnsignedAgreement(c, overrides.descriptive_patch ?? {}) : correctedAgreementEmail(c, sub.email);
-      const template = await fetchTemplate(svc, 'listing_agreement', fill.listing_pricing_version === 'current');
+      const template = await fetchTemplate(svc, 'listing_agreement', fill.listing_pricing_version);
       const pdf = await buildFilledPdf(template, 'listing_agreement', fill as FillData);
       const path = `${submission_id}/listing-agreement-contact-${crypto.randomUUID()}.pdf`;
       const { error: upload } = await svc.storage.from('contracts').upload(path, pdf, { contentType: 'application/pdf' });
@@ -289,7 +289,7 @@ Deno.serve(async (req) => {
         (authMinTotal ? Math.round(authMinTotal / plots) : undefined),
       listing_option: overrides.listing_option ?? sub.listing_tier ?? sub.listing_option ?? 'Starter',
       // Preserve the fee generation for signing refreshes; never reprice old quotes.
-      listing_pricing_version: !sub.quote_sent_at || sub.quote_sent_at >= '2026-10-10T12:46:30Z' ? 'current' : 'legacy',
+      listing_pricing_version: listingTermsVersion(sub.quote_sent_at),
       quote_amount: Number(sub.quote_amount ?? 0) || undefined,
       retail_price: Number(sub.cemetery_retail ?? 0) || undefined,
       transfer_fee: transferFee ?? undefined,
@@ -413,7 +413,7 @@ Deno.serve(async (req) => {
         email: fill.email,
       });
     } else {
-      const templateBytes = await fetchTemplate(svc, 'listing_agreement', fill.listing_pricing_version === 'current');
+      const templateBytes = await fetchTemplate(svc, 'listing_agreement', fill.listing_pricing_version);
       filled = await buildFilledPdf(templateBytes, 'listing_agreement', fill);
     }
 
