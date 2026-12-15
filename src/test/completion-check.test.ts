@@ -38,3 +38,17 @@ describe("Monday paperwork completion check", () => {
     expect(completionVerdict([], {}).verdict).toBe("not_ready");
   });
 });
+
+import { SELLER_RECORD_ACTIONS } from "../../supabase/functions/_shared/sellerAutopilotState.ts";
+describe("seller AI can move a file to Complete", () => {
+  it("has the move-to-Complete action as a record action", () => {
+    expect(SELLER_RECORD_ACTIONS.has("mark_documents_complete")).toBe(true);
+  });
+  it("is not held back by an original deed that was never posted or ticked as sent", () => {
+    const docs = [
+      { doc_code: "D1", label: "Original deed", status: "pending", needs_notary: false },
+      { doc_code: "D21", label: "Limited POA", person_name: "Jane Doe", status: "received", needs_notary: true },
+    ];
+    expect(completionVerdict(docs, { ownership_answers: {} }, []).verdict).toBe("complete");
+  });
+});

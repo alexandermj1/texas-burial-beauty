@@ -63,6 +63,7 @@ const stripQuoted = (t: string) => t.replace(/\nOn .{5,160}wrote:[\s\S]*$/, "").
 
 /** Seller-only guard: buyers, general enquiries and partners never reach the AI. */
 import { isSellerRecord } from "../_shared/sellerKind.ts";
+import { completionVerdict } from "../_shared/completionCheck.ts";
 const isSeller = (s: Sub) => isSellerRecord(s);
 
 async function staffUser(db: SupabaseClient, req: Request) {
@@ -90,7 +91,7 @@ async function buildContext(db: SupabaseClient, sub: Sub, summarizeKey: string |
     sub.customer_profile_id
       ? db.from("customer_files").select("id,file_name,document_type,extracted_summary,extracted_data,created_at").eq("customer_profile_id", sub.customer_profile_id).is("deleted_at", null).limit(30)
       : Promise.resolve({ data: [] as any[] }),
-    db.from("contracts").select("id,kind,status,sent_at,viewed_at,signed_at,countersigned_at,signed_copy_emailed_at,sign_token,sign_token_expires_at,principal_key,fill_data").eq("submission_id", sub.id).is("deleted_at", null),
+    db.from("contracts").select("id,kind,status,sent_at,viewed_at,signed_at,notarized_at,signature_name,countersigned_at,signed_copy_emailed_at,sign_token,sign_token_expires_at,principal_key,fill_data").eq("submission_id", sub.id).is("deleted_at", null),
     db.from("submission_documents").select("id,doc_code,label,person_name,status,required_state,manual_override,why,needs_notary,received_at,notes,file_url,file_urls").eq("submission_id", sub.id).is("deleted_at", null).order("sort_order"),
     db.from("reminder_log").select("reminder_type,status,sent_at").eq("submission_id", sub.id).is("deleted_at", null).order("sent_at", { ascending: false }).limit(10),
     db.from("ai_agent_feedback").select("action_id,kind,comment,correct,went_live,author_name,created_at").eq("submission_id", sub.id).order("created_at", { ascending: false }).limit(20),
@@ -162,6 +163,7 @@ async function buildContext(db: SupabaseClient, sub: Sub, summarizeKey: string |
     `OTHER RECORD CANDIDATES (same email is NOT proof of duplicate property; verify each before borrowing facts):\n${JSON.stringify((siblings.data ?? []).map(r => ({ ...r, relationship_evidence: relatedRecordEvidence(sub, r) })))}`,
     `CONTRACTS (contract_id usable in resend_contract_link / email_signed_copy):\n${JSON.stringify((contracts.data ?? []).map(({ id, sign_token: _t, ...c }: any) => ({ contract_id: id, ...c })))}`,
     `DOCUMENT REQUEST ITEMS (from our rules engine — authoritative):\n${JSON.stringify((docs.data ?? []).filter((d: any) => d.doc_code !== "LA" && !/listing agreement/i.test(String(d.label))).map(({ doc_code: _c, file_url, file_urls, notes, ...d }: any) => ({ ...d, files_attached: (file_urls?.length ? file_urls : file_url ? [file_url] : []).map((u: string) => String(u).split("/").pop()), notes: clip(notes, 200) })))}\n(The listing agreement is NOT part of the document review — its status comes only from CONTRACTS / listing_agreement_signed_at.)`,
+    completionLine(sub, docs.data ?? [], contracts.data ?? []),
     `SELLER'S DOCUMENT PAGE (include in replies about downloads, uploads or outstanding documents ONLY if a document request has been sent): ${sub.documents_requested_at ? `https://www.texascemeterybrokers.com/documents?s=${sub.id}` : "Not yet available"}`,
     `EXAMPLE AVAILABLE PROPERTY LIST (not this seller's live listing): https://www.texascemeterybrokers.com/sample-listing-sheet.html`,
     `CEMETERY SECTION PRICES (our file, retail per space by lawn/section):\n${sectionPrices.length ? JSON.stringify(sectionPrices) : "(none on file)"}`,
@@ -208,6 +210,17 @@ function higherQuote(sub: Sub) {
   return (proposed + fee) * 1.15 <= retail * 0.70 + 0.005 ? proposed : null;
 }
 
+/** The same count the Monday paperwork check uses: tells the model whether mark_documents_complete would pass. */
+// deno-lint-ignore no-explicit-any
+function completionLine(sub: Sub, docs: any[], contracts: any[]) {
+  if (!sub.documents_requested_at) return "COMPLETE CHECK: not applicable — no document request has been sent.";
+  if (sub.documents_completed_at) return "COMPLETE CHECK: this file is already in Complete.";
+  const v = completionVerdict(docs, sub as any, contracts.map(c => ({ ...c, signer: c.signature_name })));
+  return v.verdict === "complete"
+    ? `COMPLETE CHECK: READY — all ${v.total} requested items are in (the original deed is not required for this). Propose mark_documents_complete.`
+    : `COMPLETE CHECK: not ready — still outstanding: ${v.outstanding.join("; ") || "no transfer paperwork has been requested yet"}. (The original deed is never on this list; it does not hold a file back.)`;
+}
+
 /** Which admin-panel actions are valid on this record RIGHT NOW — computed with the same milestones the panel uses. */
 function allowedActions(sub: Sub, contracts: any[]) {
   const answers = (sub.ownership_answers ?? {}) as Record<string, any>;
@@ -224,6 +237,7 @@ function allowedActions(sub: Sub, contracts: any[]) {
   if (signed && answers.questionsSentAt && !answers.sellerConfirmedAt && !sub.documents_requested_at) out.add("resend_family_tree");
   // The document request itself is proposed as send_document_request (parity.ts) once the tree is complete; staff approve it.
   if (sub.documents_requested_at) { out.add("fix_document_request"); out.add("update_document_items"); }
+  if (sub.documents_requested_at && !sub.documents_completed_at && !sub.sold_at) out.add("mark_documents_complete");
   if (sub.quote_sent_at && !accepted && !signed) { out.add("resend_quote_free_listing"); if (Number(sub.quote_amount) > 0) out.add("update_quote_spaces"); if (higherQuote(sub) !== null) out.add("increase_quote_ten_percent"); }
   if (sub.quote_sent_at && !accepted && !signed && quoteExpired(sub)) out.add("resend_expired_quote");
   if (!accepted && !signed && !sub.listing_paid_at && allowedQuoteFigures(sub, null).size) out.add("send_quote");
@@ -272,7 +286,8 @@ const TOOLS_DOC = `ADMIN PANEL ACTIONS YOU CAN PROPOSE (a staff member approves 
  - Quotes: apart from send_quote, resend_quote_free_listing, update_quote_spaces, increase_quote_ten_percent and resend_expired_quote you NEVER send or propose quotes or valuations. New valuations, an unverified retail/transfer fee, or a price INCREASE beyond the standard 10%: reply_email explaining honestly what we can offer now (the saved quote or the 10% increase) and add_note the details; flag_human only if the cemetery must be phoned for a price.
 - fix_document_request: ONLY for wrong PROPERTY DETAILS on a document request that has already gone out (wrong section, lot, space numbers or plot wording). Fields: fields = {plot_description (required, the full corrected "locations being sold" wording), section?, lawn?, space_numbers?}; subject + body = a short email telling the seller it has been corrected and their documents page is updated (do not ask them to re-do anything already signed). On approval it saves the corrected location everywhere, rebuilds every unsigned prepared document (POA, affidavit etc.) so the live documents page shows the new wording, and emails the seller. Signed documents are never changed. Only propose this when the DEED SCAN and/or the email record clearly support the correction — quote the evidence in reason.
 - update_document_items: work the document checklist exactly like staff do on the Documents panel. Field: items = array of {id (the item id from DOCUMENT REQUEST ITEMS), state?: one of ${DOC_STATES.join(" | ")}, attach_file_ids?: [ids from FILES ON FILE], detach_files?: [names from that item's files_attached that are WRONG for it — wrong person, wrong document, unreadable, wrong cemetery/plot], note?: short plain note (required when detaching: why)}. Detaching only unlinks the file from that item; the file stays on record. Use it to tick items received when the seller has sent them (check the file/scan actually is that document, for that person), attach the seller's emailed file to the right item, mark notarized when a notarised original is confirmed, or mark not_needed when the rules/staff note clearly say so. Items that need a wet-ink notarised original (needs_notary) are only "received"/"notarized" once staff notes confirm the original arrived — a photo alone means attach the file but leave the state. Pair with a short reply_email thanking them / saying what's still outstanding when they are waiting.
-D1 deed photos/scans are copies only: the original must physically arrive before listing paperwork is complete. A seller saying mailed is not receipt. For all original-required items attach the copy without setting received; physical receipt is logged by staff separately. Apply record/checklist updates before the reply that reports them done.
+D1 deed photos/scans are copies only, so never mark the original deed received from a photo. For all original-required items attach the copy without setting received; physical receipt is logged by staff separately.
+- mark_documents_complete: move the file to Complete, like the staff Complete button. No fields. Use it when COMPLETE CHECK says READY. THE ORIGINAL DEED NEVER HOLDS A FILE BACK: a file moves to Complete even if the original deed has not been posted to us and the seller has not ticked it as sent. Every OTHER requested item must be in — received at the office, marked sent/posted by the seller (arrival need not be confirmed), or marked received on the request. If an item is genuinely in but not yet marked (the seller's email or a staff note says so and you checked the file), first mark it with update_document_items in the same review, then propose mark_documents_complete after it. The server re-counts on execution and refuses if anything other than the deed is still outstanding. Moving to Complete does not settle an open problem (wrong wording on a document, a price dispute): still raise those separately. Apply record/checklist updates before the reply that reports them done.
 - update_fields can correct ANY descriptive detail on the submission (seller name spelling, phone, property type, owner status, county/state, plot count, section/lawn/spaces, deed owner names, relationship, additional details, purchase info). Use the evidence (deed, emails, tree) and quote it in reason.
 - change_cemetery: correct a blank/wrong cemetery using deed, seller emails or staff evidence. Fields = {cemetery, city?, evidence, create_if_missing?: "true", address?}. Search our registry thoroughly, including Cemetery/Memorial Park variants and location, before choosing. The server resolves the whole registry and rejects ambiguity, city contradictions and possible duplicates. Only when genuinely missing, pass create_if_missing="true" with an evidenced city and source evidence; never invent prices, fees, sections or contacts. Execution preserves original wording/history, rebuilds unsigned prepared documents and leaves signed copies untouched before any same-review reply.
 - change_listing_option: ONLY correct an option to match a verified completed LIVE payment for that exact tier (not pending, test, refunded or another tier). A request to choose Featured is NOT payment: send the quote with its payment buttons instead, leaving the active tier unchanged. Set the listing option like the Starter/Pro/Featured/Set Your Own Price buttons. Fields: fields = {tier: one of ${LISTING_TIERS.join(" | ")}}. Only with a clear reason (the seller chose/asked for a different option, a staff note agreed it, or the record shows the wrong one) — quote it in reason. It does not take a payment or mark the quote accepted.
@@ -639,7 +654,7 @@ const FIELD_KEYS: Record<string, string[]> = {
   repair_unsigned_agreement: ["contract_id", "email", "seller_name", "co_owner_name", "cemetery", "plot_description"],
   extend_quote_deadline: ["quote_expires_at"],
   update_fields: EDITABLE_FIELDS, fix_document_request: FIX_FIELDS, update_quote_spaces: ["spaces", "space_numbers", "section", "lawn"],
-  send_quote: ["per_space", "spaces", "plot_description", "requested_price_email_id"], resend_family_tree: [], change_listing_option: ["tier"], change_cemetery: ["cemetery", "city", "evidence", "create_if_missing", "address"], send_document_request: ["greeting_name", "plot_description", "section", "lawn", "space_numbers"], resend_email: ["email_id"], set_stage: ["stage"], resend_contract_link: ["contract_id"], email_signed_copy: ["contract_id"], countersign_contract: ["contract_id"],
+  send_quote: ["per_space", "spaces", "plot_description", "requested_price_email_id"], resend_family_tree: [], change_listing_option: ["tier"], change_cemetery: ["cemetery", "city", "evidence", "create_if_missing", "address"], send_document_request: ["greeting_name", "plot_description", "section", "lawn", "space_numbers"], resend_email: ["email_id"], set_stage: ["stage"], mark_documents_complete: [], resend_contract_link: ["contract_id"], email_signed_copy: ["contract_id"], countersign_contract: ["contract_id"],
 };
 
 function parseTree(t: unknown) {
@@ -1513,6 +1528,25 @@ Deno.serve(async (req) => {
           const { error: e } = await db.from("contact_submissions").update(stagePatch(sub, st)).eq("id", sub.id);
           if (e) throw new Error(e.message);
           await aiNote(`Moved ${first(sub)}'s file to stage "${st.replace(/_/g, " ")}"${act.reason ? `: ${act.reason}` : ""}.`);
+        } else if (act.action_type === "mark_documents_complete") {
+          const [{ data: cur }, { data: cdocs, error: de }, { data: ccs, error: ce }] = await Promise.all([
+            db.from("contact_submissions").select("documents_requested_at,documents_completed_at,la_signed_at,ownership_answers").eq("id", sub.id).maybeSingle(),
+            db.from("submission_documents").select("id,doc_code,document_type,label,person_name,status,manual_override,required_state,needs_notary,file_url,file_urls").eq("submission_id", sub.id).is("deleted_at", null),
+            db.from("contracts").select("id,kind,status,signed_at,notarized_at,signature_name").eq("submission_id", sub.id).is("deleted_at", null),
+          ]);
+          if (de || ce || !cur) throw new Error("Could not read the document request to check it is complete");
+          if (!cur.documents_requested_at) throw new Error("No document request has been sent for this file");
+          if (!cur.documents_completed_at) {
+            // deno-lint-ignore no-explicit-any
+            const v = completionVerdict(cdocs ?? [], cur as any, (ccs ?? []).map((c: any) => ({ ...c, signer: c.signature_name })));
+            if (v.verdict !== "complete") throw new Error(`Not ready for Complete — still outstanding: ${v.outstanding.join("; ") || "no transfer paperwork on the request"}. (The original deed is not required.)`);
+            const { data: moved, error: e } = await db.from("contact_submissions").update({ documents_completed_at: new Date().toISOString() }).eq("id", sub.id).is("documents_completed_at", null).select("id,documents_completed_at");
+            if (e) throw new Error(e.message);
+            if (moved?.length) {
+              await db.from("customer_activity_log").insert({ customer_profile_id: sub.customer_profile_id, submission_id: sub.id, actor_name: "AI agent", action_type: "documents_completed", action_summary: `Moved to Complete: all ${v.total} requested items are in (the original deed is not required).` });
+              await aiNote(`Moved ${first(sub)}'s file to Complete: every requested item is in (the original deed does not hold a file back)${act.reason ? `. ${act.reason}` : "."}`);
+            }
+          }
         } else if (act.action_type === "repair_unsigned_agreement") {
           const f = act.payload?.fields ?? {};
           const patch = Object.fromEntries(["email", "seller_name", "co_owner_name", "cemetery", "plot_description"].filter(k => f[k] != null).map(k => [k, f[k]]));

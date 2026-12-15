@@ -4,7 +4,7 @@ export type Outcome = { label: string; tone: "email" | "change" | "staff" | "dra
 export type ActivityItem = { at: string; submission_id: string; seller: string; kind: string; text: string; outcomes: Outcome[]; run_ids: string[] };
 const SCAN_GAP_MS = 30 * 60_000;
 const CHANGE_LABEL: Record<string, string> = {
-  add_note: "added a note", update_fields: "updated record details", set_stage: "moved the stage", send_document_request: "sent the document checklist",
+  add_note: "added a note", update_fields: "updated record details", set_stage: "moved the stage", mark_documents_complete: "moved the file to Complete", send_document_request: "sent the document checklist",
   extend_quote_deadline: "extended the quote deadline", change_listing_option: "changed the listing option", change_cemetery: "corrected the cemetery",
   edit_family_tree: "edited the family tree", edit_document_request: "changed the document request", update_document_items: "updated document items",
   sync_checklist: "synced the checklist", send_quote: "sent a quote", resend_contract_link: "resent the agreement link", update_quote_spaces: "changed quote spaces",

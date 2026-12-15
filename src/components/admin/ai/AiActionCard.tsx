@@ -112,6 +112,7 @@ export const AI_TYPE_META: Record<string, { label: string; Icon: typeof Mail; ap
   send_quote: { label: "Send quote", Icon: DollarSign, approve: "Send quote" },
   resend_email: { label: "Re-send earlier email", Icon: Mail, approve: "Re-send email" },
   set_stage: { label: "Move pipeline stage", Icon: PencilLine, approve: "Move stage" },
+  mark_documents_complete: { label: "Move to Complete", Icon: FileText, approve: "Move to Complete" },
   resend_contract_link: { label: "Re-send contract signing link", Icon: Link2, approve: "Re-send link" },
   email_signed_copy: { label: "Email signed copy", Icon: FileSignature, approve: "Email copy" },
   edit_document_request: { label: "Change document request", Icon: FileText, approve: "Apply & prepare PDFs" },

@@ -392,7 +392,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
       if (o.status === "held" && !e.queuedAt) e.queuedAt = o.send_at;
       m.set(o.submission_id, e);
     }
-    const labels: Record<string, string> = { reply_email: "Reply sent", add_note: "Staff note added", update_fields: "Record details updated", update_document_items: "Document checklist updated", fix_document_request: "Document request corrected", send_quote: "Quote sent", resend_quote_free_listing: "Quote resent", update_quote_spaces: "Quote spaces updated", extend_quote_deadline: "Quote deadline extended", send_listing_agreement: "Listing agreement sent", send_family_tree: "Family tree sent", send_document_request: "Document request sent", set_stage: "Stage updated", change_listing_option: "Listing option updated", resend_email: "Email resent" };
+    const labels: Record<string, string> = { reply_email: "Reply sent", add_note: "Staff note added", update_fields: "Record details updated", update_document_items: "Document checklist updated", fix_document_request: "Document request corrected", send_quote: "Quote sent", resend_quote_free_listing: "Quote resent", update_quote_spaces: "Quote spaces updated", extend_quote_deadline: "Quote deadline extended", send_listing_agreement: "Listing agreement sent", send_family_tree: "Family tree sent", send_document_request: "Document request sent", set_stage: "Stage updated", mark_documents_complete: "Moved to Complete", change_listing_option: "Listing option updated", resend_email: "Email resent" };
     for (const action of actions ?? []) {
       if (!action.executed_at) continue;
       const e = m.get(action.submission_id) ?? {};
