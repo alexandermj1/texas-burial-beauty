@@ -17,6 +17,8 @@ export function inventoryOfferKey(x: InventoryOffer): string {
 /** Reject stale/altered quoted figures before either automatic or approved sending. */
 export function buyerQuoteTextError(text: string, offers: Offer[]): string | null {
   if (offers.some(o => o.pricing_version !== BUYER_PRICING_VERSION)) return "Pricing policy changed. Draft again with the current retail minimum before sending.";
+  // Owner rule (16 Dec 2026): emails quote the price and the transfer fee only.
+  if (/adjustment fee|brokerage adjustment|add-?on fees?/i.test(text)) return "The email names a fee other than the transfer fee. Buyer emails quote only the price and the transfer fee; draft again before sending.";
   const supplied = offers.flatMap(o => [o.our_total, o.retail_total, o.our_price_per_space, o.retail_per_space, o.transfer_fee, ...(o.add_on_fees || []), o.partial_offer?.our_total, o.partial_offer?.retail_total, ...(o.partial_offer?.add_on_fees || [])]).filter((v): v is string => !!v);
   const allowed = new Set(supplied.flatMap(amounts));
   const quoted = new Set(amounts(text));

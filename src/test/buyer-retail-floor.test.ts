@@ -60,6 +60,7 @@ describe("buyer quote send guard", () => {
   it("accepts current exact full-group and three-space totals", () => expect(buyerQuoteTextError("Four spaces $28,000; three spaces $21,000", [offer])).toBeNull());
   it("blocks a discounted below-floor three-space price", () => expect(buyerQuoteTextError("Four spaces $28,000; three spaces $20,900", [offer])).not.toBeNull());
   it("blocks a stale pre-update price snapshot", () => expect(buyerQuoteTextError("Four spaces $28,000; three spaces $21,000", [{ ...offer, pricing_version: undefined }])).not.toBeNull());
+  it("blocks an email that names the brokerage adjustment fee", () => expect(buyerQuoteTextError("Four spaces $28,000; three spaces $21,000, including Brokerage adjustment fee $101", [{ ...offer, add_on_fees: ["Brokerage adjustment fee $101"] }])).toMatch(/transfer fee/));
   it("requires the total for the requested subset", () => expect(buyerQuoteTextError("Four spaces $28,000", [offer])).not.toBeNull());
 });
 
