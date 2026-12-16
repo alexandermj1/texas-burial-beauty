@@ -387,3 +387,5 @@
 - [x] Mortuary sheet: no cents; black-and-white version; pick one area; Save as PDF
 - [x] Round every buyer price to end in 95 everywhere (sheet, buyer emails, agreements)
 - [x] Email Simon (simonjamesphd@gmail.com) the black-and-white Dallas sheet PDF
+
+- [x] Buyer AI emails: write as one composed email, no repeated phrasings (e.g. readiness wording), not blocks stuck together

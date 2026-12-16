@@ -57,7 +57,7 @@ describe("purchase agreement rules", () => {
   it("prices an agreement for three spaces at 70% of their retail, ending in 95", () => {
     const f = defaultFields({ plot_count: 4, quote_amount: 2000, transfer_fee_amount: 300, cemetery_retail: 10000 }, { name: "Buyer", spaces: "3" });
     expect(f.property.spaces).toBe(3);
-    expect(chargeTotals(f.charges).totalDue).toBe(20895);
+    expect(chargeTotals(f.charges).totalDue).toBe(21095);
     expect(f.charges.adjustments_note).toContain("Brokerage adjustment fee");
   });
   it("fingerprint changes when the price changes", async () => {

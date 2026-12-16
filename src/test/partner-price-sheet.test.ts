@@ -13,7 +13,7 @@ describe("mortuary price sheet", () => {
     const r = row();
     const sheet = buildPartnerSheet([r], new Map([["a", "DFW-14"]]));
     expect(sheet.listings).toHaveLength(1);
-    expect(sheet.listings[0]).toMatchObject({ ref: "DFW-14", perSpace: r.buyerPerSpace, allSpaces: 13895, retailPerSpace: 10000, property: "2 burial plots" });
+    expect(sheet.listings[0]).toMatchObject({ ref: "DFW-14", perSpace: r.buyerPerSpace, allSpaces: 14095, retailPerSpace: 10000, property: "2 burial plots" });
     expect(sheet.cemeteries[0]).toMatchObject({ name: "Restland Memorial Park", city: "Dallas", region: "DFW", transferFee: 350 });
   });
   it("shows no all-spaces price for a single space", () => {
@@ -109,7 +109,7 @@ describe("mortuary price sheet: one area, black and white, whole dollars", () =>
   it("prints prices ending in 95 with no cents", () => {
     const html = renderPartnerSheet(sheet, assets);
     expect(sheet.listings.every(l => l.perSpace % 100 === 95 && (l.allSpaces == null || l.allSpaces % 100 === 95))).toBe(true);
-    expect(html).toContain("$6,995");
+    expect(html).toContain("$7,095");
     expect(html).not.toMatch(/\$[\d,]+\.\d\d/);
   });
   it("marks the black-and-white edition only when asked", () => {

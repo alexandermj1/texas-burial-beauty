@@ -2,7 +2,7 @@ import { quoteFigures, type BuyerFee } from "./quoteFigures.ts";
 
 export const MIN_BUYER_RETAIL_SHARE = 0.70;
 export const RETAIL_ADJUSTMENT_LABEL = "Brokerage adjustment fee";
-export const BUYER_PRICING_VERSION = "retail-floor-95-v1";
+export const BUYER_PRICING_VERSION = "retail-floor-95-v2";
 const cents = (n: number) => Math.round(n * 100) / 100;
 
 /** Nearest whole-dollar price ending in 95 (3,400 -> 3,395; 3,460 -> 3,495). */
@@ -34,6 +34,8 @@ export function buyerQuotePricing(input: Input) {
       const each = buyerQuotePricing({ ...input, plotCount: 1 }).buyerPriceTotal;
       while (total > each * base.plotCount && total - 100 >= 95) total -= 100;
     }
+    // Owner rule (16 Dec 2026): never under 70% of cemetery retail — take the next 95 at or above it.
+    while (minimumBuyerTotal !== null && total < minimumBuyerTotal) total += 100;
   }
   const rounding = cents(total - beforeRounding);
   // Rounding up joins the adjustment fee; rounding down comes off that fee first, then off our buyer commission.

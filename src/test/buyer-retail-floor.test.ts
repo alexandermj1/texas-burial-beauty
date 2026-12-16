@@ -11,17 +11,18 @@ describe("new buyer retail minimum, rounded to end in 95", () => {
     expect(roundTo95(3544)).toBe(3495);
     expect(roundTo95(3545)).toBe(3595);
   });
-  it("brings a below-retail single space to 70% of retail, then to the nearest 95", () => {
+  it("brings a below-retail single space to 70% of retail, then to the next 95 at or above it", () => {
     const p = buyerQuotePricing(input);
-    expect(p.buyerPriceTotal).toBe(6995);
-    expect(p.adjustmentFee).toBe(1417);
-    expect(p.buyerFees).toContainEqual({ id: "retail_floor_adjustment", label: "Brokerage adjustment fee", amount: 1417 });
+    expect(p.buyerPriceTotal).toBe(7095);
+    expect(p.buyerPriceTotal).toBeGreaterThanOrEqual(0.7 * 10000);
+    expect(p.adjustmentFee).toBe(1517);
+    expect(p.buyerFees).toContainEqual({ id: "retail_floor_adjustment", label: "Brokerage adjustment fee", amount: 1517 });
     expect(p.netTotal).toBe(4500);
     expect(p.buyerPremiumTotal).toBe(728);
   });
   it("prices three spaces with transfer once, never above three bought separately", () => {
     const p = buyerQuotePricing({ ...input, plotCount: 3 });
-    expect(p.buyerPriceTotal).toBe(20895);
+    expect(p.buyerPriceTotal).toBe(21095);
     expect(p.buyerPriceTotal).toBeLessThanOrEqual(3 * buyerQuotePricing(input).buyerPriceTotal);
     expect(p.transferFee).toBe(350);
     expect(p.netTotal).toBe(13500);
@@ -44,8 +45,8 @@ describe("new buyer retail minimum, rounded to end in 95", () => {
   });
   it("includes existing fees before calculating the additional fee", () => {
     const p = buyerQuotePricing({ ...input, buyerFees: [{ id: "notary", label: "Notary", amount: 150 }] });
-    expect(p.buyerPriceTotal).toBe(6995);
-    expect(p.adjustmentFee).toBe(1267);
+    expect(p.buyerPriceTotal).toBe(7095);
+    expect(p.adjustmentFee).toBe(1367);
   });
   it("never invents a total when the transfer fee or sale price is missing", () => {
     for (const p of [buyerQuotePricing({ ...input, transferFee: null }), buyerQuotePricing({ ...input, acceptedAmount: null })]) { expect(p.adjustmentFee).toBe(0); expect(p.rounding).toBe(0); }
