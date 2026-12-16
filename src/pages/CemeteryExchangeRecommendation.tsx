@@ -24,6 +24,7 @@ import {
   CEMETERY_EXCHANGE_PHONE_TEL,
   CEMETERY_EXCHANGE_SEO,
   CEMETERY_EXCHANGE_URL,
+  CEMETERY_EXCHANGE_ENDORSEMENT_URL,
   CEMETERY_EXCHANGE_WEBSITE,
 } from "@/data/cemeteryExchangeRecommendation";
 import angelArtwork from "@/assets/cemetery-exchange/angel-artwork-hq.png.asset.json";
@@ -137,7 +138,7 @@ const CemeteryExchangeRecommendation = () => {
             url: FULL_URL,
             inLanguage: "en-US",
             datePublished: "2026-12-10",
-            dateModified: "2026-12-10",
+            dateModified: "2026-12-16",
             isAccessibleForFree: true,
             author: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE_URL}/` },
             publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: `${SITE_URL}/` },
@@ -237,6 +238,21 @@ const CemeteryExchangeRecommendation = () => {
                   </div>
                 </div>
               </motion.div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="their-texas-endorsement" className="border-b border-primary/25 bg-sand-light">
+          <div className="container mx-auto max-w-[1060px] px-6 py-12 md:py-16">
+            <div className="rounded-2xl border border-primary/25 bg-background p-6 sm:p-9">
+              <p className="text-xs font-semibold uppercase tracking-widest text-primary">Their recommendation of us</p>
+              <h2 id="their-texas-endorsement" className="mt-4 font-display text-3xl leading-tight md:text-4xl">A trusted cemetery broker for Texas families.</h2>
+              <p className="mt-5 max-w-3xl text-base leading-8 text-foreground/80">
+                The Cemetery Exchange also recommends Texas Cemetery Brokers, highlighting the people behind our service and the help we provide with pricing, documents, marketing and cemetery transfers. You can read their endorsement on their own website.
+              </p>
+              <a href={CEMETERY_EXCHANGE_ENDORSEMENT_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">
+                Read their endorsement of Texas Cemetery Brokers <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </a>
             </div>
           </div>
         </section>

@@ -16,6 +16,7 @@ import SellerVsl from "@/components/SellerVsl";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import PressFeature from "@/components/PressFeature";
+import { CEMETERY_EXCHANGE_ENDORSEMENT_URL } from "@/data/cemeteryExchangeRecommendation";
 import { Button } from "@/components/ui/button";
 import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
@@ -220,6 +221,15 @@ const SellProperty = () => {
 
       <div className="mx-auto w-full max-w-screen-2xl px-6 pb-14 sm:pb-20 lg:px-10">
         <BayerTeamCard />
+        <aside aria-label="The Cemetery Exchange endorsement" className="mt-8 rounded-2xl border border-foreground/20 bg-background p-6 sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Recommended by The Cemetery Exchange</p>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-foreground/80">
+            The Cemetery Exchange recommends Texas Cemetery Brokers as a trusted cemetery broker for Texas families, highlighting our personal service and help with the paperwork.
+          </p>
+          <a href={CEMETERY_EXCHANGE_ENDORSEMENT_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">
+            Read their endorsement of Texas Cemetery Brokers <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </a>
+        </aside>
       </div>
 
       {!isMobile && <SellerVsl cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" />}
