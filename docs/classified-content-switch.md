@@ -1,12 +1,14 @@
 # Classified-listing criticism — temporary switch
 
-Current state: **off**. Restore by setting `CLASSIFIED_CRITICISM_ENABLED` to `true` in `src/config/classifiedContent.ts`, then publish. Hide by setting it to `false`, then publish. This is a site-wide release switch, not a per-browser preference or an automatic schedule.
+Current state: **seller films restored; written comparisons off** (owner request, 16 December 2026). `SELLER_FILMS_ENABLED` controls the shared seller film, Sell mobile wrapper and VideoObject metadata independently. All six original page placements are retained: home, Sell, selling guide, broker guide, worth guide and transfer guide. Set it to `false` to hide the films again, then publish.
 
-Original passages, film asset pointers, cover photos and JSX positions remain in their source files unchanged. Restoring the switch restores them in place. No automatic Monday date was chosen.
+Restore written comparisons by setting `CLASSIFIED_CRITICISM_ENABLED` to `true` in `src/config/classifiedContent.ts`, then publish. Hide by setting it to `false`, then publish. These are site-wide release switches, not per-browser preferences or automatic schedules.
+
+Original passages, film asset pointers, cover photos and JSX positions remain in their source files unchanged. Each switch restores its content in place. No automatic Monday date was chosen.
 
 ## Exact locations retained
 
-- `src/components/SellerVsl.tsx`: entire seller film, its heading, summary and supporting links. All homepage, Sell, selling, broker, worth and transfer guide placements inherit this switch; buyer and Dallas films stay available.
+- `src/components/SellerVsl.tsx`: entire seller film, its heading, summary and supporting links. All homepage, Sell, selling, broker, worth and transfer guide placements inherit `SELLER_FILMS_ENABLED`; buyer and Dallas films stay available.
 - `src/pages/SellProperty.tsx`: corresponding VideoObject search metadata and mobile film wrapper.
 - `src/components/SellerBrokerValue.tsx`: green ~43% broker/private-sale comparison and estimated sale-time bars; service and paperwork sections remain.
 - `src/components/PlotResaleCalculator.tsx`: broker/private-sale comparison graphics, private-sale result and sale-time comparisons. Valuation input and broker result remain; original introduction is restored when enabled.

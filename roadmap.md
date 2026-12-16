@@ -1,5 +1,8 @@
 # Roadmap
 
+## Seller film restoration (16 Dec 2026)
+- [x] Restored all six retained seller film placements independently of hidden written comparisons; all six play with decoded frames on desktop/430px phone, one player per page, Sell video metadata present, three switch tests pass and build OK.
+
 ## Mortuary price sheet (14 Dec 2026)
 - [x] "Mortuary price sheet" button on the internal price sheet: owner's 11 x 8.5 in design filled from the internal rows, permanent reference codes (118 carried over from the November sheet), checks list (left off / worth checking), both sheets re-read every minute and on tab focus. 35 tests pass; opened on live records (138 properties, 18 pages, PDF page size confirmed).
 - [ ] Owner to resolve records the check left off: Memorial Park Cemetery (Robert Gibson) and Mount Olivet (Cathy Spencer, Janet Mansir) are not matched to the cemetery directory; Billye Reynolds and Troy Fedrick have no sale price.

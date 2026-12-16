@@ -1,4 +1,4 @@
-import { classifiedContentEnabled } from "@/config/classifiedContent";
+import { sellerFilmsEnabled } from "@/config/classifiedContent";
 import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
@@ -67,7 +67,7 @@ const SellProperty = () => {
             areaServed: "Texas, United States",
             offers: { "@type": "Offer", description: "One-time listing fees: Starter $299, Pro $399, Featured $499" },
           },
-          ...(classifiedContentEnabled() ? [{
+          ...(sellerFilmsEnabled() ? [{
             "@context": "https://schema.org",
             "@type": "VideoObject",
             name: "How Texas Cemetery Brokers sells your cemetery property",
@@ -153,7 +153,7 @@ const SellProperty = () => {
               <PressFeature integrated />
             </div>
 
-            {isMobile && classifiedContentEnabled() && <div className="col-span-12"><SellerVsl embedded cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" /></div>}
+            {isMobile && sellerFilmsEnabled() && <div className="col-span-12"><SellerVsl embedded cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" /></div>}
 
             <section aria-labelledby="mobile-selling-steps" className="col-span-12 border-t border-foreground/20 pt-7 md:hidden">
               <div className="flex items-center justify-between gap-5">

@@ -1,4 +1,4 @@
-import { classifiedContentEnabled } from "@/config/classifiedContent";
+import { sellerFilmsEnabled } from "@/config/classifiedContent";
 import { useFilmTracking } from "@/hooks/useFilmTracking";
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -36,7 +36,7 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, posterTit
     }
   };
 
-  if (!classifiedContentEnabled()) return null;
+  if (!sellerFilmsEnabled()) return null;
 
   return (
     <section
