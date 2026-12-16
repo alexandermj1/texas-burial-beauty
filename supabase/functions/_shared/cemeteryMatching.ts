@@ -43,6 +43,11 @@ export function resolveBuyerCemetery<T extends CemeteryEntry>(raw: unknown, dire
   const close = ranked.filter(r => r.error < best.error + 0.12);
   return unique(close.map(r => r.c));
 }
+/** Once a cemetery is identified, carry its own location with its name: a later lookup by name alone
+ *  cannot tell apart same-named cemeteries in different cities (Sunset Memorial Park / Gardens). */
+export function pinBuyerCemetery<B extends Record<string, unknown>>(buyer: B, entry: CemeteryEntry): B & { cemetery: string; cemetery_city: unknown } {
+  return { ...buyer, cemetery: entry.name, cemetery_city: entry.city || entry.region || buyer.cemetery_city || null };
+}
 /** A buyer may ask about several cemeteries: the first sits in `cemetery`, the rest in `other_cemeteries`. */
 export const MAX_BUYER_CEMETERIES = 5;
 export function buyerCemeteryNames(buyer: { cemetery?: unknown; other_cemeteries?: unknown } | null | undefined): string[] {

@@ -15,7 +15,7 @@ import { automaticReplyTiming, BUYER_REPLY_MIN_DELAY_MS } from "./replyTiming.ts
 import { buyerReplyAllowed } from "./autoReplyPreference.ts";
 import { buyerDocumentReadiness, countBuyerDocuments } from "./documentReadiness.ts";
 import { requestedSpaces } from "./requestedSpaces.ts";
-import { resolveBuyerCemetery, buyerCemeteryNames } from "./cemeteryMatching.ts";
+import { resolveBuyerCemetery, buyerCemeteryNames, pinBuyerCemetery } from "./cemeteryMatching.ts";
 import { category, openToOtherCemeteries, missingOwnOptions, offersNoOwnStock, OFFER_OWN_STOCK_FEEDBACK } from "./inventoryPolicy.ts";
 
 const MODEL = "openai/gpt-6-astra";
@@ -70,7 +70,7 @@ async function inventory(db: any, buyer: any, exclude: string[] = [], directory?
   if (!directory) {
     directory = await cemeteryDirectory(db);
   }
-  const resolved = resolveBuyerCemetery(buyer.cemetery, directory, buyer.cemetery_city);
+  const resolved = resolveBuyerCemetery(buyer.cemetery, directory, buyer.cemetery_city || areaOf(buyer));
   if (canon(buyer.cemetery) && !resolved) throw new Error("Cemetery name is unrecognised or ambiguous. Staff must confirm it before a no-inventory reply can be drafted.");
   const wantCem = canon(resolved?.name), kind = (category(buyer.property_type) !== "any" ? category(buyer.property_type) : category(buyer.message));
   if (!wantCem) return { kind, items: [] as any[] };
@@ -85,7 +85,7 @@ async function inventory(db: any, buyer: any, exclude: string[] = [], directory?
   }
   // Same transfer fee the buyer workspace uses: the cemetery directory's fee first, the record's own fee as fallback.
   const dirFee = resolved?.transfer_fee ?? null;
-  const rows = (data ?? []).filter((s: any) => !exclude.includes(s.id) && !isBuyer(s) && canon(resolveBuyerCemetery(s.cemetery, directory ?? [], s.cemetery_city)?.name) === wantCem && (!s.reserved_until || new Date(s.reserved_until) < new Date()) && (kind === "any" || category(s.property_type) === kind));
+  const rows = (data ?? []).filter((s: any) => !exclude.includes(s.id) && !isBuyer(s) && resolveBuyerCemetery(s.cemetery, directory ?? [], s.cemetery_city)?.name === resolved!.name && (!s.reserved_until || new Date(s.reserved_until) < new Date()) && (kind === "any" || category(s.property_type) === kind));
   if (!rows.length) return { kind, items: [] };
   const ids = rows.map((r: any) => r.id);
   const { data: docs, error: docsError } = await db.from("submission_documents").select("submission_id,status,doc_code,document_type").in("submission_id", ids).is("deleted_at", null);
@@ -137,7 +137,7 @@ async function matches(db: any, buyer: any, exclude: string[] = []) {
     let own: { kind: string; items: any[]; requested_cemeteries?: string[]; requested_without_options?: string[] } = { kind: "any", items: [] };
     const empty: string[] = [];
     for (const w of wanted) {
-      const r = await inventory(db, { ...buyer, cemetery: w.name }, exclude, all ?? []);
+      const r = await inventory(db, pinBuyerCemetery(buyer, w), exclude, all ?? []);
       if (!r.items.length) empty.push(w.name);
       own = { kind: r.kind, items: [...own.items, ...(multi ? r.items.map((x: any) => ({ ...x, cemetery: w.name, requested_cemetery: true })) : r.items)] };
     }
@@ -163,7 +163,7 @@ async function matches(db: any, buyer: any, exclude: string[] = []) {
     for (const c of near.slice(0, hasOwn ? 15 : near.length)) {
       if (alt.length >= cap) break;
       const away = Math.round(miles(c));
-      try { const r = await inventory(db, { ...buyer, cemetery: c.name }, exclude, all ?? []); alt.push(...r.items.slice(0, hasOwn ? 1 : 2).map((x: any) => ({ ...x, cemetery: c.name, ...(hasOwn ? { also_nearby: true } : { nearby_alternative: true }), miles_away: away }))); } catch { /* needs staff pricing */ }
+      try { const r = await inventory(db, pinBuyerCemetery(buyer, c), exclude, all ?? []); alt.push(...r.items.slice(0, hasOwn ? 1 : 2).map((x: any) => ({ ...x, cemetery: c.name, ...(hasOwn ? { also_nearby: true } : { nearby_alternative: true }), miles_away: away }))); } catch { /* needs staff pricing */ }
     }
     if (hasOwn) return { ...own, items: [...own.items, ...alt.slice(0, cap)], area: null as string | null };
     const kept = alt.slice(0, 4);
@@ -196,7 +196,7 @@ async function matches(db: any, buyer: any, exclude: string[] = []) {
   }
   for (const c of (cems ?? []).filter((c: any) => stocked.has(c.name))) {
     if (!areaWidened || perCem.length < 8) {
-      try { const r = await inventory(db, { ...buyer, cemetery: c.name }, exclude, dir ?? []); const best = [...r.items].sort((a: any, b: any) => score(a) - score(b) || (b.savings_percent ?? 0) - (a.savings_percent ?? 0)); if (best.length) perCem.push(best.map((x: any) => ({ ...x, cemetery: c.name }))); } catch { /* pricing needs staff; skip that cemetery */ }
+      try { const r = await inventory(db, pinBuyerCemetery(buyer, c), exclude, dir ?? []); const best = [...r.items].sort((a: any, b: any) => score(a) - score(b) || (b.savings_percent ?? 0) - (a.savings_percent ?? 0)); if (best.length) perCem.push(best.map((x: any) => ({ ...x, cemetery: c.name }))); } catch { /* pricing needs staff; skip that cemetery */ }
     }
   }
   perCem.sort((a, b) => score(a[0]) - score(b[0]));
@@ -238,7 +238,7 @@ async function searchTool(db: any, buyer: any, exclude: string[], args: any) {
   for (const c of targets) {
     if (items.length >= 25) break;
     try {
-      const r = await inventory(db, { ...buyer, cemetery: c.name, property_type: type }, exclude, cems);
+      const r = await inventory(db, { ...pinBuyerCemetery(buyer, c), property_type: type }, exclude, cems);
       for (const x of r.items) items.push({ ...x, cemetery: c.name, city: c.city, miles_away: origin ? c._d : undefined });
     } catch { /* pricing needs staff */ }
   }
@@ -507,7 +507,8 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
     for (const g of [...new Set(snap.map((x: any) => JSON.stringify([x.cemetery ?? s.cemetery, x.type])))]) {
       const [cem, type] = JSON.parse(g);
       let live: any[] = [];
-      try { live = (await inventory(db, { ...s, cemetery: cem, property_type: type }, d.excluded_listing_ids ?? [], sendDirectory)).items; } catch { /* pricing needs staff */ }
+      const named = sendDirectory.filter((c: any) => c.name === cem);
+      try { live = (await inventory(db, { ...(named.length === 1 ? pinBuyerCemetery(s, named[0]) : { ...s, cemetery: cem }), property_type: type }, d.excluded_listing_ids ?? [], sendDirectory)).items; } catch { /* pricing needs staff */ }
       const liveKeys = new Set(live.map(key));
       if (snap.filter((x: any) => JSON.stringify([x.cemetery ?? s.cemetery, x.type]) === g).some((x: any) => !liveKeys.has(key(x)))) return fail("Inventory changed. Draft again before approving.", 409);
     }

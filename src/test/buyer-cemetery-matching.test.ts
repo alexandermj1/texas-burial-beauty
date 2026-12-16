@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { resolveBuyerCemetery, buyerCemeteryNames, MAX_BUYER_CEMETERIES } from "../../supabase/functions/buyer-agent/cemeteryMatching";
+import { resolveBuyerCemetery, buyerCemeteryNames, pinBuyerCemetery, MAX_BUYER_CEMETERIES } from "../../supabase/functions/buyer-agent/cemeteryMatching";
 
 const bluebonnet = { name: "Bluebonnet Hills Memorial Park", city: "Colleyville", region: "Dallas–Fort Worth" };
 const directory = [bluebonnet, { name: "Forest Park East", city: "Houston" }, { name: "Forest Park West", city: "Houston" }];
 describe("buyer cemetery identity", () => {
+  it("keeps Hector's San Antonio Sunset Memorial Park identified through the stock check", () => {
+    const sunset = [{ name: "Sunset Memorial Gardens", city: "Odessa", region: "El Paso & West Texas" }, { name: "Sunset Memorial Park", city: "San Antonio", region: "San Antonio" }];
+    const found = resolveBuyerCemetery("Sunset Memorial Park", sunset, "San Antonio");
+    expect(found?.city).toBe("San Antonio");
+    // The inquiry itself has no cemetery city; the identified cemetery must supply it.
+    const pinned = pinBuyerCemetery({ cemetery: "Chapel Hill Memorial Gardens", cemetery_city: null }, found!);
+    expect(resolveBuyerCemetery(pinned.cemetery, sunset, pinned.cemetery_city)).toEqual(found);
+    expect(resolveBuyerCemetery("Sunset Memorial Park", sunset)).toBeNull();
+  });
   it("indexes exact inventory names once instead of rescanning the registry for each listing", () => {
     let reads = 0;
     const registry = Array.from({ length: 2000 }, (_, i) => ({ get name() { reads++; return `Meadow ${i} Cemetery`; }, city: "Houston" }));
