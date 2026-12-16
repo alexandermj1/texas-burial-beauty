@@ -32,6 +32,7 @@ import GuidesCarousel from "@/components/GuidesCarousel";
 import { useLocation } from "react-router-dom";
 import { showScamGuideUnderMap } from "@/data/scamGuide";
 import ScamGuideHomeSection from "@/components/ScamGuideHomeSection";
+import CemeteryExchangeEndorsement from "@/components/CemeteryExchangeEndorsement";
 import hibiscusFlower from "@/assets/flowers/hibiscus-red.png.asset.json";
 import monsteraLeaf from "@/assets/flowers/monstera.png.asset.json";
 
@@ -155,6 +156,7 @@ const Index = () => {
 
       <WhyUsSection />
       <TestimonialsSection />
+      <CemeteryExchangeEndorsement />
 
       <StoryStrip
         img={mobileImg}
