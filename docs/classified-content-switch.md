@@ -1,6 +1,6 @@
 # Classified-listing criticism — temporary switch
 
-Current state: **seller films restored; written comparisons off** (owner request, 16 December 2026). `SELLER_FILMS_ENABLED` controls the shared seller film, Sell mobile wrapper and VideoObject metadata independently. All six original page placements are retained: home, Sell, selling guide, broker guide, worth guide and transfer guide. Set it to `false` to hide the films again, then publish.
+Current state: **seller films and written comparisons restored** (owner requests, 16 December 2026). `SELLER_FILMS_ENABLED` controls the shared seller film, Sell mobile wrapper and VideoObject metadata independently. All six original page placements are retained: home, Sell, selling guide, broker guide, worth guide and transfer guide. Set it to `false` to hide the films again, then publish.
 
 Restore written comparisons by setting `CLASSIFIED_CRITICISM_ENABLED` to `true` in `src/config/classifiedContent.ts`, then publish. Hide by setting it to `false`, then publish. These are site-wide release switches, not per-browser preferences or automatic schedules.
 

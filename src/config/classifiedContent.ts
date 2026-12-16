@@ -1,8 +1,8 @@
-// Temporary editorial switch: turn on to restore every original passage and
-// film in place. No automatic date-based reset; restoration must be approved.
-export const CLASSIFIED_CRITICISM_ENABLED = false;
+// Owner-approved restoration of the original written comparisons in place.
+// No automatic date-based reset; changes require explicit approval.
+export const CLASSIFIED_CRITICISM_ENABLED = true;
 
-// Films restored separately at the owner's request; written comparisons stay off.
+// Films retain their independent switch so each content type can be toggled.
 export const SELLER_FILMS_ENABLED = true;
 
 export function sellerFilmsEnabled(enabled = SELLER_FILMS_ENABLED) {

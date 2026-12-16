@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Seller film restoration (16 Dec 2026)
+- [x] Restored remaining written comparisons with original wording and positions; Sell, selling/buying/preneed/cost guides, calculator comparison and all four metro bullets verified at 1280px/430px. Three switch tests pass; seller films remain enabled.
 - [x] Restored all six retained seller film placements independently of hidden written comparisons; all six play with decoded frames on desktop/430px phone, one player per page, Sell video metadata present, three switch tests pass and build OK.
 
 ## Mortuary price sheet (14 Dec 2026)
