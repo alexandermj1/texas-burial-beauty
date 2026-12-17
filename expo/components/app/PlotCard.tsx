@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { money } from "@/lib/format";
 import type { Listing } from "@/lib/store";
 import { useStore } from "@/lib/store";
-import { hairline, useThemeColors } from "@/lib/theme";
+import { brand, hairline, useThemeColors } from "@/lib/theme";
 
 import { Action, Label, Serif, Tag } from "./parts";
 import { Icon } from "./Icon";
@@ -24,8 +24,8 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
         {listing.photo ? (
           <View>
             <Image source={{ uri: listing.photo }} style={{ width: "100%", height: Math.round(width * 0.42) }} contentFit="cover" transition={150} />
-            <View className="absolute bottom-stack left-stack rounded-full px-stack py-[3px]" style={{ backgroundColor: "rgba(23,19,16,0.62)" }}>
-              <Text className="text-[11px] font-medium" style={{ color: "#f4eee4" }}>{listing.cemetery} · grounds</Text>
+            <View className="absolute bottom-stack left-stack rounded-full px-stack py-[3px]" style={{ backgroundColor: brand.scrim }}>
+              <Text className="text-[11px] font-medium" style={{ color: brand.nightInk }}>{listing.cemetery} · grounds</Text>
             </View>
           </View>
         ) : (
@@ -57,10 +57,10 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
 }
 
 /** The same plot as one line of the sheet. */
-export function PlotRow({ listing, showCemetery = true }: { listing: Listing; showCemetery?: boolean }) {
+export function PlotRow({ listing, showCemetery = true, onPress }: { listing: Listing; showCemetery?: boolean; onPress?: () => void }) {
   const c = useThemeColors();
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/plot/[id]", params: { id: listing.id } })} className="min-h-[72px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
+    <Pressable accessibilityRole="button" onPress={onPress ?? (() => router.push({ pathname: "/plot/[id]", params: { id: listing.id } }))} className="min-h-[72px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
       {listing.photo
         ? <Image source={{ uri: listing.photo }} style={{ width: 56, height: 56, borderRadius: 12 }} contentFit="cover" />
         : <View className="h-[56px] w-[56px] items-center justify-center rounded-control bg-secondary"><Icon sf="leaf" md="park" size={20} color={c.mutedForeground} /></View>}

@@ -91,6 +91,6 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
 
 // Idea: the firm's price sheet, alive in the hand — ivory paper, garden names in the firm's serif, live-oak green to act.
 // Hibiscus terracotta is the brand's flower: the mark and one italic word, never a control.
-export const brand = { hibiscus: "#b5533c", hibiscusDark: "#e08a72", night: "#171310", nightInk: "#f4eee4", nightMuted: "#b8ae9f" } as const;
+export const brand = { hibiscus: "#b5533c", hibiscusDark: "#e08a72", night: "#171310", nightInk: "#f4eee4", nightMuted: "#b8ae9f", nightCard: "#2a241e", sageOnNight: "#9cc4a6", scrim: "rgba(23,19,16,0.62)", shadow: "0 8px 22px rgba(34,30,26,0.16)" } as const;
 export const serif = "DMSerifDisplay_400Regular";
 export const serifItalic = "DMSerifDisplay_400Regular_Italic";

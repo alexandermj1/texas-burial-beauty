@@ -1,5 +1,6 @@
 import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 
@@ -20,7 +21,7 @@ const shortcuts: Shortcut[] = [
   { label: "Price sheet", sf: "list.bullet", md: "list", go: () => browse() },
   { label: "Near me", sf: "location", md: "near_me", go: () => ask("What do we have near me?") },
   { label: "Book a showing", sf: "calendar", md: "calendar_month", go: () => browse("showing") },
-  { label: "Purchase agreement", sf: "doc.text", md: "description", go: () => browse("agreement") },
+  { label: "Agreement", sf: "doc.text", md: "description", go: () => browse("agreement") },
   { label: "Hold a plot", sf: "lock", md: "lock", go: () => browse("hold") },
   { label: "Ask the office", sf: "building.2", md: "apartment", go: () => router.push("/office") },
 ];
@@ -98,9 +99,9 @@ export default function AskDesk() {
         ) : null}
       </ScrollView>
 
-      <View pointerEvents="box-none" className="absolute inset-x-0 bottom-0 px-margin" style={{ paddingBottom: edges.pinned + 8 }}>
+      <LinearGradient pointerEvents="box-none" colors={[dark ? "rgba(23,19,16,0)" : "rgba(250,247,241,0)", c.background]} locations={[0, 0.45]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 36, paddingBottom: edges.pinned + 8 }}>
         <View style={readable}><Composer placeholder="Ask about any plot" onSend={ask} /></View>
-      </View>
+      </LinearGradient>
     </KeyboardAvoidingView>
   );
 }

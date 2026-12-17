@@ -1,0 +1,154 @@
+import * as Linking from "expo-linking";
+import { router, useLocalSearchParams } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Icon } from "@/components/app/Icon";
+import { Action, Label, Serif, Tag } from "@/components/app/parts";
+import { gardenName } from "@/components/app/PlotCard";
+import { Input } from "@/components/ui/Input";
+import { useToast } from "@/components/ui/Toast";
+import { ApiError, draftFieldAgreement, issueFieldAgreement } from "@/lib/api.gen";
+import { success } from "@/lib/haptics";
+import { money, statusLabel } from "@/lib/format";
+import { readable } from "@/lib/layout";
+import { type Agreement, useStore } from "@/lib/store";
+import { hairline, useThemeColors } from "@/lib/theme";
+
+const STEPS = [["draft", "Drafted"], ["sent", "With buyer"], ["buyer_signed", "Signed"], ["countersigned", "With office"]] as const;
+const reached = (status: string) => ({ draft: 0, sent: 1, viewed: 1, buyer_signed: 2, countersigned: 3, paid: 3 }[status] ?? 0);
+
+/** The standard purchase agreement for one plot: fill in the buyer, check the figures, then send it or sign here. */
+export default function AgreementScreen() {
+  const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const toast = useToast();
+  const params = useLocalSearchParams<{ id: string; agreement?: string; spaces?: string }>();
+  const { listing, deals, addAgreement, refresh } = useStore();
+  const l = listing(params.id);
+  const [made, setMade] = useState<Agreement | null>(null);
+  const agreement = made ?? deals?.agreements.find(a => a.id === params.agreement) ?? null;
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [spaces, setSpaces] = useState(Math.max(1, Math.min(l?.spaces ?? 1, Number(params.spaces) || l?.spaces || 1)));
+  const [busy, setBusy] = useState("");
+  const [problem, setProblem] = useState("");
+  const [confirmEmail, setConfirmEmail] = useState(false);
+
+  const total = l ? l.totals[spaces - 1] ?? l.perSpace * spaces : 0;
+  const draft = async () => {
+    if (!l) return;
+    if (name.trim().length < 2) { setProblem("Enter the buyer's full legal name."); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setProblem("Enter the buyer's email; their copy and signing link go there."); return; }
+    setBusy("draft"); setProblem("");
+    try {
+      const a = await draftFieldAgreement({ listingId: l.id, buyerName: name.trim(), buyerEmail: email.trim(), spaces, ...(phone.trim() ? { buyerPhone: phone.trim() } : {}) });
+      setMade(a); addAgreement(a); success();
+    } catch (e) {
+      setProblem(e instanceof ApiError && e.status === 409 ? "This buyer already has an agreement for this plot. Open it from Deals." : "The agreement could not be drafted. Check your signal and try again.");
+    } finally { setBusy(""); }
+  };
+  const issue = async (emailIt: boolean) => {
+    if (!agreement) return;
+    setBusy(emailIt ? "email" : "sign"); setProblem(""); setConfirmEmail(false);
+    try {
+      const a = agreement.signUrl && !emailIt ? agreement : await issueFieldAgreement({ id: agreement.id, email: emailIt });
+      setMade(a); addAgreement(a);
+      if (emailIt) { success(); toast.show({ message: `Emailed to ${a.buyerEmail}` }); }
+      else if (a.signUrl) { await WebBrowser.openBrowserAsync(a.signUrl); void refresh(); }
+    } catch { setProblem(emailIt ? "The email did not send. Nothing went to the buyer; try again." : "The signing page could not be opened. Try again."); }
+    finally { setBusy(""); }
+  };
+
+  const header = (title: string) => (
+    <View className="flex-row items-center px-stack" style={{ paddingTop: Platform.OS === "ios" ? 12 : insets.top + 4, paddingBottom: 8 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} className="h-[44px] w-[44px] items-center justify-center active:opacity-60"><Icon sf="xmark" md="close" size={18} /></Pressable>
+      <Text className="flex-1 text-center text-[16px] font-semibold text-foreground">{title}</Text><View className="w-[44px]" />
+    </View>
+  );
+  const row = (k: string, v: string, strong?: boolean) => <View className="flex-row justify-between py-[6px]"><Text className={`text-[16px] ${strong ? "font-bold text-foreground" : "text-muted-foreground"}`}>{k}</Text><Text className={`text-[16px] text-foreground ${strong ? "font-bold" : ""}`} style={{ fontVariant: ["tabular-nums"] }}>{v}</Text></View>;
+
+  if (agreement) {
+    const step = reached(agreement.status);
+    const open = ["draft", "sent", "viewed"].includes(agreement.status);
+    return (
+      <View className="flex-1 bg-background">
+        {header(`Agreement${agreement.ref ? ` · ${agreement.ref}` : ""}`)}
+        <ScrollView contentContainerStyle={[readable, { padding: 20, paddingBottom: insets.bottom + 32, gap: 12 }]}>
+          <View className="rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border }}>
+            <View className="flex-row items-start gap-item">
+              <Icon sf="doc.text" md="description" size={30} color={c.primary} />
+              <View className="flex-1 gap-[2px]"><Serif size={22}>Purchase agreement</Serif><Label>{agreement.garden ? `${agreement.garden} · ` : ""}{agreement.cemetery}</Label><Label>Buyer: {agreement.buyerName} · {agreement.buyerEmail}</Label></View>
+            </View>
+            <View className="mt-item pt-stack" style={{ borderTopWidth: hairline, borderTopColor: c.border }}>
+              {row(`Property · ${agreement.spaces} ${agreement.spaces === 1 ? "space" : "spaces"}`, money(agreement.property))}
+              {row("Transfer fee, once", money(agreement.transferFee))}
+              {row("Buyer total", money(agreement.total), true)}
+            </View>
+          </View>
+          <View className="flex-row justify-between px-stack py-stack">
+            {STEPS.map(([key, label], i) => (
+              <View key={key} className="items-center gap-inline">
+                <View className={`h-[24px] w-[24px] items-center justify-center rounded-full ${i <= step ? "bg-primary" : ""}`} style={i <= step ? undefined : { borderWidth: 1.5, borderColor: c.border }}>
+                  {i <= step ? <Icon sf="checkmark" md="check" size={13} color={c.primaryForeground} /> : null}</View>
+                <Text className={`text-[12px] ${i <= step ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{label}</Text>
+              </View>
+            ))}
+          </View>
+          {open ? <>
+            <Label>{agreement.status === "draft" ? "Check the figures. Nothing has gone to the buyer yet." : `${statusLabel[agreement.status]}. They can sign from their email, or here on this phone.`}</Label>
+            <Action kind="primary" sf="signature" md="draw" label="Sign on this phone" busy={busy === "sign"} onPress={() => void issue(false)} />
+            <Label>Opens the same signing page the buyer gets by email: they fill in their details, read the agreement and sign with a finger.</Label>
+            {confirmEmail ? (
+              <View className="gap-stack rounded-control bg-secondary p-inset">
+                <Text className="text-[16px] leading-[22px] text-foreground">Email the agreement and signing link to {agreement.buyerEmail}?</Text>
+                <View className="flex-row gap-stack"><Action className="flex-1" kind="primary" label="Send it" busy={busy === "email"} onPress={() => void issue(true)} /><Action className="flex-1 bg-card" label="Not yet" onPress={() => setConfirmEmail(false)} /></View>
+              </View>
+            ) : <Action sf="envelope" md="mail" label={agreement.status === "draft" ? "Email to buyer" : "Email it again"} busy={busy === "email"} onPress={() => setConfirmEmail(true)} />}
+          </> : (
+            <><Tag label={statusLabel[agreement.status] ?? "In progress"} tone="good" />
+              <Label>{agreement.status === "buyer_signed" ? "The buyer has signed. The office countersigns and sends the executed copy with the payment link." : "The office has the signed agreement; payment and transfer are handled from there."}</Label>
+              {agreement.signUrl ? <Action sf="doc.text" md="description" label="Open the agreement" onPress={() => void Linking.openURL(agreement.signUrl!)} /> : null}</>
+          )}
+          {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
+          <Action kind="plain" label="Ask the office to book the transfer" onPress={() => router.replace({ pathname: "/chat", params: { q: `Ask the office to book the transfer for ${agreement.ref || agreement.cemetery}, buyer ${agreement.buyerName}` } })} />
+        </ScrollView>
+      </View>
+    );
+  }
+
+  if (!l) return <View className="flex-1 bg-background">{header("Purchase agreement")}<Text className="p-margin text-[17px] text-foreground">That plot is no longer on today's sheet.</Text></View>;
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
+      {header("Purchase agreement")}
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[readable, { padding: 20, paddingBottom: insets.bottom + 32, gap: 12 }]}>
+        <Serif size={26}>{gardenName(l)}</Serif>
+        <Label>{l.cemetery} · {l.ref} · {l.property}</Label>
+        <Text className="mt-stack text-[15px] font-semibold text-foreground">Buyer's full legal name</Text>
+        <Input value={name} onChangeText={setName} placeholder="As it should appear on the deed" autoCapitalize="words" textContentType="name" autoComplete="name" className="bg-card" />
+        <Text className="text-[15px] font-semibold text-foreground">Email for their copy</Text>
+        <Input value={email} onChangeText={setEmail} placeholder="name@email.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" className="bg-card" />
+        <Text className="text-[15px] font-semibold text-foreground">Phone</Text>
+        <Input value={phone} onChangeText={setPhone} placeholder="Optional" keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" className="bg-card" />
+        {l.spaces > 1 ? (
+          <><Text className="text-[15px] font-semibold text-foreground">Spaces</Text>
+            <View className="flex-row gap-stack">{l.totals.map((_, i) => (
+              <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${i + 1} spaces`} accessibilityState={{ selected: spaces === i + 1 }} onPress={() => setSpaces(i + 1)} className={`h-[44px] w-[44px] items-center justify-center rounded-control ${spaces === i + 1 ? "bg-primary" : "bg-secondary"}`}>
+                <Text className={`text-[16px] font-semibold ${spaces === i + 1 ? "text-primary-foreground" : "text-foreground"}`}>{i + 1}</Text></Pressable>
+            ))}</View></>
+        ) : null}
+        <View className="mt-stack rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border }}>
+          {row(`Property · ${spaces} ${spaces === 1 ? "space" : "spaces"}`, money(total - l.transferFee))}
+          {row("Transfer fee, once", money(l.transferFee))}
+          {row("Buyer total", money(total), true)}
+        </View>
+        {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
+        <Action kind="primary" label="Draft the agreement" busy={busy === "draft"} onPress={() => void draft()} className="mt-stack" />
+        <Label>Drafted on the standard agreement. Nothing is sent until you choose to email it or sign here.</Label>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}

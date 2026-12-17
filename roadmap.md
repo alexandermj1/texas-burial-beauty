@@ -1,5 +1,13 @@
 # Roadmap
 
+## Staff phone app (17 Dec 2026)
+- [x] App created beside the website: sign-in with office accounts, Ask desk + assistant (low-cost model, plot/cemetery cards, hold, draft agreement, map, ask office), Browse (pick cemeteries, all plots, filters), plot page, Show the buyer, cemetery page, hold/showing up to 3 days, purchase agreement draft/email/sign-on-phone, Deals, Office requests. Sheet matches the office sheet (137 listings); hold and release verified on the AI TEST 2 file; screens walked in Quick view.
+- [ ] Photo of the buyer's ID captured in the app and attached to the agreement.
+- [ ] Voice input for the assistant.
+- [ ] Check on a real iPhone/Android (only Quick view checked so far); app icon; store listing. Needs Apple and Google developer accounts to publish.
+- [ ] More cemetery photographs: only Sparkman-Hillcrest, Restland, Rest Haven, Laurel Land and Bluebonnet Hills have them; owner to supply more.
+- [ ] Cici (staff role) cannot read document checklists, so some plots may show a slower availability for her than for admins; owner to decide whether staff may read them.
+
 ## Seller film restoration (16 Dec 2026)
 - [x] Restored remaining written comparisons with original wording and positions; Sell, selling/buying/preneed/cost guides, calculator comparison and all four metro bullets verified at 1280px/430px. Three switch tests pass; seller films remain enabled.
 - [x] Restored all six retained seller film placements independently of hidden written comparisons; all six play with decoded frames on desktop/430px phone, one player per page, Sell video metadata present, three switch tests pass and build OK.
