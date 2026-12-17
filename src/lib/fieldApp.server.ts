@@ -1,0 +1,235 @@
+// Data behind the staff phone app. Every read and write runs as the signed-in team member, so the
+// database's own access rules decide what they may see; nothing here uses elevated access.
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { apiError } from "@/lib/api-route";
+import { buildSheetRow, sheetEligible, type SheetContract, type SheetDocument, type SheetRecord, type SheetRow } from "@/lib/priceSheet";
+import { assignRefs, availabilityOf, gardenAndSection, leftOffReason, printName, propertyLabel, regionCode, REGIONS } from "@/lib/partnerPriceSheet";
+import { normalizeBuyerFees } from "@/lib/quoteFigures";
+import { buyerQuotePricing } from "../../supabase/functions/_shared/buyerQuotePricing";
+import { cemeteryMedia } from "@/lib/fieldPhotos.server";
+
+type Db = SupabaseClient<Database>;
+export const MAX_HOLD_DAYS = 3;
+const HOLD_SEPARATOR = " — for ";
+
+type DirectoryRow = { id: string; name: string; city: string | null; region: string | null; transfer_fee: number | null; address: string | null; latitude: number | null; longitude: number | null; contact_phone: string | null; website: string | null };
+
+async function readPages<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error(error.message);
+    const batch = (data ?? []) as T[];
+    rows.push(...batch);
+    if (batch.length < 1000) return rows;
+  }
+}
+
+export const siteOrigin = () => (process.env["LOVABLE_SITE_URL"] || "https://texascemeterybrokers.com").replace(/\/$/, "");
+
+/** The signed-in team member; anyone without an office role is refused. */
+export async function teamMember(supabase: Db, userId: string) {
+  const [{ data: roles, error }, { data: profile }] = await Promise.all([
+    supabase.from("user_roles").select("role").eq("user_id", userId).in("role", ["admin", "staff"]),
+    supabase.from("profiles").select("full_name,email").eq("id", userId).maybeSingle(),
+  ]);
+  if (error) throw new Error(error.message);
+  if (!roles?.length) throw apiError(403, "This app is for the Texas Cemetery Brokers team.");
+  const email = profile?.email || "";
+  return { id: userId, name: profile?.full_name || email.split("@")[0] || "Team member", email };
+}
+export type TeamMember = Awaited<ReturnType<typeof teamMember>>;
+
+const splitHold = (value: string | null | undefined) => {
+  const [by = "", buyer = ""] = String(value || "").split(HOLD_SEPARATOR);
+  return { by: by.trim(), buyer: buyer.trim() };
+};
+
+/** Today's price sheet as the phone shows it: the same rows, prices and codes as the office sheet. */
+export async function loadSheet(supabase: Db, me: TeamMember) {
+  const [records, directory, savedRefs] = await Promise.all([
+    readPages<SheetRecord>((from, to) => supabase.from("contact_submissions")
+      .select("id,name,email,source,customer_kind,cemetery,cemetery_city,lawn,section,space_numbers,property_type,plot_count,spaces,quote_amount,accepted_quote_amount,transfer_fee_amount,cemetery_retail,buyer_fees,quote_response,quote_responded_at,sold_at,closed_at,reserved_until,reserved_by_name,reserved_by_email,listing_live_at,la_signed_at,contracts_completed_at,documents_requested_at,documents_completed_at,ownership_answers,pipeline_stage_override,listing_number,deleted_at,archived_at")
+      .is("deleted_at", null).is("archived_at", null).is("sold_at", null).is("closed_at", null)
+      .or("quote_response.eq.accepted,la_signed_at.not.is.null,listing_live_at.not.is.null,documents_completed_at.not.is.null,contracts_completed_at.not.is.null")
+      .order("id").range(from, to)),
+    readPages<DirectoryRow>((from, to) => supabase.from("texas_cemeteries").select("id,name,city,region,transfer_fee,address,latitude,longitude,contact_phone,website").is("deleted_at", null).order("id").range(from, to)),
+    readPages<{ submission_id: string; ref: string }>((from, to) => supabase.from("price_sheet_refs").select("submission_id,ref").order("submission_id").range(from, to)),
+  ]);
+  const eligible = records.filter(sheetEligible);
+  const ids = eligible.map(r => r.id);
+  const chunks = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
+  const [docGroups, contractGroups] = await Promise.all([
+    Promise.all(chunks.map(chunk => readPages<SheetDocument>((from, to) => supabase.from("submission_documents").select("submission_id,status,doc_code,document_type,label,person_name,manual_override,required_state,needs_notary,file_url,file_urls").is("deleted_at", null).in("submission_id", chunk).order("id").range(from, to)))),
+    Promise.all(chunks.map(chunk => readPages<SheetContract>((from, to) => supabase.from("contracts").select("id,submission_id,kind,status,signed_at,notarized_at,signer:fill_data->>principal_name").is("deleted_at", null).neq("status", "void").in("submission_id", chunk).order("id").range(from, to)))),
+  ]);
+  const docs = new Map<string, SheetDocument[]>(), contracts = new Map<string, SheetContract[]>();
+  for (const d of docGroups.flat()) docs.set(d.submission_id, [...(docs.get(d.submission_id) ?? []), d]);
+  for (const c of contractGroups.flat()) contracts.set(c.submission_id, [...(contracts.get(c.submission_id) ?? []), c]);
+
+  const now = Date.now();
+  const rows = eligible.map(r => buildSheetRow(r, docs.get(r.id) ?? [], directory, now, contracts.get(r.id) ?? []));
+  // A plot on hold stays on the phone's sheet (marked as held); every other reason to leave a record off still applies.
+  const listable = rows.filter(r => r.active && !leftOffReason({ ...r, reserved: false }));
+  const refs = new Map(savedRefs.map(r => [r.submission_id, r.ref]));
+  const missing = assignRefs(listable.filter(r => !refs.has(r.id)).map(r => ({ id: r.id, region: regionCode(r.metro)! })), refs);
+  if (missing.length) {
+    const { error } = await supabase.from("price_sheet_refs").insert(missing.map(m => ({ ...m, created_by: me.id })));
+    if (!error) for (const m of missing) refs.set(m.submission_id, m.ref);
+  }
+
+  const origin = siteOrigin();
+  const byRecord = new Map(eligible.map(r => [r.id, r]));
+  const directoryKey = (name: string | null, city: string | null) => `${(name || "").toLowerCase()}|${(city || "").toLowerCase()}`;
+  const directoryByKey = new Map(directory.map(d => [directoryKey(d.name, d.city), d]));
+  const counts = new Map<string, { n: number; from: number | null }>();
+
+  const listings = listable.flatMap(r => {
+    const ref = refs.get(r.id);
+    const entry = directoryByKey.get(directoryKey(r.directoryName, r.directoryCity));
+    if (!ref || !entry) return [];
+    const record = byRecord.get(r.id)!;
+    const spaces = r.plots!;
+    const input = { quoteAmount: record["quote_amount"], acceptedAmount: record["accepted_quote_amount"], transferFee: r.transferFee, buyerFees: normalizeBuyerFees(record["buyer_fees"]), retailPerSpace: record["cemetery_retail"] };
+    const totals = Array.from({ length: Math.min(spaces, 12) }, (_, i) => buyerQuotePricing({ ...input, plotCount: i + 1 }).buyerPriceTotal);
+    const g = gardenAndSection(r.lawn, r.section);
+    const held = r.reserved ? splitHold(record["reserved_by_name"]) : null;
+    const stat = counts.get(entry.id) ?? { n: 0, from: null };
+    counts.set(entry.id, { n: stat.n + 1, from: stat.from === null ? r.buyerPerSpace! : Math.min(stat.from, r.buyerPerSpace!) });
+    const media = cemeteryMedia(entry.name, origin);
+    return [{
+      id: r.id, ref, cemeteryId: entry.id, cemetery: printName(entry.name), city: entry.city || r.city || "", regionCode: regionCode(r.metro)!,
+      garden: g.garden, section: g.section, property: propertyLabel(r.propertyType, spaces), propertyType: r.propertyType || "", spaces,
+      availability: availabilityOf(r.documentState), perSpace: r.buyerPerSpace!, allSpaces: spaces > 1 ? r.buyerTotal : null, totals,
+      retailPerSpace: r.retail, transferFee: r.transferFee!,
+      savingsPercent: r.retail && r.buyerPerSpace! < r.retail ? Math.floor((1 - r.buyerPerSpace! / r.retail) * 100) : null,
+      hold: held ? { until: new Date(record["reserved_until"]).toISOString(), by: held.by || "The office", buyer: held.buyer, mine: !!me.email && String(record["reserved_by_email"] || "").toLowerCase() === me.email.toLowerCase() } : null,
+      photo: media.photos[0]?.url ?? null,
+    }];
+  }).sort((a, b) => a.cemetery.localeCompare(b.cemetery) || a.perSpace - b.perSpace);
+
+  const cemeteries = directory.map(d => {
+    const code = regionCode(d.region) || "OTX";
+    const media = cemeteryMedia(d.name, origin);
+    const stat = counts.get(d.id);
+    return {
+      id: d.id, name: printName(d.name), city: d.city || "", regionCode: code, regionName: REGIONS.find(r => r.code === code)?.name || "Other Texas",
+      address: d.address || "", phone: d.contact_phone || "", website: d.website || "",
+      latitude: d.latitude == null ? null : Number(d.latitude), longitude: d.longitude == null ? null : Number(d.longitude),
+      transferFee: d.transfer_fee == null ? null : Number(d.transfer_fee), photos: media.photos, mapUrl: media.mapUrl,
+      listingCount: stat?.n ?? 0, fromPrice: stat?.from ?? null,
+    };
+  }).sort((a, b) => b.listingCount - a.listingCount || a.name.localeCompare(b.name));
+
+  const pricesAsOf = new Date(now).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" });
+  return { me: { name: me.name, email: me.email }, pricesAsOf, listings, cemeteries, rows: new Map(rows.map(r => [r.id, r])), records: byRecord };
+}
+export type LoadedSheet = Awaited<ReturnType<typeof loadSheet>>;
+export type AppListing = LoadedSheet["listings"][number];
+
+/** Hold a plot for up to three days; the office price sheet then shows it as reserved. */
+export async function placeHold(supabase: Db, me: TeamMember, listingId: string, days: number, buyer: string) {
+  const length = Math.min(MAX_HOLD_DAYS, Math.max(1, Math.round(days)));
+  const { data: current, error: readError } = await supabase.from("contact_submissions").select("id,reserved_until,reserved_by_email,sold_at,closed_at,deleted_at").eq("id", listingId).maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!current || current.sold_at || current.closed_at || current.deleted_at) throw apiError(404, "That plot is no longer available.");
+  const heldByOther = current.reserved_until && Date.parse(current.reserved_until) > Date.now() && String(current.reserved_by_email || "").toLowerCase() !== me.email.toLowerCase();
+  if (heldByOther) throw apiError(409, "Someone else is already holding that plot.");
+  const until = new Date(Date.now() + length * 86_400_000).toISOString();
+  const { error } = await supabase.from("contact_submissions").update({
+    reserved_at: new Date().toISOString(), reserved_until: until, reserved_by_email: me.email,
+    reserved_by_name: buyer.trim() ? `${me.name}${HOLD_SEPARATOR}${buyer.trim().slice(0, 120)}` : me.name,
+  }).eq("id", listingId);
+  if (error) throw new Error(error.message);
+  return { until };
+}
+
+export async function releaseHold(supabase: Db, me: TeamMember, listingId: string) {
+  const { data: current, error: readError } = await supabase.from("contact_submissions").select("id,reserved_by_email").eq("id", listingId).maybeSingle();
+  if (readError) throw new Error(readError.message);
+  if (!current) throw apiError(404, "That plot was not found.");
+  if (String(current.reserved_by_email || "").toLowerCase() !== me.email.toLowerCase()) throw apiError(403, "Only the person who placed a hold can release it.");
+  const { error } = await supabase.from("contact_submissions").update({ reserved_at: null, reserved_until: null, reserved_by_email: null, reserved_by_name: null }).eq("id", listingId);
+  if (error) throw new Error(error.message);
+}
+
+const taskColumns = "id,title,detail,done,due_date,created_at";
+type TaskRow = { id: string; title: string; detail: string | null; done: boolean; due_date: string | null; created_at: string };
+export const toRequest = (t: TaskRow) => ({ id: t.id, title: t.title, detail: t.detail || "", done: t.done, dueDate: t.due_date, createdAt: new Date(t.created_at).toISOString() });
+
+/** A request to the office lands on the team's task list, where the office already works. */
+export async function askOffice(supabase: Db, me: TeamMember, title: string, detail: string, dueDate?: string | null) {
+  const { data, error } = await supabase.from("team_tasks").insert({ title: title.slice(0, 200), detail: detail.slice(0, 4000), created_by: me.id, created_by_name: `${me.name} (phone app)`, ...(dueDate ? { due_date: dueDate } : {}) }).select(taskColumns).single();
+  if (error) throw new Error(error.message);
+  return toRequest(data as TaskRow);
+}
+
+export async function myRequests(supabase: Db, me: TeamMember) {
+  const { data, error } = await supabase.from("team_tasks").select(taskColumns).eq("created_by", me.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(50);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as TaskRow[]).map(toRequest);
+}
+
+const functionsUrl = () => `${process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"]}/functions/v1/purchase-agreement`;
+
+/** Calls the same purchase-agreement service the office uses, as the signed-in team member. */
+async function agreementService(request: Request, body: Record<string, unknown>) {
+  const res = await fetch(functionsUrl(), { method: "POST", headers: { "Content-Type": "application/json", Authorization: request.headers.get("Authorization") || "", apikey: process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] || "" }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => ({})) as Record<string, any>;
+  if (!res.ok || json["error"]) throw apiError(res.status === 409 ? 409 : 400, String(json["error"] || "The purchase agreement could not be prepared."));
+  return json;
+}
+
+type AgreementRow = { id: string; seller_submission_id: string; status: string; fields: any; created_at: string; sign_token: string | null };
+export function toAgreement(a: AgreementRow, sheet: LoadedSheet) {
+  const listing = sheet.listings.find(l => l.id === a.seller_submission_id);
+  const c = a.fields?.charges ?? {}, num = (v: unknown) => Number(v) || 0;
+  const property = num(c.deposit) + num(c.balance) + num(c.adjustments);
+  return {
+    id: a.id, listingId: a.seller_submission_id, ref: listing?.ref ?? "", cemetery: a.fields?.property?.cemetery || listing?.cemetery || "", garden: listing?.garden || "",
+    buyerName: a.fields?.purchaser?.names || "", buyerEmail: a.fields?.purchaser?.email || "", spaces: Math.max(1, num(a.fields?.property?.spaces)),
+    property, transferFee: num(c.transfer_fee), total: property + num(c.transfer_fee), status: a.status, createdAt: new Date(a.created_at).toISOString(),
+    signUrl: a.sign_token && a.status !== "draft" ? `${siteOrigin()}/purchase-agreement/${a.sign_token}` : null,
+  };
+}
+
+/** Draft the standard purchase agreement for a plot, priced exactly as the sheet shows it. */
+export async function draftAgreement(supabase: Db, request: Request, sheet: LoadedSheet, input: { listingId: string; buyerName: string; buyerEmail: string; buyerPhone?: string; spaces?: number }) {
+  const listing = sheet.listings.find(l => l.id === input.listingId);
+  if (!listing) throw apiError(404, "That plot is not on today's sheet.");
+  const { data: seller, error } = await supabase.from("contact_submissions").select("id,cemetery,cemetery_city,section,lawn,lot,plot_description,property_type").eq("id", listing.id).maybeSingle();
+  if (error || !seller) throw apiError(404, "That plot's record could not be read.");
+  const spaces = Math.min(listing.spaces, Math.max(1, Math.round(input.spaces || listing.spaces)));
+  const total = listing.totals[spaces - 1] ?? listing.perSpace * spaces;
+  const description = [seller.section && `Section ${seller.section}`, seller.lawn && `Lawn/Garden ${seller.lawn}`, seller.lot && `Lot ${seller.lot}`, seller.plot_description].filter(Boolean).join(", ");
+  const fields = {
+    purchaser: { names: input.buyerName.trim(), address: "", phone: input.buyerPhone?.trim() || "", email: input.buyerEmail.trim().toLowerCase(), dob: "", marital_status: "" },
+    property: { cemetery: seller.cemetery || listing.cemetery, city: seller.cemetery_city || listing.city, description, spaces, property_type: seller.property_type || "", commodities: "" },
+    deed: { same_as_purchaser: true, holder1: input.buyerName.trim(), holder2: "", names: "", address: "", phone: "", email: "", dob: "", marital_status: "" },
+    // The buyer total is the sheet's figure for this many spaces; the one-time transfer fee is shown on its own line.
+    charges: { deposit: 0, balance: total - listing.transferFee, transfer_fee: listing.transferFee, adjustments: 0, adjustments_note: "" },
+    payment: { collection: "manual", deposit_basis: "amount", deposit_value: 0 },
+  };
+  const created = await agreementService(request, { action: "create", seller_submission_id: listing.id, buyer_email: fields.purchaser.email, buyer_name: fields.purchaser.names, fields });
+  return toAgreement(created["agreement"] as AgreementRow, sheet);
+}
+
+export async function sendAgreement(request: Request, sheet: LoadedSheet, id: string, emailIt: boolean) {
+  const result = await agreementService(request, { action: emailIt ? "send" : "link", id });
+  return toAgreement(result["agreement"] as AgreementRow, sheet);
+}
+
+export async function myAgreements(supabase: Db, me: TeamMember, sheet: LoadedSheet) {
+  const { data, error } = await supabase.from("purchase_agreements").select("id,seller_submission_id,status,fields,created_at,sign_token").eq("created_by", me.id).is("deleted_at", null).neq("status", "void").order("created_at", { ascending: false }).limit(50);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as AgreementRow[]).map(a => toAgreement(a, sheet));
+}
+
+/** Straight-line distance in miles. */
+export function miles(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
+  const rad = (d: number) => d * Math.PI / 180, dLat = rad(b.latitude - a.latitude), dLon = rad(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+export type { SheetRow };

@@ -73,6 +73,7 @@ import { Route as SellerPortalIndexRouteImport } from './routes/seller-portal/in
 import { Route as SignTokenRouteImport } from './routes/sign/$token'
 import { Route as ThankYouIndexRouteImport } from './routes/thank-you/index'
 import { Route as ThankYouBuyerRouteImport } from './routes/thank-you/buyer'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as SellerPortalUploadMobileRouteImport } from './routes/seller-portal/upload/mobile'
 
 const IndexRoute = IndexRouteImport.update({
@@ -410,6 +411,11 @@ const ThankYouBuyerRoute = ThankYouBuyerRouteImport.update({
   path: '/thank-you/buyer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SellerPortalUploadMobileRoute =
   SellerPortalUploadMobileRouteImport.update({
     id: '/seller-portal/upload/mobile',
@@ -482,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/guides/': typeof GuidesIndexRoute
   '/seller-portal/': typeof SellerPortalIndexRoute
   '/thank-you/': typeof ThankYouIndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/seller-portal/upload/mobile': typeof SellerPortalUploadMobileRoute
 }
 export interface FileRoutesByTo {
@@ -549,6 +556,7 @@ export interface FileRoutesByTo {
   '/guides': typeof GuidesIndexRoute
   '/seller-portal': typeof SellerPortalIndexRoute
   '/thank-you': typeof ThankYouIndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/seller-portal/upload/mobile': typeof SellerPortalUploadMobileRoute
 }
 export interface FileRoutesById {
@@ -617,6 +625,7 @@ export interface FileRoutesById {
   '/guides/': typeof GuidesIndexRoute
   '/seller-portal/': typeof SellerPortalIndexRoute
   '/thank-you/': typeof ThankYouIndexRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/seller-portal/upload/mobile': typeof SellerPortalUploadMobileRoute
 }
 export interface FileRouteTypes {
@@ -686,6 +695,7 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/seller-portal/'
     | '/thank-you/'
+    | '/api/public/version'
     | '/seller-portal/upload/mobile'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -753,6 +763,7 @@ export interface FileRouteTypes {
     | '/guides'
     | '/seller-portal'
     | '/thank-you'
+    | '/api/public/version'
     | '/seller-portal/upload/mobile'
   id:
     | '__root__'
@@ -820,6 +831,7 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/seller-portal/'
     | '/thank-you/'
+    | '/api/public/version'
     | '/seller-portal/upload/mobile'
   fileRoutesById: FileRoutesById
 }
@@ -888,6 +900,7 @@ export interface RootRouteChildren {
   GuidesIndexRoute: typeof GuidesIndexRoute
   SellerPortalIndexRoute: typeof SellerPortalIndexRoute
   ThankYouIndexRoute: typeof ThankYouIndexRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   SellerPortalUploadMobileRoute: typeof SellerPortalUploadMobileRoute
 }
 
@@ -1341,6 +1354,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouBuyerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/seller-portal/upload/mobile': {
       id: '/seller-portal/upload/mobile'
       path: '/seller-portal/upload/mobile'
@@ -1417,6 +1437,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesIndexRoute: GuidesIndexRoute,
   SellerPortalIndexRoute: SellerPortalIndexRoute,
   ThankYouIndexRoute: ThankYouIndexRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   SellerPortalUploadMobileRoute: SellerPortalUploadMobileRoute,
 }
 export const routeTree = rootRouteImport

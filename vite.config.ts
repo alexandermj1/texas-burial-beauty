@@ -10,6 +10,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 import { tailwindV3Parity } from "./vite-plugins/tailwindV3Parity";
+import { apiContractPlugin } from "./scripts/api-contract";
 
 export default defineConfig({
   tanstackStart: {
@@ -19,7 +20,8 @@ export default defineConfig({
   },
   vite: {
     // mcpPlugin regenerates the backend MCP function (supabase/functions/mcp) from src/lib/mcp.
+    // apiContractPlugin regenerates the phone app's typed client from src/routes/api/public.
     // tailwindV3Parity keeps spacing, divider and gradient behaviour as the site was designed.
-    plugins: [mcpPlugin(), tailwindV3Parity()],
+    plugins: [mcpPlugin(), tailwindV3Parity(), apiContractPlugin()],
   },
 });
