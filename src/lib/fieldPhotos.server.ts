@@ -35,7 +35,19 @@ const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: s
 // phone app only: never import this folder from a public page.
 const reference = import.meta.glob<{ url: string }>("../assets/field-cemeteries/*.jpg.asset.json", { eager: true, import: "default" });
 const slugOf = (name: string) => name.toLowerCase().replace(/[\u2013\u2014]/g, "-").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-const referencePhoto = (name: string) => reference[`../assets/field-cemeteries/${slugOf(name)}.jpg.asset.json`]?.url;
+// Directory entries that are the same grounds as another entry share its photograph.
+const SAME_GROUNDS: Record<string, string> = { "cook-walden-forest-oaks": "forest-oaks-memorial-park" };
+// Freely licensed photographs must carry their author and licence wherever a caption is shown.
+const CREDITS: Record<string, string> = {
+  "oakwood-cemetery-austin": "Photo: Larry D. Moore, CC BY 4.0, via Wikimedia Commons",
+  "woodlawn-garden-of-memories": "Photo: TXAggie, CC BY-SA 3.0, via Wikimedia Commons",
+  "parkdale-cemetery": "Photo: Michael Barera, CC BY-SA 4.0, via Wikimedia Commons",
+};
+const referencePhoto = (name: string) => {
+  const slug = SAME_GROUNDS[slugOf(name)] ?? slugOf(name);
+  const url = reference[`../assets/field-cemeteries/${slug}.jpg.asset.json`]?.url;
+  return url ? { url, caption: CREDITS[slug] ? `${name}. ${CREDITS[slug]}` : name } : undefined;
+};
 
 /** Photographs and plan for a cemetery, as absolute links a phone can load; empty when we have none. */
 export function cemeteryMedia(name: string, origin: string, city?: string | null) {
@@ -45,6 +57,6 @@ export function cemeteryMedia(name: string, origin: string, city?: string | null
   const map = cemeteryMapFor(name, city) ?? found?.map;
   // A cemetery with photographs of our own keeps them; the reference photograph only fills an empty place.
   const spare = found ? undefined : referencePhoto(name);
-  const photos = found?.photos ?? (spare ? [{ url: spare, caption: name }] : []);
+  const photos = found?.photos ?? (spare ? [spare] : []);
   return { photos: photos.map(p => ({ url: abs(p.url), caption: p.caption })), mapUrl: map ? abs(map) : null };
 }

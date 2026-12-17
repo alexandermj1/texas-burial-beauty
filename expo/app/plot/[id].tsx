@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CallButtons } from "@/components/app/CallButtons";
 import { Icon } from "@/components/app/Icon";
 import { Action } from "@/components/app/parts";
+import { PlaceMap } from "@/components/app/PlaceMap";
 import { Plaque } from "@/components/app/Plaque";
 import { gardenName, kindName, spacesLine } from "@/components/app/PlotCard";
 import { Ready } from "@/components/app/Ready";
@@ -178,10 +179,17 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
             <Image source={{ uri: cem.mapUrl }} style={{ width: "100%", aspectRatio: 1.4 }} contentFit="contain" transition={150} />
           </Pressable>
         </View>
+      ) : cem && cem.latitude != null && cem.longitude != null ? (
+        <View className="mx-margin mt-margin">
+          <Text className="pb-stack text-[12px] font-semibold tracking-[1.3px]" style={soft}>WHERE THE CEMETERY IS</Text>
+          <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Open ${l.cemetery}, its address and directions`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} className="overflow-hidden rounded-card active:opacity-85">
+            <PlaceMap latitude={cem.latitude} longitude={cem.longitude} height={200} label={`Street map showing ${l.cemetery}`} />
+          </Pressable>
+        </View>
       ) : null}
 
       <View className="mx-margin mt-margin" style={line}>
-        {cem ? <Row sf="building.columns" md="account_balance" title={cem.mapUrl ? "Full map, photographs and directions" : "About the cemetery"} detail={cem.mapUrl ? cem.name : "Address, directions, phone and transfer fee"} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} /> : null}
+        {cem ? <Row sf="building.columns" md="account_balance" title="Full map, photographs and directions" detail={cem.name} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} /> : null}
         <Row sf="bubble.left" md="chat" title="Ask the assistant about this plot" detail="Similar plots nearby, what the cemetery charges, anything else" onPress={() => askAssistant(`Tell me about ${l.ref} at ${l.cemetery} and anything similar nearby`)} />
       </View>
       <View className="mx-margin mt-item"><CallButtons night /></View>

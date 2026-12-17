@@ -12,6 +12,12 @@ describe("cemetery photographs in the staff phone app", () => {
     expect(photos).toHaveLength(1);
     expect(photos[0]!.url).toMatch(/^https:\/\/x\.test\/.*greenwood-cemetery-dallas\.jpg$/);
   });
+  it("the owner's own photographs are used for both Forest Park cemeteries", () => {
+    for (const n of ["Forest Park Lawndale", "Forest Park Westheimer"]) expect(cemeteryMedia(n, "", "Houston").photos).toHaveLength(1);
+  });
+  it("a freely licensed photograph names its author and licence", () => {
+    expect(cemeteryMedia("Oakwood Cemetery Austin", "", "Austin").photos[0]!.caption).toContain("Larry D. Moore, CC BY 4.0");
+  });
   it("a cemetery we have nothing for stays empty", () => {
     expect(cemeteryMedia("No Such Cemetery", "https://x.test", "Nowhere").photos).toEqual([]);
   });

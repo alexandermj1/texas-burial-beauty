@@ -7,7 +7,9 @@
 - [ ] Photo of the buyer's ID captured in the app and attached to the agreement.
 - [ ] Voice input for the assistant.
 - [ ] Check on a real iPhone/Android (only Quick view checked so far); app icon; store listing. Needs Apple and Google developer accounts to publish.
-- [ ] More cemetery photographs: only Sparkman-Hillcrest, Restland, Rest Haven, Laurel Land and Bluebonnet Hills have them; owner to supply more.
+- [x] Reference photographs added for 113 cemeteries (staff app only).
+- [x] Maps round: map replaces the cemetery call button; street map where there is no section map (cemetery page, plot page, chat); owner's Forest Park Lawndale and Westheimer photos; photos found for Woodlawn, Parkdale, Oakwood Austin, Azleland; Cook-Walden Forest Oaks shares Forest Oaks'. Walked in Quick view.
+- [ ] Stocked cemeteries still without a photo: Calvary Hill, Grove Hill, Cleveland Memorial, Ridgeview Memorial Gardens, Seaside Memorial Park; owner to supply. Azleland and Cleveland Memorial have no map position on file.
 - [ ] Cici (staff role) cannot read document checklists, so some plots may show a slower availability for her than for admins; owner to decide whether staff may read them.
 
 ## Seller film restoration (16 Dec 2026)

@@ -81,7 +81,7 @@ const TOOLS = [
   { name: "sheet_overview", description: "Counts and price ranges across today's whole sheet, grouped by cemetery, by kind of property or by area. Use for 'how many', 'which cemeteries', 'what kinds', 'what is the range' questions.", parameters: { type: "object", properties: { group_by: { type: "string", enum: ["cemetery", "kind", "area"] }, city_or_area: { type: "string" } }, required: ["group_by"] } },
   { name: "cemetery_info", description: "Address, phone, transfer fee, what the cemetery itself charges, what we have there, photographs and section map for one or more cemeteries. Shows them as cards. Works for any cemetery in the Texas directory, with or without stock.", parameters: { type: "object", properties: { cemeteries: { type: "array", items: { type: "string" } } }, required: ["cemeteries"] } },
   { name: "cemeteries_near", description: "Cemeteries nearest the team member's phone, a named city, or another cemetery, with how many plots we have at each.", parameters: { type: "object", properties: { city: { type: "string" }, near_cemetery: { type: "string" }, with_stock_only: { type: "boolean" } } } },
-  { name: "show_cemetery_map", description: "Show the section map for a cemetery, when we have one.", parameters: { type: "object", properties: { cemetery: { type: "string" } }, required: ["cemetery"] } },
+  { name: "show_cemetery_map", description: "Show a map of a cemetery: its section map when we have one, otherwise a street map of where it is. Use it whenever the agent asks for a map, where a cemetery is, or where a plot or section is.", parameters: { type: "object", properties: { cemetery: { type: "string" } }, required: ["cemetery"] } },
   { name: "my_work", description: "The team member's own holds, purchase agreements and requests to the office, shown as cards.", parameters: { type: "object", properties: {} } },
   { name: "company_knowledge", description: "Look up how the company works: fees, the selling and buying process, paperwork and why it is needed, transfers, cancellation, listing visibility, standard answers to families. Use for any question that is not about a particular plot or cemetery.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"] } },
   { name: "app_help", description: "How to do something in this app, as numbered steps with a button that takes the team member there. Use it for 'how do I sell a plot', 'how do I make a sale', 'how does this work', 'what do I do next', 'how do I hold / show / write up / sign / get paid'. The team member is the selling agent: 'sell a plot' means selling one of OUR listed plots to a customer with this app.", parameters: { type: "object", properties: { topic: { type: "string", enum: ["sell", "list", "hold", "agreement", "sign", "office"], description: "sell: the whole sale from finding a plot to payment. list: a customer or family owns a plot and wants to sell it; gives the link to the seller form on our website. hold: holding a plot or booking a showing. agreement: writing up a purchase agreement. sign: getting the buyer's signature. office: reaching Simon or the office." }, ref: { type: "string", description: "The plot code already being discussed, if any." } }, required: ["topic"] } },
@@ -258,9 +258,10 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     if (name === "show_cemetery_map") {
       const c = matchCemeteries(sheet, String(a["cemetery"] || ""))[0];
       if (!c) return { error: "Cemetery not found in the directory." };
-      if (!c.mapUrl) return { error: `No section map on file for ${c.name}.` };
+      if (!c.mapUrl && (c.latitude == null || c.longitude == null)) return { error: `No map on file for ${c.name}.` };
       blocks.push({ kind: "map", cemeteryIds: [c.id] });
-      return { shown: true, cemetery: c.name };
+      // Without a section plan the card draws a street map of where the cemetery is; say which one was shown.
+      return { shown: c.mapUrl ? "section map" : "street map of the cemetery's location (we hold no section map for it)", cemetery: c.name, address: c.address };
     }
     const listing = byRef(a["ref"]);
     if (name === "hold_plot" || name === "release_hold" || name === "purchase_agreement") {
