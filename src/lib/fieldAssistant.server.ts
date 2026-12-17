@@ -137,7 +137,11 @@ const GUIDES = {
 export function helpTopicFor(question: string): "sell" | "list" | null {
   const q = question.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
   if (q.length > 110) return null;
-  const owner = /\b(customer|family|someone|somebody|owner|caller|client|person|lady|man|woman|they|he|she)\b.*\b(sell|selling|list|listing)\b|\bsell(ing)? (their|his|her) (own )?(plot|space|grave|lot|crypt|niche|property)|\bseller form\b|\blink to sell\b/.test(q);
+  // Only an owner plainly wanting to sell their own plot gets the seller form; a person word beside "listing" is usually a buyer question.
+  const who = "(customer|family|someone|somebody|owner|caller|client|person|lady|man|woman|they|he|she)";
+  const owner = new RegExp(`\\b${who}\\b.*\\b(wants?|wanting|looking|trying|hoping|needs?|asked how|asking how|would like) to (sell|list)\\b(?! (it|this|that|one|them) to\\b)`).test(q)
+    || /\b(sell|selling|list|listing) (their|his|her) (own )?(\w+ ){0,2}(plots?|spaces?|graves?|lots?|crypts?|niches?|property)\b/.test(q)
+    || /\bseller form\b|\blink to sell\b/.test(q);
   if (owner) return "list";
   if (/^(so )?how (do|can|should|would|could) (i|we|you|an agent|agents) (go about )?(sell|make a sale|close a sale)\b|^how to sell\b|^how does (selling|a sale) work\b/.test(q) && !/\b(dfw|hou|aus|sat)[ -]?\d/.test(q)) return "sell";
   return null;
@@ -387,11 +391,12 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
   const onCards = new Set(blocks.filter(b => b.kind === "plots").flatMap(b => b.listingIds ?? []));
   const named = plotsAnswerNames(text, sheet.listings.map(l => ({ id: l.id, ref: l.ref, garden: onCards.has(l.id) ? l.garden || l.section : "", prices: onCards.has(l.id) ? [l.perSpace, ...l.totals] : [] })));
   if (named.length) {
-    const shelf = blocks.find(b => b.kind === "plots" && !b.note) ?? blocks.find(b => b.kind === "plots");
+    // A labelled shelf ("Your holds") keeps exactly what it was given; named plots only join an unlabelled one.
+    let shelf = blocks.find(b => b.kind === "plots" && !b.note);
     if (shelf) shelf.listingIds = [...new Set([...named, ...(shelf.listingIds ?? [])])];
-    else if (!blocks.some(b => ["hold", "released", "agreement", "outline"].includes(b.kind))) blocks.unshift({ kind: "plots", listingIds: named });
+    else if (!blocks.some(b => ["hold", "released", "agreement", "outline"].includes(b.kind) || (b.kind === "plots" && b.note))) { shelf = { kind: "plots", listingIds: named }; blocks.unshift(shelf); }
     // A named plot sits on one shelf only.
-    for (const b of blocks) if (b.kind === "plots" && b !== shelf && shelf) b.listingIds = (b.listingIds ?? []).filter(id => !named.includes(id));
+    for (const b of blocks) if (b.kind === "plots" && !b.note && b !== shelf && shelf) b.listingIds = (b.listingIds ?? []).filter(id => !named.includes(id));
   }
   const shown = blocks.filter(b => b.kind !== "plots" || b.listingIds?.length).flatMap(b => b.listingIds ?? []);
   const first = sheet.listings.find(l => l.id === shown[0]);

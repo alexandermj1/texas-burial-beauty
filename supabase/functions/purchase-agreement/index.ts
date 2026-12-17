@@ -672,8 +672,17 @@ box_2d coordinates are 0-1000 relative to the image exactly as provided (before 
     if (action === "void") {
       if (pa.status === "paid") return json({ error: "A paid agreement cannot be voided here — issue a refund instead." }, 409);
       const reason = z.string().trim().min(2).max(500).parse(body.reason);
+      // The phone app may only withdraw an agreement nobody has signed; the guard sits on the update itself so a signature landing meanwhile wins.
+      const unsignedOnly = body.only_unsigned === true;
+      const UNSIGNED = ["draft", "sent", "viewed"];
+      const signedMsg = "The buyer has already signed this agreement, so it cannot be cancelled here. Call the office.";
+      if (unsignedOnly && !UNSIGNED.includes(pa.status)) return json({ error: signedMsg }, 409);
+      let upd = db.from("purchase_agreements").update({ status: "void", voided_at: nowIso(), void_reason: reason, events: [...pa.events, event("voided", { by: user.name, reason })] }).eq("id", id);
+      if (unsignedOnly) upd = upd.in("status", UNSIGNED);
+      const { data: voided, error: voidErr } = await upd.select("id");
+      if (voidErr) throw voidErr;
+      if (!voided?.length) return json({ error: signedMsg }, 409);
       await deactivatePaymentLink(db, pa.payment_url);
-      await db.from("purchase_agreements").update({ status: "void", voided_at: nowIso(), void_reason: reason, events: [...pa.events, event("voided", { by: user.name, reason })] }).eq("id", id);
       return json({ ok: true });
     }
 

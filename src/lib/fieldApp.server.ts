@@ -279,7 +279,7 @@ export async function cancelAgreement(supabase: Db, request: Request, me: TeamMe
   if (!me.admin && row.created_by && row.created_by !== me.id) throw apiError(403, "That agreement belongs to a colleague.");
   if (row.status === "void") return { id, cancelled: true };
   if (!["draft", "sent", "viewed"].includes(row.status)) throw apiError(409, "The buyer has already signed this agreement, so it cannot be cancelled here. Call the office.");
-  await agreementService(request, { action: "void", via: "phone_app", id, reason: `Cancelled in the phone app by ${me.name}` });
+  await agreementService(request, { action: "void", via: "phone_app", id, only_unsigned: true, reason: `Cancelled in the phone app by ${me.name}` });
   return { id, cancelled: true };
 }
 

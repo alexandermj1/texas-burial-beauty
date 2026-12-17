@@ -10,9 +10,9 @@ describe("what an agent means by selling a plot", () => {
     for (const q of ["How do I sell a plot?", "how do i sell a cemetery plot", "How to sell a burial plot", "how can we sell a plot to a customer"]) expect(helpTopicFor(q)).toBe("sell");
   });
   it("a customer wanting to sell their own plot gets the seller form", () => {
-    for (const q of ["A customer wants to sell their plot", "someone is looking to sell 2 spaces at Restland", "send me the link to sell a burial plot"]) expect(helpTopicFor(q)).toBe("list");
+    for (const q of ["A customer wants to sell their plot", "someone is looking to sell 2 spaces at Restland", "send me the link to sell a burial plot", "someone asked how to list their mothers plot with us", "A customer wants to sell their plot at Restland"]) expect(helpTopicFor(q)).toBe("list");
   });
   it("other questions go to the assistant as usual", () => {
-    for (const q of ["Which plots are cheapest in Dallas?", "How many did we sell this month?", "Start a purchase agreement for DFW-56"]) expect(helpTopicFor(q)).toBeNull();
+    for (const q of ["Which plots are cheapest in Dallas?", "How many did we sell this month?", "Start a purchase agreement for DFW-56", "the family wants the cheapest listing at Restland", "She likes the Veterans section, what is the listing price?", "The family wants DFW-56, how do I sell it to them?", "My client is ready to buy, how do I sell him the plot?"]) expect(helpTopicFor(q)).toBeNull();
   });
 });

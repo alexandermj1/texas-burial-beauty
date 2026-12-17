@@ -32,7 +32,7 @@ export default function Browse() {
   const [onlySaved, setOnlySaved] = useState(false);
 
   // Opened from a cemetery on the home screen: straight to the plots there.
-  useEffect(() => { if (at) { setWanted(at === "all" ? [] : [at]); setView("plots"); setArea(""); setQuery(""); } }, [at, n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (at) { setWanted(at === "all" ? [] : [at]); setView("plots"); setArea(""); setQuery(""); setReady(false); setSize(""); setOnlySaved(false); } }, [at, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const q = query.trim().toLowerCase();
   const stocked = useMemo(() => (sheet?.cemeteries ?? []).filter(x => x.listingCount > 0 && (!area || x.regionCode === area) && (!q || `${x.name} ${x.city}`.toLowerCase().includes(q))), [sheet, area, q]);
   const chosen = (sheet?.cemeteries ?? []).filter(x => wanted.includes(x.id));
