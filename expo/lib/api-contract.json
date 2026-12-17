@@ -1141,7 +1141,7 @@
     "src/lib/api-schemas/field.ts": "sha256:86663a1641bca29e13c5803369bb96cacdf9ce20e2e1ee12b2731ecf674a2152",
     "src/lib/buyerInventoryPricing.ts": "sha256:d468ab7bf7d27932943945874ce2cd357f7fd9bd54ca941a748f344b8a711e2e",
     "src/lib/fieldApp.server.ts": "sha256:e238e751b30d7416d0f650f7aaab38891ed6f0f3ef801c3e27d437e99a43abb1",
-    "src/lib/fieldAssistant.server.ts": "sha256:fd92ad6867a646ace51e4968911c021acadcae9012c6688a52e40d59aa53c38a",
+    "src/lib/fieldAssistant.server.ts": "sha256:8de246ce981f725a640885d1a1bf64cff064d07e4a7135282e01269139b29e82",
     "src/lib/fieldPhotos.server.ts": "sha256:5b495fc2a6a2d2cfcdc51b75f2be93b77807ca5946ede900f6448b8eb361ce5d",
     "src/lib/fieldSpaces.ts": "sha256:3964577a30c15683b42327ff56f5bd29602eca4a6a136b58193780a7315a68f8",
     "src/lib/partnerPriceSheet.ts": "sha256:9fa1a37948c9d69578fe2bdc593d5262024471c36aac685a3eeae35bfe4b735a",
