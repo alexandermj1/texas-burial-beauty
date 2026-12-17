@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Texas Cemetery Brokers - Test2",
+    "name": "TCB Field",
     "slug": "pa66048b0ac114461b2c54a2d314accf3",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,13 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "TCB Field uses your location to list the cemeteries nearest you and how many plots we have at each."
+        }
+      ]
     ],
     "android": {
       "package": "app.texascemeterybrokerstest.bjqndt"

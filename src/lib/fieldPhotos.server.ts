@@ -10,7 +10,7 @@ type Shot = { src: string; alt?: string; caption?: string };
 const set = (name: string, hero: Shot, strip: Shot, rest: Shot[]) =>
   [{ ...hero, caption: `The grounds at ${name}` }, strip, ...rest].map(p => ({ url: p.src, caption: p.caption || p.alt || name }));
 
-const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: string }[] = [
+const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: string | undefined }[] = [
   { match: /sparkman/i, photos: set("Sparkman-Hillcrest", SPARKMAN_HERO, SPARKMAN_STRIP, SPARKMAN_PHOTOS), map: CEMETERY_PLAN_MAPS["sparkman-hillcrest-memorial-park"]?.src },
   { match: /restland/i, photos: set("Restland", RESTLAND_HERO, RESTLAND_STRIP, RESTLAND_PHOTOS) },
   { match: /rest\s*haven/i, photos: set("Rest Haven", RESTHAVEN_HERO, RESTHAVEN_STRIP, RESTHAVEN_PHOTOS), map: CEMETERY_PLAN_MAPS["rest-haven-memorial-park"]?.src },

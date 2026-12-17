@@ -1,0 +1,1111 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "askFieldAssistant",
+      "method": "POST",
+      "path": "/api/public/field/assistant",
+      "file": "src/routes/api/public/field.assistant.ts",
+      "summary": "Ask the team assistant about the price sheet, cemeteries, holds, agreements or the office.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messages": {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              },
+              "required": [
+                "role",
+                "text"
+              ]
+            }
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "messages"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "listingIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "cemeteryIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "listingId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "agreement": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "listingId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "ref": {
+                      "type": "string"
+                    },
+                    "cemetery": {
+                      "type": "string"
+                    },
+                    "garden": {
+                      "type": "string"
+                    },
+                    "buyerName": {
+                      "type": "string"
+                    },
+                    "buyerEmail": {
+                      "type": "string"
+                    },
+                    "spaces": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "property": {
+                      "type": "number"
+                    },
+                    "transferFee": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "signUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "listingId",
+                    "ref",
+                    "cemetery",
+                    "garden",
+                    "buyerName",
+                    "buyerEmail",
+                    "spaces",
+                    "property",
+                    "transferFee",
+                    "total",
+                    "status",
+                    "createdAt",
+                    "signUrl"
+                  ],
+                  "additionalProperties": false
+                },
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "done": {
+                      "type": "boolean"
+                    },
+                    "dueDate": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "detail",
+                    "done",
+                    "dueDate",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "blocks",
+          "suggestions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "askFieldOffice",
+      "method": "POST",
+      "path": "/api/public/field/office",
+      "file": "src/routes/api/public/field.office.ts",
+      "summary": "Send a request to the office task list.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "dueDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "done",
+          "dueDate",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "draftFieldAgreement",
+      "method": "POST",
+      "path": "/api/public/field/agreements",
+      "file": "src/routes/api/public/field.agreements.ts",
+      "summary": "Draft the standard purchase agreement for a plot on the sheet. Nothing is sent to the buyer.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "buyerName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "buyerEmail": {
+            "type": "string",
+            "maxLength": 200,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "buyerPhone": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "spaces": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "listingId",
+          "buyerName",
+          "buyerEmail"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "listingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "cemetery": {
+            "type": "string"
+          },
+          "garden": {
+            "type": "string"
+          },
+          "buyerName": {
+            "type": "string"
+          },
+          "buyerEmail": {
+            "type": "string"
+          },
+          "spaces": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "property": {
+            "type": "number"
+          },
+          "transferFee": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "signUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "listingId",
+          "ref",
+          "cemetery",
+          "garden",
+          "buyerName",
+          "buyerEmail",
+          "spaces",
+          "property",
+          "transferFee",
+          "total",
+          "status",
+          "createdAt",
+          "signUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getFieldDeals",
+      "method": "GET",
+      "path": "/api/public/field/deals",
+      "file": "src/routes/api/public/field.deals.ts",
+      "summary": "The team member's own purchase agreements and requests to the office.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "agreements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "listingId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "cemetery": {
+                  "type": "string"
+                },
+                "garden": {
+                  "type": "string"
+                },
+                "buyerName": {
+                  "type": "string"
+                },
+                "buyerEmail": {
+                  "type": "string"
+                },
+                "spaces": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "property": {
+                  "type": "number"
+                },
+                "transferFee": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "signUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "listingId",
+                "ref",
+                "cemetery",
+                "garden",
+                "buyerName",
+                "buyerEmail",
+                "spaces",
+                "property",
+                "transferFee",
+                "total",
+                "status",
+                "createdAt",
+                "signUrl"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "done": {
+                  "type": "boolean"
+                },
+                "dueDate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "detail",
+                "done",
+                "dueDate",
+                "createdAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "agreements",
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getFieldSheet",
+      "method": "GET",
+      "path": "/api/public/field/sheet",
+      "file": "src/routes/api/public/field.sheet.ts",
+      "summary": "Today's price sheet and the cemetery directory, for a signed-in team member.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "me": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ],
+            "additionalProperties": false
+          },
+          "pricesAsOf": {
+            "type": "string"
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "ref": {
+                  "type": "string"
+                },
+                "cemeteryId": {
+                  "type": "string"
+                },
+                "cemetery": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "regionCode": {
+                  "type": "string"
+                },
+                "garden": {
+                  "type": "string"
+                },
+                "section": {
+                  "type": "string"
+                },
+                "property": {
+                  "type": "string"
+                },
+                "propertyType": {
+                  "type": "string"
+                },
+                "spaces": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "availability": {
+                  "type": "string"
+                },
+                "perSpace": {
+                  "type": "number"
+                },
+                "allSpaces": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "totals": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "retailPerSpace": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transferFee": {
+                  "type": "number"
+                },
+                "savingsPercent": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hold": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "until": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "by": {
+                          "type": "string"
+                        },
+                        "buyer": {
+                          "type": "string"
+                        },
+                        "mine": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "until",
+                        "by",
+                        "buyer",
+                        "mine"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "photo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "ref",
+                "cemeteryId",
+                "cemetery",
+                "city",
+                "regionCode",
+                "garden",
+                "section",
+                "property",
+                "propertyType",
+                "spaces",
+                "availability",
+                "perSpace",
+                "allSpaces",
+                "totals",
+                "retailPerSpace",
+                "transferFee",
+                "savingsPercent",
+                "hold",
+                "photo"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "cemeteries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "regionCode": {
+                  "type": "string"
+                },
+                "regionName": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "website": {
+                  "type": "string"
+                },
+                "latitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "transferFee": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "photos": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "caption": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "url",
+                      "caption"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "mapUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "listingCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "fromPrice": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "city",
+                "regionCode",
+                "regionName",
+                "address",
+                "phone",
+                "website",
+                "latitude",
+                "longitude",
+                "transferFee",
+                "photos",
+                "mapUrl",
+                "listingCount",
+                "fromPrice"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "me",
+          "pricesAsOf",
+          "listings",
+          "cemeteries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "issueFieldAgreement",
+      "method": "PUT",
+      "path": "/api/public/field/agreements",
+      "file": "src/routes/api/public/field.agreements.ts",
+      "summary": "Open an agreement for signing: email it to the buyer, or only issue the signing link for signing on this phone.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "email": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "listingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "cemetery": {
+            "type": "string"
+          },
+          "garden": {
+            "type": "string"
+          },
+          "buyerName": {
+            "type": "string"
+          },
+          "buyerEmail": {
+            "type": "string"
+          },
+          "spaces": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "property": {
+            "type": "number"
+          },
+          "transferFee": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "signUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "listingId",
+          "ref",
+          "cemetery",
+          "garden",
+          "buyerName",
+          "buyerEmail",
+          "spaces",
+          "property",
+          "transferFee",
+          "total",
+          "status",
+          "createdAt",
+          "signUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "placeFieldHold",
+      "method": "POST",
+      "path": "/api/public/field/hold",
+      "file": "src/routes/api/public/field.hold.ts",
+      "summary": "Hold a plot for up to three days, optionally asking the office to arrange a showing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "buyerName": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "showing": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "listingId",
+          "days"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "until"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "releaseFieldHold",
+      "method": "DELETE",
+      "path": "/api/public/field/hold",
+      "file": "src/routes/api/public/field.hold.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listingId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "listingId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "released": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "released"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/assets/bluebonnet-hills-map.png.asset.json": "sha256:a1180c14c74805b82c41318cf5adc3642b22887e51b338d9bb4de6039374bb39",
+    "src/assets/bluebonnet/bluebonnet-christus-garden.jpg.asset.json": "sha256:e0da4b33b7b6b9922ff350c3d9a70863ae0d8e321357ffc6ae3f94a75343911b",
+    "src/assets/bluebonnet/bluebonnet-columns-sign.jpg.asset.json": "sha256:002c3bb061586aefda60a1d06b913accd02aa8967c0b4e9538b7ab6d3252d2ab",
+    "src/assets/bluebonnet/bluebonnet-cremation-garden.jpg.asset.json": "sha256:aa30f140488314d5f441d869da4cd47e9b4be39715b608a2c36e1a518d0583fb",
+    "src/assets/bluebonnet/bluebonnet-entrance-sign.jpg.asset.json": "sha256:9f6d2af19369575acccae1cc0dcacf5b6f04310f6b9744c57c64eb5e99bd16fd",
+    "src/assets/bluebonnet/bluebonnet-good-shepherd-sign.jpg.asset.json": "sha256:31913d589ae2b424ccd66a6dd496e87ef2e46f2721e3866e6a699a408b78a0ab",
+    "src/assets/bluebonnet/bluebonnet-hero-lake.jpg.asset.json": "sha256:f4c5bf1e4e09cb2c705d0824a366e49c910cc658a278ad73467b24a0cd0e4d23",
+    "src/assets/bluebonnet/bluebonnet-lake-colonnade.jpg.asset.json": "sha256:da65e4298751cfdce36d0db826707f9003dbe9c3dcbd6125ace80994ccced0ae",
+    "src/assets/bluebonnet/bluebonnet-lakeside-crypts.jpg.asset.json": "sha256:ccbbb5eb72e7b69f70f51bef9fbf57a636a81d0f731994f2ec497c879bbeb3c9",
+    "src/assets/bluebonnet/bluebonnet-legacy-sign.jpg.asset.json": "sha256:0d693a152f9a5cfd45eb03c93a3f7d5546fbd751ea3018b8e4a1132e2d8aca07",
+    "src/assets/bluebonnet/bluebonnet-memorial-benches.jpg.asset.json": "sha256:342abc344337038308021b907c74599d9c3f60539a8e7160414c5b263ad69374",
+    "src/assets/laurelland/laurel-land-entrance-sign.jpg.asset.json": "sha256:474e67afa18e2ef09e9df992aa179504268ff5cf74a8c79097c7d3343b50a4f1",
+    "src/assets/laurelland/laurel-land-funeral-home.jpg.asset.json": "sha256:54d92b886d475209a1b74f2fb5b1452db5f257f83fac7d0577d193ea2374de48",
+    "src/assets/laurelland/laurel-land-lawn-markers.jpg.asset.json": "sha256:c5c2a60da783add9babad15fa3792bd75bfb25a425b3ab54637691112f93c23c",
+    "src/assets/laurelland/laurel-land-lawn-oak.jpg.asset.json": "sha256:c1ba100b25ba4472cdd16ed06c1c4bc65db11a1d53ea998a37c07a06ceae557c",
+    "src/assets/rest-haven-rockwall-map.png.asset.json": "sha256:5a712f03024857c000f2d1547436e490d2aa452cdc80f49af4e3095e379d8992",
+    "src/assets/resthaven/resthaven-avenue.jpg.asset.json": "sha256:a087e7b9341723afdc31415139633baa85f1acca52a34a43424f83c22916d75e",
+    "src/assets/resthaven/resthaven-marker-lawn.jpg.asset.json": "sha256:00260d76cfcc41b754372ca4936a2f26b825306df3405fd06582458956ca770e",
+    "src/assets/resthaven/resthaven-oak-bench.jpg.asset.json": "sha256:4e0273bb4f9a4f8e95ff885644c0d96876f52aa033d50f932b0037d86b1ea606",
+    "src/assets/resthaven/resthaven-oak-path.jpg.asset.json": "sha256:52d6efa3cb1777daafe9d36fc758bab08075cee96e6d57cbcd8aef0905ca9860",
+    "src/assets/resthaven/resthaven-pavilion-walk.jpg.asset.json": "sha256:c3f88ca0947f4aae721b0dd8c40618e23cba2068a26f96a0ca6041d70ad75f8b",
+    "src/assets/resthaven/resthaven-statue-lawn.jpg.asset.json": "sha256:a380da9f2e9f8dc3bf21de849939568b4576be17f0323492d885c3de7d5ddb55",
+    "src/assets/resthaven/resthaven-statue-wide.jpg.asset.json": "sha256:b41e0758ae1d781e33f13bb8533f73513fc368c0b91dd48c2564816a6a1b2e4f",
+    "src/assets/resthaven/resthaven-veteran-flags.jpg.asset.json": "sha256:e7f2f3d561f6e1278d1f564e7de15c9934ab806976418081febcb250962b1ab3",
+    "src/assets/resthaven/resthaven-walkway.jpg.asset.json": "sha256:0f8bddde319cc4ffc4a80d7eacd36e0f0e624db99efe61c300843f374b25d057",
+    "src/assets/restland/historic-monuments.png.asset.json": "sha256:2226a3a1ec4c3a00022a89a3167e4fd43f12cb8a3cae8cf6a6b41cd052f7f1fd",
+    "src/assets/restland/historic-oaks.png.asset.json": "sha256:80d7f9ebd3d34100bb8692f5ec2067de04acdcb8ad96a912d49368ac6618d64a",
+    "src/assets/restland/memories-sign.png.asset.json": "sha256:7e84cc16fb1314c9af0999bbcfc240b6d620fbaf9d0a29a6e485aed110fa01da",
+    "src/assets/restland/restland-hero-lawn.jpg.asset.json": "sha256:67e5149776b37394385fb8c86ec8e448d0d666e060c3a97148c806ddd6112d0c",
+    "src/assets/restland/restland-lawn-monuments.jpg.asset.json": "sha256:c7645826c1adceef75daf468fff059da959346cc2f77432c5cc2773e0b4b29f6",
+    "src/assets/sparkman-hillcrest-map.png.asset.json": "sha256:58280e7639ecdec46b1d2ca7227e4299e540953b31831452c90976412897c617",
+    "src/assets/sparkman/sparkman-chapel-exterior.jpg.asset.json": "sha256:388508b619e63c634907e5c18b4af6a0c466c79c207e789699f388d670e02362",
+    "src/assets/sparkman/sparkman-entrance-sign.jpg.asset.json": "sha256:23aca290111031ffc63cd1721ce99294ec1087758f6a9d544d41a2c4cf77dca4",
+    "src/assets/sparkman/sparkman-fountain-garden.jpg.asset.json": "sha256:fba5a4f5d311e941550323924061cbdad4462ef5c09263fddef9f3462bdf8f1e",
+    "src/assets/sparkman/sparkman-garden-statue.jpg.asset.json": "sha256:54066e8139f051187fd79173b6fc8f05eee7df2c5338af1d13676fbec8e44e07",
+    "src/assets/sparkman/sparkman-glass-detail.jpg.asset.json": "sha256:f577f34096897e653d5a05770bb93dcb31ba18d9e05992e429ec1dce15194a6c",
+    "src/assets/sparkman/sparkman-lawn-path.jpg.asset.json": "sha256:71e5f5e6e6d9745e838f0df19c74ad0956771c0d00c8a2c758e3d05637e4cf1c",
+    "src/assets/sparkman/sparkman-oak-bench.jpg.asset.json": "sha256:0e8c8e21c49959325dd9b0a2efd661957d8b6e6584a54badf8f244cd92c059cf",
+    "src/assets/sparkman/sparkman-oak-lawn.jpg.asset.json": "sha256:7a8b47156a02a6e4862cd51f5fa84184f3d892b88ef98819423b052e0b637bec",
+    "src/assets/sparkman/sparkman-stained-glass-trees.jpg.asset.json": "sha256:501a1d644aee005e6c3bdf344d493f0d1a8e7f057e375412f6978d980ee28407",
+    "src/assets/sparkman/sparkman-temple-shalom.jpg.asset.json": "sha256:0529986179bfc8402b1e1db278a7b6075ac568b0499366b525789ffa6e6c6853",
+    "src/components/cemetery/cemeteryPlanMaps.ts": "sha256:ea7ae0f0fa56f273db220ffe1c56889ac2f1347233018d3b575675adf1ff1eb0",
+    "src/data/bluebonnetPhotos.ts": "sha256:c1be7b8848bdfd49a9735a0d6b796e8d48bde2b84c66b67782b437983d03f551",
+    "src/data/laurelLandPhotos.ts": "sha256:926d408d2f10dc200526b73feac0c3869695b3ac30db7ec4b63d6ad54252db4d",
+    "src/data/resthavenPhotos.ts": "sha256:f5e484062211cc89267bc727eeebe3a8b170a060e188d92018e24f4e20cdbc44",
+    "src/data/restlandDossierPhotos.ts": "sha256:f4d52f25d7f4919bb9347dae64b3fea347fa7cb11cc094da6f6c1cbc43fdbb72",
+    "src/data/sparkmanPhotos.ts": "sha256:4bceeaf143067a867c9a8693cb7ab1ed8c7afe8c6e1ee93588e11e5c6db37390",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/field.ts": "sha256:6a465eee06fd6ed23551ab75c2272d128938d21bced05249fdca0f135adfad1b",
+    "src/lib/buyerInventoryPricing.ts": "sha256:d468ab7bf7d27932943945874ce2cd357f7fd9bd54ca941a748f344b8a711e2e",
+    "src/lib/fieldApp.server.ts": "sha256:012da5151ea55acf5719be07fc909322897b06391b51d03c457b890d16896161",
+    "src/lib/fieldAssistant.server.ts": "sha256:4ac749de7d1106d5ad64fe5b71eed85614aef4d42f6f559773c727cfd2385e40",
+    "src/lib/fieldPhotos.server.ts": "sha256:fd614e648861b89d6194120b38e79cc744b777104551c478b8e8fed1c7655ea0",
+    "src/lib/partnerPriceSheet.ts": "sha256:9fa1a37948c9d69578fe2bdc593d5262024471c36aac685a3eeae35bfe4b735a",
+    "src/lib/priceSheet.ts": "sha256:198400fb402447db1a42453bfc0198fab6c88d592028b1f5d27d5b3a169f642f",
+    "src/lib/quoteFigures.ts": "sha256:1287461f189f73d67bb773f16c04231ea313e08b108c0669b7d7f8119a25fb56",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/field.agreements.ts": "sha256:a301a8e339bfb4319c11323f525b402276c27dc128ec8f3acc960f60c0194cac",
+    "src/routes/api/public/field.assistant.ts": "sha256:43ccee58ad2e8039933cb15b8acde74472b217a71513d62aa1b31f19ff418c34",
+    "src/routes/api/public/field.deals.ts": "sha256:4b5f44f9e0662b949b6c1fb3957424c8e057da31836496ade9f0a5e5b698df53",
+    "src/routes/api/public/field.hold.ts": "sha256:2e241f2fdff20e0b61261a82451fc2cbd4e883a9a3f18bc91dee367eedd3a246",
+    "src/routes/api/public/field.office.ts": "sha256:fc5622f5e39db7f94d9229d107fe6c321acdfa2a5558e825c04fed83a2cb55b8",
+    "src/routes/api/public/field.sheet.ts": "sha256:b4441e87c203f0c16fd32c90101c1b721202c258f3b63a4c0bf50688a44f6b82",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "supabase/functions/_shared/buyerQuotePricing.ts": "sha256:9e284fff7c953a18639f2fe18079e8b8097513ae50f41bccd9a0e82543a30924",
+    "supabase/functions/_shared/cemeteryMatching.ts": "sha256:43777874a8495b6b60684310e0f3e889d6d49b4f2c077a18459365dfb99580ae",
+    "supabase/functions/_shared/documentProgress.ts": "sha256:68e4a31bb2153d305fec259d849cae5b74af75645130fb8d1e9747488a5bd8ed",
+    "supabase/functions/_shared/originalDocumentReceipt.ts": "sha256:8a50e259ea714f294cf3230821453bb609ef69f97d28f34178cb8ffbebafdad4",
+    "supabase/functions/_shared/quoteFigures.ts": "sha256:1287461f189f73d67bb773f16c04231ea313e08b108c0669b7d7f8119a25fb56",
+    "supabase/functions/buyer-agent/documentReadiness.ts": "sha256:27a70b99e1165d9f837024c4e0793732fd60b3ed051f5fcbf63924a5390f6ff3"
+  }
+}

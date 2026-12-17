@@ -13,36 +13,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#faf7f1",
+    foreground: "#221e1a",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#221e1a",
+    primary: "#4a7c59",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#efeae0",
+    secondaryForeground: "#221e1a",
+    muted: "#efeae0",
+    mutedForeground: "#6a635a",
+    destructive: "#b3261e",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e6dfd3",
+    input: "#f1ece3",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#171310",
+    foreground: "#f4eee4",
+    card: "#231e19",
+    cardForeground: "#f4eee4",
+    primary: "#8fbc9b",
+    primaryForeground: "#12201a",
+    secondary: "#2c2620",
+    secondaryForeground: "#f4eee4",
+    muted: "#2c2620",
+    mutedForeground: "#a89f92",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a0503",
+    border: "#3a332b",
+    input: "#2c2620",
   },
 } as const;
 
@@ -88,3 +88,9 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// Idea: the firm's price sheet, alive in the hand — ivory paper, garden names in the firm's serif, live-oak green to act.
+// Hibiscus terracotta is the brand's flower: the mark and one italic word, never a control.
+export const brand = { hibiscus: "#b5533c", hibiscusDark: "#e08a72", night: "#171310", nightInk: "#f4eee4", nightMuted: "#b8ae9f" } as const;
+export const serif = "DMSerifDisplay_400Regular";
+export const serifItalic = "DMSerifDisplay_400Regular_Italic";

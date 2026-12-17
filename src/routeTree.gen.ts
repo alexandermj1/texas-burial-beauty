@@ -75,6 +75,12 @@ import { Route as ThankYouIndexRouteImport } from './routes/thank-you/index'
 import { Route as ThankYouBuyerRouteImport } from './routes/thank-you/buyer'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as SellerPortalUploadMobileRouteImport } from './routes/seller-portal/upload/mobile'
+import { Route as ApiPublicFieldAgreementsRouteImport } from './routes/api/public/field.agreements'
+import { Route as ApiPublicFieldAssistantRouteImport } from './routes/api/public/field.assistant'
+import { Route as ApiPublicFieldDealsRouteImport } from './routes/api/public/field.deals'
+import { Route as ApiPublicFieldHoldRouteImport } from './routes/api/public/field.hold'
+import { Route as ApiPublicFieldOfficeRouteImport } from './routes/api/public/field.office'
+import { Route as ApiPublicFieldSheetRouteImport } from './routes/api/public/field.sheet'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -422,6 +428,37 @@ const SellerPortalUploadMobileRoute =
     path: '/seller-portal/upload/mobile',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicFieldAgreementsRoute =
+  ApiPublicFieldAgreementsRouteImport.update({
+    id: '/api/public/field/agreements',
+    path: '/api/public/field/agreements',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicFieldAssistantRoute = ApiPublicFieldAssistantRouteImport.update({
+  id: '/api/public/field/assistant',
+  path: '/api/public/field/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFieldDealsRoute = ApiPublicFieldDealsRouteImport.update({
+  id: '/api/public/field/deals',
+  path: '/api/public/field/deals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFieldHoldRoute = ApiPublicFieldHoldRouteImport.update({
+  id: '/api/public/field/hold',
+  path: '/api/public/field/hold',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFieldOfficeRoute = ApiPublicFieldOfficeRouteImport.update({
+  id: '/api/public/field/office',
+  path: '/api/public/field/office',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFieldSheetRoute = ApiPublicFieldSheetRouteImport.update({
+  id: '/api/public/field/sheet',
+  path: '/api/public/field/sheet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -490,6 +527,12 @@ export interface FileRoutesByFullPath {
   '/thank-you/': typeof ThankYouIndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/seller-portal/upload/mobile': typeof SellerPortalUploadMobileRoute
+  '/api/public/field/agreements': typeof ApiPublicFieldAgreementsRoute
+  '/api/public/field/assistant': typeof ApiPublicFieldAssistantRoute
+  '/api/public/field/deals': typeof ApiPublicFieldDealsRoute
+  '/api/public/field/hold': typeof ApiPublicFieldHoldRoute
+  '/api/public/field/office': typeof ApiPublicFieldOfficeRoute
+  '/api/public/field/sheet': typeof ApiPublicFieldSheetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -558,6 +601,12 @@ export interface FileRoutesByTo {
   '/thank-you': typeof ThankYouIndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/seller-portal/upload/mobile': typeof SellerPortalUploadMobileRoute
+  '/api/public/field/agreements': typeof ApiPublicFieldAgreementsRoute
+  '/api/public/field/assistant': typeof ApiPublicFieldAssistantRoute
+  '/api/public/field/deals': typeof ApiPublicFieldDealsRoute
+  '/api/public/field/hold': typeof ApiPublicFieldHoldRoute
+  '/api/public/field/office': typeof ApiPublicFieldOfficeRoute
+  '/api/public/field/sheet': typeof ApiPublicFieldSheetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -627,6 +676,12 @@ export interface FileRoutesById {
   '/thank-you/': typeof ThankYouIndexRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/seller-portal/upload/mobile': typeof SellerPortalUploadMobileRoute
+  '/api/public/field/agreements': typeof ApiPublicFieldAgreementsRoute
+  '/api/public/field/assistant': typeof ApiPublicFieldAssistantRoute
+  '/api/public/field/deals': typeof ApiPublicFieldDealsRoute
+  '/api/public/field/hold': typeof ApiPublicFieldHoldRoute
+  '/api/public/field/office': typeof ApiPublicFieldOfficeRoute
+  '/api/public/field/sheet': typeof ApiPublicFieldSheetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -697,6 +752,12 @@ export interface FileRouteTypes {
     | '/thank-you/'
     | '/api/public/version'
     | '/seller-portal/upload/mobile'
+    | '/api/public/field/agreements'
+    | '/api/public/field/assistant'
+    | '/api/public/field/deals'
+    | '/api/public/field/hold'
+    | '/api/public/field/office'
+    | '/api/public/field/sheet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -765,6 +826,12 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/api/public/version'
     | '/seller-portal/upload/mobile'
+    | '/api/public/field/agreements'
+    | '/api/public/field/assistant'
+    | '/api/public/field/deals'
+    | '/api/public/field/hold'
+    | '/api/public/field/office'
+    | '/api/public/field/sheet'
   id:
     | '__root__'
     | '/'
@@ -833,6 +900,12 @@ export interface FileRouteTypes {
     | '/thank-you/'
     | '/api/public/version'
     | '/seller-portal/upload/mobile'
+    | '/api/public/field/agreements'
+    | '/api/public/field/assistant'
+    | '/api/public/field/deals'
+    | '/api/public/field/hold'
+    | '/api/public/field/office'
+    | '/api/public/field/sheet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -902,6 +975,12 @@ export interface RootRouteChildren {
   ThankYouIndexRoute: typeof ThankYouIndexRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   SellerPortalUploadMobileRoute: typeof SellerPortalUploadMobileRoute
+  ApiPublicFieldAgreementsRoute: typeof ApiPublicFieldAgreementsRoute
+  ApiPublicFieldAssistantRoute: typeof ApiPublicFieldAssistantRoute
+  ApiPublicFieldDealsRoute: typeof ApiPublicFieldDealsRoute
+  ApiPublicFieldHoldRoute: typeof ApiPublicFieldHoldRoute
+  ApiPublicFieldOfficeRoute: typeof ApiPublicFieldOfficeRoute
+  ApiPublicFieldSheetRoute: typeof ApiPublicFieldSheetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1368,6 +1447,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SellerPortalUploadMobileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/field/agreements': {
+      id: '/api/public/field/agreements'
+      path: '/api/public/field/agreements'
+      fullPath: '/api/public/field/agreements'
+      preLoaderRoute: typeof ApiPublicFieldAgreementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/field/assistant': {
+      id: '/api/public/field/assistant'
+      path: '/api/public/field/assistant'
+      fullPath: '/api/public/field/assistant'
+      preLoaderRoute: typeof ApiPublicFieldAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/field/deals': {
+      id: '/api/public/field/deals'
+      path: '/api/public/field/deals'
+      fullPath: '/api/public/field/deals'
+      preLoaderRoute: typeof ApiPublicFieldDealsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/field/hold': {
+      id: '/api/public/field/hold'
+      path: '/api/public/field/hold'
+      fullPath: '/api/public/field/hold'
+      preLoaderRoute: typeof ApiPublicFieldHoldRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/field/office': {
+      id: '/api/public/field/office'
+      path: '/api/public/field/office'
+      fullPath: '/api/public/field/office'
+      preLoaderRoute: typeof ApiPublicFieldOfficeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/field/sheet': {
+      id: '/api/public/field/sheet'
+      path: '/api/public/field/sheet'
+      fullPath: '/api/public/field/sheet'
+      preLoaderRoute: typeof ApiPublicFieldSheetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1439,6 +1560,12 @@ const rootRouteChildren: RootRouteChildren = {
   ThankYouIndexRoute: ThankYouIndexRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   SellerPortalUploadMobileRoute: SellerPortalUploadMobileRoute,
+  ApiPublicFieldAgreementsRoute: ApiPublicFieldAgreementsRoute,
+  ApiPublicFieldAssistantRoute: ApiPublicFieldAssistantRoute,
+  ApiPublicFieldDealsRoute: ApiPublicFieldDealsRoute,
+  ApiPublicFieldHoldRoute: ApiPublicFieldHoldRoute,
+  ApiPublicFieldOfficeRoute: ApiPublicFieldOfficeRoute,
+  ApiPublicFieldSheetRoute: ApiPublicFieldSheetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -19,6 +19,12 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic, useFonts } from "@expo-google-fonts/dm-serif-display";
+import { View } from "react-native";
+import { LovableApiGate } from "../components/lovable-api-gate";
+import { SignIn } from "../components/app/SignIn";
+import { StoreProvider } from "../lib/store";
+import { useSession } from "../lib/supabase-auth";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -70,8 +76,11 @@ export default function RootLayout() {
     document.documentElement.classList.toggle("dark", scheme === "dark");
   }, [scheme]);
 
+  const [fontsReady] = useFonts({ DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic });
+  const { session, loading } = useSession();
+
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || !fontsReady) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -85,14 +94,23 @@ export default function RootLayout() {
                 <ReduceMotionSync />
                 <OSBridge />
                 <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
+                <LovableApiGate>
+                  {loading ? (
+                    <View className="flex-1 bg-background" />
+                  ) : !session ? (
+                    <SignIn />
+                  ) : (
+                    <StoreProvider>
+                      <ExpandHost>
+                        <Stack screenOptions={{ headerShown: false, ...platformStackOptions }}>
+                          <Stack.Screen name="hold/[id]" options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }} />
+                          <Stack.Screen name="agreement/[id]" options={{ presentation: "modal" }} />
+                          <Stack.Screen name="present/[id]" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
+                        </Stack>
+                      </ExpandHost>
+                    </StoreProvider>
+                  )}
+                </LovableApiGate>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

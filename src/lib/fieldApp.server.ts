@@ -195,14 +195,14 @@ export function toAgreement(a: AgreementRow, sheet: LoadedSheet) {
 }
 
 /** Draft the standard purchase agreement for a plot, priced exactly as the sheet shows it. */
-export async function draftAgreement(supabase: Db, request: Request, sheet: LoadedSheet, input: { listingId: string; buyerName: string; buyerEmail: string; buyerPhone?: string; spaces?: number }) {
+export async function draftAgreement(supabase: Db, request: Request, sheet: LoadedSheet, input: { listingId: string; buyerName: string; buyerEmail: string; buyerPhone?: string | undefined; spaces?: number | undefined }) {
   const listing = sheet.listings.find(l => l.id === input.listingId);
   if (!listing) throw apiError(404, "That plot is not on today's sheet.");
-  const { data: seller, error } = await supabase.from("contact_submissions").select("id,cemetery,cemetery_city,section,lawn,lot,plot_description,property_type").eq("id", listing.id).maybeSingle();
+  const { data: seller, error } = await supabase.from("contact_submissions").select("id,cemetery,cemetery_city,section,lawn,space_numbers,plot_description,property_type").eq("id", listing.id).maybeSingle();
   if (error || !seller) throw apiError(404, "That plot's record could not be read.");
   const spaces = Math.min(listing.spaces, Math.max(1, Math.round(input.spaces || listing.spaces)));
   const total = listing.totals[spaces - 1] ?? listing.perSpace * spaces;
-  const description = [seller.section && `Section ${seller.section}`, seller.lawn && `Lawn/Garden ${seller.lawn}`, seller.lot && `Lot ${seller.lot}`, seller.plot_description].filter(Boolean).join(", ");
+  const description = [seller.section && `Section ${seller.section}`, seller.lawn && `Lawn/Garden ${seller.lawn}`, seller.space_numbers && `Space(s) ${seller.space_numbers}`, seller.plot_description].filter(Boolean).join(", ");
   const fields = {
     purchaser: { names: input.buyerName.trim(), address: "", phone: input.buyerPhone?.trim() || "", email: input.buyerEmail.trim().toLowerCase(), dob: "", marital_status: "" },
     property: { cemetery: seller.cemetery || listing.cemetery, city: seller.cemetery_city || listing.city, description, spaces, property_type: seller.property_type || "", commodities: "" },

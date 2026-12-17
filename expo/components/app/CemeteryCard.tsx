@@ -1,0 +1,33 @@
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+
+import { money } from "@/lib/format";
+import type { Cemetery } from "@/lib/store";
+import { hairline, useThemeColors } from "@/lib/theme";
+
+import { Icon } from "./Icon";
+import { Label, Serif } from "./parts";
+
+/** A cemetery in an answer: its grounds when we have photographs, its address, and what we have there. */
+export function CemeteryCard({ cemetery, width, map }: { cemetery: Cemetery; width: number; map?: boolean }) {
+  const c = useThemeColors();
+  const picture = map ? cemetery.mapUrl : cemetery.photos[0]?.url;
+  return (
+    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cemetery.id } })}
+      className="overflow-hidden rounded-card bg-card active:opacity-80" style={{ width, borderWidth: hairline, borderColor: c.border }}>
+      {picture ? <Image source={{ uri: picture }} style={{ width: "100%", height: Math.round(width * (map ? 0.7 : 0.42)) }} contentFit={map ? "contain" : "cover"} transition={150} /> : null}
+      <View className="gap-inline p-inset">
+        <Serif size={20}>{cemetery.name}</Serif>
+        <Label>{cemetery.address || cemetery.city}</Label>
+        <View className="mt-stack flex-row items-center gap-stack">
+          <Icon sf="list.bullet" md="list" size={15} color={c.primary} />
+          <Text className="flex-1 text-[15px] text-foreground">
+            {cemetery.listingCount ? `${cemetery.listingCount} on the sheet, from ${money(cemetery.fromPrice)}` : "Nothing on the sheet today"}
+          </Text>
+          <Icon sf="chevron.right" md="chevron_right" size={14} color={c.mutedForeground} />
+        </View>
+      </View>
+    </Pressable>
+  );
+}
