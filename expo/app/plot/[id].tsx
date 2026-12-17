@@ -20,6 +20,7 @@ import { READABLE_WIDTH } from "@/lib/layout";
 import { type SpaceChoice, totalFor, useSpaceChoice } from "@/lib/spaces";
 import { type Listing, useStore } from "@/lib/store";
 import { brand, hairline, serif } from "@/lib/theme";
+import { goBack } from "@/lib/nav";
 
 const ink = { color: brand.nightInk }, soft = { color: brand.nightMuted };
 const BAR = 88;
@@ -27,9 +28,11 @@ const BAR = 88;
 /** The one screen for a plot: the grounds, exactly where it lies, the price and what to do next. Every other plot at the cemetery is a swipe away. */
 export default function Plot() {
   const insets = useSafeAreaInsets();
-  const { width: screen } = useWindowDimensions();
+  const { width: screen, height: windowHeight } = useWindowDimensions();
+  // Each page scrolls on its own, so it needs the exact height of the screen it sits in.
+  const [frame, setFrame] = useState(0);
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { listing, sheet, saved, toggleSaved, loading } = useStore();
+  const { listing, sheet, saved, toggleSaved, loading, deals } = useStore();
   const opened = listing(id);
   const [currentId, setCurrentId] = useState(id);
   // What is chosen on each page, so the buttons under the pages act on the spaces picked on the page in view.
@@ -48,7 +51,7 @@ export default function Plot() {
   if (!opened || !current) return (
     <View className="flex-1 items-center justify-center gap-item p-margin" style={{ backgroundColor: brand.night }}>
       <Text className="text-center text-[17px]" style={ink}>{loading ? "Opening the sheet…" : "That plot is no longer on today's sheet. It may have sold or been withdrawn."}</Text>
-      <Action label="Back" onPress={() => router.back()} />
+      <Action label="Back" onPress={() => goBack()} />
     </View>
   );
   const isSaved = saved.includes(current.id);
@@ -57,18 +60,20 @@ export default function Plot() {
   const taken = (!!current.hold && !current.hold.mine) || current.underAgreement;
   const chosen = picks[current.id];
   const none = chosen?.spaces === "0";
+  // A plot has one agreement at a time: when yours is already in play, the button opens it rather than starting another.
+  const mine = deals?.agreements.find(a => a.mine && a.listingId === current.id && a.status !== "paid" && a.status !== "void");
 
   return (
-    <View className="flex-1" style={{ backgroundColor: brand.night }}>
+    <View className="flex-1" style={{ backgroundColor: brand.night }} onLayout={e => setFrame(Math.round(e.nativeEvent.layout.height))}>
       <StatusBar style="light" />
-      <FlatList ref={list} horizontal pagingEnabled data={siblings} keyExtractor={l => l.id} showsHorizontalScrollIndicator={false} initialScrollIndex={start.current} initialNumToRender={1} windowSize={3} maxToRenderPerBatch={2}
+      <FlatList ref={list} style={{ flex: 1 }} horizontal pagingEnabled data={siblings} keyExtractor={l => l.id} showsHorizontalScrollIndicator={false} initialScrollIndex={start.current} initialNumToRender={1} windowSize={3} maxToRenderPerBatch={2}
         getItemLayout={(_, i) => ({ length: screen, offset: screen * i, index: i })} scrollEventThrottle={32}
         onScroll={e => { const at = siblings[Math.round(e.nativeEvent.contentOffset.x / screen)]; if (at && at.id !== currentId) setCurrentId(at.id); }}
-        renderItem={({ item }) => <PlotPage listing={item} width={screen} onChoice={onChoice} />} />
+        renderItem={({ item }) => <PlotPage listing={item} width={screen} height={frame || windowHeight} onChoice={onChoice} />} />
 
       <LinearGradient pointerEvents="none" colors={[brand.night, "rgba(23,19,16,0)"]} locations={[0.25, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 84, opacity: 0.9 }} />
       <View pointerEvents="box-none" className="absolute inset-x-0 flex-row items-center justify-between px-inset" style={{ top: insets.top + 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} className={round} style={pill}><Icon sf="chevron.left" md="chevron_left" size={20} color={brand.nightInk} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => goBack()} className={round} style={pill}><Icon sf="chevron.left" md="chevron_left" size={20} color={brand.nightInk} /></Pressable>
         {siblings.length > 1 ? (
           <View className="flex-row items-center rounded-full" style={pill}>
             <Pressable accessibilityRole="button" accessibilityLabel="Previous plot at this cemetery" disabled={index === 0} onPress={() => go(index - 1)} className={round} style={{ opacity: index === 0 ? 0.3 : 1 }}><Icon sf="chevron.left" md="chevron_left" size={15} color={brand.nightInk} /></Pressable>
@@ -86,9 +91,9 @@ export default function Plot() {
             className="min-h-[56px] flex-1 flex-row items-center justify-center gap-stack rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightCard, opacity: taken ? 0.4 : 1 }}>
             <Icon sf={current.hold ? "lock.fill" : "lock"} md="lock" size={17} color={brand.nightInk} /><Text className="text-[16px] font-semibold" style={ink}>{current.underAgreement ? "Sale pending" : current.hold?.mine ? "Change hold" : current.hold ? "On hold" : "Hold · showing"}</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Start the purchase agreement" disabled={taken || none} onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: current.id, ...(chosen ?? {}) } })}
-            className="min-h-[56px] flex-1 flex-row items-center justify-center gap-stack rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightInk, opacity: taken || none ? 0.4 : 1 }}>
-            <Icon sf="doc.text" md="description" size={17} color={brand.night} /><Text className="text-[16px] font-semibold" style={{ color: brand.night }}>Agreement</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={mine ? "Open your purchase agreement for this plot" : "Start the purchase agreement"} disabled={!mine && (taken || none)} onPress={() => router.push({ pathname: "/agreement/[id]", params: mine ? { id: current.id, agreement: mine.id } : { id: current.id, ...(chosen ?? {}) } })}
+            className="min-h-[56px] flex-1 flex-row items-center justify-center gap-stack rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightInk, opacity: !mine && (taken || none) ? 0.4 : 1 }}>
+            <Icon sf={mine ? "doc.text.fill" : "doc.text"} md="description" size={17} color={brand.night} /><Text numberOfLines={1} className="text-[16px] font-semibold" style={{ color: brand.night }}>{mine ? "Open agreement" : "Agreement"}</Text>
           </Pressable>
         </View>
       </View>
@@ -100,9 +105,8 @@ function Fact({ label, value }: { label: string; value: string }) {
   return <View className="flex-1 py-item pr-stack"><Text className="text-[12px]" style={soft}>{label}</Text><Text className="mt-[2px] text-[15px] font-semibold leading-[20px]" style={ink}>{value}</Text></View>;
 }
 
-function PlotPage({ listing: l, width, onChoice }: { listing: Listing; width: number; onChoice: (plot: string, params: SpaceChoice["params"]) => void }) {
+function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; width: number; height: number; onChoice: (plot: string, params: SpaceChoice["params"]) => void }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
   const { cemetery } = useStore();
   const choice = useSpaceChoice(l);
   const cem = cemetery(l.cemeteryId);
@@ -120,7 +124,7 @@ function PlotPage({ listing: l, width, onChoice }: { listing: Listing; width: nu
   const card = { backgroundColor: brand.nightCard };
 
   return (
-    <ScrollView style={{ width }} showsVerticalScrollIndicator={false} contentContainerStyle={{ width: column, alignSelf: "center", paddingBottom: insets.bottom + BAR + 28 }}>
+    <ScrollView style={{ width, height }} nestedScrollEnabled showsVerticalScrollIndicator={false} contentContainerStyle={{ width: column, alignSelf: "center", paddingBottom: insets.bottom + BAR + 28 }}>
       <View style={{ height: hero }}>
         {photo ? <><Image source={{ uri: photo.url }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={photo.caption} transition={150} />
           <LinearGradient colors={["rgba(23,19,16,0.35)", "rgba(23,19,16,0)", brand.night]} locations={[0, 0.3, 1]} style={StyleSheet.absoluteFill} /></>
@@ -130,8 +134,8 @@ function PlotPage({ listing: l, width, onChoice }: { listing: Listing; width: nu
       <View className="px-margin" style={{ marginTop: photo ? -56 : 12 }}>
         <View className="flex-row flex-wrap items-center gap-stack">
           <View className="rounded-full px-[9px] py-[4px]" style={card}><Text className="text-[13px] font-semibold" style={ink}>{l.ref}</Text></View>
-          {l.hold || l.underAgreement ? <Ready listing={l} night /> : null}
-          <Ready listing={{ availability: l.availability, hold: null, underAgreement: false }} night />
+          {l.hold || l.underAgreement ? <Ready listing={l} night full /> : null}
+          <Ready listing={{ availability: l.availability, hold: null, underAgreement: false }} night full />
         </View>
         <Text className="mt-item" style={[ink, { fontFamily: serif, fontSize: Math.min(44, Math.round(column / 8.6)), lineHeight: Math.min(50, Math.round(column / 7.6)) }]}>{gardenName(l)}</Text>
         <Text className="mt-stack text-[16px] leading-[22px]" style={soft}>{l.cemetery}{"\n"}{cem?.address || l.city}</Text>

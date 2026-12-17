@@ -4,7 +4,7 @@ import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { AgreementCard } from "@/components/app/AgreementCard";
 import { CallButtons } from "@/components/app/CallButtons";
 import { HoldCard } from "@/components/app/HoldCard";
-import { Action, Failed, Label, Skeleton } from "@/components/app/parts";
+import { Action, Failed, Label, Skeleton, StatusShade } from "@/components/app/parts";
 import { PlotRow } from "@/components/app/PlotCard";
 import { useToast } from "@/components/ui/Toast";
 import { placeFieldHold, releaseFieldHold } from "@/lib/api.gen";
@@ -37,7 +37,8 @@ export default function Deals() {
   };
 
   return (
-    <ScrollView className="bg-background" contentInsetAdjustmentBehavior="automatic" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={c.primary} />}
+    <View className="flex-1 bg-background">
+    <ScrollView contentInsetAdjustmentBehavior="automatic" refreshControl={<RefreshControl refreshing={false} onRefresh={() => void refresh()} tintColor={c.primary} />}
       contentContainerStyle={[readable, { paddingTop: edges.top + 16, paddingBottom: edges.bottom + 32 }]}>
       <View className="px-margin">
         <Text className="text-foreground" style={{ fontFamily: serif, fontSize: 34, lineHeight: 40 }}>Deals</Text>
@@ -53,8 +54,9 @@ export default function Deals() {
               <View key={l.id} className="mx-margin mb-item">
                 <HoldCard listing={l} agreements={papers}>
                   <View className="mt-inline flex-row gap-stack">
-                    <Action className="flex-1" kind="primary" sf="doc.text" md="description" label={papers.length ? "Another" : "Agreement"} onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: l.id } })} />
-                    <Action className="flex-1" label="Release" onPress={() => release(l)} />
+                    {/* One agreement at a time for a plot: once there is one it is opened from its line above. */}
+                    {papers.length ? null : <Action className="flex-1" kind="primary" sf="doc.text" md="description" label="Agreement" onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: l.id } })} />}
+                    <Action className="flex-1" label="Release hold" onPress={() => release(l)} />
                   </View>
                 </HoldCard>
               </View>
@@ -77,6 +79,8 @@ export default function Deals() {
         </>
       )}
     </ScrollView>
+    <StatusShade />
+    </View>
   );
 }
 

@@ -11,7 +11,7 @@ import { gardenName, kindName } from "@/components/app/PlotCard";
 import { SpacePicker } from "@/components/app/SpacePicker";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
-import { ApiError, draftFieldAgreement, issueFieldAgreement } from "@/lib/api.gen";
+import { ApiError, cancelFieldAgreement, draftFieldAgreement, issueFieldAgreement } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { askAssistant } from "@/lib/assistant";
 import { money, serverMessage, statusLabel } from "@/lib/format";
@@ -19,6 +19,7 @@ import { readable } from "@/lib/layout";
 import { totalFor, useSpaceChoice } from "@/lib/spaces";
 import { type Agreement, useStore } from "@/lib/store";
 import { hairline, useThemeColors } from "@/lib/theme";
+import { goBack } from "@/lib/nav";
 
 const STEPS = [["draft", "Drafted"], ["sent", "With buyer"], ["buyer_signed", "Signed"], ["countersigned", "With office"]] as const;
 const reached = (status: string) => ({ draft: 0, sent: 1, viewed: 1, buyer_signed: 2, countersigned: 3, paid: 3 }[status] ?? 0);
@@ -29,11 +30,14 @@ export default function AgreementScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const params = useLocalSearchParams<{ id: string; agreement?: string; spaces?: string; picked?: string; name?: string; email?: string }>();
-  const { listing, deals, addAgreement } = useStore();
+  const { listing, deals, addAgreement, removeAgreement, loading } = useStore();
   const l = listing(params.id);
   const [made, setMade] = useState<Agreement | null>(null);
   // The office's copy wins once it arrives, so a signature made a moment ago shows here without reopening.
-  const agreement = deals?.agreements.find(a => a.id === (made?.id ?? params.agreement)) ?? made ?? null;
+  // A plot has one agreement at a time: opened to write a new one while yours is still in play, the screen shows that one.
+  const inPlay = params.agreement || made ? undefined : deals?.agreements.find(a => a.mine && a.listingId === params.id && ["draft", "sent", "viewed"].includes(a.status));
+  const agreement = deals?.agreements.find(a => a.id === (made?.id ?? params.agreement)) ?? made ?? inPlay ?? null;
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [name, setName] = useState(params.name ?? "");
   const [email, setEmail] = useState(params.email ?? "");
   const [which, setWhich] = useState("");
@@ -59,7 +63,7 @@ export default function AgreementScreen() {
       const a = await draftFieldAgreement({ listingId: l.id, buyerName: name.trim(), buyerEmail: email.trim(), spaces, ...(choice.named && spaces < l.spaces ? { spaceLabels: choice.labels } : mustSayWhich ? { spaceLabels: typed } : {}), ...(phone.trim() ? { buyerPhone: phone.trim() } : {}) });
       setMade(a); addAgreement(a); success();
     } catch (e) {
-      setProblem(e instanceof ApiError && e.status === 409 ? (/signed for|holding/.test(serverMessage(e)) ? serverMessage(e) : "This buyer already has an agreement for this plot. Open it from Deals.") : "The agreement could not be drafted. Check your signal and try again.");
+      setProblem(e instanceof ApiError && e.status === 409 ? serverMessage(e) || "There is already an agreement for this plot. Cancel it under Deals before writing a new one." : "The agreement could not be drafted. Check your signal and try again.");
     } finally { setBusy(""); }
   };
   const issue = async (emailIt: boolean) => {
@@ -74,9 +78,21 @@ export default function AgreementScreen() {
     finally { setBusy(""); }
   };
 
+  const cancel = async () => {
+    if (!agreement) return;
+    setBusy("cancel"); setProblem("");
+    try {
+      await cancelFieldAgreement({ id: agreement.id });
+      removeAgreement(agreement.id); success();
+      goBack();
+      toast.show({ message: `Agreement cancelled${agreement.ref ? `. ${agreement.ref} can be written up again` : ""}` });
+    } catch (e) { setProblem(e instanceof ApiError && serverMessage(e) ? serverMessage(e) : "The agreement could not be cancelled. Check your signal and try again."); }
+    finally { setBusy(""); setConfirmCancel(false); }
+  };
+
   const header = (title: string) => (
     <View className="flex-row items-center px-stack" style={{ paddingTop: Platform.OS === "ios" ? 12 : insets.top + 4, paddingBottom: 8 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} className="h-[44px] w-[44px] items-center justify-center active:opacity-60"><Icon sf="xmark" md="close" size={18} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => goBack()} className="h-[44px] w-[44px] items-center justify-center active:opacity-60"><Icon sf="xmark" md="close" size={18} /></Pressable>
       <Text className="flex-1 text-center text-[16px] font-semibold text-foreground">{title}</Text><View className="w-[44px]" />
     </View>
   );
@@ -128,6 +144,13 @@ export default function AgreementScreen() {
               {agreement.signUrl ? <Action sf="doc.text" md="description" label="Open the signed agreement" onPress={() => router.push({ pathname: "/sign/[id]", params: { id: agreement.id } })} /> : null}</>
           )}
           {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
+          {open ? (confirmCancel ? (
+            <View className="gap-stack rounded-control bg-secondary p-inset">
+              <Text className="text-[16px] leading-[22px] text-foreground">Cancel this agreement with {agreement.buyerName || "the buyer"}? {agreement.status === "draft" ? "" : "Their signing link stops working. "}The plot can then be written up for someone else.</Text>
+              <View className="flex-row gap-stack"><Action className="flex-1 bg-card" label="Cancel it" busy={busy === "cancel"} onPress={() => void cancel()} /><Action className="flex-1" kind="primary" label="Keep it" onPress={() => setConfirmCancel(false)} /></View>
+            </View>
+          ) : <><Action sf="xmark.circle" md="cancel" label="Cancel this agreement" onPress={() => setConfirmCancel(true)} />
+            <Label>A plot has one agreement at a time. To write a new one for it, cancel this one first.</Label></>) : null}
           <Label className="mt-stack">A question about this agreement?</Label>
           <CallButtons />
           <Action kind="plain" label="Ask the office to book the transfer" onPress={() => askAssistant(`Ask the office to book the transfer for ${agreement.ref || agreement.cemetery}, buyer ${agreement.buyerName}`)} />
@@ -136,7 +159,7 @@ export default function AgreementScreen() {
     );
   }
 
-  if (!l) return <View className="flex-1 bg-background">{header("Purchase agreement")}<Text className="p-margin text-[17px] text-foreground">That plot is no longer on today's sheet.</Text></View>;
+  if (!l) return <View className="flex-1 bg-background">{header("Purchase agreement")}<View className="gap-item p-margin"><Text className="text-[17px] leading-[24px] text-foreground">{loading ? "Opening the sheet…" : "That plot is no longer on today's sheet. It may have sold or been withdrawn."}</Text><Action label="Back" onPress={goBack} className="self-start" /></View></View>;
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       {header("Purchase agreement")}

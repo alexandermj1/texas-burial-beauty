@@ -1,0 +1,18 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@lovable.dev/ai-gateway", () => ({ streamChatCompletion: vi.fn() }));
+vi.mock("@/lib/fieldApp.server", () => ({ MAX_HOLD_DAYS: 3 }));
+
+import { helpTopicFor } from "@/lib/fieldAssistant.server";
+
+describe("what an agent means by selling a plot", () => {
+  it("an agent asking how to sell means selling one of our plots in the app", () => {
+    for (const q of ["How do I sell a plot?", "how do i sell a cemetery plot", "How to sell a burial plot", "how can we sell a plot to a customer"]) expect(helpTopicFor(q)).toBe("sell");
+  });
+  it("a customer wanting to sell their own plot gets the seller form", () => {
+    for (const q of ["A customer wants to sell their plot", "someone is looking to sell 2 spaces at Restland", "send me the link to sell a burial plot"]) expect(helpTopicFor(q)).toBe("list");
+  });
+  it("other questions go to the assistant as usual", () => {
+    for (const q of ["Which plots are cheapest in Dallas?", "How many did we sell this month?", "Start a purchase agreement for DFW-56"]) expect(helpTopicFor(q)).toBeNull();
+  });
+});

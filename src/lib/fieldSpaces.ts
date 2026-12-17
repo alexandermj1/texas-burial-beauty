@@ -51,3 +51,33 @@ export function plotLocation(seller: Described): string {
   const section = clean(seller.section), lawn = clean(seller.lawn), spaces = clean(seller.space_numbers);
   return [lawn && lawn !== section ? lawn : "", section ? (/^(section|block|lot|garden)/i.test(section) ? section : `Section ${section}`) : "", spaces ? (/^(lot|space|grave|crypt|niche|block)/i.test(spaces) ? spaces : `Space${/[,&-]|\band\b/i.test(spaces) ? "s" : ""} ${spaces}`) : ""].filter(Boolean).join(" · ");
 }
+
+/** The plot codes an answer names ("DFW-56", "dfw 56"), in the order they are first mentioned. */
+export function mentionedRefs(text: string, refs: string[]): string[] {
+  const found: { ref: string; at: number }[] = [];
+  for (const ref of refs) {
+    const pattern = ref.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[-\s]+/g, "[-\\s]?");
+    const at = text.search(new RegExp(`(^|[^A-Za-z0-9])${pattern}(?![0-9])`, "i"));
+    if (at >= 0) found.push({ ref, at });
+  }
+  return found.sort((a, b) => a.at - b.at).map(f => f.ref);
+}
+
+/**
+ * Which of the plots on the cards an answer is talking about, best match first: a plot named by its code, then one whose
+ * garden and price are both in the words, then one whose garden or price is. Those cards go first, so the words and the cards agree.
+ */
+export function plotsAnswerNames(text: string, plots: { id: string; ref: string; garden: string; prices: number[] }[]): string[] {
+  const byRef = mentionedRefs(text, plots.map(p => p.ref)).map(ref => plots.find(p => p.ref === ref)!.id);
+  const lower = text.toLowerCase();
+  const prices = new Set([...text.matchAll(/\$\s?(\d[\d,]*)/g)].map(m => Number(m[1]!.replace(/,/g, ""))));
+  const score = (p: { garden: string; prices: number[] }) => {
+    const garden = p.garden.trim().toLowerCase();
+    return (garden.length >= 4 && lower.includes(garden) ? 2 : 0) + (p.prices.some(v => prices.has(v)) ? 3 : 0);
+  };
+  const rest = plots.filter(p => !byRef.includes(p.id)).map(p => ({ id: p.id, s: score(p) })).filter(x => x.s > 0);
+  const best = Math.max(0, ...rest.map(x => x.s));
+  // With a code in the answer the code decides; otherwise the strongest match among the cards leads.
+  const loose = byRef.length ? [] : rest.filter(x => x.s === best).map(x => x.id);
+  return [...byRef, ...loose];
+}

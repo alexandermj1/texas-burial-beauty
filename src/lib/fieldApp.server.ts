@@ -9,7 +9,7 @@ import { normalizeBuyerFees } from "@/lib/quoteFigures";
 import { buyerQuotePricing } from "../../supabase/functions/_shared/buyerQuotePricing";
 import { cemeteryMedia } from "@/lib/fieldPhotos.server";
 import { describeProperty, plotLocation, spaceLabels } from "@/lib/fieldSpaces";
-import { agreementIsCurrent, holdBuyerFor } from "@/lib/fieldDeals";
+import { openAgreementFor, agreementIsCurrent, holdBuyerFor } from "@/lib/fieldDeals";
 
 type Db = SupabaseClient<Database>;
 // Who the team rings from the app. Simon answers questions first; the office line is the fallback.
@@ -229,6 +229,14 @@ export async function draftAgreement(supabase: Db, request: Request, sheet: Load
   // Nothing is sold twice: a plot a buyer has signed for, or one a colleague is holding, cannot be written up again.
   if (listing.underAgreement) throw apiError(409, "A buyer has already signed for this plot and payment is awaited. Call the office before offering it again.");
   if (listing.hold && !listing.hold.mine) throw apiError(409, `${listing.hold.by} is holding this plot until the hold runs out or is released.`);
+  // One agreement at a time for a plot: the one in play is cancelled before another is written.
+  const { data: inPlay } = await supabase.from("purchase_agreements").select("id,status,created_at,sent_at,paid_at,created_by,fields").eq("seller_submission_id", listing.id).in("status", ["draft", "sent", "viewed"]).is("deleted_at", null).order("created_at", { ascending: false }).limit(50);
+  const open = openAgreementFor((inPlay ?? []) as unknown as (AgreementRow & { created_at: string })[], Date.now());
+  if (open) {
+    const mine = !open.created_by || open.created_by === me.id;
+    const buyer = mine || me.admin ? String(open.fields?.purchaser?.names || "").trim() : "";
+    throw apiError(409, mine ? `You already have an agreement for this plot${buyer ? ` with ${buyer}` : ""}. Cancel it under Deals before writing a new one.` : "A colleague already has an agreement in progress for this plot. Call the office before writing another.");
+  }
   const { data: seller, error } = await supabase.from("contact_submissions").select("id,cemetery,cemetery_city,section,lawn,space_numbers,plot_description,property_type").eq("id", listing.id).maybeSingle();
   if (error || !seller) throw apiError(404, "That plot's record could not be read.");
   // Named spaces win over a bare count; a name the listing does not have is refused rather than written into an agreement.
@@ -262,6 +270,17 @@ export async function sendAgreement(supabase: Db, request: Request, sheet: Loade
   if (hold && !hold.mine) throw apiError(409, `${hold.by} is holding this plot until the hold runs out or is released.`);
   const result = await agreementService(request, { action: emailIt ? "send" : "link", via: "phone_app", id });
   return toAgreement(result["agreement"] as AgreementRow, sheet, me);
+}
+
+/** Cancel an agreement the buyer has not signed, so the plot can be written up again. The office record keeps it as withdrawn. */
+export async function cancelAgreement(supabase: Db, request: Request, me: TeamMember, id: string) {
+  const { data: row } = await supabase.from("purchase_agreements").select("id,status,created_by").eq("id", id).is("deleted_at", null).maybeSingle();
+  if (!row) throw apiError(404, "That agreement was not found.");
+  if (!me.admin && row.created_by && row.created_by !== me.id) throw apiError(403, "That agreement belongs to a colleague.");
+  if (row.status === "void") return { id, cancelled: true };
+  if (!["draft", "sent", "viewed"].includes(row.status)) throw apiError(409, "The buyer has already signed this agreement, so it cannot be cancelled here. Call the office.");
+  await agreementService(request, { action: "void", via: "phone_app", id, reason: `Cancelled in the phone app by ${me.name}` });
+  return { id, cancelled: true };
 }
 
 /** The team member's own live agreements. The owner's account also sees the rest of the team's; nobody else sees a colleague's buyers. */

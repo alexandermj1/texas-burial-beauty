@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, SectionList, Text, TextInput, View } from "react-native";
 
 import { Icon } from "@/components/app/Icon";
@@ -22,7 +22,7 @@ export default function Browse() {
   const c = useThemeColors();
   const edges = useTabEdges();
   const dark = useAppColorScheme() === "dark";
-  const { intent } = useLocalSearchParams<{ intent?: string }>();
+  const { intent, at, n } = useLocalSearchParams<{ intent?: string; at?: string; n?: string }>();
   const { sheet, loading, failed, refresh, wanted, setWanted, saved } = useStore();
   const [view, setView] = useState<"cemeteries" | "plots">("cemeteries");
   const [area, setArea] = useState("");
@@ -31,6 +31,8 @@ export default function Browse() {
   const [size, setSize] = useState<"" | "one" | "more">("");
   const [onlySaved, setOnlySaved] = useState(false);
 
+  // Opened from a cemetery on the home screen: straight to the plots there.
+  useEffect(() => { if (at) { setWanted(at === "all" ? [] : [at]); setView("plots"); setArea(""); setQuery(""); } }, [at, n]); // eslint-disable-line react-hooks/exhaustive-deps
   const q = query.trim().toLowerCase();
   const stocked = useMemo(() => (sheet?.cemeteries ?? []).filter(x => x.listingCount > 0 && (!area || x.regionCode === area) && (!q || `${x.name} ${x.city}`.toLowerCase().includes(q))), [sheet, area, q]);
   const chosen = (sheet?.cemeteries ?? []).filter(x => wanted.includes(x.id));
@@ -87,8 +89,10 @@ export default function Browse() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <SectionList sections={sections} keyExtractor={r => r.key} stickySectionHeadersEnabled keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingTop: edges.top + 16, paddingBottom: edges.bottom + (wanted.length && view === "cemeteries" ? 96 : 24) }}
+      {/* The list starts below the clock and camera, so a cemetery name pinned to the top of it is never hidden behind them. */}
+      <View style={{ height: edges.top }} />
+      <SectionList style={{ flex: 1 }} sections={sections} keyExtractor={r => r.key} stickySectionHeadersEnabled keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ paddingTop: 16, paddingBottom: edges.bottom + (wanted.length && view === "cemeteries" ? 96 : 24) }}
         ListHeaderComponent={header}
         renderSectionHeader={({ section }) => section.title ? <View className="bg-background px-margin pb-stack pt-inset"><View style={readable}><Serif size={20}>{section.title}</Serif></View></View> : null}
         ItemSeparatorComponent={() => <View style={[readable, { paddingLeft: view === "plots" ? 88 : 96, paddingRight: 20 }]}><View style={{ height: hairline, backgroundColor: c.border }} /></View>}

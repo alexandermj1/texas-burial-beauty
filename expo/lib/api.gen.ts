@@ -65,6 +65,8 @@ export interface AskFieldAssistantOutput {
     steps?: string[];
     action?: string;
     target?: string;
+    url?: string;
+    urlLabel?: string;
   }[];
   suggestions: string[];
 }
@@ -89,6 +91,18 @@ export interface AskFieldOfficeOutput {
 /** Send a request to the office task list. */
 export function askFieldOffice(input: AskFieldOfficeInput): Promise<AskFieldOfficeOutput> {
   return api.post<AskFieldOfficeOutput>(`/api/public/field/office`, input);
+}
+
+export interface CancelFieldAgreementInput {
+  id: string;
+}
+export interface CancelFieldAgreementOutput {
+  id: string;
+  cancelled: boolean;
+}
+/** Cancel an agreement the buyer has not signed. A plot has one agreement at a time, so this comes before writing a new one. */
+export function cancelFieldAgreement(input: CancelFieldAgreementInput): Promise<CancelFieldAgreementOutput> {
+  return api.delete<CancelFieldAgreementOutput>(`/api/public/field/agreements` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface DraftFieldAgreementInput {

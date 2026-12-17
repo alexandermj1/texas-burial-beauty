@@ -4,10 +4,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { streamChatCompletion } from "@lovable.dev/ai-gateway";
 import type { Database } from "@/integrations/supabase/types";
+import { plotsAnswerNames } from "@/lib/fieldSpaces";
 import { askOffice, draftAgreement, loadSheet, miles, myAgreements, myRequests, placeHold, releaseHold, MAX_HOLD_DAYS, type AppListing, type LoadedSheet, type TeamMember } from "@/lib/fieldApp.server";
 
 type Db = SupabaseClient<Database>;
-type Block = { kind: string; text?: string; listingIds?: string[]; cemeteryIds?: string[]; listingId?: string; agreement?: Awaited<ReturnType<typeof draftAgreement>>; request?: Awaited<ReturnType<typeof askOffice>>; note?: string; spaces?: number; spaceLabels?: string[]; buyerName?: string; buyerEmail?: string; steps?: string[]; action?: string; target?: string };
+type Block = { kind: string; text?: string; listingIds?: string[]; cemeteryIds?: string[]; listingId?: string; agreement?: Awaited<ReturnType<typeof draftAgreement>>; request?: Awaited<ReturnType<typeof askOffice>>; note?: string; spaces?: number; spaceLabels?: string[]; buyerName?: string; buyerEmail?: string; steps?: string[]; action?: string; target?: string; url?: string; urlLabel?: string };
 type Turn = { role: "user" | "assistant"; text: string };
 type Place = { latitude: number; longitude: number };
 
@@ -83,12 +84,15 @@ const TOOLS = [
   { name: "show_cemetery_map", description: "Show the section map for a cemetery, when we have one.", parameters: { type: "object", properties: { cemetery: { type: "string" } }, required: ["cemetery"] } },
   { name: "my_work", description: "The team member's own holds, purchase agreements and requests to the office, shown as cards.", parameters: { type: "object", properties: {} } },
   { name: "company_knowledge", description: "Look up how the company works: fees, the selling and buying process, paperwork and why it is needed, transfers, cancellation, listing visibility, standard answers to families. Use for any question that is not about a particular plot or cemetery.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"] } },
-  { name: "app_help", description: "How to do something in this app, as numbered steps with a button that takes the team member there. Use it for 'how do I sell a plot', 'how do I make a sale', 'how does this work', 'what do I do next', 'how do I hold / show / write up / sign / get paid'. The team member is the selling agent: 'sell a plot' means selling one of OUR listed plots to a customer with this app.", parameters: { type: "object", properties: { topic: { type: "string", enum: ["sell", "hold", "agreement", "sign", "office"], description: "sell: the whole sale from finding a plot to payment. hold: holding a plot or booking a showing. agreement: writing up a purchase agreement. sign: getting the buyer's signature. office: reaching Simon or the office." }, ref: { type: "string", description: "The plot code already being discussed, if any." } }, required: ["topic"] } },
+  { name: "app_help", description: "How to do something in this app, as numbered steps with a button that takes the team member there. Use it for 'how do I sell a plot', 'how do I make a sale', 'how does this work', 'what do I do next', 'how do I hold / show / write up / sign / get paid'. The team member is the selling agent: 'sell a plot' means selling one of OUR listed plots to a customer with this app.", parameters: { type: "object", properties: { topic: { type: "string", enum: ["sell", "list", "hold", "agreement", "sign", "office"], description: "sell: the whole sale from finding a plot to payment. list: a customer or family owns a plot and wants to sell it; gives the link to the seller form on our website. hold: holding a plot or booking a showing. agreement: writing up a purchase agreement. sign: getting the buyer's signature. office: reaching Simon or the office." }, ref: { type: "string", description: "The plot code already being discussed, if any." } }, required: ["topic"] } },
   { name: "hold_plot", description: `Put a plot on hold under the team member's name for 1 to ${MAX_HOLD_DAYS} days. A hold and a showing are the same step. Only when they ask.`, parameters: { type: "object", properties: { ref: { type: "string" }, days: { type: "integer" }, buyer_name: { type: "string" }, showing: { type: "string", description: "When the showing is and who meets the family, if they said." } }, required: ["ref"] } },
   { name: "release_hold", description: "Release the team member's own hold on a plot.", parameters: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] } },
   { name: "purchase_agreement", description: "Prepare the standard purchase agreement for a plot. Call it as soon as an agreement is asked for, with whatever is known: it shows the agreement's outline as a card the team member can open and finish. When the buyer's full name and email are both given it drafts the agreement itself. Nothing is ever sent to the buyer from here. Never guess a name, an email or which spaces.", parameters: { type: "object", properties: { ref: { type: "string" }, buyer_name: { type: "string" }, buyer_email: { type: "string" }, space_numbers: { type: "array", items: { type: "string" }, description: "The exact spaces the buyer is taking, as named on the listing (for example 3F and 3G). Leave out for the whole listing." }, spaces: { type: "integer", description: "How many spaces, only when the listing's spaces are not itemised." } }, required: ["ref"] } },
   { name: "ask_office", description: "Send a request to the office task list: book a transfer, arrange a showing, check a file, call a family, or any question you could not answer.", parameters: { type: "object", properties: { title: { type: "string" }, detail: { type: "string" } }, required: ["title", "detail"] } },
 ].map(f => ({ type: "function" as const, function: f }));
+
+// Where a plot owner starts when they want to sell through us: the seller form on the website.
+const SELLER_FORM = "https://texascemeterybrokers.com/sell";
 
 // How the app itself is used, as the assistant explains it. The agent sells our listed plots; these are the steps on their phone.
 const GUIDES = {
@@ -98,7 +102,12 @@ const GUIDES = {
     "Hold it. A hold keeps it for up to three days and is also how you book a showing.",
     "Start the purchase agreement: the buyer's legal name and email, and exactly which spaces they are taking.",
     "The buyer signs on your phone, or from the link you email them. The office then takes payment and books the transfer, and the plot is marked sold.",
-  ] },
+  ], url: SELLER_FORM, urlLabel: "Seller form, for plot owners" },
+  list: { title: "When someone wants to sell their own plot", target: "office", action: "Tell the office about them", steps: [
+    "Send them to the seller form on our website: texascemeterybrokers.com/sell",
+    "They fill in the form there with their cemetery and plot details.",
+    "The office takes it from there and contacts them. Nothing is listed from this app.",
+  ], url: SELLER_FORM, urlLabel: "Open the seller form" },
   hold: { title: "Holding a plot or booking a showing", target: "browse", action: "Find a plot to hold", steps: [
     "Open the plot from Browse or from one of my answers.",
     "Tap Hold. Choose one to three days and add the family's name.",
@@ -124,6 +133,16 @@ const GUIDES = {
   ] },
 } as const;
 
+/** "How do I sell a plot?" from an agent means selling ours in the app; a customer wanting to sell their own plot gets the seller form. */
+export function helpTopicFor(question: string): "sell" | "list" | null {
+  const q = question.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+  if (q.length > 110) return null;
+  const owner = /\b(customer|family|someone|somebody|owner|caller|client|person|lady|man|woman|they|he|she)\b.*\b(sell|selling|list|listing)\b|\bsell(ing)? (their|his|her) (own )?(plot|space|grave|lot|crypt|niche|property)|\bseller form\b|\blink to sell\b/.test(q);
+  if (owner) return "list";
+  if (/^(so )?how (do|can|should|would|could) (i|we|you|an agent|agents) (go about )?(sell|make a sale|close a sale)\b|^how to sell\b|^how does (selling|a sale) work\b/.test(q) && !/\b(dfw|hou|aus|sat)[ -]?\d/.test(q)) return "sell";
+  return null;
+}
+
 export async function answer(supabase: Db, request: Request, me: TeamMember, turns: Turn[], place: Place | null) {
   const [sheet, sections] = await Promise.all([loadSheet(supabase, me), playbook(supabase).catch(() => [])]);
   const blocks: Block[] = [];
@@ -147,12 +166,19 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
         (!a["max_price_per_space"] || l.perSpace <= Number(a["max_price_per_space"])) && (!a["min_price_per_space"] || l.perSpace >= Number(a["min_price_per_space"])) &&
         (!a["ready_now_only"] || l.availability === "Ready now") && (!a["exclude_on_hold"] || !l.hold);
       const order: Record<string, (x: AppListing, y: AppListing) => number> = { highest_price: (x, y) => y.perSpace - x.perSpace, biggest_saving: (x, y) => (y.savingsPercent ?? 0) - (x.savingsPercent ?? 0), most_spaces: (x, y) => y.spaces - x.spaces || x.perSpace - y.perSpace };
-      const found = pool.filter(filters).sort((x, y) => Number(!!x.hold) - Number(!!y.hold) || (order[String(a["sort"])] ?? ((p, q) => p.perSpace - q.perSpace))(x, y));
+      // "In Dallas" means the city first; the rest of the area follows, and the answer is told which is which.
+      const inCity = (l: AppListing) => !named.length && !!area && l.city.toLowerCase().includes(area);
+      const anyInCity = pool.some(inCity);
+      const wantedSpaces = Math.max(0, Math.round(Number(a["spaces_needed"]) || 0));
+      const forWanted = (l: AppListing) => (wantedSpaces > 1 ? l.totals[wantedSpaces - 1] ?? l.perSpace * wantedSpaces : l.perSpace);
+      const found = pool.filter(filters).sort((x, y) => Number(inCity(y)) - Number(inCity(x)) || Number(!!x.hold) - Number(!!y.hold) || (order[String(a["sort"])] ?? ((p, q) => forWanted(p) - forWanted(q)))(x, y));
+      const tell = (l: AppListing) => ({ ...line(l), ...(wantedSpaces > 1 ? { [`buyer_total_for_${wantedSpaces}_spaces_together`]: forWanted(l) } : {}), ...(anyInCity ? { in_the_city_asked_for: inCity(l) } : {}) });
       if (found.length) {
         // Two searches in one answer become one shelf of cards, not the same plot twice.
         const shelf = blocks.find(b => b.kind === "plots" && !b.note);
-        const ids = found.slice(0, 12).map(l => l.id);
-        if (shelf) shelf.listingIds = [...new Set([...(shelf.listingIds ?? []), ...ids])].slice(0, 16);
+        const ids = found.slice(0, 20).map(l => l.id);
+        // The latest search is the one the answer is written from, so its plots lead the shelf.
+        if (shelf) shelf.listingIds = [...new Set([...ids, ...(shelf.listingIds ?? [])])].slice(0, 24);
         else blocks.push({ kind: "plots", listingIds: ids });
       }
       let closest: unknown[] = [];
@@ -170,7 +196,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
         closest = ranked.map(x => ({ cemetery: x.c.name, city: x.c.city, miles_away: x.d === null ? null : Math.round(x.d), plots: alt.filter(l => l.cemeteryId === x.c.id).map(line) }));
       }
       const perCemetery = named.map(c => ({ cemetery: c.name, city: c.city, matching_plots: found.filter(l => l.cemeteryId === c.id).length }));
-      return { matches: found.length, shown: found.slice(0, 12).map(line), more_not_shown: Math.max(0, found.length - 12), not_in_directory: unknown, cemeteries_matched: perCemetery, closest_alternatives: closest };
+      return { matches: found.length, cards_shown_in_this_order: found.slice(0, 12).map(tell), ...(anyInCity ? { note: `The first ${found.filter(inCity).length} are in the city itself; the rest are elsewhere in the same area. Answer for the city, and say the wider area is shown after.` } : {}), more_cards_after_these: Math.max(0, Math.min(found.length, 20) - 12), matches_not_on_cards: Math.max(0, found.length - 20), not_in_directory: unknown, cemeteries_matched: perCemetery, closest_alternatives: closest };
     }
     if (name === "plot_details") {
       const l = byRef(a["ref"]);
@@ -202,7 +228,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
       const guide = GUIDES[topic] ?? GUIDES.sell;
       const l = byRef(a["ref"]);
       const target = guide.target === "agreement" && !l ? "browse" : guide.target;
-      blocks.push({ kind: "guide", text: guide.title, steps: [...guide.steps], action: guide.target === "agreement" && l ? `Start the agreement for ${l.ref}` : guide.action, target, ...(l && target === "agreement" ? { listingId: l.id } : {}) });
+      blocks.push({ kind: "guide", text: guide.title, steps: [...guide.steps], action: guide.target === "agreement" && l ? `Start the agreement for ${l.ref}` : guide.action, target, ...(l && target === "agreement" ? { listingId: l.id } : {}), ...("url" in guide ? { url: guide.url, urlLabel: guide.urlLabel } : {}) });
       return { shown_as_card: true, title: guide.title, steps: guide.steps, button: guide.action, say: "One short sentence introducing the steps on the card. Do not repeat the steps." };
     }
     if (name === "company_knowledge") {
@@ -299,7 +325,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     `You are the Texas Cemetery Brokers team assistant inside the staff phone app. You are talking to ${me.name}, a team member who is usually standing with a family at a cemetery or mortuary. Today is ${sheet.pricesAsOf}.`,
     `Today's price sheet has ${sheet.listings.length} listings at ${stock.length} cemeteries. Cemeteries with stock: ${stock.map(c => `${c.name} (${c.city}, ${c.listingCount})`).join("; ")}.`,
     "How to work:",
-    "- The person asking is one of our selling agents, never a plot owner. 'How do I sell a plot', 'how do I make a sale', 'how does this work', 'what next' and similar mean: how do I sell one of our listed plots to a customer using this app. Call app_help for these; it shows the steps and a button to the purchase agreement form. Only explain how an owner lists their own plot with us when they clearly say a customer wants to sell a plot they own; then call company_knowledge.",
+    "- The person asking is one of our selling agents, never a plot owner. 'How do I sell a plot', 'how do I make a sale', 'how does this work', 'what next' and similar mean: how do I sell one of our listed plots to a customer using this app. Call app_help for these; it shows the steps and a button to the purchase agreement form. Never ask the agent for a plot's details in reply to these.",
     "- Always use a tool before answering anything about plots, prices, cemeteries, holds, agreements or how the company works. You have a tool for nearly every question: search_plots, plot_details, sheet_overview, cemetery_info, cemeteries_near, show_cemetery_map, my_work, company_knowledge. If the first tool does not settle it, try another, or the same one with looser words, before giving up.",
     "- Work out what 'it', 'that one', 'the first one' or 'there' means from the conversation, and use the plot code or cemetery already mentioned.",
     "- Never invent a plot, price, address, fee, space number or availability. If the tools truly have no answer, say what you do know in one sentence and offer to send the question to the office.",
@@ -312,15 +338,24 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     `- A hold lasts at most ${MAX_HOLD_DAYS} days and is also how a showing is booked. Only place or release a hold or message the office when the team member asks for it.`,
     "- When asked to generate, draft, write up or start a purchase agreement, call purchase_agreement straight away with what you know. An agreement names the exact spaces being bought: if the buyer is taking only some of a listing's spaces, find out which ones (by their numbers) before calling it. It shows an outline card; if the buyer's name or email is missing, ask for it in one sentence. Nothing is sent to the buyer until the team member emails it or the buyer signs from the card.",
     "- A buyer may cancel a purchase agreement before midnight of the fifth calendar day after signing. After the buyer signs, the office countersigns, takes payment and books the transfer with the cemetery.",
-    "- Refer to plots by their code (for example DFW-56) and garden name.",
+    "- Refer to plots by their code (for example DFW-56) and garden name. Whenever you single out a plot (the cheapest, the best match, the one you suggest), give its code: that plot is then shown as the first card, so your words and the cards always agree. Only single out a plot that a tool returned in this answer.",
+    "- When a customer, family or owner wants to sell a plot they own, call app_help with topic list: it gives the link to the seller form on our website, texascemeterybrokers.com/sell. Do not ask for the plot's details yourself.",
     "- This is a chat between colleagues, not an email. Never write a greeting, 'Dear', a sign-off, a signature or a list of plots; never copy wording from company notes. Plain sentences only, at most three.",
     "- For a question you cannot settle, the team member can ring Simon on (310) 804-0986, or the office on (214) 230-4740; both are buttons on the Office tab. Never share another team member's buyers or agreements.",
     "- Company contact: Texas Cemetery Brokers, Dallas, (214) 230-4740, info@texascemeterybrokers.com, operated with Bayer Cemetery Brokers.",
   ].join("\n");
 
-  const messages: any[] = [{ role: "system", content: system }, ...turns.slice(-12).map(t => ({ role: t.role, content: t.text }))];
+  // Only the recent part of a conversation goes to the model, and long messages are shortened: older turns add cost, not answers.
+  const messages: any[] = [{ role: "system", content: system }, ...turns.slice(-8).map(t => ({ role: t.role, content: t.text.slice(0, 700) }))];
   let text = "";
-  for (let step = 0; step < 7; step++) {
+  // The two questions agents ask most are answered from the guide itself, the same way every time, without a model call.
+  const latest = (turns[turns.length - 1]?.text ?? "").trim();
+  const quick = helpTopicFor(latest);
+  if (quick) {
+    await run("app_help", { topic: quick });
+    text = quick === "list" ? "Send them to the seller form on our website; the office takes it from there." : "Here is how to sell one of our plots with this app, start to finish.";
+  }
+  for (let step = 0; step < 7 && !quick; step++) {
     const stream = await streamChatCompletion({ model: MODEL, messages, tools: TOOLS, temperature: 0.2 });
     let content = ""; const calls: { id: string; name: string; args: string }[] = [];
     for await (const event of stream) {
@@ -348,7 +383,17 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
   const stuck = !text && !blocks.length;
   if (!text) text = blocks.length ? "Here is what I found." : "I could not find that on the sheet or in our notes. I can send the question to the office for you.";
 
-  const shown = blocks.flatMap(b => b.listingIds ?? []);
+  // The plots the answer names by code lead the cards, so what is said and what is shown never disagree.
+  const onCards = new Set(blocks.filter(b => b.kind === "plots").flatMap(b => b.listingIds ?? []));
+  const named = plotsAnswerNames(text, sheet.listings.map(l => ({ id: l.id, ref: l.ref, garden: onCards.has(l.id) ? l.garden || l.section : "", prices: onCards.has(l.id) ? [l.perSpace, ...l.totals] : [] })));
+  if (named.length) {
+    const shelf = blocks.find(b => b.kind === "plots" && !b.note) ?? blocks.find(b => b.kind === "plots");
+    if (shelf) shelf.listingIds = [...new Set([...named, ...(shelf.listingIds ?? [])])];
+    else if (!blocks.some(b => ["hold", "released", "agreement", "outline"].includes(b.kind))) blocks.unshift({ kind: "plots", listingIds: named });
+    // A named plot sits on one shelf only.
+    for (const b of blocks) if (b.kind === "plots" && b !== shelf && shelf) b.listingIds = (b.listingIds ?? []).filter(id => !named.includes(id));
+  }
+  const shown = blocks.filter(b => b.kind !== "plots" || b.listingIds?.length).flatMap(b => b.listingIds ?? []);
   const first = sheet.listings.find(l => l.id === shown[0]);
   const outline = blocks.find(b => b.kind === "outline");
   const asked = turns[turns.length - 1]?.text ?? "";
@@ -361,5 +406,5 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     : first ? [`Put ${first.ref} on hold`, `Start a purchase agreement for ${first.ref}`, `What does the cemetery charge at ${first.cemetery}?`, `Show the map for ${first.cemetery}`]
     : blocks.some(b => b.kind === "cemeteries") ? ["What do we have there?", "Which cemeteries nearby have plots?"]
     : ["What do we have near me?", "Which cemeteries have single plots?", "Show my holds and agreements"];
-  return { blocks: [{ kind: "text", text }, ...blocks], suggestions };
+  return { blocks: [{ kind: "text", text }, ...blocks.filter(b => b.kind !== "plots" || b.listingIds?.length)], suggestions };
 }

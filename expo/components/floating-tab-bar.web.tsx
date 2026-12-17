@@ -87,7 +87,9 @@ export function FloatingTabBar({
             flexDirection: "row",
             alignItems: "center",
             gap: 12,
-            maxWidth: "100%",
+            width: "100%",
+            maxWidth: routes.length > 4 ? 380 : 340,
+            justifyContent: "center",
           }}
         >
           <View
@@ -99,7 +101,8 @@ export function FloatingTabBar({
                 height: BAR_HEIGHT,
                 padding: 4,
                 gap: 2,
-                flexShrink: 1,
+                flex: 1,
+                minWidth: 0,
                 borderRadius: BAR_HEIGHT / 2,
               },
             ]}
@@ -131,10 +134,11 @@ export function FloatingTabBar({
                   accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
                   onPress={onPress}
                   style={{
-                    // Five tabs must still fit a 360px phone: narrower pills, same 44px height.
-                    minWidth: routes.length > 4 ? 60 : 76,
+                    // Every tab gets the same share of the bar, so five line up evenly on any phone.
+                    flex: 1,
+                    minWidth: 0,
                     minHeight: 44,
-                    paddingHorizontal: routes.length > 4 ? 6 : 14,
+                    paddingHorizontal: 2,
                     borderRadius: (BAR_HEIGHT - 8) / 2,
                     alignItems: "center",
                     justifyContent: "center",

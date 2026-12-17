@@ -126,6 +126,9 @@ export const FieldBlock = z.object({
   action: z.string().optional(),
   // agreement (the form for `listingId`), browse, deals or office.
   target: z.string().optional(),
+  // A page on our website to open or pass on (the seller form), and the words for its button.
+  url: z.string().optional(),
+  urlLabel: z.string().optional(),
 });
 
 export const FieldAnswer = z.object({ blocks: z.array(FieldBlock), suggestions: z.array(z.string()) });

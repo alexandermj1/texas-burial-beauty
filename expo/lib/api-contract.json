@@ -303,6 +303,12 @@
                 },
                 "target": {
                   "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "urlLabel": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -391,6 +397,47 @@
           "done",
           "dueDate",
           "createdAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancelFieldAgreement",
+      "method": "DELETE",
+      "path": "/api/public/field/agreements",
+      "file": "src/routes/api/public/field.agreements.ts",
+      "summary": "Cancel an agreement the buyer has not signed. A plot has one agreement at a time, so this comes before writing a new one.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "cancelled"
         ],
         "additionalProperties": false
       }
@@ -1482,19 +1529,19 @@
     "src/data/sparkmanPhotos.ts": "sha256:4bceeaf143067a867c9a8693cb7ab1ed8c7afe8c6e1ee93588e11e5c6db37390",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/field.ts": "sha256:d02f09a3a22ba10d4f354491a1c3109862fbc652e90c27277d2dd9a53f283697",
+    "src/lib/api-schemas/field.ts": "sha256:e9f08442c6e9204cec8dda97e976a9924866100452fc2bc5a150bf773d4acca3",
     "src/lib/buyerInventoryPricing.ts": "sha256:d468ab7bf7d27932943945874ce2cd357f7fd9bd54ca941a748f344b8a711e2e",
-    "src/lib/fieldApp.server.ts": "sha256:a64c0d12f78fb2eb0df9f3def04ada71530c1ae1aeac86c28817a90a65fb06f9",
-    "src/lib/fieldAssistant.server.ts": "sha256:b7060fec02aa91c4d6564433e682accde1e4b7e8eb4d4bb1a11fa3d4108642e0",
-    "src/lib/fieldDeals.ts": "sha256:f5ed3ee881f000c08501859ed631a22f4085de936c35f69d92f2bc4f4b9584a0",
+    "src/lib/fieldApp.server.ts": "sha256:f9abd03b3b0052aa8dc646b45f3164476efe32e868ac5d4b3badcf6f07a5d8aa",
+    "src/lib/fieldAssistant.server.ts": "sha256:d99730d64770fcf2e321b2273d4221ced8fa64ec5e098578d6f666c651b75fcf",
+    "src/lib/fieldDeals.ts": "sha256:e9d14b577fc33b31577a7e570aa40d777a2c418394859ac7d3462ae08a6557cf",
     "src/lib/fieldMaps.server.ts": "sha256:ed7a02db8f5bede6f3d37a4b00f5039ab69ba569ee2d6b22f5f4bba09a24e23a",
     "src/lib/fieldPhotos.server.ts": "sha256:56163b2dd050b944e9be89d958c698c6cbee07a5c8d2a7b474b32bba78d5e940",
-    "src/lib/fieldSpaces.ts": "sha256:b5cae07e7b5957049d1ab756ec18b8b3e84cb8c01f6400017ac786be884bc3a4",
+    "src/lib/fieldSpaces.ts": "sha256:59a58017d9e474ae94874159fd28eba885c059dea585b34e537b98bced27e939",
     "src/lib/partnerPriceSheet.ts": "sha256:9fa1a37948c9d69578fe2bdc593d5262024471c36aac685a3eeae35bfe4b735a",
     "src/lib/priceSheet.ts": "sha256:198400fb402447db1a42453bfc0198fab6c88d592028b1f5d27d5b3a169f642f",
     "src/lib/quoteFigures.ts": "sha256:1287461f189f73d67bb773f16c04231ea313e08b108c0669b7d7f8119a25fb56",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/field.agreements.ts": "sha256:5b4f1939c31ca204f0b65f9dd36f9e4d94903b1df9f7f6e4f337e1b48e838f3e",
+    "src/routes/api/public/field.agreements.ts": "sha256:9cd7a356cf6b466d38bcf9f278d466369b9ef8df9468fd02fd5ad1fafd103c36",
     "src/routes/api/public/field.assistant.ts": "sha256:43ccee58ad2e8039933cb15b8acde74472b217a71513d62aa1b31f19ff418c34",
     "src/routes/api/public/field.deals.ts": "sha256:4b5f44f9e0662b949b6c1fb3957424c8e057da31836496ade9f0a5e5b698df53",
     "src/routes/api/public/field.hold.ts": "sha256:2e241f2fdff20e0b61261a82451fc2cbd4e883a9a3f18bc91dee367eedd3a246",

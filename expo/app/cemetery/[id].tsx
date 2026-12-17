@@ -14,6 +14,7 @@ import { readable } from "@/lib/layout";
 import { askAssistant } from "@/lib/assistant";
 import { useStore } from "@/lib/store";
 import { brand, hairline, useThemeColors } from "@/lib/theme";
+import { goBack } from "@/lib/nav";
 
 export default function CemeteryScreen() {
   const c = useThemeColors();
@@ -21,7 +22,7 @@ export default function CemeteryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { cemetery, sheet, wanted, setWanted } = useStore();
   const cem = cemetery(id);
-  if (!cem) return <View className="flex-1 items-center justify-center gap-item bg-background p-margin"><Text className="text-[17px] text-foreground">That cemetery is not in the directory.</Text><Action label="Back" onPress={() => router.back()} /></View>;
+  if (!cem) return <View className="flex-1 items-center justify-center gap-item bg-background p-margin"><Text className="text-[17px] text-foreground">That cemetery is not in the directory.</Text><Action label="Back" onPress={() => goBack()} /></View>;
   const plots = sheet?.listings.filter(l => l.cemeteryId === cem.id) ?? [];
   const chosen = wanted.includes(cem.id);
   const place = encodeURIComponent(cem.address || `${cem.name}, ${cem.city}, TX`);
@@ -66,7 +67,7 @@ export default function CemeteryScreen() {
         </View>
       </ScrollView>
       <View pointerEvents="box-none" className="absolute inset-x-0 px-inset" style={{ top: insets.top + 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} className="h-[44px] w-[44px] items-center justify-center rounded-full bg-card active:opacity-70" style={{ boxShadow: brand.shadow }}><Icon sf="chevron.left" md="chevron_left" size={20} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => goBack()} className="h-[44px] w-[44px] items-center justify-center rounded-full bg-card active:opacity-70" style={{ boxShadow: brand.shadow }}><Icon sf="chevron.left" md="chevron_left" size={20} /></Pressable>
       </View>
     </View>
   );

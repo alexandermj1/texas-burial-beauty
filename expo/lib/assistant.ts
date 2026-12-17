@@ -30,7 +30,7 @@ export function useAssistant() {
     setBusy(true);
     try {
       const place = await placeFor(text);
-      const reply = await askFieldAssistant({ messages: history.slice(-12).map(m => ({ role: m.role, text: m.text })), ...(place ?? {}) });
+      const reply = await askFieldAssistant({ messages: history.slice(-8).map(m => ({ role: m.role, text: m.text.slice(0, 1200) })), ...(place ?? {}) });
       const words = reply.blocks.filter(b => b.kind === "text").map(b => b.text ?? "").join("\n").trim();
       for (const b of reply.blocks) {
         if (b.kind === "hold" && b.listingId && b.note) setHold(b.listingId, { until: b.note, by: sheet?.me.name ?? "You", buyer: "", mine: true });

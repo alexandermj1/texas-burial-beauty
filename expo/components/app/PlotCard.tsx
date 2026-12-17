@@ -10,7 +10,7 @@ import { brand, hairline, useThemeColors } from "@/lib/theme";
 import { Icon } from "./Icon";
 import { Action, Label, Serif } from "./parts";
 import { Plaque } from "./Plaque";
-import { Ready } from "./Ready";
+import { Ready, readyLabel } from "./Ready";
 
 export const gardenName = (l: Listing) => l.garden || l.section || "Section on request";
 export const kindName = (l: Listing) => l.property.replace(/^\d+\s+/, "").replace(/^./, c => c.toUpperCase()).replace(/s$/, "");
@@ -26,7 +26,7 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
   const top = Math.round(width * 0.44);
   return (
     <View className="overflow-hidden rounded-card bg-card" style={{ width, borderWidth: hairline, borderColor: c.border, boxShadow: brand.softShadow }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${gardenName(listing)}, ${listing.cemetery}, ${money(listing.perSpace)} for one space`} onPress={open} className="active:opacity-80">
+      <Pressable accessibilityRole="button" accessibilityLabel={`${gardenName(listing)}, ${listing.cemetery}, ${money(listing.perSpace)} for one space. ${readyLabel(listing)}`} onPress={open} className="active:opacity-80">
         <View>
           {listing.photo ? <Image source={{ uri: listing.photo }} style={{ width: "100%", height: top }} contentFit="cover" transition={150} /> : <Plaque name={listing.cemetery} city={listing.city} height={top} />}
           {listing.photo ? (
@@ -34,7 +34,7 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
               <Text numberOfLines={1} className="text-[11px] font-medium" style={{ color: brand.nightInk }}>{listing.cemetery}</Text>
             </View>
           ) : null}
-          <View className="absolute right-stack top-stack"><Ready listing={listing} compact night={!!listing.photo && listing.availability !== "Ready now" && !listing.hold && !listing.underAgreement} /></View>
+          <View className="absolute right-stack top-stack rounded-full" style={{ padding: 2, backgroundColor: c.card }}><Ready listing={listing} size={24} /></View>
         </View>
         <View className="gap-inline px-inset pt-item">
           <View className="flex-row items-start gap-stack">
@@ -63,14 +63,18 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
 export function PlotRow({ listing, showCemetery = true, onPress }: { listing: Listing; showCemetery?: boolean; onPress?: () => void }) {
   const c = useThemeColors();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress ?? (() => router.push({ pathname: "/plot/[id]", params: { id: listing.id } }))} className="min-h-[72px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
-      {listing.photo
-        ? <Image source={{ uri: listing.photo }} style={{ width: 56, height: 56, borderRadius: 14 }} contentFit="cover" />
-        : <Plaque name={listing.cemetery} height={56} width={56} />}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${gardenName(listing)}, ${listing.property}, ${listing.ref}, ${money(listing.perSpace)}. ${readyLabel(listing)}`} onPress={onPress ?? (() => router.push({ pathname: "/plot/[id]", params: { id: listing.id } }))} className="min-h-[72px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
+      <View>
+        {listing.photo
+          ? <Image source={{ uri: listing.photo }} style={{ width: 56, height: 56, borderRadius: 14 }} contentFit="cover" />
+          : <Plaque name={listing.cemetery} height={56} width={56} />}
+        {/* Ready, waiting on paperwork or held: one small mark on the corner of the picture. The plot's page says it in words. */}
+        <View className="absolute rounded-full bg-background" style={{ right: -5, bottom: -5, padding: 2 }}><Ready listing={listing} size={20} /></View>
+      </View>
       <View className="flex-1 gap-[2px]">
         <Serif size={18}>{gardenName(listing)}</Serif>
         <Label>{showCemetery ? `${listing.cemetery} · ` : ""}{listing.property} · {listing.ref}</Label>
-        <View className="mt-[2px] flex-row items-center gap-stack"><Ready listing={listing} compact />{listing.hold && !listing.hold.mine ? <Label>{listing.hold.by}</Label> : null}</View>
+        {listing.hold && !listing.hold.mine ? <Label>Held by {listing.hold.by}</Label> : null}
       </View>
       <View className="items-end">
         <Text className="text-[17px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{money(listing.perSpace)}</Text>

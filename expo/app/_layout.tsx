@@ -103,7 +103,7 @@ export default function RootLayout() {
                     <StoreProvider>
                       <ExpandHost>
                         <Stack screenOptions={{ headerShown: false, ...platformStackOptions }}>
-                          <Stack.Screen name="hold/[id]" options={{ presentation: "formSheet", sheetAllowedDetents: "fitToContents", sheetGrabberVisible: true }} />
+                          <Stack.Screen name="hold/[id]" options={{ presentation: "modal" }} />
                           <Stack.Screen name="agreement/[id]" options={{ presentation: "modal" }} />
                           <Stack.Screen name="sign/[id]" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }} />
                         </Stack>

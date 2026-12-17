@@ -17,6 +17,8 @@ export type ChatMessage = { id: string; role: "user" | "assistant"; text: string
 
 type Kept = { saved: string[]; wanted: string[]; chat: ChatMessage[] };
 const KEY = "tcb-field/v1";
+/** How many messages of the conversation the phone keeps. */
+export const CHAT_KEEPS = 30;
 const empty: Kept = { saved: [], wanted: [], chat: [] };
 
 type Store = {
@@ -25,7 +27,7 @@ type Store = {
   listing: (id: string | undefined) => Listing | undefined;
   cemetery: (id: string | undefined) => Cemetery | undefined;
   setHold: (id: string, hold: Listing["hold"]) => void;
-  addAgreement: (a: Agreement) => void; addRequest: (r: OfficeRequest) => void;
+  addAgreement: (a: Agreement) => void; removeAgreement: (id: string) => void; addRequest: (r: OfficeRequest) => void;
   saved: string[]; toggleSaved: (id: string) => void;
   wanted: string[]; setWanted: (ids: string[]) => void;
   chat: ChatMessage[]; setChat: (update: (current: ChatMessage[]) => ChatMessage[]) => void;
@@ -45,7 +47,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
   const keep = useCallback((update: (k: Kept) => Kept) => setKept(current => {
     const next = update(current);
-    if (restored.current) AsyncStorage.setItem(KEY, JSON.stringify({ ...next, chat: next.chat.slice(-40) })).catch(() => undefined);
+    if (restored.current) AsyncStorage.setItem(KEY, JSON.stringify({ ...next, chat: next.chat.slice(-CHAT_KEEPS) })).catch(() => undefined);
     return next;
   }), []);
 
@@ -72,10 +74,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     cemetery: id => sheet?.cemeteries.find(c => c.id === id),
     setHold: (id, hold) => setSheet(s => s && { ...s, listings: s.listings.map(l => (l.id === id ? { ...l, hold } : l)) }),
     addAgreement: a => setDeals(d => ({ requests: d?.requests ?? [], agreements: [a, ...(d?.agreements ?? []).filter(x => x.id !== a.id)] })),
+    removeAgreement: id => setDeals(d => d && { ...d, agreements: d.agreements.filter(x => x.id !== id) }),
     addRequest: r => setDeals(d => ({ agreements: d?.agreements ?? [], requests: [r, ...(d?.requests ?? [])] })),
     saved: kept.saved, toggleSaved: id => keep(k => ({ ...k, saved: k.saved.includes(id) ? k.saved.filter(x => x !== id) : [id, ...k.saved] })),
     wanted: kept.wanted, setWanted: ids => keep(k => ({ ...k, wanted: ids })),
-    chat: kept.chat, setChat: update => keep(k => ({ ...k, chat: update(k.chat) })),
+    // A conversation does not run on for ever: the phone keeps the latest part and lets the oldest messages go.
+    chat: kept.chat, setChat: update => keep(k => ({ ...k, chat: update(k.chat).slice(-CHAT_KEEPS) })),
   }), [sheet, deals, loading, failed, refresh, kept, keep]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

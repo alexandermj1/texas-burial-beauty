@@ -18,3 +18,11 @@ export function agreementIsCurrent(a: DealAgreement, plotOnSheet: boolean, now: 
 
 /** The family a colleague is holding a plot for is shown only to that colleague and to the owner's account. */
 export const holdBuyerFor = (buyer: string, viewer: { holder: boolean; admin: boolean }) => (viewer.holder || viewer.admin ? buyer : "");
+
+/**
+ * One purchase agreement at a time for a plot: the unsigned agreement still in play for it, if there is one.
+ * A new one can only be written after that one is cancelled (or has gone stale and dropped off Deals).
+ */
+export function openAgreementFor<T extends DealAgreement & { id: string }>(rows: T[], now: number): T | undefined {
+  return rows.find(a => ["draft", "sent", "viewed"].includes(a.status) && agreementIsCurrent(a, true, now));
+}

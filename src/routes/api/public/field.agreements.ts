@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
-import { apiHandlers, apiPost, apiPut } from "@/lib/api-route";
+import { apiDelete, apiHandlers, apiPost, apiPut } from "@/lib/api-route";
 import { FieldAgreement } from "@/lib/api-schemas/field";
-import { draftAgreement, loadSheet, sendAgreement, teamMember } from "@/lib/fieldApp.server";
+import { cancelAgreement, draftAgreement, loadSheet, sendAgreement, teamMember } from "@/lib/fieldApp.server";
 
 export const Route = createFileRoute("/api/public/field/agreements")({
   server: {
@@ -26,6 +26,13 @@ export const Route = createFileRoute("/api/public/field/agreements")({
           const me = await teamMember(supabase, userId);
           return sendAgreement(supabase, request, await loadSheet(supabase, me), me, input.id, input.email);
         },
+      }),
+      apiDelete({
+        name: "cancelFieldAgreement",
+        summary: "Cancel an agreement the buyer has not signed. A plot has one agreement at a time, so this comes before writing a new one.",
+        input: z.object({ id: z.uuid() }),
+        output: z.object({ id: z.uuid(), cancelled: z.boolean() }),
+        handler: async ({ input, supabase, userId, request }) => cancelAgreement(supabase, request, await teamMember(supabase, userId), input.id),
       }),
     ),
   },

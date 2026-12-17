@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } fro
 
 import { CallButtons } from "@/components/app/CallButtons";
 import { Icon } from "@/components/app/Icon";
-import { Action, Chip, Label } from "@/components/app/parts";
+import { Action, Chip, Label, StatusShade } from "@/components/app/parts";
 import { useToast } from "@/components/ui/Toast";
 import { askFieldOffice } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
@@ -63,6 +63,7 @@ export default function Office() {
           <Action sf="rectangle.portrait.and.arrow.right" md="logout" label="Sign out" onPress={() => void signOut()} className="self-start" />
         </View>
       </ScrollView>
+      <StatusShade />
     </KeyboardAvoidingView>
   );
 }

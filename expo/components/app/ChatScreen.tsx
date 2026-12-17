@@ -1,6 +1,7 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { useTabEdges } from "@/lib/screen";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -16,6 +17,7 @@ import { andList, statusLabel, untilLabel } from "@/lib/format";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { type Block, type ChatMessage, useStore } from "@/lib/store";
 import { hairline, useThemeColors } from "@/lib/theme";
+import { goBack } from "@/lib/nav";
 
 /** The conversation with the assistant. As the Ask tab it has no back button and sits above the tab bar. */
 export function ChatScreen({ tab }: { tab?: boolean }) {
@@ -28,7 +30,17 @@ export function ChatScreen({ tab }: { tab?: boolean }) {
   const list = useRef<FlatList<ChatMessage>>(null);
   // A question typed on the desk arrives here and is asked once.
   useEffect(() => { const key = `${n ?? ""}|${q ?? ""}`; if (q && asked.current !== key) { asked.current = key; void send(q); } }, [q, n, send]);
-  useEffect(() => { requestAnimationFrame(() => list.current?.scrollToEnd({ animated: true })); }, [chat.length, busy]);
+  // The newest message is always in view: when a question is sent, while the answer is being written, when it lands
+  // (and again once its cards and pictures have taken their place), and when the tab is opened on a conversation.
+  const follow = useRef(true);
+  const toEnd = useCallback((animated: boolean) => { if (follow.current) list.current?.scrollToEnd({ animated }); }, []);
+  useEffect(() => {
+    follow.current = true;
+    toEnd(true);
+    const timers = [120, 450, 1000].map(ms => setTimeout(() => toEnd(true), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [chat.length, busy, toEnd]);
+  useFocusEffect(useCallback(() => { follow.current = true; const t = setTimeout(() => toEnd(false), 60); return () => clearTimeout(t); }, [toEnd]));
   const last = chat[chat.length - 1];
   const suggestions = !busy && last?.role === "assistant" ? last.suggestions ?? [] : [];
 
@@ -36,12 +48,13 @@ export function ChatScreen({ tab }: { tab?: boolean }) {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <View className="flex-row items-center px-stack" style={{ paddingTop: insets.top + 4, paddingBottom: 8, borderBottomWidth: hairline, borderBottomColor: c.border }}>
         {tab ? <View className="h-[44px] w-[44px] items-center justify-center"><Image source={require("../../assets/hibiscus.png")} style={{ width: 24, height: 24 }} contentFit="contain" /></View>
-          : <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} className="h-[44px] w-[44px] items-center justify-center active:opacity-60"><Icon sf="chevron.left" md="chevron_left" size={20} /></Pressable>}
+          : <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => goBack()} className="h-[44px] w-[44px] items-center justify-center active:opacity-60"><Icon sf="chevron.left" md="chevron_left" size={20} /></Pressable>}
         <View className="flex-1 items-center"><Text className="text-[16px] font-semibold text-foreground">TCB Assistant</Text><Label>Answers from today's sheet</Label></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Start a new conversation" onPress={clear} className="h-[44px] w-[44px] items-center justify-center active:opacity-60"><Icon sf="square.and.pencil" md="edit_square" size={19} /></Pressable>
       </View>
 
-      <FlatList ref={list} data={chat} keyExtractor={m => m.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => <Bubble message={item} onRetry={send} previous={chat} />}
+      <FlatList ref={list} data={chat} keyExtractor={m => m.id} keyboardShouldPersistTaps="handled" style={{ flex: 1 }}
+        onContentSizeChange={() => toEnd(false)} onScrollBeginDrag={() => { follow.current = false; }} renderItem={({ item }) => <Bubble message={item} onRetry={send} previous={chat} />}
         contentContainerStyle={{ paddingTop: 16, paddingBottom: 16, gap: 16 }}
         ListEmptyComponent={<View className="gap-item px-margin pt-pause"><Serif size={28}>What does the family need?</Serif>
           <Text className="text-[16px] leading-[23px] text-muted-foreground">Ask for a cemetery, a kind of plot or a price, or tell me to hold a plot or start an agreement.</Text>
@@ -154,6 +167,11 @@ function BlockView({ block }: { block: Block }) {
           ))}
           {block.action ? <Pressable accessibilityRole="button" onPress={go} className="mt-inline min-h-[48px] flex-row items-center justify-center gap-stack rounded-control bg-primary px-inset active:opacity-80">
             <Text className="text-[16px] font-semibold text-primary-foreground">{block.action}</Text><Icon sf="arrow.right" md="arrow_forward" size={15} color={c.primaryForeground} /></Pressable> : null}
+          {block.url ? <>
+            <Pressable accessibilityRole="link" onPress={() => void WebBrowser.openBrowserAsync(block.url!)} className="min-h-[48px] flex-row items-center justify-center gap-stack rounded-control bg-secondary px-inset active:opacity-70">
+              <Icon sf="link" md="link" size={15} color={c.foreground} /><Text numberOfLines={1} className="text-[16px] font-semibold text-foreground">{block.urlLabel || "Open the page"}</Text></Pressable>
+            <Text selectable className="text-center text-[14px] text-muted-foreground">{block.url.replace(/^https?:\/\//, "")}</Text>
+          </> : null}
         </View>
       </View>
     );
