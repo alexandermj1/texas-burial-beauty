@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/field/sheet")({
         handler: async ({ supabase, userId }) => {
           const me = await teamMember(supabase, userId);
           const sheet = await loadSheet(supabase, me);
-          return { me: sheet.me, pricesAsOf: sheet.pricesAsOf, listings: sheet.listings, cemeteries: sheet.cemeteries };
+          return { me: sheet.me, contacts: sheet.contacts, pricesAsOf: sheet.pricesAsOf, listings: sheet.listings, cemeteries: sheet.cemeteries };
         },
       }),
     ),

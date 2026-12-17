@@ -145,6 +145,66 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "sentAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "emailedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "signedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "paidAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "agent": {
+                      "type": "string"
+                    },
+                    "mine": {
+                      "type": "boolean"
+                    },
+                    "photo": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -162,7 +222,14 @@
                     "total",
                     "status",
                     "createdAt",
-                    "signUrl"
+                    "signUrl",
+                    "sentAt",
+                    "emailedAt",
+                    "signedAt",
+                    "paidAt",
+                    "agent",
+                    "mine",
+                    "photo"
                   ],
                   "additionalProperties": false
                 },
@@ -223,6 +290,18 @@
                   "type": "string"
                 },
                 "buyerEmail": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "action": {
+                  "type": "string"
+                },
+                "target": {
                   "type": "string"
                 }
               },
@@ -427,6 +506,66 @@
               "string",
               "null"
             ]
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emailedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "type": "string"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "photo": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -444,7 +583,14 @@
           "total",
           "status",
           "createdAt",
-          "signUrl"
+          "signUrl",
+          "sentAt",
+          "emailedAt",
+          "signedAt",
+          "paidAt",
+          "agent",
+          "mine",
+          "photo"
         ],
         "additionalProperties": false
       }
@@ -521,6 +667,66 @@
                     "string",
                     "null"
                   ]
+                },
+                "sentAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "emailedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "signedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paidAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "agent": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "photo": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -538,7 +744,14 @@
                 "total",
                 "status",
                 "createdAt",
-                "signUrl"
+                "signUrl",
+                "sentAt",
+                "emailedAt",
+                "signedAt",
+                "paidAt",
+                "agent",
+                "mine",
+                "photo"
               ],
               "additionalProperties": false
             }
@@ -613,13 +826,40 @@
               },
               "email": {
                 "type": "string"
+              },
+              "admin": {
+                "type": "boolean"
               }
             },
             "required": [
               "name",
-              "email"
+              "email",
+              "admin"
             ],
             "additionalProperties": false
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "name",
+                "phone"
+              ],
+              "additionalProperties": false
+            }
           },
           "pricesAsOf": {
             "type": "string"
@@ -749,6 +989,12 @@
                     "string",
                     "null"
                   ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "underAgreement": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -772,7 +1018,9 @@
                 "transferFee",
                 "savingsPercent",
                 "hold",
-                "photo"
+                "photo",
+                "location",
+                "underAgreement"
               ],
               "additionalProperties": false
             }
@@ -884,6 +1132,7 @@
         },
         "required": [
           "me",
+          "contacts",
           "pricesAsOf",
           "listings",
           "cemeteries"
@@ -975,6 +1224,66 @@
               "string",
               "null"
             ]
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "emailedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "agent": {
+            "type": "string"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "photo": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -992,7 +1301,14 @@
           "total",
           "status",
           "createdAt",
-          "signUrl"
+          "signUrl",
+          "sentAt",
+          "emailedAt",
+          "signedAt",
+          "paidAt",
+          "agent",
+          "mine",
+          "photo"
         ],
         "additionalProperties": false
       }
@@ -1100,6 +1416,34 @@
     "src/assets/laurelland/laurel-land-funeral-home.jpg.asset.json": "sha256:54d92b886d475209a1b74f2fb5b1452db5f257f83fac7d0577d193ea2374de48",
     "src/assets/laurelland/laurel-land-lawn-markers.jpg.asset.json": "sha256:c5c2a60da783add9babad15fa3792bd75bfb25a425b3ab54637691112f93c23c",
     "src/assets/laurelland/laurel-land-lawn-oak.jpg.asset.json": "sha256:c1ba100b25ba4472cdd16ed06c1c4bc65db11a1d53ea998a37c07a06ceae557c",
+    "src/assets/maps/austin-memorial-park-austin.jpg.asset.json": "sha256:fd375271427798951de87d62ce49ce2bfee36273aaf7740dbd6bd51248e1decc",
+    "src/assets/maps/brookside-memorial-park-houston.jpg.asset.json": "sha256:be69a431f9611f815b16eb157d9943aaa232b9de2dd6584f027628f841780044",
+    "src/assets/maps/calvary-hill-cemetery-dallas.jpg.asset.json": "sha256:8b40fcddb02b89e777ef793f1a382679ec235d4a8e8bcfd414d43360c30e504b",
+    "src/assets/maps/cook-walden-capital-parks-pflugerville.jpg.asset.json": "sha256:f40592664f1ea445a772cdfcbb6b4049cbfbccd43c9da0d0e0cd88c4f3239097",
+    "src/assets/maps/cook-walden-forest-oaks-austin.jpg.asset.json": "sha256:8babd494c86db3b483e301d058884091c6368abbc14a5755cd9d385487883a05",
+    "src/assets/maps/crestview-memorial-park-wichita-falls.jpg.asset.json": "sha256:eb5d0e5de94f192bb97fa5fd93070ba03bacd3a480e65c29042bb1ae3f391dfc",
+    "src/assets/maps/dallas-fort-worth-national-cemetery.jpg.asset.json": "sha256:7957dcaf2b3d792df11b6e594e4c918afffb33f211480500683f53886f37fb4c",
+    "src/assets/maps/forest-lawn-memorial-park-beaumont.jpg.asset.json": "sha256:66e3a603de822594b33d2c11be3a2dd479ebbd135c0a7ec3580478b2dcd9cb02",
+    "src/assets/maps/forest-park-east-webster.jpg.asset.json": "sha256:381bb3816b391c21a060dec0f69f3e6e9485ade45c22deb54c014a7844f6d760",
+    "src/assets/maps/forest-park-lawndale-houston.jpg.asset.json": "sha256:d87a3a5da379d33620665ed0e65fc857d19471e4647cd0a14cc18ce53b56b469",
+    "src/assets/maps/forest-park-the-woodlands.jpg.asset.json": "sha256:0b72bd6cc1de7418570675460b77c68ddd6f47e9e998fa37ef2ba5e4ff34ead0",
+    "src/assets/maps/glenwood-cemetery-houston.jpg.asset.json": "sha256:8bad506e629cfd5f0c2182818a114a186aa6c6dd086c821a0e2d4fb032308ac0",
+    "src/assets/maps/grand-view-memorial-park-pasadena.jpg.asset.json": "sha256:42370a6fd4e07e35c30a5770920d2b712a922024eeae8bde585d7aded0440711",
+    "src/assets/maps/greenlawn-memorial-park-groves.jpg.asset.json": "sha256:cee9bb5868d4d9298d84f0706a9973c5ec355ad542267c7ff7cfe91e4d79c87a",
+    "src/assets/maps/laurel-land-rose-hill-fort-worth.jpg.asset.json": "sha256:46723df9432a0ad3fdff2231588089046cd66d23ce35106819e228ee9721bded",
+    "src/assets/maps/laurel-oaks-memorial-park-mesquite.jpg.asset.json": "sha256:36a6a82dd2652b266d859c7a82fe0819dbb638cfccc8a6e37fc559da220e2adc",
+    "src/assets/maps/lawnhaven-memorial-gardens-san-angelo.jpg.asset.json": "sha256:c8e55b3551497c99e0feaef8b04edcae0f439c520a51709ce5022a3a7ffd8201",
+    "src/assets/maps/memorial-oaks-cemetery-houston.jpg.asset.json": "sha256:214aa2d28de71b00a50a0b2609cfa6fae36b3c5b1a0f8728a5742694715ca65e",
+    "src/assets/maps/memorial-park-cemetery-amarillo.jpg.asset.json": "sha256:1703bfdc6f15b6e5e908eb2b0fdf846d8944add6292edccb4074b9ee8dcee612",
+    "src/assets/maps/memory-gardens-corpus-christi.jpg.asset.json": "sha256:0cb4f4b4ec81ab3ca9c7071c49ff8abe9b86c33623731f1693a9b3d539f71136",
+    "src/assets/maps/memory-park-cemetery-longview.jpg.asset.json": "sha256:d2a70cdc94ad82de2b0b8acfc97913f5a15b3cd90dcb560dd0f1cc35dde6d504",
+    "src/assets/maps/moore-memorial-gardens-arlington.jpg.asset.json": "sha256:49730e6c3b3c158da868a6f3022bfd046eb659b5afb36fe4774803901ae2176a",
+    "src/assets/maps/oakwood-cemetery-austin.jpg.asset.json": "sha256:cc32645aa942a8c16487323cd79914d0b98de8b4eac068bb662bb0c012b99988",
+    "src/assets/maps/parkdale-cemetery-arlington.jpg.asset.json": "sha256:762b91b39d00ab04ddcae929dd2e7f2a522f56a18f869b3c83d74ccb4c161d04",
+    "src/assets/maps/ridgeview-memorial-park-allen.jpg.asset.json": "sha256:2c022924ad98302fdafec0ede20d08a004a37c01a2e3dfccc03132205750f37f",
+    "src/assets/maps/sacred-heart-cemetery-rowlett.jpg.asset.json": "sha256:a8dbbb6e4fbb00c178e25d958bd869108b8c6b5a05a54f115bacaeb5eed7e402",
+    "src/assets/maps/sunset-memorial-park-san-antonio.jpg.asset.json": "sha256:a50f59c871ac286e873a614b8d0fd41f099bc98f406831f04dcc40b2de346ebe",
+    "src/assets/maps/tyler-memorial-park-tyler.jpg.asset.json": "sha256:dcdc60d980fc4149ff848214c0977d3d09fc17a88aa5fe3cf02ff17d6b64a96a",
     "src/assets/rest-haven-rockwall-map.png.asset.json": "sha256:5a712f03024857c000f2d1547436e490d2aa452cdc80f49af4e3095e379d8992",
     "src/assets/resthaven/resthaven-avenue.jpg.asset.json": "sha256:a087e7b9341723afdc31415139633baa85f1acca52a34a43424f83c22916d75e",
     "src/assets/resthaven/resthaven-marker-lawn.jpg.asset.json": "sha256:00260d76cfcc41b754372ca4936a2f26b825306df3405fd06582458956ca770e",
@@ -1138,22 +1482,24 @@
     "src/data/sparkmanPhotos.ts": "sha256:4bceeaf143067a867c9a8693cb7ab1ed8c7afe8c6e1ee93588e11e5c6db37390",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/field.ts": "sha256:86663a1641bca29e13c5803369bb96cacdf9ce20e2e1ee12b2731ecf674a2152",
+    "src/lib/api-schemas/field.ts": "sha256:d02f09a3a22ba10d4f354491a1c3109862fbc652e90c27277d2dd9a53f283697",
     "src/lib/buyerInventoryPricing.ts": "sha256:d468ab7bf7d27932943945874ce2cd357f7fd9bd54ca941a748f344b8a711e2e",
-    "src/lib/fieldApp.server.ts": "sha256:e238e751b30d7416d0f650f7aaab38891ed6f0f3ef801c3e27d437e99a43abb1",
-    "src/lib/fieldAssistant.server.ts": "sha256:8de246ce981f725a640885d1a1bf64cff064d07e4a7135282e01269139b29e82",
-    "src/lib/fieldPhotos.server.ts": "sha256:5b495fc2a6a2d2cfcdc51b75f2be93b77807ca5946ede900f6448b8eb361ce5d",
-    "src/lib/fieldSpaces.ts": "sha256:3964577a30c15683b42327ff56f5bd29602eca4a6a136b58193780a7315a68f8",
+    "src/lib/fieldApp.server.ts": "sha256:9939f2c7f01089b862ca9a9a00b69721fdb7cb80c6150f7159643ebe781baca5",
+    "src/lib/fieldAssistant.server.ts": "sha256:2cfd47980ffbe5519dabfb036e1379aaf06106fbf0331192c695acf4b44b3c82",
+    "src/lib/fieldDeals.ts": "sha256:f5ed3ee881f000c08501859ed631a22f4085de936c35f69d92f2bc4f4b9584a0",
+    "src/lib/fieldMaps.server.ts": "sha256:25533dfbeb4db2298be4dfcbf9440b868b1e08bd9f32605de59f44a5e5ba8b97",
+    "src/lib/fieldPhotos.server.ts": "sha256:56163b2dd050b944e9be89d958c698c6cbee07a5c8d2a7b474b32bba78d5e940",
+    "src/lib/fieldSpaces.ts": "sha256:b5cae07e7b5957049d1ab756ec18b8b3e84cb8c01f6400017ac786be884bc3a4",
     "src/lib/partnerPriceSheet.ts": "sha256:9fa1a37948c9d69578fe2bdc593d5262024471c36aac685a3eeae35bfe4b735a",
     "src/lib/priceSheet.ts": "sha256:198400fb402447db1a42453bfc0198fab6c88d592028b1f5d27d5b3a169f642f",
     "src/lib/quoteFigures.ts": "sha256:1287461f189f73d67bb773f16c04231ea313e08b108c0669b7d7f8119a25fb56",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
-    "src/routes/api/public/field.agreements.ts": "sha256:f5a4fc0b0a2db6dbe8e6852189ee01174b74edaa8c2cd695f512140312023434",
+    "src/routes/api/public/field.agreements.ts": "sha256:5b4f1939c31ca204f0b65f9dd36f9e4d94903b1df9f7f6e4f337e1b48e838f3e",
     "src/routes/api/public/field.assistant.ts": "sha256:43ccee58ad2e8039933cb15b8acde74472b217a71513d62aa1b31f19ff418c34",
     "src/routes/api/public/field.deals.ts": "sha256:4b5f44f9e0662b949b6c1fb3957424c8e057da31836496ade9f0a5e5b698df53",
     "src/routes/api/public/field.hold.ts": "sha256:2e241f2fdff20e0b61261a82451fc2cbd4e883a9a3f18bc91dee367eedd3a246",
     "src/routes/api/public/field.office.ts": "sha256:fc5622f5e39db7f94d9229d107fe6c321acdfa2a5558e825c04fed83a2cb55b8",
-    "src/routes/api/public/field.sheet.ts": "sha256:b4441e87c203f0c16fd32c90101c1b721202c258f3b63a4c0bf50688a44f6b82",
+    "src/routes/api/public/field.sheet.ts": "sha256:caf1924f09df885aa8541dc3e0688543c279e28d99280f016847b65aa297e6aa",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "supabase/functions/_shared/buyerQuotePricing.ts": "sha256:9e284fff7c953a18639f2fe18079e8b8097513ae50f41bccd9a0e82543a30924",
     "supabase/functions/_shared/cemeteryMatching.ts": "sha256:43777874a8495b6b60684310e0f3e889d6d49b4f2c077a18459365dfb99580ae",

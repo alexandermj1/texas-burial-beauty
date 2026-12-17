@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { timeLeft, untilLabel } from "@/lib/format";
-import type { Listing } from "@/lib/store";
+import type { Agreement, Listing } from "@/lib/store";
 import { brand, hairline, useThemeColors } from "@/lib/theme";
 
+import { AgreementLine } from "./AgreementCard";
 import { Icon } from "./Icon";
 import { Label, Serif } from "./parts";
 import { Plaque } from "./Plaque";
@@ -14,8 +15,8 @@ import { gardenName } from "./PlotCard";
 
 const THREE_DAYS = 3 * 86_400_000;
 
-/** A plot you are holding: what it is, who it is for, and how long is left before it goes back on the sheet. */
-export function HoldCard({ listing, children }: { listing: Listing; children?: ReactNode }) {
+/** A plot you are holding: what it is, who it is for, how long is left, and any purchase agreement already started for it. */
+export function HoldCard({ listing, agreements = [], children }: { listing: Listing; agreements?: Agreement[]; children?: ReactNode }) {
   const c = useThemeColors();
   const hold = listing.hold;
   if (!hold) return null;
@@ -34,6 +35,7 @@ export function HoldCard({ listing, children }: { listing: Listing; children?: R
       <View className="gap-stack px-item pb-item">
         <View className="h-[6px] overflow-hidden rounded-full bg-secondary"><View className="h-[6px] rounded-full bg-primary" style={{ width: `${Math.max(4, Math.round(left * 100))}%` }} /></View>
         <View className="flex-row justify-between"><Text className="text-[14px] font-semibold text-foreground">{timeLeft(hold.until)} left</Text><Label>until {untilLabel(hold.until)}</Label></View>
+        {agreements.map(a => <AgreementLine key={a.id} agreement={a} />)}
         {children}
       </View>
     </View>

@@ -53,8 +53,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const [s, d] = await Promise.all([getFieldSheet(), getFieldDeals()]);
       // A backend one step behind this build may not send the newest fields yet; give them their empty value rather than fail.
-      setSheet({ ...s, listings: s.listings.map(l => ({ ...l, spaceLabels: l.spaceLabels ?? [] })) });
-      setDeals({ ...d, agreements: d.agreements.map(a => ({ ...a, description: a.description ?? "" })) });
+      setSheet({ ...s, contacts: s.contacts ?? [], me: { ...s.me, admin: s.me.admin ?? false }, listings: s.listings.map(l => ({ ...l, spaceLabels: l.spaceLabels ?? [], location: l.location ?? "", underAgreement: l.underAgreement ?? false })) });
+      setDeals({ ...d, agreements: d.agreements.map(a => ({ ...a, description: a.description ?? "", sentAt: a.sentAt ?? null, emailedAt: a.emailedAt ?? null, signedAt: a.signedAt ?? null, paidAt: a.paidAt ?? null, agent: a.agent ?? "", mine: a.mine ?? true, photo: a.photo ?? null })) });
       setFailed(false);
     } catch { setFailed(true); } finally { setLoading(false); }
   }, []);

@@ -7,7 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { askOffice, draftAgreement, loadSheet, miles, myAgreements, myRequests, placeHold, releaseHold, MAX_HOLD_DAYS, type AppListing, type LoadedSheet, type TeamMember } from "@/lib/fieldApp.server";
 
 type Db = SupabaseClient<Database>;
-type Block = { kind: string; text?: string; listingIds?: string[]; cemeteryIds?: string[]; listingId?: string; agreement?: Awaited<ReturnType<typeof draftAgreement>>; request?: Awaited<ReturnType<typeof askOffice>>; note?: string; spaces?: number; spaceLabels?: string[]; buyerName?: string; buyerEmail?: string };
+type Block = { kind: string; text?: string; listingIds?: string[]; cemeteryIds?: string[]; listingId?: string; agreement?: Awaited<ReturnType<typeof draftAgreement>>; request?: Awaited<ReturnType<typeof askOffice>>; note?: string; spaces?: number; spaceLabels?: string[]; buyerName?: string; buyerEmail?: string; steps?: string[]; action?: string; target?: string };
 type Turn = { role: "user" | "assistant"; text: string };
 type Place = { latitude: number; longitude: number };
 
@@ -50,7 +50,7 @@ function kindMatches(l: AppListing, wanted: unknown) {
   return rule ? rule[1].test(have) : have.toLowerCase().includes(w.toLowerCase().replace(/s$/, ""));
 }
 const kindOf = (l: AppListing) => l.property.replace(/^\d+\s+/, "").replace(/s$/, "");
-const line = (l: AppListing) => ({ ref: l.ref, spaces: l.spaces, space_numbers: l.spaceLabels.length ? l.spaceLabels : "not itemised on the record", cemetery: l.cemetery, city: l.city, garden: [l.garden, l.section].filter(Boolean).join(", ") || "section on request", property: l.property, price_for_one_space_bought_alone: l.perSpace, price_for_all_spaces_together: l.allSpaces, cemetery_price_per_space: l.retailPerSpace, percent_below_cemetery: l.savingsPercent, transfer_fee_included_once: l.transferFee, availability: l.availability, on_hold: l.hold ? `until ${l.hold.until} by ${l.hold.by}` : null });
+const line = (l: AppListing) => ({ ref: l.ref, spaces: l.spaces, space_numbers: l.spaceLabels.length ? l.spaceLabels : "not itemised on the record", cemetery: l.cemetery, city: l.city, garden: [l.garden, l.section].filter(Boolean).join(", ") || "section on request", property: l.property, price_for_one_space_bought_alone: l.perSpace, price_for_all_spaces_together: l.allSpaces, cemetery_price_per_space: l.retailPerSpace, percent_below_cemetery: l.savingsPercent, transfer_fee_included_once: l.transferFee, availability: l.availability, on_hold: l.hold ? `until ${l.hold.until} by ${l.hold.by}` : null, buyer_has_signed_awaiting_payment: l.underAgreement });
 
 // Sections of the playbook that are instructions to the seller AI about its own records and screens, not facts about the business.
 const NOT_FOR_STAFF = /^(Scope|Identity|Tone|Hand to a human|Respect staff notes|Operating the admin panel|Genuine uncertainty|Clear staff tasks|Independent work|Do the work yourself|AI-controlled|Owner-enabled automatic|Conversation-closing|Repeated|Evidence-led|Ad copy|Record completeness|Paperwork loop|Demand lists)/i;
@@ -83,11 +83,46 @@ const TOOLS = [
   { name: "show_cemetery_map", description: "Show the section map for a cemetery, when we have one.", parameters: { type: "object", properties: { cemetery: { type: "string" } }, required: ["cemetery"] } },
   { name: "my_work", description: "The team member's own holds, purchase agreements and requests to the office, shown as cards.", parameters: { type: "object", properties: {} } },
   { name: "company_knowledge", description: "Look up how the company works: fees, the selling and buying process, paperwork and why it is needed, transfers, cancellation, listing visibility, standard answers to families. Use for any question that is not about a particular plot or cemetery.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"] } },
+  { name: "app_help", description: "How to do something in this app, as numbered steps with a button that takes the team member there. Use it for 'how do I sell a plot', 'how do I make a sale', 'how does this work', 'what do I do next', 'how do I hold / show / write up / sign / get paid'. The team member is the selling agent: 'sell a plot' means selling one of OUR listed plots to a customer with this app.", parameters: { type: "object", properties: { topic: { type: "string", enum: ["sell", "hold", "agreement", "sign", "office"], description: "sell: the whole sale from finding a plot to payment. hold: holding a plot or booking a showing. agreement: writing up a purchase agreement. sign: getting the buyer's signature. office: reaching Simon or the office." }, ref: { type: "string", description: "The plot code already being discussed, if any." } }, required: ["topic"] } },
   { name: "hold_plot", description: `Put a plot on hold under the team member's name for 1 to ${MAX_HOLD_DAYS} days. A hold and a showing are the same step. Only when they ask.`, parameters: { type: "object", properties: { ref: { type: "string" }, days: { type: "integer" }, buyer_name: { type: "string" }, showing: { type: "string", description: "When the showing is and who meets the family, if they said." } }, required: ["ref"] } },
   { name: "release_hold", description: "Release the team member's own hold on a plot.", parameters: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] } },
   { name: "purchase_agreement", description: "Prepare the standard purchase agreement for a plot. Call it as soon as an agreement is asked for, with whatever is known: it shows the agreement's outline as a card the team member can open and finish. When the buyer's full name and email are both given it drafts the agreement itself. Nothing is ever sent to the buyer from here. Never guess a name, an email or which spaces.", parameters: { type: "object", properties: { ref: { type: "string" }, buyer_name: { type: "string" }, buyer_email: { type: "string" }, space_numbers: { type: "array", items: { type: "string" }, description: "The exact spaces the buyer is taking, as named on the listing (for example 3F and 3G). Leave out for the whole listing." }, spaces: { type: "integer", description: "How many spaces, only when the listing's spaces are not itemised." } }, required: ["ref"] } },
   { name: "ask_office", description: "Send a request to the office task list: book a transfer, arrange a showing, check a file, call a family, or any question you could not answer.", parameters: { type: "object", properties: { title: { type: "string" }, detail: { type: "string" } }, required: ["title", "detail"] } },
 ].map(f => ({ type: "function" as const, function: f }));
+
+// How the app itself is used, as the assistant explains it. The agent sells our listed plots; these are the steps on their phone.
+const GUIDES = {
+  sell: { title: "Selling a plot with this app", target: "agreement", action: "Choose a plot to write up", steps: [
+    "Find the plot. Open Browse and pick the cemetery the family asked for, or ask me, for example: single plots at Sparkman-Hillcrest ready now.",
+    "Open it to see the buyer price, the exact location and the cemetery map. Ready now means it can transfer immediately.",
+    "Hold it. A hold keeps it for up to three days and is also how you book a showing.",
+    "Start the purchase agreement: the buyer's legal name and email, and exactly which spaces they are taking.",
+    "The buyer signs on your phone, or from the link you email them. The office then takes payment and books the transfer, and the plot is marked sold.",
+  ] },
+  hold: { title: "Holding a plot or booking a showing", target: "browse", action: "Find a plot to hold", steps: [
+    "Open the plot from Browse or from one of my answers.",
+    "Tap Hold. Choose one to three days and add the family's name.",
+    "Add when the showing is, if there is one; the office is told at the same time.",
+    "Your holds stay under Deals with the time left. Release one there when the family decides against it.",
+  ] },
+  agreement: { title: "Writing up a purchase agreement", target: "agreement", action: "Choose a plot to write up", steps: [
+    "Open the plot and tap Agreement, or tell me: start a purchase agreement for DFW-56.",
+    "Enter the buyer's full legal name and email, and choose the exact spaces they are taking.",
+    "Check the buyer total, then tap Draft. Nothing reaches the buyer yet.",
+    "Email it to the buyer, or have them sign on your phone.",
+  ] },
+  sign: { title: "Getting the buyer's signature", target: "deals", action: "Open my agreements", steps: [
+    "Open the agreement from Deals.",
+    "Tap Sign on this phone and hand it to the buyer: they fill in their details, read the agreement and sign with a finger.",
+    "Or tap Email to buyer; they sign from the link in their own time.",
+    "Once signed, the office takes payment and books the transfer with the cemetery.",
+  ] },
+  office: { title: "Reaching Simon or the office", target: "office", action: "Open the Office tab", steps: [
+    "For a quick question, call Simon on (310) 804-0986.",
+    "The office line is (214) 230-4740.",
+    "For anything that can wait, send a request from the Office tab; it lands on the office task list and shows as done when handled.",
+  ] },
+} as const;
 
 export async function answer(supabase: Db, request: Request, me: TeamMember, turns: Turn[], place: Place | null) {
   const [sheet, sections] = await Promise.all([loadSheet(supabase, me), playbook(supabase).catch(() => [])]);
@@ -142,7 +177,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
       if (!l) return { error: "No plot with that code on today's sheet. Search by cemetery or garden instead." };
       if (!blocks.some(b => b.kind === "plots" && b.listingIds?.includes(l.id))) blocks.push({ kind: "plots", listingIds: [l.id] });
       const c = sheet.cemeteries.find(x => x.id === l.cemeteryId);
-      return { ...line(l), buyer_total_by_number_of_spaces: l.totals.map((t, i) => ({ spaces: i + 1, buyer_total_including_transfer_fee: t })), cemetery_address: c?.address || "not on file", cemetery_phone: c?.phone || "not on file", held_by_you: !!l.hold?.mine, held_for: l.hold?.buyer || null };
+      return { ...line(l), exact_location: l.location || "not on the record", buyer_total_by_number_of_spaces: l.totals.map((t, i) => ({ spaces: i + 1, buyer_total_including_transfer_fee: t })), cemetery_address: c?.address || "not on file", cemetery_phone: c?.phone || "not on file", held_by_you: !!l.hold?.mine, held_for: l.hold?.buyer || null };
     }
     if (name === "sheet_overview") {
       const area = String(a["city_or_area"] || "").toLowerCase().trim();
@@ -155,11 +190,20 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
         groups: [...groups].map(([group, ls]) => ({ group, listings: ls.length, single_space_listings: ls.filter(l => l.spaces === 1).length, lowest_price_per_space: Math.min(...ls.map(l => l.perSpace)), highest_price_per_space: Math.max(...ls.map(l => l.perSpace)), ready_now: ls.filter(l => l.availability === "Ready now").length })).sort((x, y) => y.listings - x.listings).slice(0, 60) };
     }
     if (name === "my_work") {
-      const [agreements, requests] = await Promise.all([myAgreements(supabase, me, sheet), myRequests(supabase, me)]);
+      const [all, requests] = await Promise.all([myAgreements(supabase, me, sheet), myRequests(supabase, me)]);
+      const agreements = all.filter(g => g.mine);
       const holds = sheet.listings.filter(l => l.hold?.mine);
       if (holds.length) blocks.push({ kind: "plots", listingIds: holds.map(l => l.id), note: "Your holds" });
       for (const g of agreements.slice(0, 3)) blocks.push({ kind: "agreement", agreement: g });
       return { holds: holds.map(l => ({ ...line(l), held_for: l.hold?.buyer || null })), agreements: agreements.slice(0, 10).map(g => ({ ref: g.ref, cemetery: g.cemetery, buyer: g.buyerName, status: g.status, total: g.total, property: g.description })), office_requests: requests.slice(0, 10).map(r => ({ title: r.title, done: r.done, sent: r.createdAt })) };
+    }
+    if (name === "app_help") {
+      const topic = String(a["topic"] || "sell") as keyof typeof GUIDES;
+      const guide = GUIDES[topic] ?? GUIDES.sell;
+      const l = byRef(a["ref"]);
+      const target = guide.target === "agreement" && !l ? "browse" : guide.target;
+      blocks.push({ kind: "guide", text: guide.title, steps: [...guide.steps], action: guide.target === "agreement" && l ? `Start the agreement for ${l.ref}` : guide.action, target, ...(l && target === "agreement" ? { listingId: l.id } : {}) });
+      return { shown_as_card: true, title: guide.title, steps: guide.steps, button: guide.action, say: "One short sentence introducing the steps on the card. Do not repeat the steps." };
     }
     if (name === "company_knowledge") {
       const found = lookUp(sections, String(a["question"] || ""));
@@ -193,6 +237,9 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
       if (!listing) return { error: "No plot with that code on today's sheet. Search for it first, then use the code from the result." };
     }
     if (name === "hold_plot") {
+      // A hold takes a plot off the sheet for everyone, so it is only placed when the team member's own words ask for one.
+      const wanted = turns.filter(t => t.role === "user").slice(-3).some(t => /\b(hold|held|reserve|showing|book|keep it|yes|go ahead|do it)\b/i.test(t.text));
+      if (!wanted) return { error: "The team member has not asked for a hold. Ask whether they want this plot held before placing one." };
       const { until } = await placeHold(supabase, me, listing!.id, Number(a["days"]) || MAX_HOLD_DAYS, String(a["buyer_name"] || ""));
       blocks.push({ kind: "hold", listingId: listing!.id, note: until });
       const showing = String(a["showing"] || "").trim();
@@ -227,7 +274,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
         blocks.push({ kind: "outline", listingId: l.id, spaces: count, spaceLabels, ...(buyerName ? { buyerName } : {}), ...(buyerEmail ? { buyerEmail } : {}) });
         return { outline_shown: true, drafted: false, still_needed: [buyerName.length < 2 ? "buyer's full legal name" : "", !/^\S+@\S+\.\S+$/.test(buyerEmail) ? "buyer's email" : ""].filter(Boolean), spaces: count, which_spaces: spaceLabels, buyer_total: total, transfer_fee_included: l.transferFee, note: "The team member can open the card to fill in the buyer, or tell you the missing details." };
       }
-      const agreement = await draftAgreement(supabase, request, sheet, { listingId: l.id, buyerName, buyerEmail, spaces: count, ...(picked.length ? { spaceLabels: picked } : {}) });
+      const agreement = await draftAgreement(supabase, request, sheet, me, { listingId: l.id, buyerName, buyerEmail, spaces: count, ...(picked.length ? { spaceLabels: picked } : {}) });
       blocks.push({ kind: "agreement", agreement });
       return { drafted: true, total: agreement.total, transfer_fee: agreement.transferFee, spaces: agreement.spaces, property_as_written: agreement.description, sent_to_buyer: false };
     }
@@ -243,6 +290,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     `You are the Texas Cemetery Brokers team assistant inside the staff phone app. You are talking to ${me.name}, a team member who is usually standing with a family at a cemetery or mortuary. Today is ${sheet.pricesAsOf}.`,
     `Today's price sheet has ${sheet.listings.length} listings at ${stock.length} cemeteries. Cemeteries with stock: ${stock.map(c => `${c.name} (${c.city}, ${c.listingCount})`).join("; ")}.`,
     "How to work:",
+    "- The person asking is one of our selling agents, never a plot owner. 'How do I sell a plot', 'how do I make a sale', 'how does this work', 'what next' and similar mean: how do I sell one of our listed plots to a customer using this app. Call app_help for these; it shows the steps and a button to the purchase agreement form. Only explain how an owner lists their own plot with us when they clearly say a customer wants to sell a plot they own; then call company_knowledge.",
     "- Always use a tool before answering anything about plots, prices, cemeteries, holds, agreements or how the company works. You have a tool for nearly every question: search_plots, plot_details, sheet_overview, cemetery_info, cemeteries_near, show_cemetery_map, my_work, company_knowledge. If the first tool does not settle it, try another, or the same one with looser words, before giving up.",
     "- Work out what 'it', 'that one', 'the first one' or 'there' means from the conversation, and use the plot code or cemetery already mentioned.",
     "- Never invent a plot, price, address, fee, space number or availability. If the tools truly have no answer, say what you do know in one sentence and offer to send the question to the office.",
@@ -257,6 +305,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     "- A buyer may cancel a purchase agreement before midnight of the fifth calendar day after signing. After the buyer signs, the office countersigns, takes payment and books the transfer with the cemetery.",
     "- Refer to plots by their code (for example DFW-56) and garden name.",
     "- This is a chat between colleagues, not an email. Never write a greeting, 'Dear', a sign-off, a signature or a list of plots; never copy wording from company notes. Plain sentences only, at most three.",
+    "- For a question you cannot settle, the team member can ring Simon on (310) 804-0986, or the office on (214) 230-4740; both are buttons on the Office tab. Never share another team member's buyers or agreements.",
     "- Company contact: Texas Cemetery Brokers, Dallas, (214) 230-4740, info@texascemeterybrokers.com, operated with Bayer Cemetery Brokers.",
   ].join("\n");
 
@@ -297,6 +346,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
   const suggestions = stuck ? [`Ask the office: ${asked}`.slice(0, 90), "What do we have near me?"]
     : blocks.some(b => b.kind === "agreement") ? ["Ask the office to book the transfer", "Show my holds and agreements"]
     : outline ? []
+    : blocks.some(b => b.kind === "guide") ? ["What is ready now at Sparkman-Hillcrest?", "Show my holds and agreements"]
     : blocks.some(b => b.kind === "hold") && first ? [`Start a purchase agreement for ${first.ref}`, "Show my holds and agreements"]
     : blocks.some(b => b.kind === "hold") ? ["Show my holds and agreements"]
     : first ? [`Put ${first.ref} on hold`, `Start a purchase agreement for ${first.ref}`, `What does the cemetery charge at ${first.cemetery}?`, `Show the map for ${first.cemetery}`]

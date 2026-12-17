@@ -9,6 +9,7 @@ import sparkmanEvening from "@/assets/sparkman/sparkman-evening-lawn.jpg.asset.j
 import sparkmanChapelEntrance from "@/assets/sparkman/sparkman-chapel-entrance.jpg.asset.json";
 import sparkmanAngel from "@/assets/sparkman/sparkman-angel-statue.jpg.asset.json";
 import { CEMETERY_PLAN_MAPS } from "@/components/cemetery/cemeteryPlanMaps";
+import { cemeteryMapFor } from "@/lib/fieldMaps.server";
 
 type Shot = { src: string; alt?: string; caption?: string };
 const set = (name: string, hero: Shot, strip: Shot, rest: Shot[]) =>
@@ -31,8 +32,10 @@ const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: s
 ];
 
 /** Photographs and plan for a cemetery, as absolute links a phone can load; empty when we have none. */
-export function cemeteryMedia(name: string, origin: string) {
+export function cemeteryMedia(name: string, origin: string, city?: string | null) {
   const found = SETS.find(s => s.match.test(name));
   const abs = (url: string) => (url.startsWith("http") ? url : origin + url);
-  return { photos: (found?.photos ?? []).map(p => ({ url: abs(p.url), caption: p.caption })), mapUrl: found?.map ? abs(found.map) : null };
+  // A map verified for this exact site wins over the set's own plan (Laurel Land – Rose Hill is not Laurel Land Dallas).
+  const map = cemeteryMapFor(name, city) ?? found?.map;
+  return { photos: (found?.photos ?? []).map(p => ({ url: abs(p.url), caption: p.caption })), mapUrl: map ? abs(map) : null };
 }

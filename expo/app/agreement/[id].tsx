@@ -1,10 +1,10 @@
-import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AgreementProgress } from "@/components/app/AgreementCard";
+import { CallButtons } from "@/components/app/CallButtons";
 import { Icon } from "@/components/app/Icon";
 import { Action, Label, Serif, Tag } from "@/components/app/parts";
 import { gardenName, kindName } from "@/components/app/PlotCard";
@@ -13,7 +13,8 @@ import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, draftFieldAgreement, issueFieldAgreement } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
-import { money, statusLabel } from "@/lib/format";
+import { askAssistant } from "@/lib/assistant";
+import { money, serverMessage, statusLabel } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { totalFor, useSpaceChoice } from "@/lib/spaces";
 import { type Agreement, useStore } from "@/lib/store";
@@ -28,10 +29,11 @@ export default function AgreementScreen() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const params = useLocalSearchParams<{ id: string; agreement?: string; spaces?: string; picked?: string; name?: string; email?: string }>();
-  const { listing, deals, addAgreement, refresh } = useStore();
+  const { listing, deals, addAgreement } = useStore();
   const l = listing(params.id);
   const [made, setMade] = useState<Agreement | null>(null);
-  const agreement = made ?? deals?.agreements.find(a => a.id === params.agreement) ?? null;
+  // The office's copy wins once it arrives, so a signature made a moment ago shows here without reopening.
+  const agreement = deals?.agreements.find(a => a.id === (made?.id ?? params.agreement)) ?? made ?? null;
   const [name, setName] = useState(params.name ?? "");
   const [email, setEmail] = useState(params.email ?? "");
   const [which, setWhich] = useState("");
@@ -57,7 +59,7 @@ export default function AgreementScreen() {
       const a = await draftFieldAgreement({ listingId: l.id, buyerName: name.trim(), buyerEmail: email.trim(), spaces, ...(choice.named && spaces < l.spaces ? { spaceLabels: choice.labels } : mustSayWhich ? { spaceLabels: typed } : {}), ...(phone.trim() ? { buyerPhone: phone.trim() } : {}) });
       setMade(a); addAgreement(a); success();
     } catch (e) {
-      setProblem(e instanceof ApiError && e.status === 409 ? "This buyer already has an agreement for this plot. Open it from Deals." : "The agreement could not be drafted. Check your signal and try again.");
+      setProblem(e instanceof ApiError && e.status === 409 ? (/signed for|holding/.test(serverMessage(e)) ? serverMessage(e) : "This buyer already has an agreement for this plot. Open it from Deals.") : "The agreement could not be drafted. Check your signal and try again.");
     } finally { setBusy(""); }
   };
   const issue = async (emailIt: boolean) => {
@@ -67,8 +69,8 @@ export default function AgreementScreen() {
       const a = agreement.signUrl && !emailIt ? agreement : await issueFieldAgreement({ id: agreement.id, email: emailIt });
       setMade(a); addAgreement(a);
       if (emailIt) { success(); toast.show({ message: `Emailed to ${a.buyerEmail}` }); }
-      else if (a.signUrl) { await WebBrowser.openBrowserAsync(a.signUrl); void refresh(); }
-    } catch { setProblem(emailIt ? "The email did not send. Nothing went to the buyer; try again." : "The signing page could not be opened. Try again."); }
+      else if (a.signUrl) router.push({ pathname: "/sign/[id]", params: { id: a.id } });
+    } catch (e) { setProblem(e instanceof ApiError && e.status === 409 && serverMessage(e) ? serverMessage(e) : emailIt ? "The email did not send. Nothing went to the buyer; try again." : "The signing page could not be opened. Try again."); }
     finally { setBusy(""); }
   };
 
@@ -90,7 +92,7 @@ export default function AgreementScreen() {
           <View className="rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border }}>
             <View className="flex-row items-start gap-item">
               <Icon sf="doc.text" md="description" size={30} color={c.primary} />
-              <View className="flex-1 gap-[2px]"><Serif size={22}>Purchase agreement</Serif><Label>{agreement.garden ? `${agreement.garden} · ` : ""}{agreement.cemetery}</Label><Label>Buyer: {agreement.buyerName} · {agreement.buyerEmail}</Label></View>
+              <View className="flex-1 gap-[2px]"><Serif size={22}>Purchase agreement</Serif><Label>{agreement.garden ? `${agreement.garden} · ` : ""}{agreement.cemetery}</Label><Label>Buyer: {agreement.buyerName} · {agreement.buyerEmail}</Label><AgreementProgress agreement={agreement} /></View>
             </View>
             {agreement.description ? <View className="mt-item pt-item" style={{ borderTopWidth: hairline, borderTopColor: c.border }}><Label>Property, as the agreement words it</Label><Text className="mt-inline text-[16px] leading-[22px] text-foreground">{agreement.description}</Text></View> : null}
             <View className="mt-item pt-stack" style={{ borderTopWidth: hairline, borderTopColor: c.border }}>
@@ -109,22 +111,24 @@ export default function AgreementScreen() {
             ))}
           </View>
           {open ? <>
-            <Label>{agreement.status === "draft" ? "Check the figures. Nothing has gone to the buyer yet." : `${statusLabel[agreement.status]}. They can sign from their email, or here on this phone.`}</Label>
+            <Label>{agreement.status === "draft" ? "Check the figures. Nothing has gone to the buyer yet." : agreement.emailedAt ? "The buyer has it by email. They can sign from there, or here on this phone." : "Not emailed yet. Have the buyer sign here on this phone, or email it to them."}</Label>
             <Action kind="primary" sf="signature" md="draw" label="Sign on this phone" busy={busy === "sign"} onPress={() => void issue(false)} />
-            <Label>Opens the same signing page the buyer gets by email: they fill in their details, read the agreement and sign with a finger.</Label>
+            <Label>Hand them the phone. It opens here in the app: the same agreement and fields as the emailed link. They fill in their details, read it and sign with a finger, and it is recorded with the office at once.</Label>
             {confirmEmail ? (
               <View className="gap-stack rounded-control bg-secondary p-inset">
                 <Text className="text-[16px] leading-[22px] text-foreground">Email the agreement and signing link to {agreement.buyerEmail}?</Text>
                 <View className="flex-row gap-stack"><Action className="flex-1" kind="primary" label="Send it" busy={busy === "email"} onPress={() => void issue(true)} /><Action className="flex-1 bg-card" label="Not yet" onPress={() => setConfirmEmail(false)} /></View>
               </View>
-            ) : <Action sf="envelope" md="mail" label={agreement.status === "draft" ? "Email to buyer" : "Email it again"} busy={busy === "email"} onPress={() => setConfirmEmail(true)} />}
+            ) : <Action sf="envelope" md="mail" label={agreement.emailedAt ? "Email it again" : "Email to buyer"} busy={busy === "email"} onPress={() => setConfirmEmail(true)} />}
           </> : (
             <><Tag label={statusLabel[agreement.status] ?? "In progress"} tone="good" />
               <Label>{agreement.status === "buyer_signed" ? "The buyer has signed. The office countersigns and sends the executed copy with the payment link." : "The office has the signed agreement; payment and transfer are handled from there."}</Label>
-              {agreement.signUrl ? <Action sf="doc.text" md="description" label="Open the agreement" onPress={() => void Linking.openURL(agreement.signUrl!)} /> : null}</>
+              {agreement.signUrl ? <Action sf="doc.text" md="description" label="Open the signed agreement" onPress={() => router.push({ pathname: "/sign/[id]", params: { id: agreement.id } })} /> : null}</>
           )}
           {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
-          <Action kind="plain" label="Ask the office to book the transfer" onPress={() => router.replace({ pathname: "/chat", params: { q: `Ask the office to book the transfer for ${agreement.ref || agreement.cemetery}, buyer ${agreement.buyerName}` } })} />
+          <Label className="mt-stack">A question about this agreement?</Label>
+          <CallButtons />
+          <Action kind="plain" label="Ask the office to book the transfer" onPress={() => askAssistant(`Ask the office to book the transfer for ${agreement.ref || agreement.cemetery}, buyer ${agreement.buyerName}`)} />
         </ScrollView>
       </View>
     );

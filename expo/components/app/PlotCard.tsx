@@ -8,8 +8,9 @@ import { useStore } from "@/lib/store";
 import { brand, hairline, useThemeColors } from "@/lib/theme";
 
 import { Icon } from "./Icon";
-import { Action, Label, Serif, Tag } from "./parts";
+import { Action, Label, Serif } from "./parts";
 import { Plaque } from "./Plaque";
+import { Ready } from "./Ready";
 
 export const gardenName = (l: Listing) => l.garden || l.section || "Section on request";
 export const kindName = (l: Listing) => l.property.replace(/^\d+\s+/, "").replace(/^./, c => c.toUpperCase()).replace(/s$/, "");
@@ -33,9 +34,7 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
               <Text numberOfLines={1} className="text-[11px] font-medium" style={{ color: brand.nightInk }}>{listing.cemetery}</Text>
             </View>
           ) : null}
-          <View className="absolute right-stack top-stack flex-row gap-inline">
-            {listing.hold ? <Tag label={listing.hold.mine ? "Your hold" : "On hold"} tone="held" /> : listing.availability === "Ready now" ? <View className="rounded-[7px] px-stack py-[3px]" style={{ backgroundColor: brand.scrim }}><Text className="text-[12px] font-semibold" style={{ color: brand.nightInk }}>Ready now</Text></View> : null}
-          </View>
+          <View className="absolute right-stack top-stack"><Ready listing={listing} compact night={!!listing.photo && listing.availability !== "Ready now" && !listing.hold && !listing.underAgreement} /></View>
         </View>
         <View className="gap-inline px-inset pt-item">
           <View className="flex-row items-start gap-stack">
@@ -52,7 +51,7 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
         </View>
       </Pressable>
       <View className="flex-row gap-stack p-inset pt-item">
-        <Action className="flex-1" kind="primary" sf="lock" md="lock" label={listing.hold?.mine ? "Held" : "Hold"} disabled={!!listing.hold && !listing.hold.mine}
+        <Action className="flex-1" kind="primary" sf="lock" md="lock" label={listing.hold?.mine ? "Held" : "Hold"} disabled={(!!listing.hold && !listing.hold.mine) || listing.underAgreement}
           onPress={() => router.push({ pathname: "/hold/[id]", params: { id: listing.id } })} />
         <Action className="flex-1" label="Details" onPress={open} />
       </View>
@@ -71,9 +70,7 @@ export function PlotRow({ listing, showCemetery = true, onPress }: { listing: Li
       <View className="flex-1 gap-[2px]">
         <Serif size={18}>{gardenName(listing)}</Serif>
         <Label>{showCemetery ? `${listing.cemetery} · ` : ""}{listing.property} · {listing.ref}</Label>
-        <Text className="text-[13px]" style={{ color: listing.hold ? c.foreground : listing.availability === "Ready now" ? c.primary : c.mutedForeground }}>
-          {listing.hold ? `On hold · ${listing.hold.mine ? "you" : listing.hold.by}` : listing.availability}
-        </Text>
+        <View className="mt-[2px] flex-row items-center gap-stack"><Ready listing={listing} compact />{listing.hold && !listing.hold.mine ? <Label>{listing.hold.by}</Label> : null}</View>
       </View>
       <View className="items-end">
         <Text className="text-[17px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{money(listing.perSpace)}</Text>

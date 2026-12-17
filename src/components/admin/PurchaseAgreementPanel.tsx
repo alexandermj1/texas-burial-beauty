@@ -24,7 +24,7 @@ import {
 
 type Agreement = {
   id: string; status: PaStatus; fields: AgreementFields; seller_submission_id: string; buyer_submission_id: string;
-  sign_token: string | null; events: { at: string; type: string; by?: string }[]; payment_url: string | null;
+  sign_token: string | null; events: { at: string; type: string; by?: string; via?: string }[]; payment_url: string | null;
   sent_at: string | null; viewed_at: string | null; buyer_signed_at: string | null; countersigned_at: string | null; paid_at: string | null;
   void_reason: string | null; buyer_signature: any; document_hash: string | null; signed_pdf_path: string | null;
 };
@@ -194,6 +194,9 @@ function AgreementCard({ a, other, isSeller, onChange }: { a: Agreement; other?:
     else if (r.base64) { const blob = new Blob([Uint8Array.from(atob(r.base64), (c) => c.charCodeAt(0))], { type: "application/pdf" }); window.open(URL.createObjectURL(blob), "_blank", "noopener"); }
   });
 
+  // The account that wrote the agreement up, and whether it came from the staff phone app.
+  const preparedBy = (a.events ?? []).find(e => e.type === "matched" && e.by);
+
   return (
     <div className="rounded-xl border border-border bg-card p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -201,6 +204,7 @@ function AgreementCard({ a, other, isSeller, onChange }: { a: Agreement; other?:
         <span className="text-sm font-semibold text-foreground">{isSeller ? "Buyer matched:" : "Matched to seller:"} {other?.["name"] || f.purchaser.names || f.purchaser.email || "—"}</span>
         {!isSeller && other?.["cemetery"] && <span className="text-xs text-muted-foreground">({other["cemetery"]})</span>}
         <Badge className={`${STATUS_TONE[a.status]} border-0`}>{STATUS_LABEL[a.status]}</Badge>
+        {preparedBy && <span className="text-xs text-muted-foreground">{a.status === "paid" ? "Sold by" : "Prepared by"} {preparedBy.by}{preparedBy.via ? ` · ${preparedBy.via}` : ""}</span>}
         <span className="ml-auto text-sm font-semibold tabular-nums text-foreground">{money(t.totalDue)}</span>
       </div>
 

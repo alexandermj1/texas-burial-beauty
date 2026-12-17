@@ -42,3 +42,12 @@ export function describeProperty(seller: Described, chosen: string[], total: num
   if (!chosen.length || chosen.length >= total) return base;
   return `Space${chosen.length > 1 ? "s" : ""} ${list(chosen)} only, being ${chosen.length} of the ${total} spaces at: ${base}`.slice(0, 780);
 }
+
+/** Where exactly the property lies, as the record words it: section, block, lot and spaces. */
+export function plotLocation(seller: Described): string {
+  const clean = (v: unknown) => String(v || "").replace(/\s+/g, " ").replace(/^[\s·,;-]+|[\s·,;-]+$/g, "").trim();
+  const full = clean(seller.plot_description);
+  if (full) return full;
+  const section = clean(seller.section), lawn = clean(seller.lawn), spaces = clean(seller.space_numbers);
+  return [lawn && lawn !== section ? lawn : "", section ? (/^(section|block|lot|garden)/i.test(section) ? section : `Section ${section}`) : "", spaces ? (/^(lot|space|grave|crypt|niche|block)/i.test(spaces) ? spaces : `Space${/[,&-]|\band\b/i.test(spaces) ? "s" : ""} ${spaces}`) : ""].filter(Boolean).join(" · ");
+}

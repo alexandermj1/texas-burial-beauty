@@ -1,30 +1,39 @@
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CallButtons } from "@/components/app/CallButtons";
 import { Icon } from "@/components/app/Icon";
-import { Action, Label, Serif, Tag } from "@/components/app/parts";
+import { Action } from "@/components/app/parts";
 import { Plaque } from "@/components/app/Plaque";
 import { gardenName, kindName, spacesLine } from "@/components/app/PlotCard";
+import { Ready } from "@/components/app/Ready";
 import { SpacePicker } from "@/components/app/SpacePicker";
+import { askAssistant } from "@/lib/assistant";
 import { tick } from "@/lib/haptics";
 import { money, timeLeft, untilLabel } from "@/lib/format";
 import { READABLE_WIDTH } from "@/lib/layout";
-import { totalFor, useSpaceChoice } from "@/lib/spaces";
+import { type SpaceChoice, totalFor, useSpaceChoice } from "@/lib/spaces";
 import { type Listing, useStore } from "@/lib/store";
-import { brand, hairline, useThemeColors } from "@/lib/theme";
+import { brand, hairline, serif } from "@/lib/theme";
 
-/** One plot, with every other plot at the same cemetery a swipe away. */
+const ink = { color: brand.nightInk }, soft = { color: brand.nightMuted };
+const BAR = 88;
+
+/** The one screen for a plot: the grounds, exactly where it lies, the price and what to do next. Every other plot at the cemetery is a swipe away. */
 export default function Plot() {
-  const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const { width: screen } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { listing, sheet, saved, toggleSaved, loading } = useStore();
   const opened = listing(id);
   const [currentId, setCurrentId] = useState(id);
+  // What is chosen on each page, so the buttons under the pages act on the spaces picked on the page in view.
+  const [picks, setPicks] = useState<Record<string, { spaces: string; picked: string }>>({});
   const list = useRef<FlatList<Listing>>(null);
   const cemeteryId = opened?.cemeteryId;
   const siblings = useMemo(() => (sheet?.listings ?? []).filter(l => l.cemeteryId === cemeteryId), [sheet, cemeteryId]);
@@ -34,117 +43,154 @@ export default function Plot() {
   const index = Math.max(0, siblings.findIndex(l => l.id === currentId));
   const current = siblings[index] ?? opened;
   const go = useCallback((to: number) => { if (to >= 0 && to < siblings.length) { tick(); list.current?.scrollToIndex({ index: to, animated: true }); } }, [siblings.length]);
+  const onChoice = useCallback((plot: string, params: { spaces: string; picked: string }) => setPicks(p => (p[plot]?.spaces === params.spaces && p[plot]?.picked === params.picked ? p : { ...p, [plot]: params })), []);
 
   if (!opened || !current) return (
-    <View className="flex-1 items-center justify-center gap-item bg-background p-margin">
-      <Text className="text-center text-[17px] text-foreground">{loading ? "Opening the sheet…" : "That plot is no longer on today's sheet. It may have sold or been withdrawn."}</Text>
+    <View className="flex-1 items-center justify-center gap-item p-margin" style={{ backgroundColor: brand.night }}>
+      <Text className="text-center text-[17px]" style={ink}>{loading ? "Opening the sheet…" : "That plot is no longer on today's sheet. It may have sold or been withdrawn."}</Text>
       <Action label="Back" onPress={() => router.back()} />
     </View>
   );
   const isSaved = saved.includes(current.id);
   const round = "h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70";
+  const pill = { backgroundColor: brand.scrim };
+  const taken = (!!current.hold && !current.hold.mine) || current.underAgreement;
+  const chosen = picks[current.id];
+  const none = chosen?.spaces === "0";
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1" style={{ backgroundColor: brand.night }}>
+      <StatusBar style="light" />
       <FlatList ref={list} horizontal pagingEnabled data={siblings} keyExtractor={l => l.id} showsHorizontalScrollIndicator={false} initialScrollIndex={start.current} initialNumToRender={1} windowSize={3} maxToRenderPerBatch={2}
         getItemLayout={(_, i) => ({ length: screen, offset: screen * i, index: i })} scrollEventThrottle={32}
         onScroll={e => { const at = siblings[Math.round(e.nativeEvent.contentOffset.x / screen)]; if (at && at.id !== currentId) setCurrentId(at.id); }}
-        renderItem={({ item }) => <PlotPage listing={item} width={screen} />} />
+        renderItem={({ item }) => <PlotPage listing={item} width={screen} onChoice={onChoice} />} />
 
+      <LinearGradient pointerEvents="none" colors={[brand.night, "rgba(23,19,16,0)"]} locations={[0.25, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 84, opacity: 0.9 }} />
       <View pointerEvents="box-none" className="absolute inset-x-0 flex-row items-center justify-between px-inset" style={{ top: insets.top + 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} className={`${round} bg-card`} style={{ boxShadow: brand.shadow }}><Icon sf="chevron.left" md="chevron_left" size={20} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} className={round} style={pill}><Icon sf="chevron.left" md="chevron_left" size={20} color={brand.nightInk} /></Pressable>
         {siblings.length > 1 ? (
-          <View className="flex-row items-center rounded-full bg-card" style={{ boxShadow: brand.shadow }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Previous plot at this cemetery" disabled={index === 0} onPress={() => go(index - 1)} className={round} style={{ opacity: index === 0 ? 0.3 : 1 }}><Icon sf="chevron.left" md="chevron_left" size={15} /></Pressable>
-            <Text className="min-w-[64px] text-center text-[14px] font-semibold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{index + 1} of {siblings.length}</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Next plot at this cemetery" disabled={index === siblings.length - 1} onPress={() => go(index + 1)} className={round} style={{ opacity: index === siblings.length - 1 ? 0.3 : 1 }}><Icon sf="chevron.right" md="chevron_right" size={15} /></Pressable>
+          <View className="flex-row items-center rounded-full" style={pill}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Previous plot at this cemetery" disabled={index === 0} onPress={() => go(index - 1)} className={round} style={{ opacity: index === 0 ? 0.3 : 1 }}><Icon sf="chevron.left" md="chevron_left" size={15} color={brand.nightInk} /></Pressable>
+            <Text className="min-w-[64px] text-center text-[14px] font-semibold" style={[ink, { fontVariant: ["tabular-nums"] }]}>{index + 1} of {siblings.length}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Next plot at this cemetery" disabled={index === siblings.length - 1} onPress={() => go(index + 1)} className={round} style={{ opacity: index === siblings.length - 1 ? 0.3 : 1 }}><Icon sf="chevron.right" md="chevron_right" size={15} color={brand.nightInk} /></Pressable>
           </View>
         ) : null}
-        <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? "Remove from saved" : "Save this plot"} onPress={() => { tick(); toggleSaved(current.id); }} className={`${round} bg-card`} style={{ boxShadow: brand.shadow }}>
-          <Icon sf={isSaved ? "bookmark.fill" : "bookmark"} md="bookmark" size={19} color={isSaved ? c.primary : c.foreground} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={isSaved ? "Remove from saved" : "Save this plot"} onPress={() => { tick(); toggleSaved(current.id); }} className={round} style={pill}>
+          <Icon sf={isSaved ? "bookmark.fill" : "bookmark"} md="bookmark" size={19} color={isSaved ? brand.sageOnNight : brand.nightInk} /></Pressable>
+      </View>
+
+      <View className="absolute inset-x-0 bottom-0 px-margin pt-item" style={{ paddingBottom: insets.bottom + 16, backgroundColor: brand.night, borderTopWidth: hairline, borderTopColor: brand.nightLine }}>
+        <View className="flex-row gap-stack" style={{ width: "100%", maxWidth: READABLE_WIDTH - 40, alignSelf: "center" }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={current.hold?.mine ? "Change your hold" : "Hold this plot or book a showing"} disabled={taken} onPress={() => router.push({ pathname: "/hold/[id]", params: { id: current.id } })}
+            className="min-h-[56px] flex-1 flex-row items-center justify-center gap-stack rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightCard, opacity: taken ? 0.4 : 1 }}>
+            <Icon sf={current.hold ? "lock.fill" : "lock"} md="lock" size={17} color={brand.nightInk} /><Text className="text-[16px] font-semibold" style={ink}>{current.underAgreement ? "Sale pending" : current.hold?.mine ? "Change hold" : current.hold ? "On hold" : "Hold · showing"}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Start the purchase agreement" disabled={taken || none} onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: current.id, ...(chosen ?? {}) } })}
+            className="min-h-[56px] flex-1 flex-row items-center justify-center gap-stack rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightInk, opacity: taken || none ? 0.4 : 1 }}>
+            <Icon sf="doc.text" md="description" size={17} color={brand.night} /><Text className="text-[16px] font-semibold" style={{ color: brand.night }}>Agreement</Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 }
 
-function PlotPage({ listing: l, width }: { listing: Listing; width: number }) {
-  const c = useThemeColors();
+function Fact({ label, value }: { label: string; value: string }) {
+  return <View className="flex-1 py-item pr-stack"><Text className="text-[12px]" style={soft}>{label}</Text><Text className="mt-[2px] text-[15px] font-semibold leading-[20px]" style={ink}>{value}</Text></View>;
+}
+
+function PlotPage({ listing: l, width, onChoice }: { listing: Listing; width: number; onChoice: (plot: string, params: SpaceChoice["params"]) => void }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { cemetery } = useStore();
   const choice = useSpaceChoice(l);
   const cem = cemetery(l.cemeteryId);
   const n = choice.n;
+  const reported = useRef("");
+  const key = `${choice.params.spaces}|${choice.params.picked}`;
+  if (reported.current !== key) { reported.current = key; queueMicrotask(() => onChoice(l.id, choice.params)); }
   const total = totalFor(l, n);
   const retailTotal = l.retailPerSpace && n ? l.retailPerSpace * n : null;
   const saves = retailTotal && total && retailTotal > total ? retailTotal - total : null;
-  const heldByOther = !!l.hold && !l.hold.mine;
   const photo = cem?.photos[0];
   const column = Math.min(width, READABLE_WIDTH);
-  const hero = Math.round(column * 0.72);
+  const hero = photo ? Math.round(Math.min(height * 0.4, column * 0.95)) : insets.top + 150;
+  const line = { borderTopWidth: hairline, borderTopColor: brand.nightLine };
+  const card = { backgroundColor: brand.nightCard };
 
   return (
-    <ScrollView style={{ width }} showsVerticalScrollIndicator={false} contentContainerStyle={{ width: column, alignSelf: "center", paddingBottom: insets.bottom + 32 }}>
-      <View>
-        {photo ? <Image source={{ uri: photo.url }} style={{ width: column, height: hero }} contentFit="cover" accessibilityLabel={photo.caption} transition={150} /> : <View style={{ paddingTop: insets.top }} className="bg-primary"><Plaque name={l.cemetery} city={l.city} height={Math.round(hero * 0.62)} /></View>}
-        {photo ? <View pointerEvents="none" className="absolute bottom-item left-margin rounded-full px-item py-[5px]" style={{ backgroundColor: brand.scrim }}><Text className="text-[12px] font-medium" style={{ color: brand.nightInk }}>The grounds at {l.cemetery.replace(/ Memorial Park$/i, "")}</Text></View> : null}
-      </View>
-      <View className="gap-inline px-margin pt-margin">
-        <View className="flex-row flex-wrap gap-stack">
-          <Tag label={l.ref} />
-          <Tag label={l.availability === "Ready now" ? "Paperwork complete" : `Paperwork ${l.availability}`} tone={l.availability === "Ready now" ? "good" : "plain"} />
-          {l.hold ? <Tag label={l.hold.mine ? "Your hold" : "On hold"} tone="held" /> : null}
-        </View>
-        <View className="mt-stack"><Serif size={32}>{gardenName(l)}</Serif></View>
-        <Text className="text-[16px] leading-[22px] text-muted-foreground">{l.cemetery}{"\n"}{cem?.address || l.city}</Text>
+    <ScrollView style={{ width }} showsVerticalScrollIndicator={false} contentContainerStyle={{ width: column, alignSelf: "center", paddingBottom: insets.bottom + BAR + 28 }}>
+      <View style={{ height: hero }}>
+        {photo ? <><Image source={{ uri: photo.url }} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={photo.caption} transition={150} />
+          <LinearGradient colors={["rgba(23,19,16,0.35)", "rgba(23,19,16,0)", brand.night]} locations={[0, 0.3, 1]} style={StyleSheet.absoluteFill} /></>
+          : <View style={{ paddingTop: insets.top + 60 }}><Plaque name={l.cemetery} city={l.city} height={90} /></View>}
       </View>
 
-      <View className="mx-margin mt-margin gap-inset rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border, boxShadow: brand.softShadow }}>
+      <View className="px-margin" style={{ marginTop: photo ? -56 : 12 }}>
+        <View className="flex-row flex-wrap items-center gap-stack">
+          <View className="rounded-full px-[9px] py-[4px]" style={card}><Text className="text-[13px] font-semibold" style={ink}>{l.ref}</Text></View>
+          {l.hold || l.underAgreement ? <Ready listing={l} night /> : null}
+          <Ready listing={{ availability: l.availability, hold: null, underAgreement: false }} night />
+        </View>
+        <Text className="mt-item" style={[ink, { fontFamily: serif, fontSize: Math.min(44, Math.round(column / 8.6)), lineHeight: Math.min(50, Math.round(column / 7.6)) }]}>{gardenName(l)}</Text>
+        <Text className="mt-stack text-[16px] leading-[22px]" style={soft}>{l.cemetery}{"\n"}{cem?.address || l.city}</Text>
+      </View>
+
+      <View className="mx-margin mt-margin rounded-card p-inset" style={card}>
+        <View className="flex-row items-center gap-inline"><Icon sf="mappin.and.ellipse" md="location_on" size={13} color={brand.sageOnNight} /><Text className="text-[12px] font-semibold tracking-[1.3px]" style={{ color: brand.sageOnNight }}>EXACT LOCATION</Text></View>
+        <Text selectable className="mt-stack text-[18px] font-semibold leading-[25px]" style={ink}>{l.location || [l.garden, l.section].filter(Boolean).join(" · ") || "Not on the record yet. Call the office before quoting it."}</Text>
+        <View className="mt-item flex-row" style={line}>
+          <Fact label="Type" value={kindName(l)} />
+          <Fact label="On the record" value={spacesLine(l)} />
+          <Fact label="Paperwork" value={l.availability === "Ready now" ? "Complete" : l.availability} />
+        </View>
+      </View>
+
+      <View className="mx-margin mt-margin">
         <View className="flex-row items-end justify-between gap-item">
-          <View className="flex-1"><Label>{n > 1 || l.spaces > 1 ? `Buyer price · ${choice.phrase}` : "Buyer price"}</Label>
-            <Text className="text-[36px] font-bold text-foreground" style={{ lineHeight: 42, fontVariant: ["tabular-nums"], letterSpacing: -0.8 }}>{money(total)}</Text>
-            <Label>{money(l.transferFee)} transfer fee included once</Label></View>
-          {retailTotal ? <View className="items-end"><Label>From the cemetery</Label>
-            <Text className="text-[19px] font-semibold text-muted-foreground" style={{ fontVariant: ["tabular-nums"], textDecorationLine: "line-through" }}>{money(retailTotal)}</Text>
-            {saves ? <Text className="text-[13px] font-semibold text-primary">Saves {money(saves)}</Text> : null}</View> : null}
+          <View className="flex-1"><Text className="text-[14px]" style={soft}>{l.spaces > 1 && n ? `Buyer price · ${choice.phrase.toLowerCase()}` : "Buyer price"}</Text>
+            <Text style={[ink, { fontSize: 44, lineHeight: 50, fontWeight: "700", letterSpacing: -1, fontVariant: ["tabular-nums"] }]}>{n ? money(total) : "—"}</Text></View>
+          {retailTotal ? <View className="items-end pb-[6px]"><Text className="text-[13px]" style={soft}>From the cemetery</Text>
+            <Text className="text-[19px] font-semibold" style={[soft, { textDecorationLine: "line-through", fontVariant: ["tabular-nums"] }]}>{money(retailTotal)}</Text></View> : null}
         </View>
-        {l.spaces > 1 ? <View className="pt-inset" style={{ borderTopWidth: hairline, borderTopColor: c.border }}><SpacePicker listing={l} choice={choice} /></View> : null}
+        <Text className="mt-inline text-[14px] leading-[20px]" style={{ color: brand.sageOnNight }}>{saves ? `${money(saves)} below the cemetery's own price. ` : ""}The cemetery's {money(l.transferFee)} transfer fee is included once.</Text>
+        {l.spaces > 1 && l.allSpaces ? <Text className="mt-inline text-[14px]" style={soft}>{money(l.perSpace)} for one space · {money(l.allSpaces)} for all {l.spaces} together</Text> : null}
+        {l.spaces > 1 ? <View className="mt-margin pt-margin" style={line}><SpacePicker listing={l} choice={choice} night /></View> : null}
       </View>
 
-      <View className="mx-margin mt-margin flex-row" style={{ borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: c.border }}>
-        {[["Type", kindName(l)], ["On the record", spacesLine(l)], ["Section", l.section || "On request"]].map(([k, v]) => (
-          <View key={k} className="flex-1 py-item pr-stack"><Label>{k}</Label><Text className="text-[15px] font-semibold leading-[20px] text-foreground">{v}</Text></View>
-        ))}
-      </View>
-
-      {l.hold ? (
-        <View className="mx-margin mt-item flex-row items-center gap-item rounded-control bg-secondary p-item">
-          <Icon sf="lock.fill" md="lock" size={16} color={c.foreground} />
-          <Text className="flex-1 text-[15px] leading-[21px] text-foreground">{l.hold.mine ? "You are" : `${l.hold.by} is`} holding this{l.hold.buyer ? ` for ${l.hold.buyer}` : ""}. {timeLeft(l.hold.until)} left, until {untilLabel(l.hold.until)}.</Text>
+      {l.hold || l.underAgreement ? (
+        <View className="mx-margin mt-margin flex-row items-center gap-item rounded-control p-item" style={card}>
+          <Icon sf="lock.fill" md="lock" size={16} color={brand.nightInk} />
+          <Text className="flex-1 text-[15px] leading-[21px]" style={ink}>{l.underAgreement ? "A buyer has signed for this plot and payment is awaited. It cannot be held or sold again."
+            : `${l.hold!.mine ? "You are" : `${l.hold!.by} is`} holding this${l.hold!.buyer ? ` for ${l.hold!.buyer}` : ""}. ${timeLeft(l.hold!.until)} left, until ${untilLabel(l.hold!.until)}.`}</Text>
         </View>
       ) : null}
 
-      <View className="mt-margin gap-stack px-margin">
-        <View className="flex-row gap-stack">
-          <Action className="flex-1" kind="primary" label={l.hold?.mine ? "Change hold" : "Hold · showing"} disabled={heldByOther} onPress={() => router.push({ pathname: "/hold/[id]", params: { id: l.id } })} />
-          <Action className="flex-1" sf="doc.text" md="description" label="Agreement" disabled={n < 1} onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: l.id, ...choice.params } })} />
+      {cem?.mapUrl ? (
+        <View className="mx-margin mt-margin">
+          <Text className="pb-stack text-[12px] font-semibold tracking-[1.3px]" style={soft}>CEMETERY MAP</Text>
+          <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Open the ${l.cemetery} map and photographs`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} className="overflow-hidden rounded-card active:opacity-85" style={{ backgroundColor: brand.nightInk }}>
+            <Image source={{ uri: cem.mapUrl }} style={{ width: "100%", aspectRatio: 1.4 }} contentFit="contain" transition={150} />
+          </Pressable>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Show the family" disabled={n < 1} onPress={() => router.push({ pathname: "/present/[id]", params: { id: l.id, ...choice.params } })}
-          className="min-h-[64px] flex-row items-center gap-item rounded-control px-inset active:opacity-85" style={{ backgroundColor: brand.night, opacity: n < 1 ? 0.4 : 1 }}>
-          <Icon sf="eye" md="visibility" size={20} color={brand.nightInk} />
-          <View className="flex-1"><Text className="text-[16px] font-semibold" style={{ color: brand.nightInk }}>Show the family</Text><Text className="text-[13px]" style={{ color: brand.nightMuted }}>A clean screen to turn towards them, then hold it or sign</Text></View>
-          <Icon sf="chevron.right" md="chevron_right" size={14} color={brand.nightMuted} />
-        </Pressable>
-      </View>
-
-      {cem ? (
-        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} className="mx-margin mt-item min-h-[64px] flex-row items-center gap-item py-stack active:opacity-70">
-          {cem.mapUrl ? <Image source={{ uri: cem.mapUrl }} style={{ width: 56, height: 44, borderRadius: 8 }} contentFit="cover" /> : <View className="h-[44px] w-[56px] items-center justify-center rounded-[8px] bg-secondary"><Icon sf="map" md="map" size={20} color={c.mutedForeground} /></View>}
-          <View className="flex-1"><Text className="text-[16px] font-semibold text-foreground">{cem.mapUrl ? "Cemetery map and photographs" : "About the cemetery"}</Text>
-            <Label>{cem.mapUrl ? "Section plan, address, directions and transfer fee" : "Address, directions, phone and transfer fee"}</Label></View>
-          <Icon sf="chevron.right" md="chevron_right" size={14} color={c.mutedForeground} />
-        </Pressable>
       ) : null}
-      <View className="px-margin"><Action sf="bubble.left" md="chat" kind="plain" label="Ask the assistant about this plot" onPress={() => router.push({ pathname: "/chat", params: { q: `Tell me about ${l.ref} at ${l.cemetery} and anything similar nearby` } })} /></View>
+
+      <View className="mx-margin mt-margin" style={line}>
+        {cem ? <Row sf="building.columns" md="account_balance" title={cem.mapUrl ? "Full map, photographs and directions" : "About the cemetery"} detail={cem.mapUrl ? cem.name : "Address, directions, phone and transfer fee"} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} /> : null}
+        <Row sf="bubble.left" md="chat" title="Ask the assistant about this plot" detail="Similar plots nearby, what the cemetery charges, anything else" onPress={() => askAssistant(`Tell me about ${l.ref} at ${l.cemetery} and anything similar nearby`)} />
+      </View>
+      <View className="mx-margin mt-item"><CallButtons night /></View>
     </ScrollView>
+  );
+}
+
+function Row({ sf, md, title, detail, onPress }: { sf: Parameters<typeof Icon>[0]["sf"]; md: Parameters<typeof Icon>[0]["md"]; title: string; detail: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[64px] flex-row items-center gap-item py-item active:opacity-70" style={{ borderBottomWidth: hairline, borderBottomColor: brand.nightLine }}>
+      <Icon sf={sf} md={md} size={20} color={brand.sageOnNight} />
+      <View className="flex-1"><Text className="text-[16px] font-semibold" style={ink}>{title}</Text><Text numberOfLines={1} className="text-[13px]" style={soft}>{detail}</Text></View>
+      <Icon sf="chevron.right" md="chevron_right" size={14} color={brand.nightMuted} />
+    </Pressable>
   );
 }

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/public/field/agreements")({
         output: FieldAgreement,
         handler: async ({ input, supabase, userId, request }) => {
           const me = await teamMember(supabase, userId);
-          return draftAgreement(supabase, request, await loadSheet(supabase, me), input);
+          return draftAgreement(supabase, request, await loadSheet(supabase, me), me, input);
         },
       }),
       apiPut({
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/field/agreements")({
         output: FieldAgreement,
         handler: async ({ input, supabase, userId, request }) => {
           const me = await teamMember(supabase, userId);
-          return sendAgreement(request, await loadSheet(supabase, me), input.id, input.email);
+          return sendAgreement(supabase, request, await loadSheet(supabase, me), me, input.id, input.email);
         },
       }),
     ),

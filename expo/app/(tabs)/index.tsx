@@ -4,20 +4,22 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
-import { AgreementOutline } from "@/components/app/AgreementOutline";
+import { AgreementCard } from "@/components/app/AgreementCard";
+import { CallButtons } from "@/components/app/CallButtons";
 import { Composer, COMPOSER_HEIGHT } from "@/components/app/Composer";
 import { HoldCard } from "@/components/app/HoldCard";
 import { Icon } from "@/components/app/Icon";
 import { Failed, Label, Skeleton } from "@/components/app/parts";
 import { Plaque } from "@/components/app/Plaque";
-import { dayPart, money, statusLabel } from "@/lib/format";
+import { askAssistant } from "@/lib/assistant";
+import { dayPart, money } from "@/lib/format";
 import { READABLE_WIDTH, readable } from "@/lib/layout";
 import { useTabEdges } from "@/lib/screen";
 import { type Cemetery, useStore } from "@/lib/store";
 import { brand, hairline, serif, serifItalic, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 type Shortcut = { label: string; sf: SFSymbol; md: AndroidSymbol; go: () => void };
-const ask = (q: string) => router.push({ pathname: "/chat", params: { q } });
+const ask = (q: string) => askAssistant(q);
 const browse = (intent?: string) => router.push({ pathname: "/browse", params: intent ? { intent } : {} });
 const openCemetery = (id: string) => router.push({ pathname: "/cemetery/[id]", params: { id } });
 
@@ -26,11 +28,11 @@ const LEAD_CEMETERY = /sparkman/i;
 
 const shortcuts: Shortcut[] = [
   { label: "Price sheet", sf: "list.bullet", md: "list", go: () => browse() },
-  { label: "Near me", sf: "location", md: "near_me", go: () => ask("What do we have near me?") },
+  { label: "How to sell", sf: "questionmark.circle", md: "help", go: () => ask("How do I sell a plot?") },
   { label: "Hold a plot", sf: "lock", md: "lock", go: () => browse("hold") },
   { label: "Agreement", sf: "doc.text", md: "description", go: () => browse("agreement") },
-  { label: "My work", sf: "tray.full", md: "inbox", go: () => router.push("/deals") },
-  { label: "Ask the office", sf: "building.2", md: "apartment", go: () => router.push("/office") },
+  { label: "My work", sf: "tray.full", md: "inbox", go: () => router.navigate("/deals") },
+  { label: "Near me", sf: "location", md: "near_me", go: () => ask("What do we have near me?") },
 ];
 
 export default function AskDesk() {
@@ -45,7 +47,9 @@ export default function AskDesk() {
   const lead = stocked.find(x => LEAD_CEMETERY.test(x.name)) ?? stocked[0];
   const others = stocked.filter(x => x.id !== lead?.id).slice(0, 8);
   const holds = sheet?.listings.filter(l => l.hold?.mine) ?? [];
-  const draft = deals?.agreements.find(a => a.status === "draft");
+  const mine = deals?.agreements.filter(a => a.mine && a.status !== "paid") ?? [];
+  // An agreement for a plot you are holding shows inside that hold; the rest stand on their own.
+  const loose = mine.filter(a => !holds.some(l => l.id === a.listingId));
   const lastQuestion = [...chat].reverse().find(m => m.role === "user");
   const ready = sheet?.listings.filter(l => l.availability === "Ready now").length ?? 0;
   const single = sheet?.listings.find(l => l.cemeteryId === lead?.id && l.spaces === 1);
@@ -65,7 +69,7 @@ export default function AskDesk() {
           <View className="flex-row items-center gap-stack">
             <Image source={require("../../assets/hibiscus.png")} style={{ width: 28, height: 28 }} contentFit="contain" />
             <Text className="flex-1 text-[12px] font-semibold tracking-[1.8px] text-muted-foreground">TEXAS CEMETERY BROKERS</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Your account and the office" onPress={() => router.push("/office")} className="h-[44px] w-[44px] items-center justify-center rounded-full bg-card active:opacity-70" style={{ borderWidth: hairline, borderColor: c.border }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Your account and the office" onPress={() => router.navigate("/office")} className="h-[44px] w-[44px] items-center justify-center rounded-full bg-card active:opacity-70" style={{ borderWidth: hairline, borderColor: c.border }}>
               <Text className="text-[15px] font-semibold text-foreground">{first.slice(0, 1).toUpperCase() || "·"}</Text>
             </Pressable>
           </View>
@@ -95,17 +99,11 @@ export default function AskDesk() {
           </ScrollView>
         ) : null}
 
-        {holds.length || draft ? (
+        {holds.length || loose.length ? (
           <View className="mt-group gap-item px-margin">
-            <Heading title="In progress" action={holds.length + (deals?.agreements.length ?? 0) > 1 ? "See all" : undefined} onPress={() => router.push("/deals")} />
-            {holds.slice(0, 2).map(l => <HoldCard key={l.id} listing={l} />)}
-          </View>
-        ) : null}
-        {draft ? (
-          <View className="mt-item">
-            <AgreementOutline title={draft.garden || draft.cemetery} cemetery={`${draft.cemetery}${draft.ref ? ` · ${draft.ref}` : ""}`} buyer={draft.buyerName} property={draft.description || `${draft.spaces} ${draft.spaces === 1 ? "space" : "spaces"}`}
-              transferFee={draft.transferFee} total={draft.total} status={statusLabel[draft.status] ?? "In progress"} drafted missing="Not sent yet. Open it to email the buyer or sign on this phone."
-              onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: draft.listingId, agreement: draft.id } })} />
+            <Heading title="In progress" action="See all" onPress={() => router.navigate("/deals")} />
+            {holds.slice(0, 3).map(l => <HoldCard key={l.id} listing={l} agreements={mine.filter(a => a.listingId === l.id)} />)}
+            {loose.slice(0, 2).map(a => <AgreementCard key={a.id} agreement={a} />)}
           </View>
         ) : null}
 
@@ -127,7 +125,7 @@ export default function AskDesk() {
             <Heading title="Ask the assistant" />
             <View className="mt-item rounded-card bg-card px-inset" style={{ borderWidth: hairline, borderColor: c.border }}>
               {lastQuestion ? (
-                <Pressable accessibilityRole="button" onPress={() => router.push("/chat")} className="min-h-[56px] flex-row items-center gap-item py-item active:opacity-60">
+                <Pressable accessibilityRole="button" onPress={() => askAssistant()} className="min-h-[56px] flex-row items-center gap-item py-item active:opacity-60">
                   <Icon sf="arrow.uturn.left" md="reply" size={16} color={c.primary} />
                   <View className="flex-1"><Text numberOfLines={1} className="text-[16px] font-semibold text-foreground">{lastQuestion.text}</Text><Label>Continue your last conversation</Label></View>
                 </Pressable>
@@ -142,6 +140,11 @@ export default function AskDesk() {
             </View>
           </View>
         ) : null}
+
+        <View className="mt-group px-margin">
+          <Heading title="Need a hand?" />
+          <View className="mt-item"><CallButtons /></View>
+        </View>
       </ScrollView>
 
       <LinearGradient pointerEvents="box-none" colors={[dark ? "rgba(23,19,16,0)" : "rgba(250,247,241,0)", c.background]} locations={[0, 0.45]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 36, paddingBottom: edges.pinned + 8 }}>
@@ -177,7 +180,7 @@ function Lead({ cemetery, width }: { cemetery: Cemetery; width: number }) {
         <View className="mt-item flex-row gap-stack">
           <Stat value={String(cemetery.listingCount)} label={cemetery.listingCount === 1 ? "listing" : "listings"} onPress={() => openCemetery(cemetery.id)} />
           <Stat value={String(readyHere)} label="ready now" onPress={() => ask(`What is ready now at ${cemetery.name}?`)} />
-          <Stat value={money(cemetery.fromPrice)} label="from, per space" onPress={() => (cheapest ? router.push({ pathname: "/plot/[id]", params: { id: cheapest.id } }) : openCemetery(cemetery.id))} />
+          <Stat value={money(cemetery.fromPrice)} label="from, one space" onPress={() => (cheapest ? router.push({ pathname: "/plot/[id]", params: { id: cheapest.id } }) : openCemetery(cemetery.id))} />
         </View>
       </View>
     );

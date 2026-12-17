@@ -20,3 +20,20 @@ export function timeLeft(iso: string, now = Date.now()) {
 }
 
 export const andList = (items: string[]) => (items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+/** Where a purchase agreement stands, in one line: drafted, emailed and when, opened, signed, paid. */
+export function agreementProgress(a: { status: string; emailedAt: string | null; sentAt: string | null; signedAt: string | null; paidAt: string | null }) {
+  if (a.status === "paid") return `Paid${a.paidAt ? ` ${shortDay(a.paidAt)}` : ""} · sold`;
+  if (a.status === "buyer_signed" || a.status === "countersigned") return `Signed${a.signedAt ? ` ${shortDay(a.signedAt)}` : ""} · payment awaited`;
+  if (a.status === "draft") return "Drafted · not sent to the buyer";
+  const opened = a.status === "viewed" ? " · opened" : "";
+  return a.emailedAt ? `Emailed ${shortDay(a.emailedAt)}${opened} · not signed yet` : `Opened for signing${a.sentAt ? ` ${shortDay(a.sentAt)}` : ""} · not emailed, not signed`;
+}
+
+/** "(310) 804-0986" from "+13108040986". */
+export const phoneLabel = (phone: string) => { const d = phone.replace(/\D/g, "").slice(-10); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : phone; };
+
+/** The reason the office gave for refusing something, when it gave one in words. */
+export const serverMessage = (e: unknown) => { const b = (e as { body?: unknown } | null)?.body as { error?: unknown; message?: unknown } | string | undefined; const m = typeof b === "string" ? b : b?.error ?? b?.message; return typeof m === "string" ? m : ""; };

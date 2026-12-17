@@ -30,7 +30,14 @@ export const FieldListing = z.object({
   savingsPercent: z.number().int().nullable(),
   hold: FieldHold.nullable(),
   photo: z.string().nullable(),
+  // Where exactly it lies, as the record words it: section, block, lot and space numbers.
+  location: z.string(),
+  // True once a buyer has signed for it and payment is awaited: it cannot be held or sold again.
+  underAgreement: z.boolean(),
 });
+
+// A person the team can ring from the app.
+export const FieldContact = z.object({ label: z.string(), name: z.string(), phone: z.string() });
 
 export const FieldPhoto = z.object({ url: z.string(), caption: z.string() });
 
@@ -53,7 +60,8 @@ export const FieldCemetery = z.object({
 });
 
 export const FieldSheet = z.object({
-  me: z.object({ name: z.string(), email: z.string() }),
+  me: z.object({ name: z.string(), email: z.string(), admin: z.boolean() }),
+  contacts: z.array(FieldContact),
   pricesAsOf: z.string(),
   listings: z.array(FieldListing),
   cemeteries: z.array(FieldCemetery),
@@ -77,6 +85,15 @@ export const FieldAgreement = z.object({
   status: z.string(),
   createdAt: iso,
   signUrl: z.string().nullable(),
+  // When the signing link was first issued, when it was last emailed to the buyer, when they signed and when it was paid.
+  sentAt: iso.nullable(),
+  emailedAt: iso.nullable(),
+  signedAt: iso.nullable(),
+  paidAt: iso.nullable(),
+  // The team member who prepared it, and whether that is the person asking.
+  agent: z.string(),
+  mine: z.boolean(),
+  photo: z.string().nullable(),
 });
 
 export const FieldOfficeRequest = z.object({
@@ -90,7 +107,8 @@ export const FieldOfficeRequest = z.object({
 
 // One part of an assistant answer. `kind` decides which of the optional fields are set.
 export const FieldBlock = z.object({
-  // text, plots, cemeteries, hold, released, agreement, outline (an agreement not drafted yet), office or map.
+  // text, plots, cemeteries, hold, released, agreement, outline (an agreement not drafted yet), office, map or
+  // guide (numbered steps for doing something in the app, with one button: `action` is its label and `target` where it goes).
   kind: z.string(),
   text: z.string().optional(),
   listingIds: z.array(z.uuid()).optional(),
@@ -104,6 +122,10 @@ export const FieldBlock = z.object({
   spaceLabels: z.array(z.string()).optional(),
   buyerName: z.string().optional(),
   buyerEmail: z.string().optional(),
+  steps: z.array(z.string()).optional(),
+  action: z.string().optional(),
+  // agreement (the form for `listingId`), browse, deals or office.
+  target: z.string().optional(),
 });
 
 export const FieldAnswer = z.object({ blocks: z.array(FieldBlock), suggestions: z.array(z.string()) });

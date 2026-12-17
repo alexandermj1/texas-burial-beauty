@@ -11,6 +11,7 @@ import { Photos } from "@/components/app/Photos";
 import { PlotRow } from "@/components/app/PlotCard";
 import { money } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { askAssistant } from "@/lib/assistant";
 import { useStore } from "@/lib/store";
 import { brand, hairline, useThemeColors } from "@/lib/theme";
 
@@ -59,7 +60,7 @@ export default function CemeteryScreen() {
         <View className="flex-row items-baseline justify-between px-margin pb-stack pt-group"><Text className="text-[20px] font-bold text-foreground">What we have here</Text></View>
         {plots.length ? plots.map((l, i) => <View key={l.id} style={i ? { borderTopWidth: hairline, borderTopColor: c.border, marginLeft: 88 } : undefined}><View style={i ? { marginLeft: -88 } : undefined}><PlotRow listing={l} showCemetery={false} /></View></View>)
           : <View className="gap-item px-margin"><Text className="text-[15px] leading-[21px] text-muted-foreground">Nothing at {cem.name} on today's sheet. The assistant can find the closest cemeteries that do have plots.</Text>
-              <Action className="self-start" sf="bubble.left" md="chat" label="Find the closest alternatives" onPress={() => router.push({ pathname: "/chat", params: { q: `We have nothing at ${cem.name} in ${cem.city}. What is closest?` } })} /></View>}
+              <Action className="self-start" sf="bubble.left" md="chat" label="Find the closest alternatives" onPress={() => askAssistant(`We have nothing at ${cem.name} in ${cem.city}. What is closest?`)} /></View>}
         <View className="mt-margin px-margin">
           <Action sf={chosen ? "checkmark" : "plus"} md={chosen ? "check" : "add"} label={chosen ? "On the customer's list" : "Add to the customer's list"} onPress={() => setWanted(chosen ? wanted.filter(x => x !== cem.id) : [...wanted, cem.id])} />
         </View>

@@ -1,7 +1,7 @@
-import * as Linking from "expo-linking";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from "react-native";
 
+import { CallButtons } from "@/components/app/CallButtons";
 import { Icon } from "@/components/app/Icon";
 import { Action, Chip, Label } from "@/components/app/parts";
 import { useToast } from "@/components/ui/Toast";
@@ -39,13 +39,15 @@ export default function Office() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={[readable, { paddingTop: edges.top + 16, paddingHorizontal: 20, paddingBottom: edges.bottom + 32 }]}>
         <Text className="text-foreground" style={{ fontFamily: serif, fontSize: 34, lineHeight: 40 }}>Office</Text>
-        <Label className="mt-inline">Requests go straight onto the office task list.</Label>
+        <Label className="mt-inline">Ring for anything urgent. Requests that can wait go onto the office task list.</Label>
 
-        <View className="mt-group flex-row flex-wrap gap-stack">{KINDS.map(k => <Chip key={k} label={k} selected={kind === k} onPress={() => setKind(k)} />)}</View>
+        <View className="mt-margin"><CallButtons full /></View>
+        <Text className="pb-stack pt-group text-[20px] font-bold text-foreground">Send a request</Text>
+
+        <View className="flex-row flex-wrap gap-stack">{KINDS.map(k => <Chip key={k} label={k} selected={kind === k} onPress={() => setKind(k)} />)}</View>
         <TextInput value={detail} onChangeText={setDetail} multiline placeholder="Which plot or family, and what you need. For example: DFW-56 for Maria Delgado, family wants to transfer next week." placeholderTextColor={c.mutedForeground}
           accessibilityLabel="Your request" textAlignVertical="top" className="mt-item min-h-[120px] rounded-control bg-card p-inset text-[17px] leading-[23px] text-foreground" style={{ borderWidth: hairline, borderColor: c.border }} />
         <Action kind="primary" sf="paperplane" md="send" label="Send to the office" busy={busy} onPress={() => void send()} className="mt-item" />
-        <Action sf="phone" md="call" label="Call the office · (214) 230-4740" onPress={() => void Linking.openURL("tel:+12142304740")} className="mt-stack" />
 
         <Text className="pb-item pt-group text-[20px] font-bold text-foreground">Your requests</Text>
         {requests.length ? requests.map((r, i) => (

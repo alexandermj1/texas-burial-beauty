@@ -41,6 +41,13 @@ export interface AskFieldAssistantOutput {
       status: string;
       createdAt: string;
       signUrl: string | null;
+      sentAt: string | null;
+      emailedAt: string | null;
+      signedAt: string | null;
+      paidAt: string | null;
+      agent: string;
+      mine: boolean;
+      photo: string | null;
     };
     request?: {
       id: string;
@@ -55,6 +62,9 @@ export interface AskFieldAssistantOutput {
     spaceLabels?: string[];
     buyerName?: string;
     buyerEmail?: string;
+    steps?: string[];
+    action?: string;
+    target?: string;
   }[];
   suggestions: string[];
 }
@@ -108,6 +118,13 @@ export interface DraftFieldAgreementOutput {
   status: string;
   createdAt: string;
   signUrl: string | null;
+  sentAt: string | null;
+  emailedAt: string | null;
+  signedAt: string | null;
+  paidAt: string | null;
+  agent: string;
+  mine: boolean;
+  photo: string | null;
 }
 /** Draft the standard purchase agreement for a plot on the sheet. Nothing is sent to the buyer. */
 export function draftFieldAgreement(input: DraftFieldAgreementInput): Promise<DraftFieldAgreementOutput> {
@@ -131,6 +148,13 @@ export interface GetFieldDealsOutput {
     status: string;
     createdAt: string;
     signUrl: string | null;
+    sentAt: string | null;
+    emailedAt: string | null;
+    signedAt: string | null;
+    paidAt: string | null;
+    agent: string;
+    mine: boolean;
+    photo: string | null;
   }[];
   requests: {
     id: string;
@@ -150,7 +174,13 @@ export interface GetFieldSheetOutput {
   me: {
     name: string;
     email: string;
+    admin: boolean;
   };
+  contacts: {
+    label: string;
+    name: string;
+    phone: string;
+  }[];
   pricesAsOf: string;
   listings: {
     id: string;
@@ -179,6 +209,8 @@ export interface GetFieldSheetOutput {
       mine: boolean;
     } | null;
     photo: string | null;
+    location: string;
+    underAgreement: boolean;
   }[];
   cemeteries: {
     id: string;
@@ -226,6 +258,13 @@ export interface IssueFieldAgreementOutput {
   status: string;
   createdAt: string;
   signUrl: string | null;
+  sentAt: string | null;
+  emailedAt: string | null;
+  signedAt: string | null;
+  paidAt: string | null;
+  agent: string;
+  mine: boolean;
+  photo: string | null;
 }
 /** Open an agreement for signing: email it to the buyer, or only issue the signing link for signing on this phone. */
 export function issueFieldAgreement(input: IssueFieldAgreementInput): Promise<IssueFieldAgreementOutput> {

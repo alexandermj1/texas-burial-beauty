@@ -453,7 +453,7 @@ Deno.serve(async (req) => {
       if (existing) return json({ error: "This buyer is already matched to this seller.", id: existing.id }, 409);
       const { data, error } = await db.from("purchase_agreements").insert({
         seller_submission_id: B.seller_submission_id, buyer_submission_id: B.buyer_submission_id, fields: B.fields,
-        terms_version: TERMS_VERSION, created_by: user.id, events: [event("matched", { by: user.name })],
+        terms_version: TERMS_VERSION, created_by: user.id, events: [event("matched", { by: user.name, ...(body.via === "phone_app" ? { via: "phone app" } : {}) })],
       }).select("*").single();
       if (error) throw error;
       return json({ agreement: data });
@@ -569,7 +569,7 @@ box_2d coordinates are 0-1000 relative to the image exactly as provided (before 
       const signUrl = `${SITE}/purchase-agreement/${token}`;
       const to = z.string().email().parse(body.to || f.purchaser.email);
       const cc = z.array(z.string().email()).max(10).parse(body.cc ?? []);
-      let ev = event(action === "send" ? "emailed" : "link_issued", { by: user.name, to, cc });
+      let ev = event(action === "send" ? "emailed" : "link_issued", { by: user.name, to, cc, ...(body.via === "phone_app" ? { via: "phone app" } : {}) });
       if (action === "send") {
         const sample = body.sample === true;
         let deedUrl: string | undefined; let deedBytes: Uint8Array | undefined;

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { askFieldAssistant } from "@/lib/api.gen";
@@ -46,3 +47,6 @@ export function useAssistant() {
 
   return { chat, busy, send, clear: () => setChat(() => []) };
 }
+
+/** Open the Ask tab, optionally putting a question to the assistant straight away. */
+export const askAssistant = (q?: string) => router.navigate({ pathname: "/ask", params: q ? { q, n: String(Date.now()) } : {} });
