@@ -1,0 +1,36 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "TCB Field: Cemetery Plots",
+        "subtitle": "Agent sheet, holds & agreement",
+        "description": "Everything a cemetery plot agent needs, in one place.\n\nTCB Field puts today's plot sheet in your pocket. Browse available plots, open a cemetery to see its section map and details, and save the ones you want to come back to.\n\nWorking with a family? Place a hold on a plot for a set length of time, note who it is for and who is showing it, then open a clean presentation with cemetery information and your agent details.\n\nReady to move forward? Continue straight to a purchase agreement. Enter the buyer's full legal name, email for their copy, phone number, and the number of spaces.\n\nNeed help from the home team? Send a request to the office from the built-in assistant, then track it under Your requests. When the office finishes, it shows up as done.\n\nYour Deals tab keeps holds, purchase agreements, and saved plots organized so nothing slips through.\n\nBuilt for Texas Cemetery Brokers agents.",
+        "keywords": [
+          "burial",
+          "grave",
+          "sales",
+          "broker",
+          "directory",
+          "map",
+          "presentation",
+          "office",
+          "listing",
+          "texas",
+          "contract",
+          "hold"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "TCB Field: Cemetery Plots",
+        "shortDescription": "Plot sheet, holds, presentations and agreements for cemetery agents.",
+        "fullDescription": "TCB Field is the working companion for Texas Cemetery Brokers agents. It brings the daily plot sheet, cemetery details, and deal tracking onto your phone so you can serve families without going back to the desk.\n\nBrowse today's sheet\nSearch the list of available burial plots and see what matches. Open any cemetery from the directory to view its section map and key details. If a plot has left the sheet, the app tells you so you are never working from stale information.\n\nHold a plot\nPlace a hold for a chosen length of time, record who it is for, and note who is showing it. Held plots are kept together in the Deals tab.\n\nPresent with confidence\nOpen a clear presentation screen that shows information from the cemetery, the number of spaces, and your agent contact details under the brokerage name. When the family is ready, continue directly to the agreement.\n\nPrepare purchase agreements\nEnter the buyer's full legal name, an email address for their copy, a phone number, and how many spaces they want. Finished paperwork stays organized alongside your saved plots.\n\nStay connected to the office\nSend a request through the built-in assistant. Each one is listed under Your requests, and when the team completes it, it is marked as done.\n\nSign in with your agent account to get started. Everything you need for plot sales in the field sits in a handful of simple tabs: Browse, Deals, and Office."
+      }
+    }
+  }
+}
