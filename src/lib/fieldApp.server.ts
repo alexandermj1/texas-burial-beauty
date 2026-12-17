@@ -152,6 +152,8 @@ export async function placeHold(supabase: Db, me: TeamMember, listingId: string,
   const { data: current, error: readError } = await supabase.from("contact_submissions").select("id,reserved_until,reserved_by_email,sold_at,closed_at,deleted_at").eq("id", listingId).maybeSingle();
   if (readError) throw new Error(readError.message);
   if (!current || current.sold_at || current.closed_at || current.deleted_at) throw apiError(404, "That plot is no longer available.");
+  const { data: signedFor } = await supabase.from("purchase_agreements").select("id").eq("seller_submission_id", listingId).in("status", ["buyer_signed", "countersigned"]).is("deleted_at", null).limit(1);
+  if (signedFor?.length) throw apiError(409, "A buyer has already signed for this plot and payment is awaited, so it cannot be held.");
   const heldByOther = current.reserved_until && Date.parse(current.reserved_until) > Date.now() && String(current.reserved_by_email || "").toLowerCase() !== me.email.toLowerCase();
   if (heldByOther) throw apiError(409, "Someone else is already holding that plot.");
   const until = new Date(Date.now() + length * 86_400_000).toISOString();
@@ -250,9 +252,14 @@ export async function draftAgreement(supabase: Db, request: Request, sheet: Load
 }
 
 export async function sendAgreement(supabase: Db, request: Request, sheet: LoadedSheet, me: TeamMember, id: string, emailIt: boolean) {
-  const { data: row } = await supabase.from("purchase_agreements").select("seller_submission_id").eq("id", id).maybeSingle();
-  const other = row ? sheet.signed.get(row.seller_submission_id) : undefined;
+  const { data: row } = await supabase.from("purchase_agreements").select("seller_submission_id,created_by").eq("id", id).maybeSingle();
+  if (!row) throw apiError(404, "That agreement was not found.");
+  // A colleague's agreement, and its buyer, is theirs alone; only the owner's account may act on it.
+  if (!me.admin && row.created_by && row.created_by !== me.id) throw apiError(403, "That agreement belongs to a colleague.");
+  const other = sheet.signed.get(row.seller_submission_id);
   if (other && other !== id) throw apiError(409, "Another buyer has already signed for this plot. Call the office before sending this one.");
+  const hold = sheet.listings.find(l => l.id === row.seller_submission_id)?.hold;
+  if (hold && !hold.mine) throw apiError(409, `${hold.by} is holding this plot until the hold runs out or is released.`);
   const result = await agreementService(request, { action: emailIt ? "send" : "link", via: "phone_app", id });
   return toAgreement(result["agreement"] as AgreementRow, sheet, me);
 }

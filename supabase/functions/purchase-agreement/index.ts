@@ -387,6 +387,11 @@ Deno.serve(async (req) => {
       // sign
       if (preview) pa.status = "sent";
       if (!["sent", "viewed"].includes(pa.status)) return json({ error: "This agreement has already been signed." }, 409);
+      // Nothing is sold twice: once another buyer has signed for this property, this agreement can no longer be signed.
+      if (!preview) {
+        const { data: taken } = await db.from("purchase_agreements").select("id").eq("seller_submission_id", pa.seller_submission_id).neq("id", pa.id).in("status", ["buyer_signed", "countersigned", "paid"]).is("deleted_at", null).limit(1);
+        if (taken?.length) return json({ error: "This property is no longer available: another buyer has already signed for it. Please contact Texas Cemetery Brokers on (214) 230-4740." }, 409);
+      }
       const S = z.object({
         purchaser: z.object(Object.fromEntries(BUYER_EDITABLE.purchaser.map((k) => [k, str(400)]))),
         deed: z.object({ same_as_purchaser: z.boolean(), holder1: str(200).optional(), holder2: str(200), names: str(200), address: str(400), phone: str(60), email: str(200), dob: str(40), marital_status: str(40) }),

@@ -85,6 +85,8 @@ export default function AgreementScreen() {
   if (agreement) {
     const step = reached(agreement.status);
     const open = ["draft", "sent", "viewed"].includes(agreement.status);
+    // Another buyer has signed for this plot: this agreement can no longer go out or be signed.
+    const taken = !!listing(agreement.listingId)?.underAgreement;
     return (
       <View className="flex-1 bg-background">
         {header(`Agreement${agreement.ref ? ` · ${agreement.ref}` : ""}`)}
@@ -110,7 +112,7 @@ export default function AgreementScreen() {
               </View>
             ))}
           </View>
-          {open ? <>
+          {open && taken ? <Label>Another buyer has already signed for this plot, so this agreement can no longer be sent or signed. Call the office if that is a surprise.</Label> : open ? <>
             <Label>{agreement.status === "draft" ? "Check the figures. Nothing has gone to the buyer yet." : agreement.emailedAt ? "The buyer has it by email. They can sign from there, or here on this phone." : "Not emailed yet. Have the buyer sign here on this phone, or email it to them."}</Label>
             <Action kind="primary" sf="signature" md="draw" label="Sign on this phone" busy={busy === "sign"} onPress={() => void issue(false)} />
             <Label>Hand them the phone. It opens here in the app: the same agreement and fields as the emailed link. They fill in their details, read it and sign with a finger, and it is recorded with the office at once.</Label>

@@ -238,8 +238,17 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     }
     if (name === "hold_plot") {
       // A hold takes a plot off the sheet for everyone, so it is only placed when the team member's own words ask for one.
-      const wanted = turns.filter(t => t.role === "user").slice(-3).some(t => /\b(hold|held|reserve|showing|book|keep it|yes|go ahead|do it)\b/i.test(t.text));
-      if (!wanted) return { error: "The team member has not asked for a hold. Ask whether they want this plot held before placing one." };
+      const mineTurns = turns.filter(t => t.role === "user");
+      const latest = mineTurns[mineTurns.length - 1]?.text ?? "";
+      const lastReply = [...turns].reverse().find(t => t.role === "assistant")?.text ?? "";
+      const asksHow = /^\s*(how|what|can|could|where|when|why|do|does|is|are)\b/i.test(latest) && !/\b(please|can you|could you)\b.*\b(hold|reserve)\b/i.test(latest);
+      const direct = /\b(hold|reserve|book a showing|keep)\b/i.test(latest) && !asksHow;
+      const confirmed = /^\s*(yes|yep|yeah|ok|okay|go ahead|do it|please do|sure)\b/i.test(latest) && /\b(hold|held|reserve)\b/i.test(lastReply);
+      if (!direct && !confirmed) return { error: "The team member has not asked for a hold. Ask whether they want this plot held before placing one." };
+      // The family's name comes from the team member, word for word; one they never typed is dropped.
+      const said = mineTurns.map(t => t.text.toLowerCase()).join(" \n ");
+      const typedName = String(a["buyer_name"] || "").trim();
+      a["buyer_name"] = typedName && typedName.toLowerCase().split(/\s+/).every(w => said.includes(w)) ? typedName : "";
       const { until } = await placeHold(supabase, me, listing!.id, Number(a["days"]) || MAX_HOLD_DAYS, String(a["buyer_name"] || ""));
       blocks.push({ kind: "hold", listingId: listing!.id, note: until });
       const showing = String(a["showing"] || "").trim();
