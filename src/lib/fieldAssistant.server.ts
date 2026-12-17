@@ -88,6 +88,7 @@ const TOOLS = [
   { name: "hold_plot", description: `Put a plot on hold under the team member's name for 1 to ${MAX_HOLD_DAYS} days. A hold and a showing are the same step. Only when they ask.`, parameters: { type: "object", properties: { ref: { type: "string" }, days: { type: "integer" }, buyer_name: { type: "string" }, showing: { type: "string", description: "When the showing is and who meets the family, if they said." } }, required: ["ref"] } },
   { name: "release_hold", description: "Release the team member's own hold on a plot.", parameters: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] } },
   { name: "purchase_agreement", description: "Prepare the standard purchase agreement for a plot. Call it as soon as an agreement is asked for, with whatever is known: it shows the agreement's outline as a card the team member can open and finish. When the buyer's full name and email are both given it drafts the agreement itself. Nothing is ever sent to the buyer from here. Never guess a name, an email or which spaces.", parameters: { type: "object", properties: { ref: { type: "string" }, buyer_name: { type: "string" }, buyer_email: { type: "string" }, space_numbers: { type: "array", items: { type: "string" }, description: "The exact spaces the buyer is taking, as named on the listing (for example 3F and 3G). Leave out for the whole listing." }, spaces: { type: "integer", description: "How many spaces, only when the listing's spaces are not itemised." } }, required: ["ref"] } },
+  { name: "look_up_online", description: "A quick web search for a general fact that is NOT in our own records: which cemetery in an area is the largest or oldest, a cemetery's history, size, faith or opening hours, who is buried there, a funeral home near it, a general term. Never for our company, our plots, prices, fees, availability, paperwork or process; those come only from the other tools. Write the question in full, naming the city or cemetery meant.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"] } },
   { name: "ask_office", description: "Send a request to the office task list: book a transfer, arrange a showing, check a file, call a family, or any question you could not answer.", parameters: { type: "object", properties: { title: { type: "string" }, detail: { type: "string" } }, required: ["title", "detail"] } },
 ].map(f => ({ type: "function" as const, function: f }));
 
@@ -134,6 +135,28 @@ const GUIDES = {
 } as const;
 
 /** "How do I sell a plot?" from an agent means selling ours in the app; a customer wanting to sell their own plot gets the seller form. */
+/** What may go to a web search: general facts only. Anything about us, or about money, is answered from our own records or not at all. */
+export function webLookupAllowed(question: string) {
+  const q = question.toLowerCase();
+  if (q.trim().length < 8) return false;
+  if (/texas cemetery brokers|bayer|\b(we|us|our|ours|my|i)\b|broker|resale|re-sale|for sale|\bsell|\bbuy|\blist(ing|ed)?\b|commission|\bfees?\b|\bpric|\bcosts?\b|how much|cheap|expensive|discount|\$|available|availability|in stock|\bhold\b|agreement|contract|paperwork|deed|refund|cancel/.test(q)) return false;
+  return true;
+}
+async function webAnswer(question: string) {
+  // The same low-cost model, with Google Search switched on, for one short factual answer.
+  const stream = await streamChatCompletion({
+    model: MODEL, temperature: 0.2,
+    messages: [
+      { role: "system", content: "Answer the question from a web search in one or two short plain sentences, under 40 words, about Texas unless another place is named. Facts only: no prices, no advice on buying or selling, and never mention a broker, a resale website or any company that sells cemetery plots. No markdown, no links. Commit to the best-supported answer and give the figure behind it (acres, burials, year); for largest or oldest in an area, count the whole metro area and name one cemetery. Only if the search finds nothing at all, say so." },
+      { role: "user", content: question.slice(0, 300) },
+    ],
+    tools: [{ type: "google_search" }],
+  } as Parameters<typeof streamChatCompletion>[0]);
+  let out = "";
+  for await (const event of stream) { const d = (event as any)?.choices?.[0]?.delta; if (typeof d?.content === "string") out += d.content; }
+  return out.trim().slice(0, 600);
+}
+
 export function helpTopicFor(question: string): "sell" | "list" | null {
   const q = question.toLowerCase().replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
   if (q.length > 110) return null;
@@ -154,6 +177,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
   const byRef = (ref: unknown) => sheet.listings.find(l => code(l.ref) === code(ref));
   const stock = sheet.cemeteries.filter(c => c.listingCount > 0);
 
+  let lookups = 0;
   async function run(name: string, a: Record<string, any>): Promise<unknown> {
     if (name === "search_plots") {
       const wanted: string[] = Array.isArray(a["cemeteries"]) ? a["cemeteries"] : [];
@@ -323,6 +347,14 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
       blocks.push({ kind: "office", request: task });
       return { sent: true };
     }
+    if (name === "look_up_online") {
+      const question = String(a["question"] || "").trim();
+      if (!webLookupAllowed(question)) return { refused: "Not something to search the web for. Anything about our company, plots, prices, fees or process comes only from our own records: use the other tools, or offer to ask the office." };
+      if (lookups++ >= 1) return { refused: "One web search per answer. Answer with what you have." };
+      const found = await webAnswer(question);
+      if (!found) return { found: null, note: "The web search gave nothing. Say you could not find it." };
+      return { from_a_web_search_not_our_records: found, note: "Give this in one short sentence and make clear it is from a quick web search. If it names a cemetery, you may call cemetery_info to show its card and whether we have plots there." };
+    }
     return { error: "Unknown tool." };
   }
 
@@ -333,6 +365,8 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     "- The person asking is one of our selling agents, never a plot owner. 'How do I sell a plot', 'how do I make a sale', 'how does this work', 'what next' and similar mean: how do I sell one of our listed plots to a customer using this app. Call app_help for these; it shows the steps and a button to the purchase agreement form. Never ask the agent for a plot's details in reply to these.",
     "- Always use a tool before answering anything about plots, prices, cemeteries, holds, agreements or how the company works. You have a tool for nearly every question: search_plots, plot_details, sheet_overview, cemetery_info, cemeteries_near, show_cemetery_map, my_work, company_knowledge. If the first tool does not settle it, try another, or the same one with looser words, before giving up.",
     "- Work out what 'it', 'that one', 'the first one' or 'there' means from the conversation, and use the plot code or cemetery already mentioned.",
+    "- For a general fact that our records do not hold (the largest or oldest cemetery in an area, a cemetery's history, size, faith or opening hours, who is buried there, a nearby funeral home), call look_up_online and give its answer in one short sentence, saying it is from a quick web search. Never use it for anything about our company, our plots, prices, fees, availability, paperwork or process, and never to second-guess what our own tools say; our records always win.",
+    "- Never mention your tools, searches of the sheet or 'company knowledge' by name; just give the answer.",
     "- Never invent a plot, price, address, fee, space number or availability. If the tools truly have no answer, say what you do know in one sentence and offer to send the question to the office.",
     "- Customers usually name one or a few cemeteries. Search those first. When we have nothing there, say so plainly in the first sentence and then point to the closest alternatives the search returned.",
     "- The plots, cemeteries, holds and agreements you find are displayed as cards under your message, so do not list them again in words. Write one or two short sentences, under 45 words in all: the answer first, then the one detail that matters. Do not name each cemetery or plot on the cards. No markdown, no bullet lists.",

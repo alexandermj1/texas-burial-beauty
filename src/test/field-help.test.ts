@@ -16,3 +16,9 @@ describe("what an agent means by selling a plot", () => {
     for (const q of ["Which plots are cheapest in Dallas?", "How many did we sell this month?", "Start a purchase agreement for DFW-56", "the family wants the cheapest listing at Restland", "She likes the Veterans section, what is the listing price?", "The family wants DFW-56, how do I sell it to them?", "My client is ready to buy, how do I sell him the plot?"]) expect(helpTopicFor(q)).toBeNull();
   });
 });
+
+import { webLookupAllowed } from "@/lib/fieldAssistant.server";
+describe("what the assistant may search the web for", () => {
+  it.each(["which is the largest cemetery in the Dallas area", "who is buried at Sparkman-Hillcrest in Dallas", "when was Restland Memorial Park in Dallas founded", "what are the opening hours of Forest Park Lawndale in Houston"])("allows a general fact: %s", q => expect(webLookupAllowed(q)).toBe(true));
+  it.each(["is Texas Cemetery Brokers legit", "reviews of Bayer Cemetery Brokers", "what are our fees", "how much does a plot cost at Restland", "plots for sale at Laurel Land Dallas", "best cemetery plot broker in Texas", "what is the transfer fee at Sparkman-Hillcrest", "how do I sell a burial plot in Texas"])("keeps it off the web: %s", q => expect(webLookupAllowed(q)).toBe(false));
+});
