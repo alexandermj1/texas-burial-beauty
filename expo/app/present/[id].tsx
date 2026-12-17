@@ -2,13 +2,13 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/app/Icon";
 import { gardenName } from "@/components/app/PlotCard";
-import { tick } from "@/lib/haptics";
+import { SpacePicker } from "@/components/app/SpacePicker";
+import { totalFor, useSpaceChoice } from "@/lib/spaces";
 import { countWord, money } from "@/lib/format";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { useStore } from "@/lib/store";
@@ -18,17 +18,17 @@ import { brand, serif } from "@/lib/theme";
 export default function Present() {
   const insets = useSafeAreaInsets();
   const { height, width: screen } = useWindowDimensions();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, spaces: startSpaces, picked: startPicked } = useLocalSearchParams<{ id: string; spaces?: string; picked?: string }>();
   const { listing, cemetery } = useStore();
   const l = listing(id);
-  const [spaces, setSpaces] = useState(0);
+  const choice = useSpaceChoice(l, { spaces: startSpaces, picked: startPicked });
   if (!l) return <View style={{ flex: 1, backgroundColor: brand.night }} />;
   const cem = cemetery(l.cemeteryId);
   const photo = cem?.photos[0];
-  const n = spaces || l.spaces;
-  const total = l.totals[n - 1] ?? l.perSpace * n;
-  const each = Math.round(total / n);
-  const less = l.retailPerSpace && l.retailPerSpace > each ? l.retailPerSpace - each : null;
+  const n = choice.n;
+  const total = totalFor(l, n) ?? 0;
+  const retail = l.retailPerSpace && n ? l.retailPerSpace * n : null;
+  const less = retail && retail > total ? retail - total : null;
   const kind = l.property.replace(/^\d+\s+/, "");
   const ink = { color: brand.nightInk }, soft = { color: brand.nightMuted };
   const heroHeight = photo ? Math.round(height * 0.46) : insets.top + 76;
@@ -48,25 +48,19 @@ export default function Present() {
           <Text className="mt-item text-[17px] leading-[24px]" style={soft}>{l.cemetery}, {l.city}{"\n"}{countWord(l.spaces).replace(/^./, x => x.toUpperCase())} {l.spaces === 1 ? kind.replace(/s$/, "") : kind}, privately owned</Text>
 
           <View className="mt-group flex-row items-end justify-between">
-            <View><Text className="text-[14px]" style={soft}>Your price{n > 1 ? ", each" : ""}</Text>
-              <Text style={[ink, { fontSize: 46, lineHeight: 52, fontWeight: "700", letterSpacing: -1, fontVariant: ["tabular-nums"] }]}>{money(each)}</Text></View>
-            {l.retailPerSpace && less ? <View className="items-end pb-[6px]"><Text className="text-[14px]" style={soft}>From the cemetery</Text>
-              <Text className="text-[20px] font-semibold" style={[soft, { textDecorationLine: "line-through", fontVariant: ["tabular-nums"] }]}>{money(l.retailPerSpace)}</Text></View> : null}
+            <View><Text className="text-[14px]" style={soft}>{l.spaces > 1 && n ? `Your price · ${choice.named ? choice.phrase.toLowerCase() : `${countWord(n)} ${n === 1 ? "space" : "spaces"}`}` : "Your price"}</Text>
+              <Text style={[ink, { fontSize: 46, lineHeight: 52, fontWeight: "700", letterSpacing: -1, fontVariant: ["tabular-nums"] }]}>{n ? money(total) : "—"}</Text></View>
+            {retail && less ? <View className="items-end pb-[6px]"><Text className="text-[14px]" style={soft}>From the cemetery</Text>
+              <Text className="text-[20px] font-semibold" style={[soft, { textDecorationLine: "line-through", fontVariant: ["tabular-nums"] }]}>{money(retail)}</Text></View> : null}
           </View>
 
           {l.spaces > 1 ? (
-            <View className="mt-margin flex-row items-center justify-between">
-              <View><Text className="text-[14px]" style={soft}>Spaces</Text><Text className="text-[18px] font-semibold" style={ink}>{money(total)} for {countWord(n)}</Text></View>
-              <View className="flex-row gap-stack">{l.totals.slice(0, 6).map((_, i) => (
-                <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${i + 1} spaces`} accessibilityState={{ selected: n === i + 1 }} onPress={() => { tick(); setSpaces(i + 1); }}
-                  className="h-[46px] w-[46px] items-center justify-center rounded-control" style={{ backgroundColor: n === i + 1 ? brand.nightInk : brand.nightCard }}>
-                  <Text className="text-[17px] font-semibold" style={{ color: n === i + 1 ? brand.night : brand.nightInk }}>{i + 1}</Text>
-                </Pressable>
-              ))}</View>
+            <View className="mt-margin gap-item">
+              <SpacePicker listing={l} choice={choice} night />
             </View>
-          ) : null}
+          ) : l.spaceLabels[0] ? <Text className="mt-item text-[15px]" style={soft}>Space {l.spaceLabels[0]}</Text> : null}
           <Text className="mt-margin text-[15px] leading-[22px]" style={{ color: brand.sageOnNight }}>
-            {less ? `${money(less)} less per space than the cemetery's own price. ` : ""}Transfer fee of {money(l.transferFee)} included.
+            {less ? `${money(less)} less than the cemetery's own price for the same. ` : ""}The cemetery's {money(l.transferFee)} transfer fee is included.
           </Text>
         </View>
       </ScrollView>
@@ -82,11 +76,13 @@ export default function Present() {
 
       <View className="absolute inset-x-0 bottom-0 px-margin pt-item" style={{ paddingBottom: insets.bottom + 16, backgroundColor: brand.night }}>
         <View className="flex-row gap-stack" style={{ width: "100%", maxWidth: READABLE_WIDTH - 40, alignSelf: "center" }}>
-          <Pressable accessibilityRole="button" onPress={() => router.replace({ pathname: "/agreement/[id]", params: { id: l.id, spaces: String(n) } })} className="min-h-[56px] flex-1 items-center justify-center rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightInk }}>
-            <Text className="text-[17px] font-semibold" style={{ color: brand.night }}>Continue to agreement</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={l.hold?.mine ? "Change your hold" : "Hold this for the family"} disabled={!!l.hold && !l.hold.mine} onPress={() => router.push({ pathname: "/hold/[id]", params: { id: l.id } })}
+            className="min-h-[56px] flex-1 flex-row items-center justify-center gap-stack rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightCard, opacity: l.hold && !l.hold.mine ? 0.4 : 1 }}>
+            <Icon sf="lock" md="lock" size={17} color={brand.nightInk} /><Text className="text-[16px] font-semibold" style={{ color: brand.nightInk }}>{l.hold?.mine ? "Held" : l.hold ? "On hold" : "Hold it"}</Text>
           </Pressable>
-          {cem ? <Pressable accessibilityRole="button" accessibilityLabel="Cemetery and map" onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} className="h-[56px] w-[56px] items-center justify-center rounded-[18px] active:opacity-80" style={{ backgroundColor: brand.nightCard }}>
-            <Icon sf="map" md="map" size={22} color={brand.nightInk} /></Pressable> : null}
+          <Pressable accessibilityRole="button" disabled={n < 1} onPress={() => router.replace({ pathname: "/agreement/[id]", params: { id: l.id, ...choice.params } })} className="min-h-[56px] items-center justify-center rounded-[18px] px-inset active:opacity-80" style={{ flex: 1.5, backgroundColor: brand.nightInk, opacity: n < 1 ? 0.4 : 1 }}>
+            <Text className="text-[16px] font-semibold" style={{ color: brand.night }}>Continue to agreement</Text>
+          </Pressable>
         </View>
       </View>
     </View>

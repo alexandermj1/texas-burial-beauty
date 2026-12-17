@@ -4,13 +4,14 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 
+import { AgreementOutline } from "@/components/app/AgreementOutline";
 import { CemeteryCard } from "@/components/app/CemeteryCard";
 import { Composer, COMPOSER_HEIGHT } from "@/components/app/Composer";
 import { Icon } from "@/components/app/Icon";
 import { Chip, Label, Serif, Skeleton } from "@/components/app/parts";
-import { gardenName, PlotCard } from "@/components/app/PlotCard";
+import { gardenName, kindName, PlotCard } from "@/components/app/PlotCard";
 import { useAssistant } from "@/lib/assistant";
-import { money, statusLabel, untilLabel } from "@/lib/format";
+import { andList, statusLabel, untilLabel } from "@/lib/format";
 import { READABLE_WIDTH } from "@/lib/layout";
 import { type Block, type ChatMessage, useStore } from "@/lib/store";
 import { hairline, useThemeColors } from "@/lib/theme";
@@ -82,14 +83,14 @@ function BlockView({ block }: { block: Block }) {
       <View className="gap-stack">
         {block.note ? <Label className="px-margin font-semibold tracking-[1.5px]">{block.note.toUpperCase()}</Label> : null}
         <FlatList horizontal data={plots} keyExtractor={l => l.id} showsHorizontalScrollIndicator={false} snapToInterval={width + 12} decelerationRate="fast"
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }} renderItem={({ item }) => <PlotCard listing={item} width={plots.length === 1 ? Math.min(screen, READABLE_WIDTH) - 40 : width} />} />
+          contentContainerStyle={{ paddingHorizontal: 20, gap: 12, alignItems: "flex-start" }} renderItem={({ item }) => <PlotCard listing={item} width={plots.length === 1 ? Math.min(screen, READABLE_WIDTH) - 40 : width} />} />
       </View>
     );
   }
   if (block.kind === "cemeteries" || block.kind === "map") {
     const found = (block.cemeteryIds ?? []).map(cemetery).filter(x => !!x);
     if (!found.length) return null;
-    return <FlatList horizontal data={found} keyExtractor={x => x.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
+    return <FlatList horizontal data={found} keyExtractor={x => x.id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12, alignItems: "flex-start" }}
       renderItem={({ item }) => <CemeteryCard cemetery={item} map={block.kind === "map"} width={found.length === 1 ? Math.min(screen, READABLE_WIDTH) - 40 : width} />} />;
   }
   const card = "mx-margin flex-row items-center gap-item rounded-card bg-card p-inset";
@@ -99,7 +100,7 @@ function BlockView({ block }: { block: Block }) {
     if (!l) return null;
     const held = block.kind === "hold";
     return (
-      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/plot/[id]", params: { id: l.id } })} className={card} style={edge}>
+      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/plot/[id]", params: { id: l.id } })} className={`${card} active:opacity-80`} style={edge}>
         <View className="h-[40px] w-[40px] items-center justify-center rounded-full bg-primary"><Icon sf={held ? "lock" : "lock.open"} md={held ? "lock" : "lock_open"} size={18} color={c.primaryForeground} /></View>
         <View className="flex-1"><Text className="text-[16px] font-semibold text-foreground">{held ? "On hold" : "Hold released"} · {l.ref}</Text>
           <Label>{held && block.note ? `${gardenName(l)}, under your name until ${untilLabel(block.note)}. The office sheet shows it as reserved.` : `${gardenName(l)} is back on the sheet.`}</Label></View>
@@ -108,14 +109,21 @@ function BlockView({ block }: { block: Block }) {
   }
   if (block.kind === "agreement" && block.agreement) {
     const a = block.agreement;
-    return (
-      <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: a.listingId, agreement: a.id } })} className="mx-margin gap-item rounded-card bg-card p-inset active:opacity-80" style={edge}>
-        <View className="flex-row items-center gap-item"><Icon sf="doc.text" md="description" size={22} color={c.primary} />
-          <View className="flex-1"><Serif size={20}>Purchase agreement</Serif><Label>{a.cemetery} · {a.buyerName}</Label></View></View>
-        <View className="flex-row justify-between"><Label>{a.spaces} {a.spaces === 1 ? "space" : "spaces"}, transfer fee {money(a.transferFee)} included</Label><Text className="text-[16px] font-bold text-foreground">{money(a.total)}</Text></View>
-        <Text className="text-[15px] font-semibold text-primary">{statusLabel[a.status] ?? "In progress"} · open to send or sign</Text>
-      </Pressable>
-    );
+    return <AgreementOutline title={a.garden || a.cemetery} cemetery={`${a.cemetery}${a.ref ? ` · ${a.ref}` : ""}`} buyer={`${a.buyerName}${a.buyerEmail ? `\n${a.buyerEmail}` : ""}`} property={a.description || `${a.spaces} ${a.spaces === 1 ? "space" : "spaces"}`}
+      transferFee={a.transferFee} total={a.total} status={statusLabel[a.status] ?? "In progress"} drafted missing={a.status === "draft" ? "Nothing has gone to the buyer. Open it to email them or sign on this phone." : undefined}
+      onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: a.listingId, agreement: a.id } })} />;
+  }
+  if (block.kind === "outline") {
+    const l = listing(block.listingId);
+    if (!l) return null;
+    const count = block.spaces ?? l.spaces, names = block.spaceLabels ?? [];
+    const picked = names.map(x => l.spaceLabels.indexOf(x)).filter(i => i >= 0);
+    const unnamed = l.spaces > 1 && l.spaceLabels.length > 0 && count < l.spaces && !names.length;
+    const need = [unnamed ? `which ${count} of spaces ${l.spaceLabels.join(", ")}` : "", block.buyerName ? "" : "the buyer's full legal name", block.buyerEmail ? "" : "their email"].filter(Boolean);
+    return <AgreementOutline title={gardenName(l)} cemetery={`${l.cemetery} · ${l.ref}`} buyer={[block.buyerName, block.buyerEmail].filter(Boolean).join("\n")}
+      property={`${kindName(l)} · ${names.length ? `Space${names.length > 1 ? "s" : ""} ${andList(names)}${names.length < l.spaces ? ` only, of ${l.spaces}` : ""}` : unnamed ? `${count} of ${l.spaces} spaces, to be chosen` : `${count} ${count === 1 ? "space" : "spaces"}`}`}
+      transferFee={l.transferFee} total={l.totals[count - 1] ?? l.perSpace * count} status="Outline" drafted={false} missing={need.length ? `Still needed: ${andList(need)}.` : undefined}
+      onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: l.id, spaces: String(count), ...(picked.length ? { picked: picked.join(",") } : {}), ...(block.buyerName ? { name: block.buyerName } : {}), ...(block.buyerEmail ? { email: block.buyerEmail } : {}) } })} />;
   }
   if (block.kind === "office" && block.request) {
     return (

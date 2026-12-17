@@ -17,6 +17,8 @@ export const FieldListing = z.object({
   property: z.string(),
   propertyType: z.string(),
   spaces: z.number().int(),
+  // One name per space ("3F", "6 (Lot 55)") when the record names them all; otherwise empty and only a count can be chosen.
+  spaceLabels: z.array(z.string()),
   // "Ready now", "7+ days" or "14+ days": how soon the paperwork allows a transfer.
   availability: z.string(),
   perSpace: z.number(),
@@ -66,6 +68,8 @@ export const FieldAgreement = z.object({
   buyerName: z.string(),
   buyerEmail: z.string(),
   spaces: z.number().int(),
+  // The property exactly as the agreement words it, including which spaces.
+  description: z.string(),
   property: z.number(),
   transferFee: z.number(),
   total: z.number(),
@@ -86,7 +90,7 @@ export const FieldOfficeRequest = z.object({
 
 // One part of an assistant answer. `kind` decides which of the optional fields are set.
 export const FieldBlock = z.object({
-  // text, plots, cemeteries, hold, released, agreement, office or map.
+  // text, plots, cemeteries, hold, released, agreement, outline (an agreement not drafted yet), office or map.
   kind: z.string(),
   text: z.string().optional(),
   listingIds: z.array(z.uuid()).optional(),
@@ -95,6 +99,11 @@ export const FieldBlock = z.object({
   agreement: FieldAgreement.optional(),
   request: FieldOfficeRequest.optional(),
   note: z.string().optional(),
+  // For an outline: how many spaces, which ones, and the buyer details given so far.
+  spaces: z.number().int().optional(),
+  spaceLabels: z.array(z.string()).optional(),
+  buyerName: z.string().optional(),
+  buyerEmail: z.string().optional(),
 });
 
 export const FieldAnswer = z.object({ blocks: z.array(FieldBlock), suggestions: z.array(z.string()) });

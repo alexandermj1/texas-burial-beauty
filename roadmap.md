@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Staff phone app (17 Dec 2026)
+- [x] Polish round: Sparkman fountain sign-in photo; home leads with Sparkman-Hillcrest, hold cards with time left; green name plaques where no photo; agreement outline card in chat; swipe between plots at a cemetery; hold/showing/family screen as one flow; exact named spaces through plot, family screen, chat and agreement (charges split as the office does); "for one space / all N together" pricing; assistant gained plot details, sheet overview, my work, company knowledge, typo-tolerant names, and refuses guessed spaces or buyer details. 30 questions run; Quick view walk-through passes.
+- [ ] Not yet run: drafting, emailing and signing a real agreement from the phone (test files are no longer on the sheet). Buyer ID photo, voice input and app icon still to build.
 - [x] App created beside the website: sign-in with office accounts, Ask desk + assistant (low-cost model, plot/cemetery cards, hold, draft agreement, map, ask office), Browse (pick cemeteries, all plots, filters), plot page, Show the buyer, cemetery page, hold/showing up to 3 days, purchase agreement draft/email/sign-on-phone, Deals, Office requests. Sheet matches the office sheet (137 listings); hold and release verified on the AI TEST 2 file; screens walked in Quick view.
 - [ ] Photo of the buyer's ID captured in the app and attached to the agreement.
 - [ ] Voice input for the assistant.

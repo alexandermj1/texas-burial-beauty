@@ -8,6 +8,7 @@ import { assignRefs, availabilityOf, gardenAndSection, leftOffReason, printName,
 import { normalizeBuyerFees } from "@/lib/quoteFigures";
 import { buyerQuotePricing } from "../../supabase/functions/_shared/buyerQuotePricing";
 import { cemeteryMedia } from "@/lib/fieldPhotos.server";
+import { describeProperty, spaceLabels } from "@/lib/fieldSpaces";
 
 type Db = SupabaseClient<Database>;
 export const MAX_HOLD_DAYS = 3;
@@ -84,6 +85,8 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
   const directoryKey = (name: string | null, city: string | null) => `${(name || "").toLowerCase()}|${(city || "").toLowerCase()}`;
   const directoryByKey = new Map(directory.map(d => [directoryKey(d.name, d.city), d]));
   const counts = new Map<string, { n: number; from: number | null }>();
+  // The agreement schedule for 1, 2, … spaces of each listing, split the way the office's own agreements are.
+  const schedules = new Map<string, { deposit: number; balance: number; transfer_fee: number; adjustments: number; adjustments_note: string }[]>();
 
   const listings = listable.flatMap(r => {
     const ref = refs.get(r.id);
@@ -92,7 +95,9 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
     const record = byRecord.get(r.id)!;
     const spaces = r.plots!;
     const input = { quoteAmount: record["quote_amount"], acceptedAmount: record["accepted_quote_amount"], transferFee: r.transferFee, buyerFees: normalizeBuyerFees(record["buyer_fees"]), retailPerSpace: record["cemetery_retail"] };
-    const totals = Array.from({ length: Math.min(spaces, 12) }, (_, i) => buyerQuotePricing({ ...input, plotCount: i + 1 }).buyerPriceTotal);
+    const priced = Array.from({ length: Math.min(spaces, 12) }, (_, i) => buyerQuotePricing({ ...input, plotCount: i + 1 }));
+    const totals = priced.map(p => p.buyerPriceTotal);
+    schedules.set(r.id, priced.map(p => ({ deposit: 0, balance: p.buyerPriceTotal - p.transferFee - p.buyerFeesTotal, transfer_fee: p.transferFee, adjustments: p.buyerFeesTotal, adjustments_note: p.buyerFees.map(x => x.label).join(", ") })));
     const g = gardenAndSection(r.lawn, r.section);
     const held = r.reserved ? splitHold(record["reserved_by_name"]) : null;
     const stat = counts.get(entry.id) ?? { n: 0, from: null };
@@ -100,7 +105,7 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
     const media = cemeteryMedia(entry.name, origin);
     return [{
       id: r.id, ref, cemeteryId: entry.id, cemetery: printName(entry.name), city: entry.city || r.city || "", regionCode: regionCode(r.metro)!,
-      garden: g.garden, section: g.section, property: propertyLabel(r.propertyType, spaces), propertyType: r.propertyType || "", spaces,
+      garden: g.garden, section: g.section, property: propertyLabel(r.propertyType, spaces), propertyType: r.propertyType || "", spaces, spaceLabels: spaceLabels(record["space_numbers"], spaces),
       availability: availabilityOf(r.documentState), perSpace: r.buyerPerSpace!, allSpaces: spaces > 1 ? r.buyerTotal : null, totals,
       retailPerSpace: r.retail, transferFee: r.transferFee!,
       savingsPercent: r.retail && r.buyerPerSpace! < r.retail ? Math.floor((1 - r.buyerPerSpace! / r.retail) * 100) : null,
@@ -123,7 +128,7 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
   }).sort((a, b) => b.listingCount - a.listingCount || a.name.localeCompare(b.name));
 
   const pricesAsOf = new Date(now).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" });
-  return { me: { name: me.name, email: me.email }, pricesAsOf, listings, cemeteries, rows: new Map(rows.map(r => [r.id, r])), records: byRecord };
+  return { me: { name: me.name, email: me.email }, pricesAsOf, listings, cemeteries, rows: new Map(rows.map(r => [r.id, r])), records: byRecord, schedules };
 }
 export type LoadedSheet = Awaited<ReturnType<typeof loadSheet>>;
 export type AppListing = LoadedSheet["listings"][number];
@@ -188,27 +193,32 @@ export function toAgreement(a: AgreementRow, sheet: LoadedSheet) {
   const property = num(c.deposit) + num(c.balance) + num(c.adjustments);
   return {
     id: a.id, listingId: a.seller_submission_id, ref: listing?.ref ?? "", cemetery: a.fields?.property?.cemetery || listing?.cemetery || "", garden: listing?.garden || "",
-    buyerName: a.fields?.purchaser?.names || "", buyerEmail: a.fields?.purchaser?.email || "", spaces: Math.max(1, num(a.fields?.property?.spaces)),
+    buyerName: a.fields?.purchaser?.names || "", buyerEmail: a.fields?.purchaser?.email || "", spaces: Math.max(1, num(a.fields?.property?.spaces)), description: String(a.fields?.property?.description || ""),
     property, transferFee: num(c.transfer_fee), total: property + num(c.transfer_fee), status: a.status, createdAt: new Date(a.created_at).toISOString(),
     signUrl: a.sign_token && a.status !== "draft" ? `${siteOrigin()}/purchase-agreement/${a.sign_token}` : null,
   };
 }
 
 /** Draft the standard purchase agreement for a plot, priced exactly as the sheet shows it. */
-export async function draftAgreement(supabase: Db, request: Request, sheet: LoadedSheet, input: { listingId: string; buyerName: string; buyerEmail: string; buyerPhone?: string | undefined; spaces?: number | undefined }) {
+export async function draftAgreement(supabase: Db, request: Request, sheet: LoadedSheet, input: { listingId: string; buyerName: string; buyerEmail: string; buyerPhone?: string | undefined; spaces?: number | undefined; spaceLabels?: string[] | undefined }) {
   const listing = sheet.listings.find(l => l.id === input.listingId);
   if (!listing) throw apiError(404, "That plot is not on today's sheet.");
   const { data: seller, error } = await supabase.from("contact_submissions").select("id,cemetery,cemetery_city,section,lawn,space_numbers,plot_description,property_type").eq("id", listing.id).maybeSingle();
   if (error || !seller) throw apiError(404, "That plot's record could not be read.");
-  const spaces = Math.min(listing.spaces, Math.max(1, Math.round(input.spaces || listing.spaces)));
+  // Named spaces win over a bare count; a name the listing does not have is refused rather than written into an agreement.
+  const chosen = [...new Set((input.spaceLabels ?? []).map(x => x.trim()).filter(Boolean))];
+  if (listing.spaceLabels.length && chosen.some(x => !listing.spaceLabels.includes(x))) throw apiError(400, `This listing's spaces are ${listing.spaceLabels.join(", ")}.`);
+  const spaces = chosen.length ? Math.min(listing.spaces, chosen.length) : Math.min(listing.spaces, Math.max(1, Math.round(input.spaces || listing.spaces)));
+  if (spaces < listing.spaces && !chosen.length && listing.spaceLabels.length) throw apiError(400, `Say which ${spaces === 1 ? "space" : `${spaces} spaces`} of ${listing.spaceLabels.join(", ")} the buyer is taking.`);
   const total = listing.totals[spaces - 1] ?? listing.perSpace * spaces;
-  const description = [seller.section && `Section ${seller.section}`, seller.lawn && `Lawn/Garden ${seller.lawn}`, seller.space_numbers && `Space(s) ${seller.space_numbers}`, seller.plot_description].filter(Boolean).join(", ");
+  const schedule = sheet.schedules.get(listing.id)?.[spaces - 1] ?? { deposit: 0, balance: total - listing.transferFee, transfer_fee: listing.transferFee, adjustments: 0, adjustments_note: "" };
+  const description = describeProperty(seller, chosen, listing.spaces);
   const fields = {
     purchaser: { names: input.buyerName.trim(), address: "", phone: input.buyerPhone?.trim() || "", email: input.buyerEmail.trim().toLowerCase(), dob: "", marital_status: "" },
     property: { cemetery: seller.cemetery || listing.cemetery, city: seller.cemetery_city || listing.city, description, spaces, property_type: seller.property_type || "", commodities: "" },
     deed: { same_as_purchaser: true, holder1: input.buyerName.trim(), holder2: "", names: "", address: "", phone: "", email: "", dob: "", marital_status: "" },
-    // The buyer total is the sheet's figure for this many spaces; the one-time transfer fee is shown on its own line.
-    charges: { deposit: 0, balance: total - listing.transferFee, transfer_fee: listing.transferFee, adjustments: 0, adjustments_note: "" },
+    // The buyer total is the sheet's figure for this many spaces, laid out as the office's agreements are.
+    charges: schedule,
     payment: { collection: "manual", deposit_basis: "amount", deposit_value: 0 },
   };
   const created = await agreementService(request, { action: "create", seller_submission_id: listing.id, buyer_email: fields.purchaser.email, buyer_name: fields.purchaser.names, fields });

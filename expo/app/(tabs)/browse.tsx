@@ -10,6 +10,7 @@ import { PlotRow } from "@/components/app/PlotCard";
 import { money } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { useTabEdges } from "@/lib/screen";
+import { Plaque } from "@/components/app/Plaque";
 import { type Cemetery, type Listing, useStore } from "@/lib/store";
 import { brand, hairline, serif, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
@@ -46,7 +47,7 @@ export default function Browse() {
   }, [view, stocked, plots]);
 
   const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter(x => x !== id) : [...wanted, id]);
-  const open = (l: Listing) => intent === "hold" || intent === "showing" ? router.push({ pathname: "/hold/[id]", params: { id: l.id, ...(intent === "showing" ? { showing: "1" } : {}) } })
+  const open = (l: Listing) => intent === "hold" || intent === "showing" ? router.push({ pathname: "/hold/[id]", params: { id: l.id } })
     : intent === "agreement" ? router.push({ pathname: "/agreement/[id]", params: { id: l.id } }) : router.push({ pathname: "/plot/[id]", params: { id: l.id } });
   const wantedCount = (sheet?.listings ?? []).filter(l => wanted.includes(l.cemeteryId)).length;
 
@@ -116,7 +117,7 @@ function CemeteryRow({ cemetery, chosen, onToggle }: { cemetery: Cemetery; chose
     <View className="min-h-[80px] flex-row items-center gap-item px-margin py-item">
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: chosen }} accessibilityLabel={`${cemetery.name}, ${cemetery.listingCount} plots`} onPress={onToggle} className="flex-1 flex-row items-center gap-item active:opacity-70">
         {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
-          : <View className="h-[64px] w-[64px] items-center justify-center rounded-[14px] bg-secondary"><Icon sf="leaf" md="park" size={22} color={c.mutedForeground} /></View>}
+          : <Plaque name={cemetery.name} height={64} width={64} />}
         <View className="flex-1 gap-[2px]">
           <Serif size={19}>{cemetery.name}</Serif>
           <Label>{cemetery.city} · {cemetery.listingCount} {cemetery.listingCount === 1 ? "plot" : "plots"} from {money(cemetery.fromPrice)}</Label>

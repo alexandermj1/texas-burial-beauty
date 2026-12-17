@@ -82,7 +82,7 @@ export function SignIn() {
       <StatusBar style="light" />
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: photoHeight, overflow: "hidden" }} pointerEvents="none">
         <Animated.View style={[StyleSheet.absoluteFill, photo]} entering={still ? undefined : FadeIn.duration(900)}>
-          <Image source={require("../../assets/signin-grounds.jpg")} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: "44%", top: "50%" }} accessible={false} />
+          <Image source={require("../../assets/signin-grounds.jpg")} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
         </Animated.View>
         <LinearGradient colors={fades[scheme]} locations={[0, 0.72, 1]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(photoHeight * 0.5) }} />
       </View>

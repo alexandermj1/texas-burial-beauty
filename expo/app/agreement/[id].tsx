@@ -7,13 +7,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/app/Icon";
 import { Action, Label, Serif, Tag } from "@/components/app/parts";
-import { gardenName } from "@/components/app/PlotCard";
+import { gardenName, kindName } from "@/components/app/PlotCard";
+import { SpacePicker } from "@/components/app/SpacePicker";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, draftFieldAgreement, issueFieldAgreement } from "@/lib/api.gen";
 import { success } from "@/lib/haptics";
 import { money, statusLabel } from "@/lib/format";
 import { readable } from "@/lib/layout";
+import { totalFor, useSpaceChoice } from "@/lib/spaces";
 import { type Agreement, useStore } from "@/lib/store";
 import { hairline, useThemeColors } from "@/lib/theme";
 
@@ -25,27 +27,34 @@ export default function AgreementScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const params = useLocalSearchParams<{ id: string; agreement?: string; spaces?: string }>();
+  const params = useLocalSearchParams<{ id: string; agreement?: string; spaces?: string; picked?: string; name?: string; email?: string }>();
   const { listing, deals, addAgreement, refresh } = useStore();
   const l = listing(params.id);
   const [made, setMade] = useState<Agreement | null>(null);
   const agreement = made ?? deals?.agreements.find(a => a.id === params.agreement) ?? null;
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [name, setName] = useState(params.name ?? "");
+  const [email, setEmail] = useState(params.email ?? "");
+  const [which, setWhich] = useState("");
   const [phone, setPhone] = useState("");
-  const [spaces, setSpaces] = useState(Math.max(1, Math.min(l?.spaces ?? 1, Number(params.spaces) || l?.spaces || 1)));
+  const choice = useSpaceChoice(l, { spaces: params.spaces, picked: params.picked });
+  const spaces = choice.n;
+  // A part of a listing whose spaces the record does not number: the agent writes which ones, as on the deed.
+  const mustSayWhich = !!l && !choice.named && spaces < l.spaces;
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const [confirmEmail, setConfirmEmail] = useState(false);
 
-  const total = l ? l.totals[spaces - 1] ?? l.perSpace * spaces : 0;
+  const total = l ? totalFor(l, spaces) ?? 0 : 0;
   const draft = async () => {
     if (!l) return;
+    if (spaces < 1) { setProblem("Choose which spaces the buyer is taking."); return; }
+    const typed = which.split(/,|&|\band\b/i).map(x => x.trim()).filter(Boolean);
+    if (mustSayWhich && typed.length !== spaces) { setProblem(`Write which ${spaces === 1 ? "space" : `${spaces} spaces`} the buyer is taking, as numbered on the deed.`); return; }
     if (name.trim().length < 2) { setProblem("Enter the buyer's full legal name."); return; }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setProblem("Enter the buyer's email; their copy and signing link go there."); return; }
     setBusy("draft"); setProblem("");
     try {
-      const a = await draftFieldAgreement({ listingId: l.id, buyerName: name.trim(), buyerEmail: email.trim(), spaces, ...(phone.trim() ? { buyerPhone: phone.trim() } : {}) });
+      const a = await draftFieldAgreement({ listingId: l.id, buyerName: name.trim(), buyerEmail: email.trim(), spaces, ...(choice.named && spaces < l.spaces ? { spaceLabels: choice.labels } : mustSayWhich ? { spaceLabels: typed } : {}), ...(phone.trim() ? { buyerPhone: phone.trim() } : {}) });
       setMade(a); addAgreement(a); success();
     } catch (e) {
       setProblem(e instanceof ApiError && e.status === 409 ? "This buyer already has an agreement for this plot. Open it from Deals." : "The agreement could not be drafted. Check your signal and try again.");
@@ -83,6 +92,7 @@ export default function AgreementScreen() {
               <Icon sf="doc.text" md="description" size={30} color={c.primary} />
               <View className="flex-1 gap-[2px]"><Serif size={22}>Purchase agreement</Serif><Label>{agreement.garden ? `${agreement.garden} · ` : ""}{agreement.cemetery}</Label><Label>Buyer: {agreement.buyerName} · {agreement.buyerEmail}</Label></View>
             </View>
+            {agreement.description ? <View className="mt-item pt-item" style={{ borderTopWidth: hairline, borderTopColor: c.border }}><Label>Property, as the agreement words it</Label><Text className="mt-inline text-[16px] leading-[22px] text-foreground">{agreement.description}</Text></View> : null}
             <View className="mt-item pt-stack" style={{ borderTopWidth: hairline, borderTopColor: c.border }}>
               {row(`Property · ${agreement.spaces} ${agreement.spaces === 1 ? "space" : "spaces"}`, money(agreement.property))}
               {row("Transfer fee, once", money(agreement.transferFee))}
@@ -127,23 +137,20 @@ export default function AgreementScreen() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[readable, { padding: 20, paddingBottom: insets.bottom + 32, gap: 12 }]}>
         <Serif size={26}>{gardenName(l)}</Serif>
         <Label>{l.cemetery} · {l.ref} · {l.property}</Label>
+        <Label>The agreement names the exact spaces chosen below and the buyer total for them.</Label>
         <Text className="mt-stack text-[15px] font-semibold text-foreground">Buyer's full legal name</Text>
         <Input value={name} onChangeText={setName} placeholder="As it should appear on the deed" autoCapitalize="words" textContentType="name" autoComplete="name" className="bg-card" />
         <Text className="text-[15px] font-semibold text-foreground">Email for their copy</Text>
         <Input value={email} onChangeText={setEmail} placeholder="name@email.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" className="bg-card" />
         <Text className="text-[15px] font-semibold text-foreground">Phone</Text>
         <Input value={phone} onChangeText={setPhone} placeholder="Optional" keyboardType="phone-pad" textContentType="telephoneNumber" autoComplete="tel" className="bg-card" />
-        {l.spaces > 1 ? (
-          <><Text className="text-[15px] font-semibold text-foreground">Spaces</Text>
-            <View className="flex-row gap-stack">{l.totals.map((_, i) => (
-              <Pressable key={i} accessibilityRole="button" accessibilityLabel={`${i + 1} spaces`} accessibilityState={{ selected: spaces === i + 1 }} onPress={() => setSpaces(i + 1)} className={`h-[44px] w-[44px] items-center justify-center rounded-control ${spaces === i + 1 ? "bg-primary" : "bg-secondary"}`}>
-                <Text className={`text-[16px] font-semibold ${spaces === i + 1 ? "text-primary-foreground" : "text-foreground"}`}>{i + 1}</Text></Pressable>
-            ))}</View></>
-        ) : null}
+        {l.spaces > 1 ? <View className="mt-stack rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border }}><SpacePicker listing={l} choice={choice} /></View> : null}
+        {mustSayWhich ? <><Text className="text-[15px] font-semibold text-foreground">Which {spaces === 1 ? "space" : `${spaces} spaces`}</Text>
+          <Input value={which} onChangeText={setWhich} placeholder="As numbered on the deed: 3F, 3G" autoCapitalize="characters" autoCorrect={false} className="bg-card" /></> : null}
         <View className="mt-stack rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border }}>
-          {row(`Property · ${spaces} ${spaces === 1 ? "space" : "spaces"}`, money(total - l.transferFee))}
+          {row(`${kindName(l)} · ${mustSayWhich && which.trim() ? `Spaces ${which.trim()}` : choice.phrase}`, spaces ? money(total - l.transferFee) : "—")}
           {row("Transfer fee, once", money(l.transferFee))}
-          {row("Buyer total", money(total), true)}
+          {row("Buyer total", spaces ? money(total) : "—", true)}
         </View>
         {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
         <Action kind="primary" label="Draft the agreement" busy={busy === "draft"} onPress={() => void draft()} className="mt-stack" />

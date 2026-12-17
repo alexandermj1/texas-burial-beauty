@@ -16,12 +16,12 @@ import { useStore } from "@/lib/store";
 export default function Hold() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { id, showing: wantsShowing } = useLocalSearchParams<{ id: string; showing?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { listing, setHold, sheet } = useStore();
   const l = listing(id);
   const [days, setDays] = useState(3);
   const [buyer, setBuyer] = useState(l?.hold?.buyer ?? "");
-  const [showing, setShowing] = useState(wantsShowing ? "" : null as string | null);
+  const [showing, setShowing] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   if (!l) return <View className="flex-1 bg-background p-margin"><Text className="text-[17px] text-foreground">That plot is no longer on today's sheet.</Text></View>;
@@ -30,7 +30,7 @@ export default function Hold() {
   const confirm = async () => {
     setBusy(true); setProblem("");
     try {
-      const held = await placeFieldHold({ listingId: l.id, days, ...(buyer.trim() ? { buyerName: buyer.trim() } : {}), ...(showing?.trim() ? { showing: `${l.ref} ${gardenName(l)}, ${l.cemetery} — ${showing.trim()}` } : {}) });
+      const held = await placeFieldHold({ listingId: l.id, days, ...(buyer.trim() ? { buyerName: buyer.trim() } : {}), ...(showing.trim() ? { showing: `${l.ref} ${gardenName(l)}, ${l.cemetery} — ${showing.trim()}` } : {}) });
       setHold(l.id, { until: held.until, by: sheet?.me.name ?? "You", buyer: buyer.trim(), mine: true });
       success();
       router.back();
@@ -43,20 +43,18 @@ export default function Hold() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, paddingTop: 28, paddingBottom: insets.bottom + 20, gap: 12 }}>
-        <Serif size={26}>{l.hold?.mine ? "Extend the hold" : "Hold this plot"}</Serif>
-        <Label>{gardenName(l)} · {l.cemetery} · {l.ref} · {money(l.perSpace)}{l.spaces > 1 ? " each" : ""}</Label>
+        <Serif size={26}>{l.hold?.mine ? "Change your hold" : "Hold and showing"}</Serif>
+        <Label>{gardenName(l)} · {l.cemetery} · {l.ref} · {money(l.perSpace)}{l.spaces > 1 ? ` for one, ${money(l.allSpaces)} for all ${l.spaces}` : ""}</Label>
         <Text className="mt-stack text-[15px] font-semibold text-foreground">How long</Text>
         <View className="flex-row gap-stack">{[1, 2, 3].map(d => <Chip key={d} label={d === 1 ? "1 day" : `${d} days`} selected={days === d} onPress={() => setDays(d)} />)}</View>
         <Label>Held under your name until {untilLabel(until)}. The office sheet shows it as reserved and it comes off the mortuary sheet.</Label>
         <Text className="mt-stack text-[15px] font-semibold text-foreground">For</Text>
         <Input value={buyer} onChangeText={setBuyer} placeholder="Family or buyer name (optional)" autoCapitalize="words" textContentType="name" className="bg-card" />
-        {showing === null ? <Action sf="calendar" md="calendar_month" label="Add a showing" onPress={() => setShowing("")} className="self-start" /> : (
-          <><Text className="mt-stack text-[15px] font-semibold text-foreground">Showing</Text>
-            <Input value={showing} onChangeText={setShowing} placeholder="When, and who is meeting them — Fri 10:30, I'll meet them" className="bg-card" />
-            <Label>The office is told about the showing along with the hold.</Label></>
-        )}
+        <Text className="mt-stack text-[15px] font-semibold text-foreground">Showing</Text>
+        <Input value={showing} onChangeText={setShowing} placeholder="When and who meets them (optional)" className="bg-card" />
+        <Label>A hold is how a showing is booked. Add a time and the office is told with the hold.</Label>
         {problem ? <Text className="text-[15px] text-destructive">{problem}</Text> : null}
-        <Action kind="primary" sf="lock" md="lock" label={`Hold for ${days === 1 ? "1 day" : `${days} days`}`} busy={busy} onPress={() => void confirm()} className="mt-stack" />
+        <Action kind="primary" sf="lock" md="lock" label={`${showing.trim() ? "Hold and book showing" : "Hold"} · ${days === 1 ? "1 day" : `${days} days`}`} busy={busy} onPress={() => void confirm()} className="mt-stack" />
       </ScrollView>
     </KeyboardAvoidingView>
   );

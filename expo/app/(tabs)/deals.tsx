@@ -1,12 +1,13 @@
 import { router } from "expo-router";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
+import { HoldCard } from "@/components/app/HoldCard";
 import { Icon } from "@/components/app/Icon";
 import { Action, Failed, Label, Serif, Skeleton, Tag } from "@/components/app/parts";
-import { gardenName, PlotRow } from "@/components/app/PlotCard";
+import { PlotRow } from "@/components/app/PlotCard";
 import { useToast } from "@/components/ui/Toast";
 import { placeFieldHold, releaseFieldHold } from "@/lib/api.gen";
-import { money, statusLabel, untilLabel } from "@/lib/format";
+import { money, statusLabel } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { useTabEdges } from "@/lib/screen";
 import { type Listing, useStore } from "@/lib/store";
@@ -40,16 +41,13 @@ export default function Deals() {
         <>
           <Heading title="On hold" count={holds.length} />
           {holds.length ? holds.map(l => (
-            <View key={l.id} className="mx-margin mb-stack gap-item rounded-card bg-card p-inset" style={{ borderWidth: hairline, borderColor: c.border }}>
-              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/plot/[id]", params: { id: l.id } })} className="flex-row items-center gap-item active:opacity-70">
-                <View className="h-[40px] w-[40px] items-center justify-center rounded-full bg-primary"><Icon sf="lock" md="lock" size={18} color={c.primaryForeground} /></View>
-                <View className="flex-1"><Serif size={19}>{gardenName(l)}</Serif><Label>{l.cemetery} · {l.ref} · {money(l.perSpace)}{l.hold?.buyer ? ` · for ${l.hold.buyer}` : ""}</Label></View>
-              </Pressable>
-              <Text className="text-[15px] text-foreground">Held until {l.hold ? untilLabel(l.hold.until) : ""}</Text>
-              <View className="flex-row gap-stack">
-                <Action className="flex-1" kind="primary" sf="doc.text" md="description" label="Agreement" onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: l.id } })} />
-                <Action className="flex-1" label="Release" onPress={() => release(l)} />
-              </View>
+            <View key={l.id} className="mx-margin mb-item">
+              <HoldCard listing={l}>
+                <View className="mt-inline flex-row gap-stack">
+                  <Action className="flex-1" kind="primary" sf="doc.text" md="description" label="Agreement" onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: l.id } })} />
+                  <Action className="flex-1" label="Release" onPress={() => release(l)} />
+                </View>
+              </HoldCard>
             </View>
           )) : <Nothing text="Nothing on hold. A hold keeps a plot for up to three days while a family decides." action="Find a plot to hold" onPress={() => router.push({ pathname: "/browse", params: { intent: "hold" } })} />}
 
@@ -58,7 +56,7 @@ export default function Deals() {
             <Pressable key={a.id} accessibilityRole="button" onPress={() => router.push({ pathname: "/agreement/[id]", params: { id: a.listingId, agreement: a.id } })}
               className="mx-margin mb-stack flex-row items-center gap-item rounded-card bg-card p-inset active:opacity-70" style={{ borderWidth: hairline, borderColor: c.border }}>
               <Icon sf="doc.text" md="description" size={22} color={c.primary} />
-              <View className="flex-1 gap-[2px]"><Text className="text-[17px] font-semibold text-foreground">{a.buyerName || "Buyer to be named"}</Text><Label>{a.cemetery}{a.ref ? ` · ${a.ref}` : ""} · {money(a.total)}</Label></View>
+              <View className="flex-1 gap-[2px]"><Text className="text-[17px] font-semibold text-foreground">{a.buyerName || "Buyer to be named"}</Text><Label>{a.cemetery}{a.ref ? ` · ${a.ref}` : ""} · {money(a.total)}</Label>{a.description ? <Label>{a.description}</Label> : null}</View>
               <Tag label={statusLabel[a.status] ?? "In progress"} tone={a.status === "draft" ? "plain" : "good"} />
             </Pressable>
           )) : <Nothing text="No agreements yet. Draft one from any plot; nothing reaches the buyer until you send it." action="Start an agreement" onPress={() => router.push({ pathname: "/browse", params: { intent: "agreement" } })} />}

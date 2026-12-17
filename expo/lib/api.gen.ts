@@ -34,6 +34,7 @@ export interface AskFieldAssistantOutput {
       buyerName: string;
       buyerEmail: string;
       spaces: number;
+      description: string;
       property: number;
       transferFee: number;
       total: number;
@@ -50,6 +51,10 @@ export interface AskFieldAssistantOutput {
       createdAt: string;
     };
     note?: string;
+    spaces?: number;
+    spaceLabels?: string[];
+    buyerName?: string;
+    buyerEmail?: string;
   }[];
   suggestions: string[];
 }
@@ -82,6 +87,10 @@ export interface DraftFieldAgreementInput {
   buyerEmail: string;
   buyerPhone?: string;
   spaces?: number;
+  /**
+   * @maxItems 50
+   */
+  spaceLabels?: string[];
 }
 export interface DraftFieldAgreementOutput {
   id: string;
@@ -92,6 +101,7 @@ export interface DraftFieldAgreementOutput {
   buyerName: string;
   buyerEmail: string;
   spaces: number;
+  description: string;
   property: number;
   transferFee: number;
   total: number;
@@ -114,6 +124,7 @@ export interface GetFieldDealsOutput {
     buyerName: string;
     buyerEmail: string;
     spaces: number;
+    description: string;
     property: number;
     transferFee: number;
     total: number;
@@ -153,6 +164,7 @@ export interface GetFieldSheetOutput {
     property: string;
     propertyType: string;
     spaces: number;
+    spaceLabels: string[];
     availability: string;
     perSpace: number;
     allSpaces: number | null;
@@ -207,6 +219,7 @@ export interface IssueFieldAgreementOutput {
   buyerName: string;
   buyerEmail: string;
   spaces: number;
+  description: string;
   property: number;
   transferFee: number;
   total: number;

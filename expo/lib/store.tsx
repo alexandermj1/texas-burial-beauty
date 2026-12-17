@@ -52,7 +52,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const [s, d] = await Promise.all([getFieldSheet(), getFieldDeals()]);
-      setSheet(s); setDeals(d); setFailed(false);
+      // A backend one step behind this build may not send the newest fields yet; give them their empty value rather than fail.
+      setSheet({ ...s, listings: s.listings.map(l => ({ ...l, spaceLabels: l.spaceLabels ?? [] })) });
+      setDeals({ ...d, agreements: d.agreements.map(a => ({ ...a, description: a.description ?? "" })) });
+      setFailed(false);
     } catch { setFailed(true); } finally { setLoading(false); }
   }, []);
   useEffect(() => {

@@ -4,54 +4,96 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { streamChatCompletion } from "@lovable.dev/ai-gateway";
 import type { Database } from "@/integrations/supabase/types";
-import { askOffice, draftAgreement, loadSheet, miles, placeHold, releaseHold, MAX_HOLD_DAYS, type AppListing, type LoadedSheet, type TeamMember } from "@/lib/fieldApp.server";
+import { askOffice, draftAgreement, loadSheet, miles, myAgreements, myRequests, placeHold, releaseHold, MAX_HOLD_DAYS, type AppListing, type LoadedSheet, type TeamMember } from "@/lib/fieldApp.server";
 
 type Db = SupabaseClient<Database>;
-type Block = { kind: string; text?: string; listingIds?: string[]; cemeteryIds?: string[]; listingId?: string; agreement?: Awaited<ReturnType<typeof draftAgreement>>; request?: Awaited<ReturnType<typeof askOffice>>; note?: string };
+type Block = { kind: string; text?: string; listingIds?: string[]; cemeteryIds?: string[]; listingId?: string; agreement?: Awaited<ReturnType<typeof draftAgreement>>; request?: Awaited<ReturnType<typeof askOffice>>; note?: string; spaces?: number; spaceLabels?: string[]; buyerName?: string; buyerEmail?: string };
 type Turn = { role: "user" | "assistant"; text: string };
 type Place = { latitude: number; longitude: number };
 
 const MODEL = "google/gemini-3.1-flash-lite";
 const PLAYBOOK_SECTIONS = ["Process stages", "Listing visibility and mortuary-led marketing", "Cancellation terms"];
 
-const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\b(cemetery|memorial|park|gardens?|funeral|home|the|of|and)\b/g, " ").replace(/\s+/g, " ").trim();
-/** Loose name match for what a person types or says: "sparkman", "restland dallas", "laurel land". */
+const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\b(cemetery|memorial|park|gardens?|funeral|home|the|of|and|at|in)\b/g, " ").replace(/\s+/g, " ").trim();
+/** Letters that differ between two words, so a slip of the thumb ("sparkmen", "resltand") still finds the cemetery. */
+function slips(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length]!;
+}
+const near = (word: string, token: string) => token.startsWith(word) || (word.length >= 4 && slips(word, token.slice(0, Math.max(word.length, Math.min(token.length, word.length + 1)))) <= (word.length >= 7 ? 2 : 1));
+/** Loose name match for what a person types or says: "sparkman", "restland dallas", "laurel land", a misspelling. */
 function matchCemeteries(sheet: LoadedSheet, query: string) {
   const q = norm(query);
   if (!q) return [];
   const words = q.split(" ");
-  return sheet.cemeteries.filter(c => { const name = `${norm(c.name)} ${c.city.toLowerCase()}`; return words.every(w => name.includes(w)); });
+  const tokens = (c: { name: string; city: string }) => `${norm(c.name)} ${c.city.toLowerCase()}`.split(/[\s-]+/).filter(Boolean);
+  const exact = sheet.cemeteries.filter(c => { const name = tokens(c).join(" "); return words.every(w => name.includes(w)); });
+  const found = exact.length ? exact : sheet.cemeteries.filter(c => { const t = tokens(c); return words.every(w => t.some(x => near(w, x))); });
+  // The sheet's own cemeteries first: "Restland" means the one we sell at, not every directory entry with the word.
+  return found.sort((a, b) => b.listingCount - a.listingCount).slice(0, 6);
+}
+const KINDS: [RegExp, RegExp][] = [
+  [/niche|cremat|urn|columbar/i, /niche|cremat|urn|columbar/i], [/mausoleum|crypt(?!orium)/i, /mausoleum|crypt/i], [/lawn crypt|cryptorium|double|companion|dd\b/i, /lawn crypt|cryptorium|double|companion/i],
+  [/plot|grave|burial|ground|space|lot/i, /plot|grave|burial|lot/i],
+];
+function kindMatches(l: AppListing, wanted: unknown) {
+  const w = String(wanted || "").trim();
+  if (!w) return true;
+  const have = `${l.property} ${l.propertyType}`;
+  const rule = KINDS.find(([ask]) => ask.test(w));
+  return rule ? rule[1].test(have) : have.toLowerCase().includes(w.toLowerCase().replace(/s$/, ""));
 }
 const kindOf = (l: AppListing) => l.property.replace(/^\d+\s+/, "").replace(/s$/, "");
-const line = (l: AppListing) => ({ ref: l.ref, cemetery: l.cemetery, city: l.city, garden: [l.garden, l.section].filter(Boolean).join(", ") || "section on request", property: l.property, price_per_space: l.perSpace, price_all_spaces: l.allSpaces, cemetery_price_per_space: l.retailPerSpace, transfer_fee_included_once: l.transferFee, availability: l.availability, on_hold: l.hold ? `until ${l.hold.until} by ${l.hold.by}` : null });
+const line = (l: AppListing) => ({ ref: l.ref, spaces: l.spaces, space_numbers: l.spaceLabels.length ? l.spaceLabels : "not itemised on the record", cemetery: l.cemetery, city: l.city, garden: [l.garden, l.section].filter(Boolean).join(", ") || "section on request", property: l.property, price_for_one_space_bought_alone: l.perSpace, price_for_all_spaces_together: l.allSpaces, cemetery_price_per_space: l.retailPerSpace, percent_below_cemetery: l.savingsPercent, transfer_fee_included_once: l.transferFee, availability: l.availability, on_hold: l.hold ? `until ${l.hold.until} by ${l.hold.by}` : null });
 
-async function businessNotes(supabase: Db) {
+// Sections of the playbook that are instructions to the seller AI about its own records and screens, not facts about the business.
+const NOT_FOR_STAFF = /^(Scope|Identity|Tone|Hand to a human|Respect staff notes|Operating the admin panel|Genuine uncertainty|Clear staff tasks|Independent work|Do the work yourself|AI-controlled|Owner-enabled automatic|Conversation-closing|Repeated|Evidence-led|Ad copy|Record completeness|Paperwork loop|Demand lists)/i;
+async function playbook(supabase: Db) {
   const { data } = await supabase.from("ai_playbook").select("content").is("deleted_at", null).order("version", { ascending: false }).limit(1).maybeSingle();
-  const parts = String(data?.content || "").split(/\n(?=## )/);
-  return parts.filter(p => PLAYBOOK_SECTIONS.some(h => p.startsWith(`## ${h}`))).join("\n\n").slice(0, 7000);
+  return String(data?.content || "").split(/\n(?=## )/).map(p => ({ title: p.match(/^## ([^\n]+)/)?.[1]?.trim() ?? "", body: p })).filter(p => p.title && !NOT_FOR_STAFF.test(p.title));
+}
+const STOP = new Set("the a an and or of to for in on at is are was do does we our us it this that what how when why can i you with about from have has be if".split(" "));
+function lookUp(sections: { title: string; body: string }[], question: string) {
+  const words = [...new Set(question.toLowerCase().match(/[a-z]{3,}/g) ?? [])].filter(w => !STOP.has(w)).map(w => w.replace(/(ies|es|s|ing|ed)$/, ""));
+  if (!words.length) return [];
+  return sections.map(sec => { const body = sec.body.toLowerCase(), title = sec.title.toLowerCase(); return { sec, score: words.reduce((n, w) => n + (title.includes(w) ? 4 : 0) + Math.min(3, body.split(w).length - 1), 0) }; })
+    .filter(x => x.score > 2).sort((a, b) => b.score - a.score).slice(0, 3).map(x => ({ section: x.sec.title, notes: x.sec.body.slice(0, 3200) }));
 }
 
 const TOOLS = [
-  { name: "search_plots", description: "Search today's price sheet. Shows the matching plots to the team member as cards. If nothing matches at the named cemeteries, the result includes the closest other cemeteries that do have stock.", parameters: { type: "object", properties: {
+  { name: "search_plots", description: "Search today's price sheet and show the matching plots to the team member as cards. Use it for any question about what we have, cheapest, most spaces, a garden or section name, or a plot code. If nothing matches at the named cemeteries, the result includes the closest other cemeteries that do have stock.", parameters: { type: "object", properties: {
     cemeteries: { type: "array", items: { type: "string" }, description: "Cemetery names the customer asked for, as said." },
-    city_or_area: { type: "string", description: "A city or area when no cemetery is named." },
+    city_or_area: { type: "string", description: "A city or area when no cemetery is named: Dallas, Fort Worth, Houston, Austin, San Antonio…" },
+    text: { type: "string", description: "A garden, lawn or section name, or part of one (Garden of Devotion, Block 14)." },
     kind: { type: "string", description: "burial plot, lawn crypt, mausoleum crypt, cremation niche, companion, double-depth" },
-    spaces_needed: { type: "integer", description: "How many spaces the customer needs." },
+    spaces_needed: { type: "integer", description: "How many spaces the customer needs; listings with at least this many are returned." },
     single_only: { type: "boolean", description: "Only listings of exactly one space." },
-    max_price_per_space: { type: "number" }, ready_now_only: { type: "boolean" } } } },
-  { name: "cemetery_info", description: "Address, phone, transfer fee, what we have there, photographs and section map for one or more cemeteries. Shows them as cards.", parameters: { type: "object", properties: { cemeteries: { type: "array", items: { type: "string" } } }, required: ["cemeteries"] } },
-  { name: "cemeteries_near", description: "Cemeteries nearest the team member's phone (or a named city), with how many plots we have at each.", parameters: { type: "object", properties: { city: { type: "string" }, with_stock_only: { type: "boolean" } } } },
+    max_price_per_space: { type: "number" }, min_price_per_space: { type: "number" }, ready_now_only: { type: "boolean" }, exclude_on_hold: { type: "boolean" },
+    sort: { type: "string", enum: ["lowest_price", "highest_price", "biggest_saving", "most_spaces"] } } } },
+  { name: "plot_details", description: "Everything about one plot by its code: which numbered spaces it holds, the buyer total for one, two, three… spaces, the cemetery's own price, paperwork and hold. Shows the plot's card. Use before quoting a total for part of a listing.", parameters: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] } },
+  { name: "sheet_overview", description: "Counts and price ranges across today's whole sheet, grouped by cemetery, by kind of property or by area. Use for 'how many', 'which cemeteries', 'what kinds', 'what is the range' questions.", parameters: { type: "object", properties: { group_by: { type: "string", enum: ["cemetery", "kind", "area"] }, city_or_area: { type: "string" } }, required: ["group_by"] } },
+  { name: "cemetery_info", description: "Address, phone, transfer fee, what the cemetery itself charges, what we have there, photographs and section map for one or more cemeteries. Shows them as cards. Works for any cemetery in the Texas directory, with or without stock.", parameters: { type: "object", properties: { cemeteries: { type: "array", items: { type: "string" } } }, required: ["cemeteries"] } },
+  { name: "cemeteries_near", description: "Cemeteries nearest the team member's phone, a named city, or another cemetery, with how many plots we have at each.", parameters: { type: "object", properties: { city: { type: "string" }, near_cemetery: { type: "string" }, with_stock_only: { type: "boolean" } } } },
   { name: "show_cemetery_map", description: "Show the section map for a cemetery, when we have one.", parameters: { type: "object", properties: { cemetery: { type: "string" } }, required: ["cemetery"] } },
-  { name: "hold_plot", description: `Put a plot on hold under the team member's name for 1 to ${MAX_HOLD_DAYS} days (also used for a showing). Only when they ask.`, parameters: { type: "object", properties: { ref: { type: "string" }, days: { type: "integer" }, buyer_name: { type: "string" } }, required: ["ref"] } },
+  { name: "my_work", description: "The team member's own holds, purchase agreements and requests to the office, shown as cards.", parameters: { type: "object", properties: {} } },
+  { name: "company_knowledge", description: "Look up how the company works: fees, the selling and buying process, paperwork and why it is needed, transfers, cancellation, listing visibility, standard answers to families. Use for any question that is not about a particular plot or cemetery.", parameters: { type: "object", properties: { question: { type: "string" } }, required: ["question"] } },
+  { name: "hold_plot", description: `Put a plot on hold under the team member's name for 1 to ${MAX_HOLD_DAYS} days. A hold and a showing are the same step. Only when they ask.`, parameters: { type: "object", properties: { ref: { type: "string" }, days: { type: "integer" }, buyer_name: { type: "string" }, showing: { type: "string", description: "When the showing is and who meets the family, if they said." } }, required: ["ref"] } },
   { name: "release_hold", description: "Release the team member's own hold on a plot.", parameters: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] } },
-  { name: "draft_purchase_agreement", description: "Draft the standard purchase agreement for a plot. Needs the buyer's full name and email; ask for whichever is missing instead of guessing. Nothing is sent to the buyer.", parameters: { type: "object", properties: { ref: { type: "string" }, buyer_name: { type: "string" }, buyer_email: { type: "string" }, spaces: { type: "integer" } }, required: ["ref", "buyer_name", "buyer_email"] } },
-  { name: "ask_office", description: "Send a request to the office task list: book a transfer, arrange a showing, check a file, call a family.", parameters: { type: "object", properties: { title: { type: "string" }, detail: { type: "string" } }, required: ["title", "detail"] } },
+  { name: "purchase_agreement", description: "Prepare the standard purchase agreement for a plot. Call it as soon as an agreement is asked for, with whatever is known: it shows the agreement's outline as a card the team member can open and finish. When the buyer's full name and email are both given it drafts the agreement itself. Nothing is ever sent to the buyer from here. Never guess a name, an email or which spaces.", parameters: { type: "object", properties: { ref: { type: "string" }, buyer_name: { type: "string" }, buyer_email: { type: "string" }, space_numbers: { type: "array", items: { type: "string" }, description: "The exact spaces the buyer is taking, as named on the listing (for example 3F and 3G). Leave out for the whole listing." }, spaces: { type: "integer", description: "How many spaces, only when the listing's spaces are not itemised." } }, required: ["ref"] } },
+  { name: "ask_office", description: "Send a request to the office task list: book a transfer, arrange a showing, check a file, call a family, or any question you could not answer.", parameters: { type: "object", properties: { title: { type: "string" }, detail: { type: "string" } }, required: ["title", "detail"] } },
 ].map(f => ({ type: "function" as const, function: f }));
 
 export async function answer(supabase: Db, request: Request, me: TeamMember, turns: Turn[], place: Place | null) {
-  const [sheet, notes] = await Promise.all([loadSheet(supabase, me), businessNotes(supabase)]);
+  const [sheet, sections] = await Promise.all([loadSheet(supabase, me), playbook(supabase).catch(() => [])]);
   const blocks: Block[] = [];
-  const byRef = (ref: unknown) => sheet.listings.find(l => l.ref.toLowerCase() === String(ref || "").trim().toLowerCase());
+  const code = (v: unknown) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const byRef = (ref: unknown) => sheet.listings.find(l => code(l.ref) === code(ref));
   const stock = sheet.cemeteries.filter(c => c.listingCount > 0);
 
   async function run(name: string, a: Record<string, any>): Promise<unknown> {
@@ -63,12 +105,21 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
       let pool = sheet.listings;
       if (named.length) pool = pool.filter(l => named.some(c => c.id === l.cemeteryId));
       else if (area) pool = pool.filter(l => l.city.toLowerCase().includes(area) || sheet.cemeteries.find(c => c.id === l.cemeteryId)?.regionName.toLowerCase().includes(area));
-      const filters = (l: AppListing) =>
-        (!a["kind"] || kindOf(l).includes(String(a["kind"]).toLowerCase().replace(/s$/, "")) || l.propertyType.toLowerCase().includes(String(a["kind"]).toLowerCase())) &&
+      const text = norm(String(a["text"] || ""));
+      const filters = (l: AppListing) => kindMatches(l, a["kind"]) &&
+        (!text || text.split(" ").every(w => norm(`${l.garden} ${l.section} ${l.ref}`).includes(w) || code(l.ref) === code(a["text"]))) &&
         (!a["single_only"] || l.spaces === 1) && (!a["spaces_needed"] || l.spaces >= Number(a["spaces_needed"])) &&
-        (!a["max_price_per_space"] || l.perSpace <= Number(a["max_price_per_space"])) && (!a["ready_now_only"] || l.availability === "Ready now");
-      const found = pool.filter(filters).sort((x, y) => Number(!!x.hold) - Number(!!y.hold) || x.perSpace - y.perSpace);
-      if (found.length) blocks.push({ kind: "plots", listingIds: found.slice(0, 12).map(l => l.id) });
+        (!a["max_price_per_space"] || l.perSpace <= Number(a["max_price_per_space"])) && (!a["min_price_per_space"] || l.perSpace >= Number(a["min_price_per_space"])) &&
+        (!a["ready_now_only"] || l.availability === "Ready now") && (!a["exclude_on_hold"] || !l.hold);
+      const order: Record<string, (x: AppListing, y: AppListing) => number> = { highest_price: (x, y) => y.perSpace - x.perSpace, biggest_saving: (x, y) => (y.savingsPercent ?? 0) - (x.savingsPercent ?? 0), most_spaces: (x, y) => y.spaces - x.spaces || x.perSpace - y.perSpace };
+      const found = pool.filter(filters).sort((x, y) => Number(!!x.hold) - Number(!!y.hold) || (order[String(a["sort"])] ?? ((p, q) => p.perSpace - q.perSpace))(x, y));
+      if (found.length) {
+        // Two searches in one answer become one shelf of cards, not the same plot twice.
+        const shelf = blocks.find(b => b.kind === "plots" && !b.note);
+        const ids = found.slice(0, 12).map(l => l.id);
+        if (shelf) shelf.listingIds = [...new Set([...(shelf.listingIds ?? []), ...ids])].slice(0, 16);
+        else blocks.push({ kind: "plots", listingIds: ids });
+      }
       let closest: unknown[] = [];
       if (!found.length) {
         // Nothing (or little) where they asked: offer the nearest cemeteries that have matching stock.
@@ -83,7 +134,36 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
         if (alt.length) blocks.push({ kind: "plots", listingIds: alt.map(l => l.id), note: "Closest alternatives" });
         closest = ranked.map(x => ({ cemetery: x.c.name, city: x.c.city, miles_away: x.d === null ? null : Math.round(x.d), plots: alt.filter(l => l.cemeteryId === x.c.id).map(line) }));
       }
-      return { matches: found.length, shown: found.slice(0, 12).map(line), not_in_directory: unknown, cemeteries_matched: named.map(c => c.name), closest_alternatives: closest };
+      const perCemetery = named.map(c => ({ cemetery: c.name, city: c.city, matching_plots: found.filter(l => l.cemeteryId === c.id).length }));
+      return { matches: found.length, shown: found.slice(0, 12).map(line), more_not_shown: Math.max(0, found.length - 12), not_in_directory: unknown, cemeteries_matched: perCemetery, closest_alternatives: closest };
+    }
+    if (name === "plot_details") {
+      const l = byRef(a["ref"]);
+      if (!l) return { error: "No plot with that code on today's sheet. Search by cemetery or garden instead." };
+      if (!blocks.some(b => b.kind === "plots" && b.listingIds?.includes(l.id))) blocks.push({ kind: "plots", listingIds: [l.id] });
+      const c = sheet.cemeteries.find(x => x.id === l.cemeteryId);
+      return { ...line(l), buyer_total_by_number_of_spaces: l.totals.map((t, i) => ({ spaces: i + 1, buyer_total_including_transfer_fee: t })), cemetery_address: c?.address || "not on file", cemetery_phone: c?.phone || "not on file", held_by_you: !!l.hold?.mine, held_for: l.hold?.buyer || null };
+    }
+    if (name === "sheet_overview") {
+      const area = String(a["city_or_area"] || "").toLowerCase().trim();
+      const regionOf = (l: AppListing) => sheet.cemeteries.find(c => c.id === l.cemeteryId)?.regionName ?? "";
+      const pool = area ? sheet.listings.filter(l => l.city.toLowerCase().includes(area) || regionOf(l).toLowerCase().includes(area)) : sheet.listings;
+      const key = a["group_by"] === "kind" ? (l: AppListing) => kindOf(l) : a["group_by"] === "area" ? regionOf : (l: AppListing) => `${l.cemetery}, ${l.city}`;
+      const groups = new Map<string, AppListing[]>();
+      for (const l of pool) groups.set(key(l), [...(groups.get(key(l)) ?? []), l]);
+      return { listings: pool.length, spaces_in_total: pool.reduce((n, l) => n + l.spaces, 0), ready_now: pool.filter(l => l.availability === "Ready now").length, on_hold: pool.filter(l => l.hold).length,
+        groups: [...groups].map(([group, ls]) => ({ group, listings: ls.length, single_space_listings: ls.filter(l => l.spaces === 1).length, lowest_price_per_space: Math.min(...ls.map(l => l.perSpace)), highest_price_per_space: Math.max(...ls.map(l => l.perSpace)), ready_now: ls.filter(l => l.availability === "Ready now").length })).sort((x, y) => y.listings - x.listings).slice(0, 60) };
+    }
+    if (name === "my_work") {
+      const [agreements, requests] = await Promise.all([myAgreements(supabase, me, sheet), myRequests(supabase, me)]);
+      const holds = sheet.listings.filter(l => l.hold?.mine);
+      if (holds.length) blocks.push({ kind: "plots", listingIds: holds.map(l => l.id), note: "Your holds" });
+      for (const g of agreements.slice(0, 3)) blocks.push({ kind: "agreement", agreement: g });
+      return { holds: holds.map(l => ({ ...line(l), held_for: l.hold?.buyer || null })), agreements: agreements.slice(0, 10).map(g => ({ ref: g.ref, cemetery: g.cemetery, buyer: g.buyerName, status: g.status, total: g.total, property: g.description })), office_requests: requests.slice(0, 10).map(r => ({ title: r.title, done: r.done, sent: r.createdAt })) };
+    }
+    if (name === "company_knowledge") {
+      const found = lookUp(sections, String(a["question"] || ""));
+      return found.length ? { notes: found, how_to_use: "These notes were written as guidance for emails to sellers. Use only their facts, in your own short words." } : { notes: [], advice: "Nothing on file about that. Say so and offer to ask the office." };
     }
     if (name === "cemetery_info") {
       const found = (Array.isArray(a["cemeteries"]) ? a["cemeteries"] : []).flatMap((w: string) => matchCemeteries(sheet, w)).slice(0, 5);
@@ -93,9 +173,10 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     }
     if (name === "cemeteries_near") {
       const city = String(a["city"] || "").toLowerCase().trim();
-      const origin = city ? sheet.cemeteries.find(c => c.city.toLowerCase() === city && c.latitude != null) as Place | undefined : place ?? undefined;
-      if (!origin) return { error: city ? "No cemetery on file in that city." : "The phone has not shared its location. Ask for a city, or tell them to tap Near me." };
-      const near = sheet.cemeteries.filter(c => c.latitude != null && c.longitude != null && (!a["with_stock_only"] || c.listingCount > 0))
+      const from = a["near_cemetery"] ? matchCemeteries(sheet, String(a["near_cemetery"])).find(c => c.latitude != null) : undefined;
+      const origin = (from ?? (city ? sheet.cemeteries.find(c => c.city.toLowerCase().includes(city) && c.latitude != null) : undefined) ?? (city || a["near_cemetery"] ? undefined : place ?? undefined)) as Place | undefined;
+      if (!origin) return { error: city || a["near_cemetery"] ? "That place is not in the cemetery directory. Ask which city it is in." : "The phone has not shared its location. Ask which city they are in." };
+      const near = sheet.cemeteries.filter(c => c.id !== from?.id && c.latitude != null && c.longitude != null && (!a["with_stock_only"] || c.listingCount > 0))
         .map(c => ({ c, d: miles(origin, c as Place) })).sort((x, y) => x.d - y.d).slice(0, 6);
       blocks.push({ kind: "cemeteries", cemeteryIds: near.map(x => x.c.id) });
       return near.map(x => ({ name: x.c.name, city: x.c.city, miles_away: Math.round(x.d * 10) / 10, address: x.c.address, plots_on_sheet: x.c.listingCount }));
@@ -108,23 +189,47 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
       return { shown: true, cemetery: c.name };
     }
     const listing = byRef(a["ref"]);
-    if (name === "hold_plot" || name === "release_hold" || name === "draft_purchase_agreement") {
-      if (!listing) return { error: "No plot with that code on today's sheet." };
+    if (name === "hold_plot" || name === "release_hold" || name === "purchase_agreement") {
+      if (!listing) return { error: "No plot with that code on today's sheet. Search for it first, then use the code from the result." };
     }
     if (name === "hold_plot") {
       const { until } = await placeHold(supabase, me, listing!.id, Number(a["days"]) || MAX_HOLD_DAYS, String(a["buyer_name"] || ""));
       blocks.push({ kind: "hold", listingId: listing!.id, note: until });
-      return { held: true, until };
+      const showing = String(a["showing"] || "").trim();
+      if (showing) blocks.push({ kind: "office", request: await askOffice(supabase, me, `Showing: ${listing!.ref} at ${listing!.cemetery}`, `${listing!.ref} ${listing!.garden}, ${listing!.cemetery} — ${showing}${a["buyer_name"] ? ` — for ${a["buyer_name"]}` : ""}`) });
+      return { held: true, until, office_told_about_showing: !!showing };
     }
     if (name === "release_hold") {
       await releaseHold(supabase, me, listing!.id);
       blocks.push({ kind: "released", listingId: listing!.id });
       return { released: true };
     }
-    if (name === "draft_purchase_agreement") {
-      const agreement = await draftAgreement(supabase, request, sheet, { listingId: listing!.id, buyerName: String(a["buyer_name"] || ""), buyerEmail: String(a["buyer_email"] || ""), spaces: Number(a["spaces"]) || listing!.spaces });
+    if (name === "purchase_agreement") {
+      const l = listing!;
+      const asked: string[] = (Array.isArray(a["space_numbers"]) ? a["space_numbers"] : []).map((x: unknown) => String(x).replace(/^(spaces?|graves?)\s+/i, "").trim()).filter(Boolean);
+      const chosen = asked.map(x => l.spaceLabels.find(s => s.toLowerCase() === x.toLowerCase()) ?? l.spaceLabels.find(s => s.toLowerCase().startsWith(`${x.toLowerCase()} `)) ?? "");
+      if (asked.length && l.spaceLabels.length && chosen.some(x => !x)) return { error: `That is not one of this listing's spaces. ${l.ref} holds spaces ${l.spaceLabels.join(", ")}. Ask which of those the buyer is taking.` };
+      // Which spaces is the team member's to say: a number they never typed is the model's guess, so it is dropped and asked for.
+      const said = turns.filter(t => t.role === "user").map(t => t.text.toLowerCase()).join(" \n ");
+      const typed = (label: string) => new RegExp(`(^|[^a-z0-9])${label.split(" (")[0]!.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(said);
+      const guessed = chosen.length > 0 && chosen.length < l.spaces && chosen.some(x => !typed(x));
+      const picked = guessed ? [] : l.spaceLabels.length ? chosen : asked;
+      const count = picked.length || Math.min(l.spaces, Math.max(1, Number(a["spaces"]) || (guessed ? chosen.length : l.spaces)));
+      if (count < l.spaces && !picked.length && l.spaceLabels.length) blocks.push({ kind: "outline", listingId: l.id, spaces: count, spaceLabels: [] });
+      if (count < l.spaces && !picked.length && l.spaceLabels.length) return { outline_shown: true, drafted: false, error: `Ask which ${count === 1 ? "space" : `${count} spaces`} of ${l.spaceLabels.join(", ")} the buyer is taking. An agreement names the exact spaces.` };
+      const spaceLabels = picked.length ? picked : count === l.spaces ? l.spaceLabels : [];
+      // A buyer's name and email come from the team member, word for word. One they never typed is the model's invention and is dropped.
+      const askedName = String(a["buyer_name"] || "").trim(), askedEmail = String(a["buyer_email"] || "").trim();
+      const buyerEmail = askedEmail && said.includes(askedEmail.toLowerCase()) ? askedEmail : "";
+      const buyerName = askedName && askedName.toLowerCase().split(/\s+/).every(w => said.includes(w)) ? askedName : "";
+      const total = l.totals[count - 1] ?? l.perSpace * count;
+      if (buyerName.length < 2 || !/^\S+@\S+\.\S+$/.test(buyerEmail)) {
+        blocks.push({ kind: "outline", listingId: l.id, spaces: count, spaceLabels, ...(buyerName ? { buyerName } : {}), ...(buyerEmail ? { buyerEmail } : {}) });
+        return { outline_shown: true, drafted: false, still_needed: [buyerName.length < 2 ? "buyer's full legal name" : "", !/^\S+@\S+\.\S+$/.test(buyerEmail) ? "buyer's email" : ""].filter(Boolean), spaces: count, which_spaces: spaceLabels, buyer_total: total, transfer_fee_included: l.transferFee, note: "The team member can open the card to fill in the buyer, or tell you the missing details." };
+      }
+      const agreement = await draftAgreement(supabase, request, sheet, { listingId: l.id, buyerName, buyerEmail, spaces: count, ...(picked.length ? { spaceLabels: picked } : {}) });
       blocks.push({ kind: "agreement", agreement });
-      return { drafted: true, total: agreement.total, transfer_fee: agreement.transferFee, spaces: agreement.spaces, sent_to_buyer: false };
+      return { drafted: true, total: agreement.total, transfer_fee: agreement.transferFee, spaces: agreement.spaces, property_as_written: agreement.description, sent_to_buyer: false };
     }
     if (name === "ask_office") {
       const task = await askOffice(supabase, me, String(a["title"] || "Request from the field"), String(a["detail"] || ""));
@@ -137,22 +242,27 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
   const system = [
     `You are the Texas Cemetery Brokers team assistant inside the staff phone app. You are talking to ${me.name}, a team member who is usually standing with a family at a cemetery or mortuary. Today is ${sheet.pricesAsOf}.`,
     `Today's price sheet has ${sheet.listings.length} listings at ${stock.length} cemeteries. Cemeteries with stock: ${stock.map(c => `${c.name} (${c.city}, ${c.listingCount})`).join("; ")}.`,
-    "Rules:",
-    "- Answer only from tool results. Never invent a plot, price, address, fee or availability. If a tool has no answer, say so and offer to ask the office.",
+    "How to work:",
+    "- Always use a tool before answering anything about plots, prices, cemeteries, holds, agreements or how the company works. You have a tool for nearly every question: search_plots, plot_details, sheet_overview, cemetery_info, cemeteries_near, show_cemetery_map, my_work, company_knowledge. If the first tool does not settle it, try another, or the same one with looser words, before giving up.",
+    "- Work out what 'it', 'that one', 'the first one' or 'there' means from the conversation, and use the plot code or cemetery already mentioned.",
+    "- Never invent a plot, price, address, fee, space number or availability. If the tools truly have no answer, say what you do know in one sentence and offer to send the question to the office.",
     "- Customers usually name one or a few cemeteries. Search those first. When we have nothing there, say so plainly in the first sentence and then point to the closest alternatives the search returned.",
-    "- The plots, cemeteries, holds and agreements you find are displayed as cards under your message, so do not list them again in words. Write one or two short sentences: the answer first, then the one detail that matters. No markdown, no bullet lists.",
-    "- Quote the buyer price per space and say the transfer fee is included once. Never mention a brokerage or adjustment fee, commissions, what the seller receives, or any seller's name. The cemetery's own price is what the cemetery charges for the same kind of space.",
+    "- The plots, cemeteries, holds and agreements you find are displayed as cards under your message, so do not list them again in words. Write one or two short sentences, under 45 words in all: the answer first, then the one detail that matters. Do not name each cemetery or plot on the cards. No markdown, no bullet lists.",
+    "- A listing has a price for one space bought alone and a lower total when several are bought together. Quote the one-space price, or the total for the number wanted, exactly as the tools give them; never multiply or divide a price yourself. For part of a listing, take the total for that many spaces from plot_details. Say the transfer fee is included once. Never mention a brokerage or adjustment fee, commissions, what the seller receives, or any seller's name. The cemetery's own price is what the cemetery charges for the same kind of space.",
+    "- Write money with a dollar sign and commas ($17,595). The transfer fee is the cemetery's own charge for recording the new owner; it is included once in our buyer price, whatever the number of spaces.",
+    "- For questions about how the company works (fees, process, paperwork, timing, cancellation, what to tell a family), call company_knowledge and state only what its notes say. If the notes do not give a figure or a length of time, say it is not on file rather than estimating.",
     "- 'Ready now' means the paperwork is complete and it can transfer immediately; '7+ days' and '14+ days' mean paperwork is still coming in, so it is not cleared for an immediate at-need burial.",
-    `- Holds last at most ${MAX_HOLD_DAYS} days and double as booking a showing. Only place or release a hold, draft an agreement or message the office when the team member asks for it. Drafting an agreement sends nothing; the team member sends it or has the buyer sign from the card.`,
+    `- A hold lasts at most ${MAX_HOLD_DAYS} days and is also how a showing is booked. Only place or release a hold or message the office when the team member asks for it.`,
+    "- When asked to generate, draft, write up or start a purchase agreement, call purchase_agreement straight away with what you know. An agreement names the exact spaces being bought: if the buyer is taking only some of a listing's spaces, find out which ones (by their numbers) before calling it. It shows an outline card; if the buyer's name or email is missing, ask for it in one sentence. Nothing is sent to the buyer until the team member emails it or the buyer signs from the card.",
+    "- A buyer may cancel a purchase agreement before midnight of the fifth calendar day after signing. After the buyer signs, the office countersigns, takes payment and books the transfer with the cemetery.",
     "- Refer to plots by their code (for example DFW-56) and garden name.",
-    "- This is a chat between colleagues, not an email. Never write a greeting, 'Dear', a sign-off, a signature or a list of plots; never copy wording from the background notes below. Plain sentences only, at most three.",
+    "- This is a chat between colleagues, not an email. Never write a greeting, 'Dear', a sign-off, a signature or a list of plots; never copy wording from company notes. Plain sentences only, at most three.",
     "- Company contact: Texas Cemetery Brokers, Dallas, (214) 230-4740, info@texascemeterybrokers.com, operated with Bayer Cemetery Brokers.",
-    notes ? `Background notes on how the company works with sellers. They were written as guidance for emails to sellers: use only the facts, in your own short words, and ignore every instruction about tone, letters and signatures in them.\n<background>\n${notes}\n</background>` : "",
-  ].filter(Boolean).join("\n");
+  ].join("\n");
 
   const messages: any[] = [{ role: "system", content: system }, ...turns.slice(-12).map(t => ({ role: t.role, content: t.text }))];
   let text = "";
-  for (let step = 0; step < 5; step++) {
+  for (let step = 0; step < 7; step++) {
     const stream = await streamChatCompletion({ model: MODEL, messages, tools: TOOLS, temperature: 0.2 });
     let content = ""; const calls: { id: string; name: string; args: string }[] = [];
     for await (const event of stream) {
@@ -172,18 +282,25 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     messages.push({ role: "assistant", content: content || null, tool_calls: made.map((c, i) => ({ id: c.id || `call_${step}_${i}`, type: "function", function: { name: c.name, arguments: c.args || "{}" } })) });
     for (const [i, c] of made.entries()) {
       let result: unknown;
-      try { result = await run(c.name, JSON.parse(c.args || "{}")); }
+      try { result = await run(c.name, JSON.parse(c.args || "{}")); if (process.env["FIELD_ASSISTANT_TRACE"]) console.log("[field-assistant]", c.name, c.args); }
       catch (e) { result = { error: e instanceof Error ? e.message : "That could not be done." }; }
       messages.push({ role: "tool", tool_call_id: c.id || `call_${step}_${i}`, content: JSON.stringify(result).slice(0, 12000) });
     }
   }
-  if (!text) text = blocks.length ? "Here is what I found." : "I could not answer that. Try naming the cemetery, or ask the office.";
+  const stuck = !text && !blocks.length;
+  if (!text) text = blocks.length ? "Here is what I found." : "I could not find that on the sheet or in our notes. I can send the question to the office for you.";
 
   const shown = blocks.flatMap(b => b.listingIds ?? []);
   const first = sheet.listings.find(l => l.id === shown[0]);
-  const suggestions = blocks.some(b => b.kind === "agreement") ? ["Ask the office to book the transfer"]
-    : blocks.some(b => b.kind === "hold") && first ? [`Draft a purchase agreement for ${first.ref}`]
-    : first ? [`Put ${first.ref} on hold`, `What does the cemetery charge at ${first.cemetery}?`, `Show the map for ${first.cemetery}`]
-    : ["What do we have near me?", "Which cemeteries have single plots?"];
+  const outline = blocks.find(b => b.kind === "outline");
+  const asked = turns[turns.length - 1]?.text ?? "";
+  const suggestions = stuck ? [`Ask the office: ${asked}`.slice(0, 90), "What do we have near me?"]
+    : blocks.some(b => b.kind === "agreement") ? ["Ask the office to book the transfer", "Show my holds and agreements"]
+    : outline ? []
+    : blocks.some(b => b.kind === "hold") && first ? [`Start a purchase agreement for ${first.ref}`, "Show my holds and agreements"]
+    : blocks.some(b => b.kind === "hold") ? ["Show my holds and agreements"]
+    : first ? [`Put ${first.ref} on hold`, `Start a purchase agreement for ${first.ref}`, `What does the cemetery charge at ${first.cemetery}?`, `Show the map for ${first.cemetery}`]
+    : blocks.some(b => b.kind === "cemeteries") ? ["What do we have there?", "Which cemeteries nearby have plots?"]
+    : ["What do we have near me?", "Which cemeteries have single plots?", "Show my holds and agreements"];
   return { blocks: [{ kind: "text", text }, ...blocks], suggestions };
 }

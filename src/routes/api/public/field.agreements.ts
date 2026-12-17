@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/public/field/agreements")({
       apiPost({
         name: "draftFieldAgreement",
         summary: "Draft the standard purchase agreement for a plot on the sheet. Nothing is sent to the buyer.",
-        input: z.object({ listingId: z.uuid(), buyerName: z.string().trim().min(2).max(200), buyerEmail: z.email().max(200), buyerPhone: z.string().trim().max(60).optional(), spaces: z.number().int().min(1).max(50).optional() }),
+        input: z.object({ listingId: z.uuid(), buyerName: z.string().trim().min(2).max(200), buyerEmail: z.email().max(200), buyerPhone: z.string().trim().max(60).optional(), spaces: z.number().int().min(1).max(50).optional(), spaceLabels: z.array(z.string().trim().min(1).max(60)).max(50).optional() }),
         output: FieldAgreement,
         handler: async ({ input, supabase, userId, request }) => {
           const me = await teamMember(supabase, userId);
