@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LogOut, Calendar, Clock, TrendingUp, MapPin, X, CalendarDays, AlertCircle, Search, CheckCircle, DollarSign, Send, ClipboardList } from "lucide-react";
 import AgentInventoryRequests from "@/components/agent/AgentInventoryRequests";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAgent } from "@/hooks/useAgent";
 import { supabase } from "@/integrations/supabase/client";
@@ -212,7 +212,7 @@ const AgentDashboard = () => {
       l.section.toLowerCase().includes(q);
   });
 
-  const inputClass = "px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const inputClass = "px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 
   if (authLoading || agentLoading) {
     return <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">Loading...</div>;
@@ -291,7 +291,7 @@ const AgentDashboard = () => {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search by cemetery, city, plot type..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               />
             </div>
           )}
@@ -375,7 +375,7 @@ const AgentDashboard = () => {
                           <div className="shrink-0 flex items-center gap-2">
                             {/* Mark as sold button - always available */}
                             <button
-                              onClick={() => setSoldModal({ listing, reservation: isMyHold ? hold : undefined })}
+                              onClick={() => setSoldModal(isMyHold && hold ? { listing, reservation: hold } : { listing })}
                               className="px-4 py-2 text-sm text-emerald-700 hover:text-emerald-900 border border-emerald-300 rounded-full transition-colors inline-flex items-center gap-1.5"
                             >
                               <CheckCircle className="w-3.5 h-3.5" /> Sold
@@ -522,7 +522,7 @@ const AgentDashboard = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-xs p-4"
             onClick={() => setReserveModal(null)}
           >
             <motion.div
@@ -609,7 +609,7 @@ const AgentDashboard = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-xs p-4"
             onClick={() => setSoldModal(null)}
           >
             <motion.div

@@ -260,11 +260,11 @@ const Field = ({
 
 // Editorial underline input — no boxes, big display type, matches SellerQuoteForm editorial mode.
 const inputCls =
-  "w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/30 placeholder:italic py-2";
+  "w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/30 placeholder:italic py-2";
 
 // For textareas and multi-line, a lighter serif-body style.
 const textareaCls =
-  "w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2";
+  "w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2";
 
 
 const RadioTile = ({
@@ -352,7 +352,7 @@ export default function SellerPortal() {
   );
   const safeIdx = Math.min(stepIdx, activeSteps.length - 1);
   const currentStep = activeSteps[safeIdx];
-  const canGoNext = useMemo(() => validateStep(currentStep.id, state), [currentStep.id, state]);
+  const canGoNext = useMemo(() => validateStep(currentStep!.id, state), [currentStep!.id, state]);
 
   const update = <K extends keyof PortalState>(key: K, patch: Partial<PortalState[K]>) =>
     setState((s) => ({ ...s, [key]: { ...(s[key] as object), ...patch } }));
@@ -442,11 +442,11 @@ export default function SellerPortal() {
         <div className="container mx-auto px-6 max-w-3xl">
           {/* Editorial chapter header — no box, no giant hero */}
           <div className="flex items-center gap-3 mb-10 flex-wrap">
-            <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground font-display italic text-base flex items-center justify-center shadow-sm">
+            <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground font-display italic text-base flex items-center justify-center shadow-xs">
               {safeIdx + 1}
             </span>
             <span className="text-[10px] tracking-[0.3em] uppercase font-bold text-accent">
-              {currentStep.label}
+              {currentStep!.label}
             </span>
             <span className="ml-auto text-[10px] tracking-[0.25em] uppercase font-bold text-foreground/40">
               {String(safeIdx + 1).padStart(2, "0")}{" "}
@@ -457,14 +457,14 @@ export default function SellerPortal() {
 
           <AnimatePresence mode="wait">
             <motion.div
-              key={currentStep.id}
+              key={currentStep!.id}
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="relative"
             >
-              <StepBody stepId={currentStep.id} state={state} update={update} />
+              <StepBody stepId={currentStep!.id} state={state} update={update} />
             </motion.div>
           </AnimatePresence>
 
@@ -566,7 +566,7 @@ const SignInShell = ({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
-    onSignIn({ email, fullName: fullName || email.split("@")[0], phone });
+    onSignIn({ email, fullName: fullName || email.split("@")[0]!, phone });
   };
 
   return (

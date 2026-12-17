@@ -71,7 +71,7 @@ const TZ = "America/Chicago";
 function texasParts(ms: number) {
   const f = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  return { day: p.weekday as string, minutes: Number(p.hour) * 60 + Number(p.minute) };
+  return { day: p["weekday"] as string, minutes: Number(p["hour"]) * 60 + Number(p["minute"]) };
 }
 const OPEN = 7 * 60 + 30, CLOSE = 21 * 60;
 export function isQuietTime(ms: number) {

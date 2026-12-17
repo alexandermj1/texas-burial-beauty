@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 
 // A link to a named section (for example /#scam-guide) must land on that
 // section. The page keeps growing as pictures and films load, so the jump is

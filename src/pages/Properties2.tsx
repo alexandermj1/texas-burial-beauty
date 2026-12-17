@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Search, ChevronLeft, ChevronRight, Heart, MapPin, ArrowRight, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -48,7 +48,7 @@ export const getCemeteryImage = (name: string): string => {
   const pool = [heroCathedral, heroHillside, heroMountains, heroMural, heroPalms, defaultCemImg];
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return pool[h % pool.length];
+  return pool[h % pool.length]!;
 };
 
 const getPlotImage = (plotType: string, spaces: number): string => {
@@ -86,7 +86,7 @@ const SearchBar = ({ query, setQuery }: { query: string; setQuery: (v: string) =
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search cemeteries, cities, plot types"
-          className="w-full text-sm text-muted-foreground bg-transparent outline-none placeholder:text-muted-foreground/70"
+          className="w-full text-sm text-muted-foreground bg-transparent outline-hidden placeholder:text-muted-foreground/70"
         />
       </div>
       <div className="hidden sm:block flex-1 px-6 py-3 border-r border-border/60">
@@ -148,7 +148,7 @@ const PlotCard = ({ listing, isAdmin }: { listing: Listing; isAdmin: boolean }) 
     <div className="snap-start shrink-0 w-[78%] sm:w-[44%] md:w-[31%] lg:w-[23%] xl:w-[18%] group">
       <div className="relative aspect-square rounded-2xl overflow-hidden bg-accent/30">
         <img src={img} alt={listing.cemetery} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-card/95 backdrop-blur text-[11px] font-semibold text-foreground shadow-sm">
+        <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-card/95 backdrop-blur text-[11px] font-semibold text-foreground shadow-xs">
           Available
         </div>
         <button aria-label="Save" className="absolute top-3 right-3 text-white/95 hover:scale-110 transition-transform drop-shadow">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { BadgeCheck, Search } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -134,7 +134,7 @@ const CommunityForum = () => {
               <span className="sr-only">Search the forum</span>
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search the forum" type="search"
-                className="h-10 w-full rounded-full border border-foreground/15 bg-background pl-10 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-none focus:ring-0" />
+                className="h-10 w-full rounded-full border border-foreground/15 bg-background pl-10 pr-4 text-sm text-foreground placeholder:text-foreground/40 focus:border-primary focus:outline-hidden focus:ring-0" />
             </label>
           </div>
 

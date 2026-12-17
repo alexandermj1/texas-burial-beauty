@@ -1,6 +1,6 @@
 // Map for the admin Mortuaries tab — the homepage cemetery map's look, with pins coloured by how each conversation went.
 import { useEffect, useRef, useState } from "react";
-import L from "leaflet";
+import L from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { Maximize2 } from "lucide-react";
 import type { Tone } from "@/lib/mortuaryOutreach";
@@ -56,7 +56,7 @@ export default function MortuaryMap({ items, activeId, onSelect, label, view = [
   const fit = () => {
     const m = map.current;
     if (!m || !items.length) return;
-    if (items.length === 1) m.setView([items[0].latitude, items[0].longitude], 14);
+    if (items.length === 1) m.setView([items[0]!.latitude, items[0]!.longitude], 14);
     else m.fitBounds(L.latLngBounds(items.map((i) => [i.latitude, i.longitude] as [number, number])), { padding: [48, 48] });
   };
 
@@ -99,14 +99,14 @@ export default function MortuaryMap({ items, activeId, onSelect, label, view = [
       <div ref={el} className="h-[22rem] w-full bg-muted sm:h-[30rem] lg:h-[46rem]" />
       {failed && <div className="absolute inset-0 grid place-items-center bg-muted px-8 text-center text-sm text-muted-foreground">Map unavailable right now — the list alongside still works.</div>}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex items-start justify-between gap-2 p-3 sm:p-4">
-        <span className="rounded-full border border-border/60 bg-background/90 px-3.5 py-2 text-[11px] uppercase tracking-[0.2em] text-foreground/70 shadow-sm backdrop-blur">
+        <span className="rounded-full border border-border/60 bg-background/90 px-3.5 py-2 text-[11px] uppercase tracking-[0.2em] text-foreground/70 shadow-xs backdrop-blur">
           {items.length} {items.length === 1 ? "mortuary" : "mortuaries"}<span className="hidden sm:inline"> · {label}</span>
         </span>
-        <button type="button" onClick={fit} aria-label="Reset view" className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/90 px-3.5 py-2 text-xs font-medium text-foreground/80 shadow-sm backdrop-blur transition-colors hover:text-primary">
+        <button type="button" onClick={fit} aria-label="Reset view" className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/90 px-3.5 py-2 text-xs font-medium text-foreground/80 shadow-xs backdrop-blur transition-colors hover:text-primary">
           <Maximize2 className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Reset view</span>
         </button>
       </div>
-      <ul className="pointer-events-none absolute bottom-3 left-3 z-[500] m-0 flex list-none flex-wrap gap-x-4 gap-y-1 rounded-2xl border border-border/60 bg-background/90 px-4 py-2 text-[11px] text-foreground/80 shadow-sm backdrop-blur sm:bottom-4 sm:left-4 sm:rounded-full mr-3">
+      <ul className="pointer-events-none absolute bottom-3 left-3 z-[500] m-0 flex list-none flex-wrap gap-x-4 gap-y-1 rounded-2xl border border-border/60 bg-background/90 px-4 py-2 text-[11px] text-foreground/80 shadow-xs backdrop-blur sm:bottom-4 sm:left-4 sm:rounded-full mr-3">
         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-accent" />Working with</li>
         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-primary" />Positive</li>
         <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-muted-foreground" />Neutral</li>

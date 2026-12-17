@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import QRCode from "qrcode";
 import {
   Check, CheckCircle2, Loader2, Upload, Smartphone, FileText, ShieldCheck,
@@ -125,12 +125,12 @@ const Chip = ({
 const Action = ({
   variant = "primary", onClick, disabled, icon: Icon, children, full,
 }: {
-  variant?: "primary" | "ghost";
-  onClick?: () => void;
-  disabled?: boolean;
-  icon?: typeof Upload;
+  variant?: "primary" | "ghost" | undefined;
+  onClick?: (() => void) | undefined;
+  disabled?: boolean | undefined;
+  icon?: typeof Upload | undefined;
   children: React.ReactNode;
-  full?: boolean;
+  full?: boolean | undefined;
 }) => (
   <Button
     type="button"
@@ -206,7 +206,7 @@ const PhonePanel = ({ qr, note }: { qr: string; note: string }) => (
  */
 const MailTick = ({
   submissionId, itemKey, confirmedAt, onDone,
-}: { submissionId: string; itemKey: string; confirmedAt?: string | null; onDone: () => void }) => {
+}: { submissionId: string; itemKey: string; confirmedAt?: string | null | undefined; onDone: () => void }) => {
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(!!confirmedAt);
 
@@ -233,7 +233,7 @@ const MailTick = ({
       disabled={saving}
       role="checkbox"
       aria-checked={confirmed}
-      className={`mt-4 w-full h-auto whitespace-normal text-left justify-start inline-flex items-center gap-4 rounded-lg border-2 px-4 sm:px-5 py-4 min-h-[60px] shadow-sm transition-colors disabled:opacity-60 ${
+      className={`mt-4 w-full h-auto whitespace-normal text-left justify-start inline-flex items-center gap-4 rounded-lg border-2 px-4 sm:px-5 py-4 min-h-[60px] shadow-xs transition-colors disabled:opacity-60 ${
         confirmed ? "border-primary bg-primary/[0.08]" : "border-primary/40 bg-card hover:border-primary hover:bg-primary/[0.04]"
       }`}
     >
@@ -266,11 +266,11 @@ const PoaUpload = ({
 }: {
   submissionId: string;
   onDone: () => void;
-  alreadyDone?: boolean;
+  alreadyDone?: boolean | undefined;
   /** A submission can need one POA per signer, so each card keeps its own files. */
-  contractId?: string | null;
-  signerName?: string | null;
-  principalKey?: string | null;
+  contractId?: string | null | undefined;
+  signerName?: string | null | undefined;
+  principalKey?: string | null | undefined;
 }) => {
   const [uploading, setUploading] = useState(false);
   const [done, setDone] = useState(alreadyDone);
@@ -302,7 +302,7 @@ const PoaUpload = ({
     const signed = mine.map((f) => ({ signedUrl: f.url }));
     const next: Uploaded[] = mine.map((f, i) => ({
       name: f.name,
-      path: paths[i],
+      path: paths[i]!,
       url: signed?.[i]?.signedUrl ?? "",
       isImage: /\.(jpe?g|png|heic|webp|gif)$/i.test(f.name),
     }));
@@ -334,7 +334,7 @@ const PoaUpload = ({
       if (next.length > seen) {
         seen = next.length;
         const newest = next[0];
-        await record(newest.path, newest.name);
+        await record(newest!.path, newest!.name);
       }
     };
     const t = window.setInterval(check, 2500);
@@ -487,7 +487,7 @@ const DocRow = ({
     const signed = mine.map((f) => ({ signedUrl: f.url }));
     const next: Uploaded[] = mine.map((f, i) => ({
       name: f.name,
-      path: paths[i],
+      path: paths[i]!,
       url: signed?.[i]?.signedUrl ?? "",
       isImage: /\.(jpe?g|png|heic|webp|gif)$/i.test(f.name),
     }));
@@ -516,7 +516,7 @@ const DocRow = ({
       if (next.length > seen) {
         seen = next.length;
         const newest = next[0];
-        await record(newest.path, newest.name);
+        await record(newest!.path, newest!.name);
       }
     };
     const t = window.setInterval(check, 2500);
@@ -809,7 +809,7 @@ const SellerDocuments = () => {
             </p>
           )}
           {packet?.plot_description && (
-            <div className="mt-6 inline-flex max-w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+            <div className="mt-6 inline-flex max-w-full items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-xs">
               <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
                 <MapPin className="h-4 w-4 text-primary" />
               </span>
@@ -826,7 +826,7 @@ const SellerDocuments = () => {
           {/* ---------------------------------------------------------------- */}
           {/* Left column — intro, context, and help (sticky on desktop)        */}
           {/* ---------------------------------------------------------------- */}
-          <aside className="order-2 lg:sticky lg:top-24 lg:self-start rounded-xl border border-border bg-card p-5 shadow-sm space-y-5">
+          <aside className="order-2 lg:sticky lg:top-24 lg:self-start rounded-xl border border-border bg-card p-5 shadow-xs space-y-5">
             <div>
               <p className="text-sm font-semibold">Need a hand?</p>
               <p className="text-xs text-muted-foreground leading-relaxed mt-1">Your broker can help with any item on this list.</p>
@@ -876,7 +876,7 @@ const SellerDocuments = () => {
               </div>
             )}
 
-            <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border shadow-xs">
               <details className="group px-5 py-4">
                 <summary className="flex items-center justify-between gap-4 cursor-pointer list-none">
                   <span className="text-[13px] font-medium text-foreground inline-flex items-center gap-2">
@@ -953,7 +953,7 @@ const SellerDocuments = () => {
                     </div>
                     <div className="space-y-4">
                       {poaList.map((poa, i, all) => (
-                        <div key={poa.contract_id ?? i} className="rounded-xl border border-border bg-card p-5 sm:p-7 shadow-sm">
+                        <div key={poa.contract_id ?? i} className="rounded-xl border border-border bg-card p-5 sm:p-7 shadow-xs">
                           <div className="flex items-center gap-2 flex-wrap mb-3">
                             {poa.notarized
                               ? <Chip tone="solid" icon={CheckCircle2}>Received</Chip>
@@ -1093,7 +1093,7 @@ const SellerDocuments = () => {
             {/* ---------------------------------------------------------------- */}
             <section className="mt-16">
               <div className="mb-4 pb-3 border-b border-border"><Eyebrow>Your questions, answered</Eyebrow></div>
-              <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border shadow-sm">
+              <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border shadow-xs">
                 {FAQ.map((f) => (
                   <details key={f.q} className="group px-5 py-4">
                     <summary className="flex items-center justify-between gap-4 cursor-pointer list-none">

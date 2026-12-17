@@ -29,7 +29,7 @@ import Seo from "@/components/Seo";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { guides as guideEntries } from "@/pages/Guides";
 import GuidesCarousel from "@/components/GuidesCarousel";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { showScamGuideUnderMap } from "@/data/scamGuide";
 import ScamGuideHomeSection from "@/components/ScamGuideHomeSection";
 import CemeteryExchangeEndorsement from "@/components/CemeteryExchangeEndorsement";

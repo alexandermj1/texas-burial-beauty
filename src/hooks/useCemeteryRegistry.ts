@@ -47,13 +47,13 @@ const load = (): Promise<RegistryCemetery[]> => {
       .order("name");
     if (error || !data?.length) return fromSeed();
     return (data as Record<string, unknown>[]).map((r) => ({
-      id: String(r.id),
-      name: String(r.name ?? ""),
-      city: String(r.city ?? ""),
-      region: String(r.region ?? "") || regionForCity(r.city as string),
-      address: String(r.address ?? ""),
-      lat: r.latitude == null ? null : Number(r.latitude),
-      lng: r.longitude == null ? null : Number(r.longitude),
+      id: String(r["id"]),
+      name: String(r["name"] ?? ""),
+      city: String(r["city"] ?? ""),
+      region: String(r["region"] ?? "") || regionForCity(r["city"] as string),
+      address: String(r["address"] ?? ""),
+      lat: r["latitude"] == null ? null : Number(r["latitude"]),
+      lng: r["longitude"] == null ? null : Number(r["longitude"]),
     }));
   })();
   return cache;

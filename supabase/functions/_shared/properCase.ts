@@ -77,5 +77,5 @@ export const properCase = (raw: string | null | undefined): string => {
 export const properFirstName = (raw: string | null | undefined): string => {
   const cased = properCase(raw || "");
   if (!cased) return "";
-  return cased.split(/\s+/)[0];
+  return cased.split(/\s+/)[0]!;
 };

@@ -32,7 +32,7 @@ describe("cemetery trends", () => {
     const t = buildCemeteryTrends(rows, keyOf, new Date(2026, 5, 15));
     const m = movers(t, "profit", 2025, 2026);
     expect(m.map((x) => x.key)).toEqual(["Oakdale", "Rose Hills", "Valhalla"]);
-    expect(m[0].change).toBe(2500);
-    expect(m[2].change).toBe(-2000);
+    expect(m[0]!.change).toBe(2500);
+    expect(m[2]!.change).toBe(-2000);
   });
 });

@@ -18,7 +18,7 @@ const CemeteryPhotoEssay = ({ essay, cemeteryName }: { essay: Essay; cemeteryNam
   const img =
     "w-full h-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]";
 
-  const Caption = ({ kicker, caption }: { kicker?: string; caption: string }) => (
+  const Caption = ({ kicker, caption }: { kicker?: string | undefined; caption: string }) => (
     <figcaption className="absolute inset-x-0 bottom-0 p-4 md:p-6 bg-gradient-to-t from-foreground/90 via-foreground/45 to-transparent">
       {kicker && (
         <span className="block text-[10px] tracking-[0.3em] uppercase text-background/75 mb-1.5">{kicker}</span>
@@ -106,7 +106,7 @@ const CemeteryPhotoEssay = ({ essay, cemeteryName }: { essay: Essay; cemeteryNam
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-foreground/92 backdrop-blur-sm flex items-center justify-center p-4 md:p-10"
+            className="fixed inset-0 z-[100] bg-foreground/92 backdrop-blur-xs flex items-center justify-center p-4 md:p-10"
             onClick={() => setOpen(null)}
             role="dialog"
             aria-modal="true"

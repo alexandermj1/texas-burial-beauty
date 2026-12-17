@@ -1,7 +1,7 @@
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, MapPin, ArrowRight, X } from "lucide-react";
 
@@ -113,11 +113,11 @@ function MapReveal({
 interface Props {
   cemetery: FlagshipCemetery;
   /** Optional original hero photograph. Falls back to a stock grounds frame. */
-  hero?: { src: string; alt: string };
+  hero?: { src: string; alt: string } | undefined;
   /** Optional wide frame inside the article. */
-  strip?: DossierPhoto;
+  strip?: DossierPhoto | undefined;
   /** Optional photo essay. Omitted entirely when we have no original photography. */
-  photos?: DossierPhoto[];
+  photos?: DossierPhoto[] | undefined;
 }
 
 /**
@@ -887,7 +887,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
             role="dialog"
             aria-modal="true"
             aria-label={photos[lightbox].caption}
-            className="fixed inset-0 z-[100] bg-[hsl(var(--ink-deep)/0.95)] backdrop-blur-sm flex items-center justify-center p-4 md:p-10"
+            className="fixed inset-0 z-[100] bg-[hsl(var(--ink-deep)/0.95)] backdrop-blur-xs flex items-center justify-center p-4 md:p-10"
           >
             <button
               type="button"

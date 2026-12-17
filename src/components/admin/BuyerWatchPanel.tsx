@@ -34,7 +34,7 @@ export function useBuyerWatch() {
 
 const STATUS: Record<string, string> = { waiting: "Waiting for", done: "No longer looking", none: "Nothing pending" };
 
-export function BuyerWatchPanel({ submissionId, want, alerts, onChange }: { submissionId: string; want?: BuyerWant; alerts: BuyerWantAlert[]; onChange: () => void }) {
+export function BuyerWatchPanel({ submissionId, want, alerts, onChange }: { submissionId: string; want?: BuyerWant | undefined; alerts: BuyerWantAlert[]; onChange: () => void }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(want?.summary ?? "");
   const [status, setStatus] = useState(want?.status ?? "waiting");
@@ -48,7 +48,8 @@ export function BuyerWatchPanel({ submissionId, want, alerts, onChange }: { subm
     if (error || (data as any)?.error) return toast.error((data as any)?.error || error?.message || "Failed");
     toast.success((data as any)?.note || ok);
     onChange();
-  };
+  return undefined;
+};
 
   return (
     <div className="bg-card rounded-xl border border-border/60 p-3 space-y-2.5">

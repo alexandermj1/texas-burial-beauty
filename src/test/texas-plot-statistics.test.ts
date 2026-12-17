@@ -61,9 +61,9 @@ describe("Texas plot statistics page", () => {
   });
   it("keeps the ownership figures used in the report", () => {
     expect(AVERAGE_SPACES_OWNED).toBe(2.3);
-    expect(SPACES_OWNED[0].share).toBe(41);
-    expect(SPACES_OWNED[1].share).toBe(37);
-    expect(SPACES_OWNED[2].share + SPACES_OWNED[3].share).toBe(22);
+    expect(SPACES_OWNED[0]!.share).toBe(41);
+    expect(SPACES_OWNED[1]!.share).toBe(37);
+    expect(SPACES_OWNED[2]!.share + SPACES_OWNED[3]!.share).toBe(22);
   });
   it("splits each year's cemetery price into the inflation-only price and the rise above inflation", () => {
     for (const p of INFLATION_GAP) expect(p.inflationOnly + p.above).toBe(p.cemetery);
@@ -73,9 +73,9 @@ describe("Texas plot statistics page", () => {
   });
   it("prices broker resale at 75% of the cemetery price in every year, including the purchase year", () => {
     for (const p of INFLATION_GAP) expect(p.broker).toBe(Math.round((p.cemetery * 0.75) / 100) * 100);
-    expect(INFLATION_GAP[0].broker).toBe(6600);
+    expect(INFLATION_GAP[0]!.broker).toBe(6600);
     expect(INFLATION_GAP_SUMMARY.brokerBase).toBe(6600);
-    expect(INFLATION_GAP[INFLATION_GAP.length - 1].broker).toBe(INFLATION_GAP_SUMMARY.broker);
+    expect(INFLATION_GAP[INFLATION_GAP.length - 1]!.broker).toBe(INFLATION_GAP_SUMMARY.broker);
   });
   it("places today's broker resale price between two past cemetery prices", () => {
     const { broker, brokerMatch } = INFLATION_GAP_SUMMARY;

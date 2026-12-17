@@ -43,13 +43,13 @@ export default function PurchaseAgreementPanel({ submission, kind, stageRecord }
   const [names, setNames] = useState<Record<string, Rec>>({});
   const [picker, setPicker] = useState(false);
   const isSeller = kind !== "buyer";
-  const docsOut = sellerReadyForBuyer(submission) || (!!stageRecord && !submission.sold_at && sellerReadyForBuyer({ ...stageRecord, sold_at: submission.sold_at, deleted_at: submission.deleted_at } as any));
+  const docsOut = sellerReadyForBuyer(submission) || (!!stageRecord && !submission["sold_at"] && sellerReadyForBuyer({ ...stageRecord, sold_at: submission["sold_at"], deleted_at: submission["deleted_at"] } as any));
   // Any unsold seller can be matched; staff are warned when paperwork isn't out yet.
-  const ready = !isSeller || (!submission.sold_at && !submission.deleted_at);
+  const ready = !isSeller || (!submission["sold_at"] && !submission["deleted_at"]);
 
   const load = useCallback(async () => {
     const col = isSeller ? "seller_submission_id" : "buyer_submission_id";
-    const { data } = await supabase.from("purchase_agreements").select("*").eq(col, submission.id).is("deleted_at", null).order("created_at", { ascending: false });
+    const { data } = await supabase.from("purchase_agreements").select("*").eq(col, submission["id"]).is("deleted_at", null).order("created_at", { ascending: false });
     const rows = (data ?? []) as unknown as Agreement[];
     setList(rows);
     const ids = [...new Set(rows.map((r) => (isSeller ? r.buyer_submission_id : r.seller_submission_id)))];
@@ -57,7 +57,7 @@ export default function PurchaseAgreementPanel({ submission, kind, stageRecord }
       const { data: people } = await supabase.from("contact_submissions").select("id,name,email,cemetery").in("id", ids);
       setNames(Object.fromEntries((people ?? []).map((p: any) => [p.id, p])));
     }
-  }, [submission.id, isSeller]);
+  }, [submission["id"], isSeller]);
   useEffect(() => { load(); }, [load]);
 
   if (isSeller && !ready && !list?.length) return null;
@@ -67,8 +67,8 @@ export default function PurchaseAgreementPanel({ submission, kind, stageRecord }
   const match = async (other: Rec) => {
     const seller = isSeller ? submission : other; const buyer = isSeller ? other : submission;
     try {
-      await paCall({ action: "create", seller_submission_id: seller.id, ...(buyer.id ? { buyer_submission_id: buyer.id } : { buyer_email: buyer.email, buyer_name: buyer.name }), fields: defaultFields(seller, buyer) });
-      toast.success(`Matched ${buyer.name || "buyer"} to ${seller.name || "seller"}. Check the details, then send.`);
+      await paCall({ action: "create", seller_submission_id: seller["id"], ...(buyer["id"] ? { buyer_submission_id: buyer["id"] } : { buyer_email: buyer["email"], buyer_name: buyer["name"] }), fields: defaultFields(seller, buyer) });
+      toast.success(`Matched ${buyer["name"] || "buyer"} to ${seller["name"] || "seller"}. Check the details, then send.`);
       setPicker(false); load();
     } catch (e) { toast.error((e as Error).message); }
   };
@@ -89,7 +89,7 @@ export default function PurchaseAgreementPanel({ submission, kind, stageRecord }
       {active.map((a) => (
         <AgreementCard key={a.id} a={a} other={names[isSeller ? a.buyer_submission_id : a.seller_submission_id]} isSeller={isSeller} onChange={load} />
       ))}
-      {voided.length > 0 && <p className="text-[11px] text-muted-foreground">{voided.length} voided agreement{voided.length > 1 ? "s" : ""}: {voided.map((v) => `${names[isSeller ? v.buyer_submission_id : v.seller_submission_id]?.name ?? "—"} (${v.void_reason ?? "no reason"})`).join("; ")}</p>}
+      {voided.length > 0 && <p className="text-[11px] text-muted-foreground">{voided.length} voided agreement{voided.length > 1 ? "s" : ""}: {voided.map((v) => `${names[isSeller ? v.buyer_submission_id : v.seller_submission_id]?.["name"] ?? "—"} (${v.void_reason ?? "no reason"})`).join("; ")}</p>}
       {picker && <MatchPicker isSeller={isSeller} submission={submission} onClose={() => setPicker(false)} onPick={match} />}
     </div>
   );
@@ -105,22 +105,22 @@ function MatchPicker({ isSeller, submission, onClose, onPick }: { isSeller: bool
       if (!isSeller) query = query.is("sold_at", null);
       const { data } = await query;
       const want = isSeller ? "buyer" : "seller";
-      setRows(((data ?? []) as Rec[]).filter((r) => r.id !== submission.id && (resolveKind(r.customer_kind, r.source) === want || (isSeller && resolveKind(r.customer_kind, r.source) === "contact" && !!r.email))).sort((a, b) => Number(want === "seller" && sellerReadyForBuyer(b as any)) - Number(want === "seller" && sellerReadyForBuyer(a as any))));
+      setRows(((data ?? []) as Rec[]).filter((r) => r["id"] !== submission["id"] && (resolveKind(r["customer_kind"], r["source"]) === want || (isSeller && resolveKind(r["customer_kind"], r["source"]) === "contact" && !!r["email"]))).sort((a, b) => Number(want === "seller" && sellerReadyForBuyer(b as any)) - Number(want === "seller" && sellerReadyForBuyer(a as any))));
     })();
-  }, [isSeller, submission.id]);
-  const cem = String(submission.cemetery ?? "").toLowerCase().split(/\s+/)[0] ?? "";
+  }, [isSeller, submission["id"]]);
+  const cem = String(submission["cemetery"] ?? "").toLowerCase().split(/\s+/)[0] ?? "";
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
     return (rows ?? [])
-      .filter((r) => !t || [r.name, r.email, r.cemetery, r.phone].some((v) => String(v ?? "").toLowerCase().includes(t)))
-      .sort((a, b) => Number(!!cem && String(b.cemetery ?? "").toLowerCase().includes(cem)) - Number(!!cem && String(a.cemetery ?? "").toLowerCase().includes(cem)))
+      .filter((r) => !t || [r["name"], r["email"], r["cemetery"], r["phone"]].some((v) => String(v ?? "").toLowerCase().includes(t)))
+      .sort((a, b) => Number(!!cem && String(b["cemetery"] ?? "").toLowerCase().includes(cem)) - Number(!!cem && String(a["cemetery"] ?? "").toLowerCase().includes(cem)))
       .slice(0, 60);
   }, [rows, q, cem]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isSeller ? `Match a buyer to ${submission.name}'s property` : `Match ${submission.name} to a seller's property`}</DialogTitle>
+          <DialogTitle>{isSeller ? `Match a buyer to ${submission["name"]}'s property` : `Match ${submission["name"]} to a seller's property`}</DialogTitle>
           <DialogDescription>{isSeller ? "Buyers at the same cemetery are listed first." : "Unsold sellers are listed, same cemetery first. Sellers at Docs out or later are ready to sell."}</DialogDescription>
         </DialogHeader>
         <div className="relative"><Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" /><Input autoFocus className="pl-9" placeholder="Search name, email, phone or cemetery" value={q} onChange={(e) => setQ(e.target.value)} /></div>
@@ -132,12 +132,12 @@ function MatchPicker({ isSeller, submission, onClose, onPick }: { isSeller: bool
           {rows === null && <div className="p-6 flex justify-center"><Loader2 className="w-4 h-4 animate-spin" /></div>}
           {rows && !shown.length && <p className="p-4 text-sm text-muted-foreground">No matching {isSeller ? "buyers" : "sellers"}.</p>}
           {shown.map((r) => (
-            <div key={r.id} className="flex items-center gap-3 p-3">
+            <div key={r["id"]} className="flex items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-foreground truncate">{r.name || r.email}</p>
-                <p className="text-xs text-muted-foreground truncate">{[r.cemetery, r.cemetery_city, r.section && `Sec ${r.section}`, (r.plot_count || r.spaces) && `${r.plot_count || r.spaces} space(s)`, r.email].filter(Boolean).join(" · ")}</p>
+                <p className="text-sm font-medium text-foreground truncate">{r["name"] || r["email"]}</p>
+                <p className="text-xs text-muted-foreground truncate">{[r["cemetery"], r["cemetery_city"], r["section"] && `Sec ${r["section"]}`, (r["plot_count"] || r["spaces"]) && `${r["plot_count"] || r["spaces"]} space(s)`, r["email"]].filter(Boolean).join(" · ")}</p>
               </div>
-              <Button size="sm" disabled={!!busy} onClick={async () => { setBusy(r.id); await onPick(r); setBusy(null); }}>{busy === r.id ? <Loader2 className="w-4 h-4 animate-spin" /> : "Match"}</Button>
+              <Button size="sm" disabled={!!busy} onClick={async () => { setBusy(r["id"]); await onPick(r); setBusy(null); }}>{busy === r["id"] ? <Loader2 className="w-4 h-4 animate-spin" /> : "Match"}</Button>
             </div>
           ))}
         </div>
@@ -155,7 +155,7 @@ const STEPS: { key: PaStatus; label: string; at: (a: Agreement) => string | null
   { key: "paid", label: "Paid", at: (a) => a.paid_at },
 ];
 
-function AgreementCard({ a, other, isSeller, onChange }: { a: Agreement; other?: Rec; isSeller: boolean; onChange: () => void }) {
+function AgreementCard({ a, other, isSeller, onChange }: { a: Agreement; other?: Rec | undefined; isSeller: boolean; onChange: () => void }) {
   const [f, setF] = useState<AgreementFields>(normalizeFields(a.fields));
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -198,8 +198,8 @@ function AgreementCard({ a, other, isSeller, onChange }: { a: Agreement; other?:
     <div className="rounded-xl border border-border bg-card p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <FileSignature className="w-4 h-4 text-primary" />
-        <span className="text-sm font-semibold text-foreground">{isSeller ? "Buyer matched:" : "Matched to seller:"} {other?.name || f.purchaser.names || f.purchaser.email || "—"}</span>
-        {!isSeller && other?.cemetery && <span className="text-xs text-muted-foreground">({other.cemetery})</span>}
+        <span className="text-sm font-semibold text-foreground">{isSeller ? "Buyer matched:" : "Matched to seller:"} {other?.["name"] || f.purchaser.names || f.purchaser.email || "—"}</span>
+        {!isSeller && other?.["cemetery"] && <span className="text-xs text-muted-foreground">({other["cemetery"]})</span>}
         <Badge className={`${STATUS_TONE[a.status]} border-0`}>{STATUS_LABEL[a.status]}</Badge>
         <span className="ml-auto text-sm font-semibold tabular-nums text-foreground">{money(t.totalDue)}</span>
       </div>
@@ -271,7 +271,8 @@ function AgreementCard({ a, other, isSeller, onChange }: { a: Agreement; other?:
               if (dirty) return toast.error("Save your changes first.");
               if (!window.confirm(`Create a LIVE ${purpose === "deposit" ? "deposit" : "remaining balance"} link for ${money(amount)} and email it to ${f.purchaser.email || "the buyer"}?`)) return;
               run("paylink", async () => { const r = await paCall<{ warning?: string }>({ action: "send_payment_link", id: a.id, purpose }); if (r.warning) toast.warning(r.warning); }, "Payment link emailed to the buyer");
-            }}><CreditCard className="w-4 h-4 mr-1.5" />Send {purpose === "deposit" ? "deposit" : paid > 0 ? "remaining balance" : "full payment"} link · {money(amount)}</Button>;
+            return undefined;
+}}><CreditCard className="w-4 h-4 mr-1.5" />Send {purpose === "deposit" ? "deposit" : paid > 0 ? "remaining balance" : "full payment"} link · {money(amount)}</Button>;
           })}
         </>}
         {a.status === "buyer_signed" && <Button size="sm" onClick={() => setCsOpen(true)}><PenLine className="w-4 h-4 mr-1.5" />Countersign agreement</Button>}

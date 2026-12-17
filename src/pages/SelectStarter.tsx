@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -52,7 +52,7 @@ export default function SelectStarter() {
 
   return (
     <main className="min-h-[80vh] flex items-center justify-center bg-background px-6 py-16">
-      <div className="max-w-lg w-full bg-card border border-border/60 rounded-2xl shadow-sm p-10 text-center">
+      <div className="max-w-lg w-full bg-card border border-border/60 rounded-2xl shadow-xs p-10 text-center">
         <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 ${isErr ? "bg-red-50" : "bg-emerald-50"}`}>
           {loading ? (
             <Loader2 className="w-9 h-9 text-emerald-600 animate-spin" />

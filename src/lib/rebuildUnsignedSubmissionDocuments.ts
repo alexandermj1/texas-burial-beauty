@@ -35,9 +35,9 @@ export async function rebuildUnsignedSubmissionDocuments(
       supersede_contract_id: contract.id,
     };
 
-    const unchanged = (!changes.cemetery || String(fillData.cemetery ?? "").trim() === changes.cemetery.trim())
-      && (changes.plotDescription === undefined || String(fillData.plot_description ?? "").trim() === changes.plotDescription.trim())
-      && (!countyState || String(fillData.county_state ?? fillData.county ?? "").trim() === countyState);
+    const unchanged = (!changes.cemetery || String(fillData["cemetery"] ?? "").trim() === changes.cemetery.trim())
+      && (changes.plotDescription === undefined || String(fillData["plot_description"] ?? "").trim() === changes.plotDescription.trim())
+      && (!countyState || String(fillData["county_state"] ?? fillData["county"] ?? "").trim() === countyState);
     if (unchanged) continue;
 
     const { data, error: rebuildError } = await supabase.functions.invoke("generate-contract", {

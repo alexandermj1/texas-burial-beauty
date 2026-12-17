@@ -98,7 +98,7 @@ export function visibleRequirements(opts: {
   const computed = computedRequirements(opts.answers, opts.rules);
   const frozen = !!opts.requestedAt && opts.rows.some((r) => r.doc_code && r.doc_code !== "REVIEW");
   if (opts.fromTree || !frozen) return computed;
-  const cemeteryChanged = !!opts.answers.checklistCemetery && !sameCemetery(String(opts.answers.checklistCemetery), opts.cemetery ?? "");
+  const cemeteryChanged = !!opts.answers["checklistCemetery"] && !sameCemetery(String(opts.answers["checklistCemetery"]), opts.cemetery ?? "");
   const byKey = new Map(computed.map((r) => [reqDbKey(r), r]));
   const persisted = opts.rows
     .filter((r) => r.doc_code && r.doc_code !== "REVIEW" && !(cemeteryChanged && r.doc_code.startsWith("C-")))
@@ -172,13 +172,13 @@ export function planChecklistSync(submissionId: string, reqs: Requirement[], liv
   }).map((r) => r.id);
   const wantedPoaPeople = new Set(reqs.filter((r) => r.code === "D21")
     .flatMap((r) => [r.personName, ...(r.jointNames ?? [])]).filter(Boolean).map((n) => personKey(n as string)));
-  return { inserts, updates, staleIds, wantedPoaPeople };
+  return { inserts, updates, staleIds, wantedPoaPeople: wantedPoaPeople as Set<string> };
 }
 
 export const contractLocked = (c: ContractRow) => !!c.signed_at || !!c.notarized_at || !!c.completed_at
   || ["signed", "notarized", "completed"].includes(String(c.status));
 export const contractNameOf = (c: ContractRow) => String(c.signature_name
-  || (c.fill_data?.seller_name as string | undefined) || c.principal_key || "").toLowerCase();
+  || (c.fill_data?.["seller_name"] as string | undefined) || c.principal_key || "").toLowerCase();
 export function preparedPoaFor(r: Requirement, contracts: ContractRow[]): ContractRow | undefined {
   const wanted = (r.jointNames?.join(" & ") ?? r.personName ?? "").toLowerCase();
   const list = contracts.filter((x) => x.kind === "poa" && x.status !== "void");
@@ -187,14 +187,14 @@ export function preparedPoaFor(r: Requirement, contracts: ContractRow[]): Contra
   const people = (v: string) => v.split(/\s*&\s*/).map((n) => personKey(n)).filter(Boolean).sort().join("|");
   return list.find((x) => contractNameOf(x) === wanted)
     ?? (wanted ? list.find((x) => people(contractNameOf(x)) === people(wanted)) : undefined)
-    ?? (wanted ? list.find((x) => contractNameOf(x).includes(wanted.split(" ")[0])) : list[0]);
+    ?? (wanted ? list.find((x) => contractNameOf(x).includes(wanted.split(" ")[0]!)) : list[0]);
 }
 export function jointMismatch(r: Requirement, contracts: ContractRow[]): boolean {
   if (!r.jointNames || r.jointNames.length < 2) return false;
   const c = preparedPoaFor(r, contracts);
   if (!c) return false;
   const name = contractNameOf(c);
-  return !r.jointNames.every((n) => name.includes(n.trim().toLowerCase().split(" ")[0]));
+  return !r.jointNames.every((n) => name.includes(n.trim().toLowerCase().split(" ")[0]!));
 }
 
 /** Current seller-facing state: contracts and returned files outrank stale row labels. */
@@ -215,7 +215,7 @@ export function documentStates(requirements: Requirement[], rows: DocRow[], cont
     const code = codeFor[c.kind];
     if (!st || !code) continue;
     const people = requirements.filter((r) => r.code === "D21").map((r) => r.personName).filter(Boolean);
-    const person = c.signature_name || (c.fill_data?.seller_name as string | undefined) || c.principal_key || (people.length === 1 ? people[0] : "");
+    const person = c.signature_name || (c.fill_data?.["seller_name"] as string | undefined) || c.principal_key || (people.length === 1 ? people[0] : "");
     const key = code === "D21" ? `D21::${personKey(person)}` : `${code}::`;
     if (rank(st) > rank(contractStates[key])) contractStates[key] = st;
   }

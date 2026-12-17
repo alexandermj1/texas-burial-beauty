@@ -6,7 +6,7 @@ import { documentProgress, type ProgressContract, type ProgressDoc } from "../..
 
 export type SheetDocument = ProgressDoc & { submission_id: string };
 export type SheetContract = ProgressContract & { submission_id: string };
-export type SheetCemetery = { name: string; city?: string | null; region?: string | null; transfer_fee?: number | null };
+export type SheetCemetery = { name: string; city?: string | null | undefined; region?: string | null | undefined; transfer_fee?: number | null | undefined };
 export type SheetRecord = Record<string, any> & {
   id: string;
   quote_response?: string | null;
@@ -19,8 +19,8 @@ export type PaperworkState = "complete" | "pending" | "review" | "not_requested"
 const buyerSources = new Set(["buy_property_wizard", "buy_inquiry", "cemetery_page_buyer", "preneed_guide_form", "buyer"]);
 
 export function sheetEligible(s: SheetRecord) {
-  const buyer = s.customer_kind === "buyer" || (!["seller", "partner"].includes(s.customer_kind) && buyerSources.has(s.source));
-  return !buyer && !s.deleted_at && !s.archived_at && !!(s.quote_response === "accepted" || s.la_signed_at || s.listing_live_at || s.documents_completed_at || s.contracts_completed_at);
+  const buyer = s["customer_kind"] === "buyer" || (!["seller", "partner"].includes(s["customer_kind"]) && buyerSources.has(s["source"]));
+  return !buyer && !s["deleted_at"] && !s["archived_at"] && !!(s.quote_response === "accepted" || s.la_signed_at || s["listing_live_at"] || s.documents_completed_at || s["contracts_completed_at"]);
 }
 
 export function sheetPaperwork(s: SheetRecord, docs: SheetDocument[], contracts: SheetContract[] = []) {
@@ -43,20 +43,20 @@ export function sheetPaperwork(s: SheetRecord, docs: SheetDocument[], contracts:
 }
 
 export function buildSheetRow(s: SheetRecord, docs: SheetDocument[], directory: SheetCemetery[], now = Date.now(), contracts: SheetContract[] = []) {
-  const cemetery = resolveBuyerCemetery(s.cemetery, directory, s.cemetery_city);
+  const cemetery = resolveBuyerCemetery(s["cemetery"], directory, s["cemetery_city"]);
   const pricing = buyerInventoryPricing(s, cemetery?.transfer_fee ?? null);
   const f = pricing.together;
-  const retail = Number(s.cemetery_retail) > 0 ? Number(s.cemetery_retail) : null;
+  const retail = Number(s["cemetery_retail"]) > 0 ? Number(s["cemetery_retail"]) : null;
   const paperwork = sheetPaperwork(s, docs, contracts);
-  const active = !s.closed_at && !s.sold_at;
-  const reserved = active && !!s.reserved_until && Date.parse(s.reserved_until) > now;
+  const active = !s["closed_at"] && !s["sold_at"];
+  const reserved = active && !!s["reserved_until"] && Date.parse(s["reserved_until"]) > now;
   const issues = [...paperwork.conflicts];
   if (!cemetery) issues.push("Cemetery identity / metro needs confirmation; Buyer AI may not resolve this record.");
   if (!pricing.count) issues.push("Space count is not confirmed; no all-space total calculated.");
   if (!pricing.single.hasQuote) issues.push("No authorized sale price recorded.");
   if (pricing.transferFee === null) issues.push("Transfer fee is unknown; buyer total needs confirmation.");
   if (!retail) issues.push("Retail price missing; Buyer AI cannot quote a verified savings comparison.");
-  if (cemetery?.transfer_fee != null && s.transfer_fee_amount != null && Number(cemetery.transfer_fee) !== Number(s.transfer_fee_amount)) issues.push("Directory transfer fee differs from the saved quote; buyer totals use the directory fee, as Buyer AI does.");
+  if (cemetery?.transfer_fee != null && s["transfer_fee_amount"] != null && Number(cemetery.transfer_fee) !== Number(s["transfer_fee_amount"])) issues.push("Directory transfer fee differs from the saved quote; buyer totals use the directory fee, as Buyer AI does.");
   if (paperwork.allAtGlendale && !s.documents_completed_at) issues.push("Every item is at Glendale (or posted by the seller) but the completion milestone is not recorded.");
   if (paperwork.staffComplete && paperwork.progress.total > paperwork.progress.atGlendale) issues.push(`Staff marked complete, but ${paperwork.progress.total - paperwork.progress.atGlendale} item(s) are not logged at Glendale yet.`);
   const agreementEligible = !!(s.la_signed_at || s.quote_response === "accepted");
@@ -75,17 +75,17 @@ export function buildSheetRow(s: SheetRecord, docs: SheetDocument[], directory: 
   const retailTotal = retail !== null && pricing.count !== null ? retail * pricing.count : null;
   const pctRetail = retail && buyerEach !== null ? buyerEach / retail * 100 : null;
   const pctRetailBundle = retail && pricing.count && buyerTotal !== null ? buyerTotal / (retail * pricing.count) * 100 : null;
-  const status = s.sold_at ? "Sold" : s.closed_at ? "Closed" : reserved ? "Reserved" : s.listing_live_at ? "Listed" : s.la_signed_at ? "Agreement signed" : "Accepted";
-  const stage = s.pipeline_stage_override || (s.sold_at ? "Sold" : s.closed_at ? "Closed" : s.listing_live_at ? "Listed" : s.contracts_completed_at ? "File compiled" : s.documents_completed_at ? "Docs complete" : s.documents_requested_at ? "Docs requested" : s.la_signed_at ? "Agreement signed" : "Quote accepted");
+  const status = s["sold_at"] ? "Sold" : s["closed_at"] ? "Closed" : reserved ? "Reserved" : s["listing_live_at"] ? "Listed" : s.la_signed_at ? "Agreement signed" : "Accepted";
+  const stage = s["pipeline_stage_override"] || (s["sold_at"] ? "Sold" : s["closed_at"] ? "Closed" : s["listing_live_at"] ? "Listed" : s["contracts_completed_at"] ? "File compiled" : s.documents_completed_at ? "Docs complete" : s.documents_requested_at ? "Docs requested" : s.la_signed_at ? "Agreement signed" : "Quote accepted");
   return {
-    id: s.id, seller: s.name || "Unknown", cemetery: s.cemetery || "—", city: s.cemetery_city || cemetery?.city || "", metro: cemetery?.region || "Unassigned",
-    internalTest: /\btest\b/i.test(String(s.name || "")) || /\+(ai)?test\d*@/i.test(String(s.email || "")),
-    directoryName: cemetery?.name || null, directoryCity: cemetery?.city || null, lawn: (s.lawn as string | null) || null, section: (s.section as string | null) || null, agreementEligible,
-    location: [s.lawn, s.section, s.space_numbers].filter(Boolean).join(" · "), propertyType: s.property_type || "", plots: pricing.count,
-    netPerSpace: pricing.single.hasQuote ? pricing.single.netPerSpace : null, transferFee: pricing.transferFee, savedTransferFee: s.transfer_fee_amount,
+    id: s.id, seller: s["name"] || "Unknown", cemetery: s["cemetery"] || "—", city: s["cemetery_city"] || cemetery?.city || "", metro: cemetery?.region || "Unassigned",
+    internalTest: /\btest\b/i.test(String(s["name"] || "")) || /\+(ai)?test\d*@/i.test(String(s["email"] || "")),
+    directoryName: cemetery?.name || null, directoryCity: cemetery?.city || null, lawn: (s["lawn"] as string | null) || null, section: (s["section"] as string | null) || null, agreementEligible,
+    location: [s["lawn"], s["section"], s["space_numbers"]].filter(Boolean).join(" · "), propertyType: s["property_type"] || "", plots: pricing.count,
+    netPerSpace: pricing.single.hasQuote ? pricing.single.netPerSpace : null, transferFee: pricing.transferFee, savedTransferFee: s["transfer_fee_amount"],
     sellerTotal: f?.hasQuote ? f.netTotal : null, sellerProceeds: f?.hasQuote && sellerCommission !== null ? f.netTotal - sellerCommission : null,
     buyerPerSpace: buyerEach, buyerTotal, buyerPerSpaceExcludingTransfer, buyerTotalExcludingTransfer, buyerCommission, sellerCommission, profit, adjustmentFee, adjustmentPerSpace, extraFees: pricing.single.buyerFeesTotal - pricing.single.adjustmentFee, retail, retailTotal, pctRetail, pctRetailBundle,
-    acceptedAt: s.quote_responded_at || null, status, stage, listingNumber: s.listing_number || "", paperwork, docsReceived: paperwork.progress.uploaded, docsTotal: paperwork.progress.total, docsAtGlendale: paperwork.progress.atGlendale, docsSellerPosted: paperwork.progress.sellerPostedOnly,
+    acceptedAt: s["quote_responded_at"] || null, status, stage, listingNumber: s["listing_number"] || "", paperwork, docsReceived: paperwork.progress.uploaded, docsTotal: paperwork.progress.total, docsAtGlendale: paperwork.progress.atGlendale, docsSellerPosted: paperwork.progress.sellerPostedOnly,
     documentState: paperwork.state, issues, active, reserved, aiEligible: active && !reserved && agreementEligible && !!cemetery && pricing.ready && !!retail && !!pricing.count,
     pricing,
   };

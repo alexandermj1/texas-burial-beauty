@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import CemeteryPicker from "@/components/CemeteryPicker";
 import PhoneUploadQR from "@/components/PhoneUploadQR";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { validateEmail } from "@/lib/emailValidation";
@@ -235,12 +235,12 @@ const SellerQuoteForm = ({
   const inputCls =
     "w-full h-12 px-4 rounded-xl bg-background border border-border/60 text-foreground text-[15px] " +
     "placeholder:text-muted-foreground transition-all " +
-    "focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40";
+    "focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40";
 
   const textareaCls =
     "w-full px-4 py-3 rounded-xl bg-background border border-border/60 text-foreground text-[15px] " +
     "placeholder:text-muted-foreground transition-all resize-none " +
-    "focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40";
+    "focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40";
 
   const labelCls = "block text-[11px] font-medium tracking-[0.12em] uppercase text-muted-foreground mb-2";
 
@@ -264,7 +264,7 @@ const SellerQuoteForm = ({
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Maria Alvarez"
             maxLength={100}
-            className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-3xl md:text-5xl text-foreground placeholder:text-foreground/25 placeholder:italic py-3"
+            className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-3xl md:text-5xl text-foreground placeholder:text-foreground/25 placeholder:italic py-3"
           />
         ),
       },
@@ -280,7 +280,7 @@ const SellerQuoteForm = ({
               <input
                 autoFocus type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="you@example.com" maxLength={255}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2"
+                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2"
               />
             </div>
             <div>
@@ -288,7 +288,7 @@ const SellerQuoteForm = ({
               <input
                 value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="(555) 123-4567" maxLength={20}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2"
+                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2"
               />
             </div>
           </div>
@@ -354,27 +354,27 @@ const SellerQuoteForm = ({
                 <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Tell us what you have</label>
                 <input autoFocus value={form.propertyTypeOther} onChange={(e) => setForm({ ...form, propertyTypeOther: e.target.value })}
                   placeholder="e.g. Lawn crypt, veterans niche, scattering garden…" maxLength={150}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
+                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
               </div>
             )}
             <div>
               <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Section / Garden name</label>
               <input value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })}
                 placeholder="e.g. Garden of Peace" maxLength={100}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
+                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
             </div>
             <div className="grid sm:grid-cols-2 gap-6">
               <div>
                 <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3"># of spaces <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
                 <input type="number" min={1} max={20} value={form.spaces} onChange={(e) => setForm({ ...form, spaces: e.target.value })}
                   placeholder="2"
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
+                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
               </div>
               <div>
                 <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Lot / Space # <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
                 <input value={form.lotNumber} onChange={(e) => setForm({ ...form, lotNumber: e.target.value })}
                   placeholder="e.g. Lot 14, Space 2" maxLength={100}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
+                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
               </div>
             </div>
           </div>
@@ -390,13 +390,13 @@ const SellerQuoteForm = ({
               <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Names on the deed</label>
               <input value={form.deedOwnerNames} onChange={(e) => setForm({ ...form, deedOwnerNames: e.target.value })}
                 placeholder="e.g. John A. Smith and Mary B. Smith" maxLength={300}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-xl md:text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
+                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl md:text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
             </div>
             <div className="grid sm:grid-cols-2 gap-6">
               <div>
                 <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Are owners living?</label>
                 <select value={form.deedOwnersStatus} onChange={(e) => setForm({ ...form, deedOwnersStatus: e.target.value })}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-xl text-foreground py-2 cursor-pointer">
+                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl text-foreground py-2 cursor-pointer">
                   <option value="">Select…</option>
                   <option value="All living">All living</option>
                   <option value="Some living, some deceased">Some living, some deceased</option>
@@ -408,14 +408,14 @@ const SellerQuoteForm = ({
                 <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Your relationship</label>
                 <input value={form.relationshipToOwner} onChange={(e) => setForm({ ...form, relationshipToOwner: e.target.value })}
                   placeholder="Daughter, Spouse, Executor" maxLength={150}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none font-display text-xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
+                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
               </div>
             </div>
             <div>
               <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Deed records <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
               <textarea value={form.purchaseInfo} onChange={(e) => setForm({ ...form, purchaseInfo: e.target.value })}
                 placeholder="When was it purchased, for what amount, and what records do you have?" rows={2} maxLength={1000}
-                className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
+                className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
             </div>
           </div>
         ),
@@ -430,7 +430,7 @@ const SellerQuoteForm = ({
               <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Anything else we should know</label>
               <textarea value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })}
                 placeholder="Reason for selling, preferred timeline, questions…" rows={3} maxLength={1000}
-                className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-none text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
+                className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
             </div>
             <div className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-5">
               <div className="flex items-center gap-2 mb-3">
@@ -480,7 +480,7 @@ const SellerQuoteForm = ({
     const isLastEd = step === totalEd - 1;
 
     const goNext = () => {
-      const err = current.validate?.();
+      const err = current!.validate?.();
       if (err) { toast({ title: err, variant: "destructive" }); return; }
       if (step < totalEd - 1) window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "editorial" });
       setStep((s) => Math.min(s + 1, totalEd - 1));
@@ -511,10 +511,10 @@ const SellerQuoteForm = ({
       >
         {/* Chapter tag */}
         <div className="flex items-center gap-3 mb-7">
-          <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground font-display italic text-base flex items-center justify-center shadow-sm">
+          <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground font-display italic text-base flex items-center justify-center shadow-xs">
             {step + 1}
           </span>
-          <span className="text-[10px] tracking-[0.3em] uppercase font-bold text-accent">{current.chapter}</span>
+          <span className="text-[10px] tracking-[0.3em] uppercase font-bold text-accent">{current!.chapter}</span>
           <span className="ml-auto text-[10px] tracking-[0.25em] uppercase font-bold text-foreground/40">
             {String(step + 1).padStart(2, "0")} <span className="italic font-normal">of</span> {String(totalEd).padStart(2, "0")}
           </span>
@@ -529,11 +529,11 @@ const SellerQuoteForm = ({
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
             <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground leading-[1.05] tracking-tight mb-4">
-              {current.title}
+              {current!.title}
             </h2>
-            <p className="text-sm md:text-base text-foreground/65 leading-relaxed mb-10 max-w-xl">{current.helper}</p>
+            <p className="text-sm md:text-base text-foreground/65 leading-relaxed mb-10 max-w-xl">{current!.helper}</p>
 
-            <div className="mb-10">{current.body}</div>
+            <div className="mb-10">{current!.body}</div>
           </motion.div>
         </AnimatePresence>
 

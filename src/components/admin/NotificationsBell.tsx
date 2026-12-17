@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Bell, ArrowRight, Check, Reply } from "lucide-react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import BroadcastDialog from "./BroadcastDialog";
@@ -251,7 +251,7 @@ const NotificationsBell = () => {
               <button
                 onClick={() => acknowledgeCurrent()}
                 autoFocus
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs transition-colors"
               >
                 <Check className="w-3.5 h-3.5" />
                 Acknowledge

@@ -21,14 +21,14 @@ import type { mount } from "./garden";
 
 function Model({ choice }: { choice: Choice }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const model = useRef<ReturnType<typeof mount>>();
+  const model = useRef<ReturnType<typeof mount> | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const property = properties[choice.index];
   useEffect(() => {
     let active = true;
     const state = {
-      type: property.type,
+      type: property!.type,
       variant: choice.variant,
       count: choice.count,
       layout: choice.layout,
@@ -62,14 +62,14 @@ function Model({ choice }: { choice: Choice }) {
       <canvas
         ref={canvas}
         tabIndex={ready ? 0 : -1}
-        aria-label={`${property.name} in 3D. Drag or use arrow keys to rotate.`}
+        aria-label={`${property!.name} in 3D. Drag or use arrow keys to rotate.`}
         className={`h-full w-full cursor-grab active:cursor-grabbing scale-[1.035] ${ready ? "" : "invisible"}`}
       />
       {!ready && failed && (
         <img
           className="absolute inset-0 w-full h-full object-contain p-2"
-          src={property.image.url}
-          alt={property.name}
+          src={property!.image.url}
+          alt={property!.name}
         />
       )}
       {ready && (
@@ -110,7 +110,7 @@ export default function PropertyPicker({
       set({
         ...choice,
         index: next,
-        variant: Object.keys(properties[next].options)[0],
+        variant: Object.keys(properties[next]!.options)[0]!,
       });
   };
   const adjust = (value: string) => {
@@ -182,7 +182,7 @@ export default function PropertyPicker({
               variant="ghost"
               aria-label="Previous property type"
               title={
-                properties[(index + properties.length - 1) % properties.length]
+                properties[(index + properties.length - 1) % properties.length]!
                   .name
               }
               onClick={() => select(index - 1)}
@@ -198,7 +198,7 @@ export default function PropertyPicker({
               size="icon"
               variant="ghost"
               aria-label="Next property type"
-              title={properties[(index + 1) % properties.length].name}
+              title={properties[(index + 1) % properties.length]!.name}
               onClick={() => select(index + 1)}
               className="h-11 w-11 rounded-full border border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground [&_svg]:size-5"
             >
@@ -208,19 +208,19 @@ export default function PropertyPicker({
         </div>
         <div aria-live="polite" className="text-center md:text-left">
           <h3 className="font-display text-3xl lg:text-4xl leading-tight text-foreground">
-            {property.name}
+            {property!.name}
           </h3>
           <p className="mt-2 text-base leading-relaxed text-foreground/80">
-            {property.description}
+            {property!.description}
           </p>
         </div>
-        {Object.keys(property.options).length > 1 && (
+        {Object.keys(property!.options).length > 1 && (
           <div
             role="group"
             aria-label="Configuration"
             className="flex flex-wrap gap-x-5 gap-y-1 border-b border-primary/20"
           >
-            {Object.entries(property.options).map(([key, label]) => (
+            {Object.entries(property!.options).map(([key, label]) => (
               <Button
                 key={key}
                 variant="ghost"
@@ -234,7 +234,7 @@ export default function PropertyPicker({
           </div>
         )}
         <div className="flex items-center justify-between gap-2 text-sm">
-          <label htmlFor="model-count">Number of {property.plural}</label>
+          <label htmlFor="model-count">Number of {property!.plural}</label>
           <div className="flex items-center border-b border-primary/30">
             <Button
               variant="ghost"

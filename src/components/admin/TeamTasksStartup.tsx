@@ -27,7 +27,7 @@ const TeamTasksStartup = ({ onOpenList }: { onOpenList: () => void }) => {
   const [open, setOpen] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
-  const myName = cleanDisplayName(user?.user_metadata?.full_name) || user?.email?.split("@")[0] || "Someone";
+  const myName = cleanDisplayName(user?.user_metadata?.["full_name"]) || user?.email?.split("@")[0] || "Someone";
 
   useEffect(() => {
     if (!user) return;

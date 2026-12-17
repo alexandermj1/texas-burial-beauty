@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import dallasPhoto from "@/assets/dallas-skyline.png.asset.json";
 import houstonPhoto from "@/assets/houston-skyline.png.asset.json";

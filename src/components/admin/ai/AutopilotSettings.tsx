@@ -38,7 +38,7 @@ const when = (iso?: string | null) => iso ? new Date(iso).toLocaleString(undefin
 const STATUS_LABEL: Record<string, string> = { held: "Waiting to send", sending: "Sending", sent: "Sent", cancelled: "Not sent", failed: "Stopped — staff asked to check" };
 
 /** Owner switch for the Seller AI autopilot, plus a log of everything it sent or held back. */
-export default function AutopilotSettings({ onOpenSubmission }: { onOpenSubmission?: (id: string) => void }) {
+export default function AutopilotSettings({ onOpenSubmission }: { onOpenSubmission?: ((id: string) => void) | undefined }) {
   const { toast } = useToast();
   const { data: usage } = useSellerAiUsage();
   const [s, setS] = useState<Status | null>(null);
@@ -126,7 +126,7 @@ export default function AutopilotSettings({ onOpenSubmission }: { onOpenSubmissi
   );
 }
 
-function Console({ title, items, empty, onOpen, live }: { title: string; items: ConsoleItem[]; empty: string; onOpen?: (id: string) => void; live?: boolean }) {
+function Console({ title, items, empty, onOpen, live }: { title: string; items: ConsoleItem[]; empty: string; onOpen?: ((id: string) => void) | undefined; live?: boolean | undefined }) {
   return (
     <div className="rounded-lg border border-border bg-background">
       <p className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs font-semibold">
@@ -136,13 +136,13 @@ function Console({ title, items, empty, onOpen, live }: { title: string; items: 
       {!items.length ? <p className="px-3 py-3 text-xs text-muted-foreground">{empty}</p> : (
         <ul className="max-h-96 divide-y divide-border overflow-y-auto">
           {items.map((it, i) => {
-            const k = KIND[it.kind] ?? KIND.check;
+            const k = KIND[it.kind] ?? KIND["check"];
             return (
               <li key={i}>
                 <Button type="button" variant="ghost" onClick={() => onOpen?.(it.submission_id)} className="grid h-auto w-full grid-cols-[5.5rem_1fr] items-start gap-3 rounded-none px-3 py-3 text-left text-xs font-normal whitespace-normal">
                   <span className="tabular-nums text-muted-foreground">{when(it.at)}</span>
                   <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-1.5"><span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${k.cls}`}>{k.label}</span><span className="break-words font-semibold">{it.seller}</span></span>
+                    <span className="flex flex-wrap items-center gap-1.5"><span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${k!.cls}`}>{k!.label}</span><span className="break-words font-semibold">{it.seller}</span></span>
                     {it.text && <span className="mt-1 block text-muted-foreground break-words">{cleanAttentionText(it.text)}</span>}
                     {!!it.outcomes?.length && <span className="mt-1.5 flex flex-wrap gap-1">{it.outcomes.map((o, j) => <span key={j} className={`rounded px-1.5 py-0.5 text-[10px] font-medium break-words ${TONE[o.tone]}`}>{cleanAttentionText(o.label)}</span>)}</span>}
                     {it.tokens !== undefined && <span className="mt-1.5 block text-[10px] tabular-nums text-primary">{it.tokens.toLocaleString()} tokens · {it.cost == null ? "Estimate unavailable" : `${usageDollars(it.cost)} USD estimated`}{it.partial && " · partial"}</span>}

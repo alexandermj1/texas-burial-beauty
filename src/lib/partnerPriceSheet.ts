@@ -36,7 +36,7 @@ const named = (v: string) => /^(\d[\w-]*|[a-z])$/i.test(v) ? `Section ${v.toUppe
 const same = (a: string, b: string) => a.toLowerCase().replace(/^the\s+/, "") === b.toLowerCase().replace(/^the\s+/, "");
 
 function parts(value: string | null | undefined): string[] {
-  const text = String(value || "").split("·")[0].replace(/\([^)]*\)/g, " ");
+  const text = String(value || "").split("·")[0]!.replace(/\([^)]*\)/g, " ");
   const kept: string[] = []; let fallback = "";
   let open = true;
   for (const raw of text.split(/[,;]/)) {
@@ -53,14 +53,14 @@ function parts(value: string | null | undefined): string[] {
     else if (!fallback && /^(block|section)\s+[\w-]+$/i.test(part)) fallback = part;
   }
   if (!kept.length && fallback) kept.push(fallback);
-  return kept.flatMap(p => { const m = p.match(/^(.+?)\s+(Section\s+[\w-]+)$/i); return m ? [m[1], m[2]] : [p]; }).map(named).filter(p => p.length <= 60);
+  return kept.flatMap(p => { const m = p.match(/^(.+?)\s+(Section\s+[\w-]+)$/i); return m ? [m[1]!, m[2]!] : [p]; }).map(named).filter(p => p.length <= 60);
 }
 
 /** Garden and section as printed: names and section codes only, never a lot, space, tier or crypt number. */
 export function gardenAndSection(lawn: string | null | undefined, section: string | null | undefined) {
   const lawnParts = parts(lawn), sectionParts = parts(section);
   const first = lawnParts[0] || sectionParts[0] || "";
-  const garden = tidy(first.split("/")[0]) || first;
+  const garden = tidy(first.split("/")[0]!) || first;
   if (!garden) return { garden: "", section: "" };
   const rest = (lawnParts[0] ? sectionParts : sectionParts.slice(1))
     .map(p => named(tidy(p.replace(new RegExp(garden.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), ""))))
@@ -122,7 +122,7 @@ export function rowChecks(r: SheetRow): string[] {
 /** Give every listed record a permanent code: saved ones keep theirs, new ones take the next free number in their region. */
 export function assignRefs(rows: { id: string; region: string }[], saved: Map<string, string>) {
   const next: Record<string, number> = { ...PRINTED_REF_FLOOR };
-  for (const ref of saved.values()) { const [code, n] = ref.split("-"); next[code] = Math.max(next[code] || 0, parseInt(n, 10) || 0); }
+  for (const ref of saved.values()) { const [code, n] = ref.split("-"); next[code!] = Math.max(next[code!] || 0, parseInt(n!, 10) || 0); }
   const added: { submission_id: string; ref: string }[] = [];
   for (const r of rows) {
     if (saved.has(r.id)) continue;

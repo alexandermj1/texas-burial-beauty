@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Navbar from "@/components/Navbar";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
@@ -71,7 +71,7 @@ const first = (n: string) => clean(n).split(/\s+/)[0] || "";
 const poss = (n: string) => (first(n) ? `${first(n)}’s` : "their");
 const ini = (n: string) => {
   const p = clean(n).split(/\s+/).filter(Boolean);
-  return p.length ? (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase() : "";
+  return p.length ? (p[0]![0]! + (p.length > 1 ? p[p.length - 1]![0] : "")!).toUpperCase() : "";
 };
 const splitTakers = (s: string) => {
   const out: string[] = []; const seen = new Set<string>();
@@ -92,7 +92,7 @@ const splitDeedNames = (raw?: string | null): string[] => {
     .filter((s) => s.length > 1 && !/^(unknown|n\/?a|none)$/i.test(s));
 };
 const blankTree = (names: string[], dead: Set<string>): Tree => ({
-  deed: names.map((n, i) => ({ id: `d${i + 1}`, n, ...(dead.has(nk(n)) ? { st: "deceased" } : {}) })),
+  deed: names.map((n, i) => ({ id: `d${i + 1}`, n, ...(dead.has(nk(n)!) ? { st: "deceased" } : {}) })),
   poa: {}, spouse: {}, will: {}, taker: {}, kids: [], sibs: [], parents: [],
   noKids: {}, noSibs: {}, noParents: {}, heirSpouse: {}, signerSpouse: {}, signerPoa: {}, contacts: {}, kseq: 100,
 });
@@ -182,19 +182,19 @@ function signersOf(t: Tree): Signer[] {
 type Opt = { value: string; label: string };
 type Q = {
   id: string; kind: "intro" | "choice" | "text" | "names" | "contact" | "review";
-  stage?: string; chapter?: string; title: string; sub?: string; why?: string; answered: boolean;
-  isDeed?: boolean; nextLabel?: string;
+  stage?: string | undefined; chapter?: string | undefined; title: string; sub?: string | undefined; why?: string | undefined; answered: boolean;
+  isDeed?: boolean | undefined; nextLabel?: string | undefined;
   // choice
-  value?: string; opts?: Opt[]; set?: (v: string) => void;
+  value?: string | undefined; opts?: Opt[] | undefined; set?: ((v: string) => void) | undefined;
   // text
-  ph?: string; put?: (v: string) => void;
+  ph?: string | undefined; put?: ((v: string) => void) | undefined;
   // names
-  items?: { id: string; n: string }[]; rename?: (id: string, v: string) => void; remove?: (id: string) => void;
-  add?: () => void; create?: (v: string) => void; none?: boolean; noneLabel?: string; pickNone?: () => void;
+  items?: { id: string; n: string }[] | undefined; rename?: ((id: string, v: string) => void) | undefined; remove?: ((id: string) => void) | undefined;
+  add?: (() => void) | undefined; create?: ((v: string) => void) | undefined; none?: boolean | undefined; noneLabel?: string | undefined; pickNone?: (() => void) | undefined;
   // contact
-  key?: string; contact?: { addr?: string; email?: string; phone?: string };
+  key?: string | undefined; contact?: { addr?: string; email?: string; phone?: string } | undefined;
   // review
-  signers?: Signer[]; contactIdx?: Record<string, number>;
+  signers?: Signer[] | undefined; contactIdx?: Record<string, number> | undefined;
 };
 
 function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<string>): Q[] {
@@ -209,18 +209,18 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
   Q.push({ id: "intro", kind: "intro", chapter: "Ownership confirmation", title: "Let’s confirm who can sell the plot.",
     sub: "A few short questions, one at a time. Most families finish in about three minutes, and your answers save as you go.", answered: true, nextLabel: "Begin" });
 
-  Q.push({ id: "deed", kind: "names", isDeed: true, stage: "The deed", why: WHY.deed,
+  Q.push({ id: "deed", kind: "names", isDeed: true, stage: "The deed", why: WHY["deed"],
     title: "Please confirm these are the names on the most current deed and spelled correctly.",
     sub: "Check them against your copy of the deed. Fix any spelling, or add a name we missed.",
     ph: "Full name as printed", items: t.deed, ...listOps("deed"), answered: namesAnswered(t.deed),
     add: () => U((t) => { t.deed.push({ id: "d" + t.kseq++, n: "" }); }),
     create: (v) => U((t) => { t.deed.push({ id: "d" + t.kseq++, n: v }); }) });
   const named = t.deed.filter((d: any) => clean(d.n));
-  if (!named.length || !Q[1].answered) return Q;
+  if (!named.length || !Q[1]!.answered) return Q;
 
   for (const d of named) {
     if (preset.has(d.id)) continue;
-    Q.push({ id: "st:" + d.id, kind: "choice", stage: "The deed", why: WHY.st, title: `Is ${clean(d.n)} still living?`, value: d.st, answered: !!d.st,
+    Q.push({ id: "st:" + d.id, kind: "choice", stage: "The deed", why: WHY["st"], title: `Is ${clean(d.n)} still living?`, value: d.st, answered: !!d.st,
       opts: [{ value: "living", label: "Yes, living" }, { value: "deceased", label: "No, has died" }],
       set: (v) => U((t) => { byId(t.deed, d.id).st = v; }) });
   }
@@ -229,26 +229,26 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
   const couple2 = named.length === 2 && t.couple === "yes";
 
   if (named.length === 2) {
-    Q.push({ id: "couple", kind: "choice", stage: "The deed", why: WHY.couple, title: `Were ${first(named[0].n)} and ${first(named[1].n)} married to each other?`,
+    Q.push({ id: "couple", kind: "choice", stage: "The deed", why: WHY["couple"], title: `Were ${first(named[0].n)} and ${first(named[1].n)} married to each other?`,
       value: t.couple, answered: !!t.couple, opts: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }],
       set: (v) => U((t) => { t.couple = v; if (v === "yes") delete t.deedRel; }) });
     if (!t.couple) return Q;
   }
   if (gone.length && (named.length > 2 || t.couple === "no")) {
-    Q.push({ id: "rel", kind: "choice", stage: "The deed", why: WHY.rel, title: "How were they related?", value: t.deedRel, answered: !!t.deedRel,
+    Q.push({ id: "rel", kind: "choice", stage: "The deed", why: WHY["rel"], title: "How were they related?", value: t.deedRel, answered: !!t.deedRel,
       opts: [{ value: "siblings", label: "Brother and sister" }, { value: "parent_child", label: "Parent and child" }, { value: "other_family", label: "Other family" }, { value: "unrelated", label: "Not related" }],
       set: (v) => U((t) => { t.deedRel = v; }) });
     if (!t.deedRel) return Q;
   }
 
-  const kinList = (field: string, noneField: string, ids: string[], o: Partial<Q> & { living?: boolean }): Q => {
+  const kinList = (field: string, noneField: string, ids: string[], o: Partial<Q> & { living?: boolean | undefined }): Q => {
     const items = t[field].filter((x: any) => (x.of || []).some((v: string) => ids.includes(v)));
-    const none = !!t[noneField][ids[0]];
+    const none = !!t[noneField][ids[0]!];
     const mk = (n: string) => ({ id: field[0] + "", n, of: ids.slice(), kids: [], ...(o.living ? { st: "living" } : {}) });
     return { ...(o as Q), kind: "names", items, ...listOps(field), none, answered: namesAnswered(items, none),
-      pickNone: () => U((t) => { const on = !t[noneField][ids[0]]; ids.forEach((i) => { t[noneField][i] = on; }); if (on) t[field] = t[field].filter((x: any) => !(x.of || []).some((v: string) => ids.includes(v)) || clean(x.n)); }),
-      add: () => U((t) => { ids.forEach((i) => { t[noneField][i] = false; }); t[field].push({ ...mk(""), id: field[0] + t.kseq++ }); }),
-      create: (v) => U((t) => { ids.forEach((i) => { t[noneField][i] = false; }); t[field].push({ ...mk(v), id: field[0] + t.kseq++ }); }) };
+      pickNone: () => U((t) => { const on = !t[noneField][ids[0]!]; ids.forEach((i) => { t[noneField][i] = on; }); if (on) t[field] = t[field].filter((x: any) => !(x.of || []).some((v: string) => ids.includes(v)) || clean(x.n)); }),
+      add: () => U((t) => { ids.forEach((i) => { t[noneField][i] = false; }); t[field].push({ ...mk(""), id: field[0]! + t.kseq++ }); }),
+      create: (v) => U((t) => { ids.forEach((i) => { t[noneField][i] = false; }); t[field].push({ ...mk(v), id: field[0]! + t.kseq++ }); }) };
   };
   const branch = (field: string, ids: string[]) => {
     for (const k of t[field].filter((x: any) => (x.of || []).some((v: string) => ids.includes(v)) && clean(x.n))) {
@@ -256,7 +256,7 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
         opts: [{ value: "living", label: "Yes, living" }, { value: "deceased", label: "No, has died" }], set: (v) => U((t) => { byId(t[field], k.id).st = v; }) });
       if (!k.st) return false;
       if (k.st === "deceased") {
-        const q: Q = { id: `gk:${k.id}`, kind: "names", stage: "The family", why: WHY.kids, title: `Who are ${poss(k.n)} children?`,
+        const q: Q = { id: `gk:${k.id}`, kind: "names", stage: "The family", why: WHY["kids"], title: `Who are ${poss(k.n)} children?`,
           sub: `They take ${poss(k.n)} place. Leave off husbands and wives.`, ph: "Full name", items: k.kids || [], none: !!k.none,
           noneLabel: `${first(k.n)} had no children`, answered: namesAnswered(k.kids || [], k.none),
           rename: (id, v) => U((t) => { byId(byId(t[field], k.id).kids, id).n = v; }),
@@ -277,7 +277,7 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
     if (!couple2) {
       const sp = t.spouse[d.id] || {};
       const v = sp.has === "no" ? "no" : sp.has === "yes" ? (sp.alive === "deceased" ? "dead" : "living") : "";
-      Q.push({ id: "sp:" + d.id, kind: "choice", stage: "Those who have died", chapter: ch, why: WHY.sp, title: `When ${F} died, were they married?`, value: v, answered: !!v,
+      Q.push({ id: "sp:" + d.id, kind: "choice", stage: "Those who have died", chapter: ch, why: WHY["sp"], title: `When ${F} died, were they married?`, value: v, answered: !!v,
         opts: [{ value: "living", label: "Yes, and their spouse is living" }, { value: "dead", label: "Yes, but their spouse has since died" }, { value: "no", label: "No" }],
         set: (x) => U((t) => { t.spouse[d.id] = x === "no" ? { has: "no" } : { ...(t.spouse[d.id] || {}), has: "yes", alive: x === "dead" ? "deceased" : "living" }; }) });
       if (!v) return Q;
@@ -288,7 +288,7 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
       }
     }
     const w = t.will[d.id];
-    Q.push({ id: "will:" + d.id, kind: "choice", stage: "Those who have died", chapter: ch, why: WHY.will, title: `Did ${F} leave a will?`, value: w, answered: !!w,
+    Q.push({ id: "will:" + d.id, kind: "choice", stage: "Those who have died", chapter: ch, why: WHY["will"], title: `Did ${F} leave a will?`, value: w, answered: !!w,
       opts: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }, { value: "unsure", label: "I’m not sure" }], set: (v) => U((t) => { t.will[d.id] = v; }) });
     if (!w) return Q;
     if (w === "yes") {
@@ -302,15 +302,15 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
     const ids = couple2 ? gone.map((x: any) => x.id) : [d.id];
     const who = couple2 ? `${first(gone[0].n)} and ${first(gone[1].n)}` : F;
     const whoP = couple2 ? `${who}’s` : poss(d.n);
-    const kq = kinList("kids", "noKids", ids, { id: "kids:" + d.id, stage: "The family", why: WHY.kids, title: `Who are ${whoP} children?`,
+    const kq = kinList("kids", "noKids", ids, { id: "kids:" + d.id, stage: "The family", why: WHY["kids"], title: `Who are ${whoP} children?`,
       sub: "Every child, living or not. Leave off husbands, wives, stepchildren and in-laws.", ph: "Full name", noneLabel: `${who} had no children` });
     Q.push(kq); if (!kq.answered) return Q;
     if (!t.noKids[ids[0]]) { if (!branch("kids", ids)) return Q; continue; }
-    const sq = kinList("sibs", "noSibs", ids, { id: "sibs:" + d.id, stage: "The family", why: WHY.sibs, title: `Did ${who} have brothers or sisters?`,
+    const sq = kinList("sibs", "noSibs", ids, { id: "sibs:" + d.id, stage: "The family", why: WHY["sibs"], title: `Did ${who} have brothers or sisters?`,
       sub: "Include any who have died.", ph: "Full name", noneLabel: "No brothers or sisters" });
     Q.push(sq); if (!sq.answered) return Q;
     if (!t.noSibs[ids[0]]) { if (!branch("sibs", ids)) return Q; continue; }
-    const pq = kinList("parents", "noParents", ids, { id: "par:" + d.id, stage: "The family", why: WHY.par, title: `Are either of ${whoP} parents living?`,
+    const pq = kinList("parents", "noParents", ids, { id: "par:" + d.id, stage: "The family", why: WHY["par"], title: `Are either of ${whoP} parents living?`,
       ph: "Full name", noneLabel: "Neither is living", living: true });
     Q.push(pq); if (!pq.answered) return Q;
   }
@@ -321,7 +321,7 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
     const F = first(s.name);
     if (s.askMarried) {
       const m = (t[s.mRef[0]] || {})[s.mRef[1]] || {};
-      Q.push({ id: "m:" + s.key, kind: "choice", stage: "Signing", chapter: s.name, why: WHY.m, title: `Is ${s.name} married?`, sub: "If so, their husband or wife signs a short consent too.",
+      Q.push({ id: "m:" + s.key, kind: "choice", stage: "Signing", chapter: s.name, why: WHY["m"], title: `Is ${s.name} married?`, sub: "If so, their husband or wife signs a short consent too.",
         value: m.has, answered: !!m.has, opts: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }],
         set: (v) => setRef(s.mRef, v === "yes" ? { has: "yes", alive: "living" } : { has: "no", n: "" }) });
       if (!m.has) return Q;
@@ -332,7 +332,7 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
       }
     }
     const p = (t[s.pRef[0]] || {})[s.pRef[1]] || {};
-    Q.push({ id: "p:" + s.key, kind: "choice", stage: "Signing", chapter: s.name, why: WHY.p, title: `Does anyone hold a power of attorney for ${F}?`, sub: "If so, that person signs on their behalf.",
+    Q.push({ id: "p:" + s.key, kind: "choice", stage: "Signing", chapter: s.name, why: WHY["p"], title: `Does anyone hold a power of attorney for ${F}?`, sub: "If so, that person signs on their behalf.",
       value: p.has, answered: !!p.has, opts: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }],
       set: (v) => setRef(s.pRef, v === "yes" ? { has: "yes" } : { has: "no", n: "" }) });
     if (!p.has) return Q;
@@ -349,7 +349,7 @@ function buildQuestions(t: Tree, U: (f: (t: Tree) => void) => void, preset: Set<
     const c = t.contacts[s.key] || {};
     const ok = !!(clean(c.addr) && (clean(c.email) || clean(c.phone)));
     contactIdx[s.key] = Q.length;
-    Q.push({ id: "c:" + s.key, kind: "contact", stage: "Contact details", chapter: s.name, why: WHY.c, key: s.key, contact: c,
+    Q.push({ id: "c:" + s.key, kind: "contact", stage: "Contact details", chapter: s.name, why: WHY["c"], key: s.key, contact: c,
       title: `Where should we send ${poss(s.name)} documents?`, sub: "An email or a phone number is enough alongside the address.", answered: ok });
     if (!ok) return Q;
   }
@@ -420,10 +420,10 @@ const OwnershipConfirmV3 = () => {
       const p = data as Packet;
       setPacket(p);
       // The office already marked who has died when typing the deed, so we never ask again.
-      const dead = new Set((p.deed_owners ?? []).filter((o) => o.deceased).map((o) => nk(o.name)));
-      const saved = p.answers?.v2;
+      const dead = new Set((p.deed_owners ?? []).filter((o) => o.deceased).map((o) => nk(o.name)!));
+      const saved = p.answers?.["v2"];
       const t = saved && Array.isArray(saved.deed) && saved.deed.length ? withDefaults(saved) : blankTree(splitDeedNames(p.deed_owner_names), dead);
-      preset.current = new Set(t.deed.filter((d: any) => dead.has(nk(d.n))).map((d: any) => d.id));
+      preset.current = new Set(t.deed.filter((d: any) => dead.has(nk(d.n)!)).map((d: any) => d.id));
       setTree(t);
       if (saved?.submitted) setDone(true);
     })();

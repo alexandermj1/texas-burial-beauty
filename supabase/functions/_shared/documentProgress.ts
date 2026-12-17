@@ -4,9 +4,9 @@
 import { requiresPhysicalOriginal, physicalOriginalLogged } from "./originalDocumentReceipt.ts";
 
 export type ProgressDoc = {
-  doc_code?: string | null; document_type?: string | null; label?: string | null; person_name?: string | null;
-  status?: string | null; manual_override?: string | null; required_state?: string | null;
-  needs_notary?: boolean | null; file_url?: string | null; file_urls?: string[] | null; copy_verified_at?: string | null;
+  doc_code?: string | null | undefined; document_type?: string | null | undefined; label?: string | null | undefined; person_name?: string | null | undefined;
+  status?: string | null | undefined; manual_override?: string | null | undefined; required_state?: string | null | undefined;
+  needs_notary?: boolean | null | undefined; file_url?: string | null | undefined; file_urls?: string[] | null | undefined; copy_verified_at?: string | null | undefined;
 };
 export type ProgressContract = { kind?: string | null; status?: string | null; signed_at?: string | null; notarized_at?: string | null; signer?: string | null };
 export type ProgressAnswers = { mailSkip?: string[]; mailOriginals?: Record<string, unknown>; mailedConfirmed?: Record<string, string> } | null | undefined;

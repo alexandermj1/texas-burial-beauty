@@ -3,8 +3,8 @@ import { sellerDecisionJson } from "../../supabase/functions/_shared/sellerDecis
 import { correctedAgreementEmail } from "../../supabase/functions/_shared/agreementContactCorrection";
 import { sellerAutopilotOn, SELLER_EMAIL_ACTIONS, SELLER_RECORD_ACTIONS } from "../../supabase/functions/_shared/sellerAutopilotState";
 it("repairs the observed sixty and seventy importance outputs without inference", () => {
-  expect(sellerDecisionJson('{"actions":[{"type":"flag_human","importance": seventy}]}').actions[0].importance).toBe(70);
-  expect(sellerDecisionJson('{"actions":[{"type":"flag_human","importance": sixty}]}').actions[0].importance).toBe(60);
+  expect(sellerDecisionJson('{"actions":[{"type":"flag_human","importance": seventy}]}')["actions"][0].importance).toBe(70);
+  expect(sellerDecisionJson('{"actions":[{"type":"flag_human","importance": sixty}]}')["actions"][0].importance).toBe(60);
   expect(() => sellerDecisionJson('{"actions":[')).toThrow();
 });
 it("all-seller mode is on despite an unselected per-record flag, but honors pauses", () => {

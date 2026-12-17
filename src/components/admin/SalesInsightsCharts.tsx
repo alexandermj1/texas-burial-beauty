@@ -39,7 +39,7 @@ const fmtMeasure = (m: Measure, n: number, short = false) =>
 const tooltipBox = "bg-card border border-border rounded-xl px-3 py-2 text-xs shadow-md space-y-0.5";
 const axisTick = { fontSize: 12, fill: "hsl(var(--muted-foreground))" };
 const pill = (on: boolean) =>
-  `px-3 py-1.5 rounded-full text-sm font-medium transition-all ${on ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
+  `px-3 py-1.5 rounded-full text-sm font-medium transition-all ${on ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`;
 
 const SalesInsightsCharts = ({ rows, allRows, periodLabel }: { rows: InsightSaleRow[]; allRows: InsightSaleRow[]; periodLabel: string }) => {
   const [groupBy, setGroupBy] = useState<GroupBy>("seller");

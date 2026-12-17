@@ -51,7 +51,7 @@ const useTypewriter = (phrases: string[], active: boolean) => {
     const delay = deleting ? 35 : 70;
     const t = setTimeout(() => {
       setText((prev) =>
-        deleting ? current.slice(0, prev.length - 1) : current.slice(0, prev.length + 1)
+        deleting ? current!.slice(0, prev.length - 1) : current!.slice(0, prev.length + 1)
       );
     }, delay);
     return () => clearTimeout(t);

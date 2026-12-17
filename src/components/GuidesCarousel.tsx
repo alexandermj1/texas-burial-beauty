@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -69,7 +69,7 @@ const GuidesCarousel = () => {
                     className={`group relative h-[420px] md:h-[440px] w-full rounded-lg overflow-hidden bg-valuation-paper border border-foreground/10 transition-all duration-500 ${
                       isActive
                         ? "shadow-soft opacity-100"
-                        : "shadow-sm opacity-60 scale-[0.96]"
+                        : "shadow-xs opacity-60 scale-[0.96]"
                     }`}
                   >
                     <div className="grid md:grid-cols-[1.05fr_0.95fr] h-full">

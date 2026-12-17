@@ -6,11 +6,11 @@ type Pricing = { input?: { text?: Rate; cache_read?: Rate; cache_write?: Rate };
 const record = (v: unknown): Record<string, unknown> => v && typeof v === "object" ? v as Record<string, unknown> : {};
 const number = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
 export function estimateUsage(pricing: Pricing | undefined, raw: unknown, anthropic = false): number | null {
-  const u = record(raw), details = record(u.input_tokens_details ?? u.prompt_tokens_details);
-  const input = number(u.input_tokens ?? u.prompt_tokens), output = number(u.output_tokens ?? u.completion_tokens);
+  const u = record(raw), details = record(u["input_tokens_details"] ?? u["prompt_tokens_details"]);
+  const input = number(u["input_tokens"] ?? u["prompt_tokens"]), output = number(u["output_tokens"] ?? u["completion_tokens"]);
   if (!pricing || input === null || output === null) return null;
-  const cached = number(u.cache_read_input_tokens ?? details.cached_tokens) ?? 0;
-  const written = number(u.cache_creation_input_tokens ?? details.cache_write_tokens) ?? 0;
+  const cached = number(u["cache_read_input_tokens"] ?? details["cached_tokens"]) ?? 0;
+  const written = number(u["cache_creation_input_tokens"] ?? details["cache_write_tokens"]) ?? 0;
   const total = anthropic ? input + cached + written : input;
   const rate = (r?: Rate) => { const t = r?.tiers?.filter(t => total >= t.min && (t.max === undefined || total < t.max)).at(-1); return t ? Number(t.cost) : NaN; };
   const cost = (anthropic ? input : Math.max(0, input - cached - written)) * rate(pricing.input?.text)
@@ -50,9 +50,9 @@ export class ScanMeter {
   }
 }
 export function usageTokens(model: string, raw: unknown) {
-  const u = record(raw), input = number(u.input_tokens ?? u.prompt_tokens), output = number(u.output_tokens ?? u.completion_tokens);
+  const u = record(raw), input = number(u["input_tokens"] ?? u["prompt_tokens"]), output = number(u["output_tokens"] ?? u["completion_tokens"]);
   if (input === null && output === null) return null;
-  return { input: (input ?? 0) + (model.startsWith("anthropic/") ? (number(u.cache_read_input_tokens) ?? 0) + (number(u.cache_creation_input_tokens) ?? 0) : 0), output: output ?? 0 };
+  return { input: (input ?? 0) + (model.startsWith("anthropic/") ? (number(u["cache_read_input_tokens"]) ?? 0) + (number(u["cache_creation_input_tokens"]) ?? 0) : 0), output: output ?? 0 };
 }
 export async function createScanMeter(listModels: () => Promise<{ workspace_models?: string; data: { id: string; pricing?: unknown }[] }>) {
   try {

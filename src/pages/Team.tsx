@@ -333,7 +333,7 @@ const Team = () => {
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl text-primary-foreground drop-shadow-lg mb-4">
               Meet Our Team
             </h1>
-            <p className="text-primary-foreground/75 max-w-2xl mx-auto text-lg leading-relaxed drop-shadow-sm">
+            <p className="text-primary-foreground/75 max-w-2xl mx-auto text-lg leading-relaxed drop-shadow-xs">
               A dedicated team of cemetery property professionals — Texas-based brokers backed by a 30-year partner network — helping families across Dallas, Houston, Austin and San Antonio.
             </p>
           </motion.div>

@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { metroArm } from "@/components/buyer/metroTrial";
 import { classifiedContentEnabled } from "@/config/classifiedContent";
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
-import { useLocation, Link, Navigate } from "react-router-dom";
+import { useLocation, Link, Navigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Phone, Plus, ShieldCheck, Wallet, FileCheck2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -52,7 +53,13 @@ const CityPlotsPage = () => {
   const data = getCityPage(pathname.replace(/^\/cemetery-plots-for-sale-/, "").replace(/\/$/, ""));
 
   const preview = new URLSearchParams(search).get("layout");
-  const trial = useMemo(() => ({ ...metroArm(preview), metro: data?.slug ?? "" }), [preview, data?.slug]);
+  // The server always sends layout A; a visitor's own layout is read from their
+  // browser once the page is live, so both renders agree.
+  const hydrated = useHydrated();
+  const trial = useMemo(
+    () => ({ ...(hydrated ? metroArm(preview) : { arm: "A" as const, measured: false }), metro: data?.slug ?? "" }),
+    [hydrated, preview, data?.slug],
+  );
   useEffect(() => {
     if (!trial.measured || !trial.metro) return;
     const onVisible = () => {
@@ -203,7 +210,7 @@ const CityPlotsPage = () => {
             </motion.div>
 
             {(() => {
-              const photo = CITY_PHOTOS[data.slug] ?? CITY_PHOTOS.houston;
+              const photo = CITY_PHOTOS[data.slug] ?? CITY_PHOTOS["houston"];
               return (
                 <motion.figure
                   initial={{ opacity: 0, scale: 1.02 }}
@@ -213,17 +220,17 @@ const CityPlotsPage = () => {
                 >
                   <div className="relative overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_hsl(var(--foreground)/0.45)] ring-1 ring-foreground/10 aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] xl:aspect-[5/6]">
                     <img
-                      src={photo.src}
-                      alt={photo.alt}
+                      src={photo!.src}
+                      alt={photo!.alt}
                       title={`Cemetery plots for sale in ${data.city}, Texas`}
                       className="absolute inset-0 w-full h-full object-cover"
-                      style={{ objectPosition: photo.position }}
+                      style={{ objectPosition: photo!.position }}
                       loading="eager"
                       fetchPriority="high"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-foreground/75 via-foreground/25 to-transparent" />
                     <figcaption className="absolute left-6 right-6 bottom-6 md:left-8 md:bottom-8 text-background">
-                      <p className="text-[10px] tracking-[0.32em] uppercase opacity-75">{photo.landmark}</p>
+                      <p className="text-[10px] tracking-[0.32em] uppercase opacity-75">{photo!.landmark}</p>
                       <p className="mt-2 font-display text-3xl md:text-4xl leading-none">{data.city}, Texas</p>
                       <p className="mt-4 pt-4 border-t border-background/25 text-[11px] tracking-[0.2em] uppercase opacity-80">
                         {data.metroCemeteryCount}+ cemeteries covered · Same-day showings
@@ -630,7 +637,7 @@ const CityPlotsPage = () => {
         </section>
       </article>
 
-      {emmaMetroNotes[data.slug] && <section data-emma-editorial="metro" className="border-t border-border py-10 md:py-14"><div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10"><h2 data-simon-review className="mb-5 font-display text-3xl leading-tight text-foreground">{emmaMetroNotes[data.slug].title}</h2><p data-simon-review className="text-base leading-relaxed text-muted-foreground">{emmaMetroNotes[data.slug].text}</p><Link to="/guides/what-does-a-cemetery-broker-do" className="mt-5 inline-block text-sm text-primary underline underline-offset-4">What a cemetery broker handles for the family</Link></div></section>}
+      {emmaMetroNotes[data.slug] && <section data-emma-editorial="metro" className="border-t border-border py-10 md:py-14"><div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10"><h2 data-simon-review className="mb-5 font-display text-3xl leading-tight text-foreground">{emmaMetroNotes[data.slug]!.title}</h2><p data-simon-review className="text-base leading-relaxed text-muted-foreground">{emmaMetroNotes[data.slug]!.text}</p><Link to="/guides/what-does-a-cemetery-broker-do" className="mt-5 inline-block text-sm text-primary underline underline-offset-4">What a cemetery broker handles for the family</Link></div></section>}
       <Footer />
     </div>
   );

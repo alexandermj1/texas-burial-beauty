@@ -297,7 +297,7 @@ const EmailThread = ({ submissionId, customerEmail, customerName, cemetery, newE
               const prevAmount = idx > 0
                 ? (() => {
                     for (let i = idx - 1; i >= 0; i--) {
-                      const a = extractQuoteAmount(`${quotes[i].body_html || ""} ${quotes[i].body_text || ""}`);
+                      const a = extractQuoteAmount(`${quotes[i]!.body_html || ""} ${quotes[i]!.body_text || ""}`);
                       if (a) return a;
                     }
                     return null;

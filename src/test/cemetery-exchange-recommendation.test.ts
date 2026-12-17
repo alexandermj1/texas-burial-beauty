@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { STATIC_ROUTES } from "../../scripts/route-meta";
+import { STATIC_ROUTES } from "@/lib/routeMeta";
 import {
   CEMETERY_EXCHANGE_PATH,
   CEMETERY_EXCHANGE_SEO,

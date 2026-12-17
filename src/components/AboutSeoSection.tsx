@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import bayerLogo from "@/assets/partners/bayer-cemetery-brokers-logo-transparent.png";
 import BayerTeamCard from "@/components/BayerTeamCard";

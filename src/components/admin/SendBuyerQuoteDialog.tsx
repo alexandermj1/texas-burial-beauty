@@ -77,7 +77,7 @@ const rankSuggestions = (
   // Region fallback by city of the matched cemetery
   let nearby: AdminListing[] = [];
   if (sameCem.length > 0) {
-    const city = norm(sameCem[0].city);
+    const city = norm(sameCem[0]!.city);
     nearby = all.filter(
       (l) => norm(l.city) === city && norm(l.cemetery) !== targetCem && matchesInterest(l, interests),
     );
@@ -242,7 +242,7 @@ const SendBuyerQuoteDialog = ({ submission, open, onClose }: Props) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
@@ -376,7 +376,7 @@ const SendBuyerQuoteDialog = ({ submission, open, onClose }: Props) => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="Search cemetery, city, plot type…"
-                        className="w-full h-9 pl-8 pr-3 rounded-lg bg-background border border-border/60 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="w-full h-9 pl-8 pr-3 rounded-lg bg-background border border-border/60 text-xs text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                       />
                     </div>
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -439,7 +439,7 @@ const SendBuyerQuoteDialog = ({ submission, open, onClose }: Props) => {
                     onChange={(e) => setIntro(e.target.value)}
                     rows={3}
                     placeholder="Thank you for reaching out…"
-                    className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                    className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none"
                   />
                 </div>
 
@@ -452,7 +452,7 @@ const SendBuyerQuoteDialog = ({ submission, open, onClose }: Props) => {
                     onChange={(e) => setClosing(e.target.value)}
                     rows={3}
                     placeholder="If any of these interest you…"
-                    className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                    className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none"
                   />
                 </div>
               </div>

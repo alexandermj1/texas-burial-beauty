@@ -56,7 +56,7 @@ const feeString = (raw: number | string | null | undefined) => {
 };
 
 const inputCls =
-  "w-full h-9 px-2 rounded-md bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "w-full h-9 px-2 rounded-md bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 
 const labelCls =
   "text-[9px] uppercase tracking-wider text-muted-foreground font-medium mb-1 block";
@@ -83,8 +83,8 @@ const rosterFromNames = (raw: string, existing?: unknown): RosterEntry[] => {
   const prev = new Map<string, boolean>();
   if (Array.isArray(existing)) {
     for (const p of existing as Record<string, unknown>[]) {
-      const n = String(p?.name ?? "").trim();
-      if (n && (p?.deceased === true || p?.role === "decedent")) prev.set(normKey(n), true);
+      const n = String(p?.["name"] ?? "").trim();
+      if (n && (p?.["deceased"] === true || p?.["role"] === "decedent")) prev.set(normKey(n), true);
     }
   }
   return String(raw || "")
@@ -508,7 +508,7 @@ export default function ListingOptionsInlinePanel({ seller, onGenerated, onGener
   };
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card shadow-sm overflow-hidden">
+    <div className="rounded-2xl border border-border/60 bg-card shadow-xs overflow-hidden">
       {/* Header */}
       <div className="px-5 py-3.5 border-b border-border/40 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
@@ -687,7 +687,7 @@ export default function ListingOptionsInlinePanel({ seller, onGenerated, onGener
             type="text" value={plotDescription}
             onChange={(e) => setPlotDescription(e.target.value)}
             placeholder="e.g. Section 3, Block 14, Lot 491, Space 3"
-            className="w-full h-11 px-3 rounded-lg bg-background border border-primary/30 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full h-11 px-3 rounded-lg bg-background border border-primary/30 text-base font-semibold focus:outline-hidden focus:ring-2 focus:ring-primary/30"
           />
           <p className="text-[10px] text-muted-foreground mt-1.5">
             This wording goes word-for-word into the quote email, the listing agreement, the family tree and every document we request.

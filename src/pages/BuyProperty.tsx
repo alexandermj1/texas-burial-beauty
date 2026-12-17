@@ -5,7 +5,7 @@ import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import BuyPriceGuide from "@/components/buy/BuyPriceGuide";
 import PressFeature from "@/components/PressFeature";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Seo from "@/components/Seo";
 import BuyerWizard from "@/components/BuyerWizard";
@@ -86,7 +86,7 @@ const BuyProperty = () => {
 
       <main className="flex-1 min-h-0">
         {/* The form rises out of the photograph as one framed sheet. */}
-        <div className="relative z-10 mx-auto -mt-16 w-full max-w-screen-2xl px-4 sm:-mt-20 sm:px-6 lg:px-10">
+        <div className="relative z-10 mx-auto -mt-16 w-full max-w-(--breakpoint-2xl) px-4 sm:-mt-20 sm:px-6 lg:px-10">
           <div id="buyer-inquiry" className="scroll-mt-24 border border-foreground/15 bg-background px-5 pb-10 pt-9 shadow-soft sm:px-10 sm:pt-12 [&>div>div:first-child]:border-t-0 [&>div>div:first-child]:pt-0">
             <div className="mx-auto mb-9 max-w-2xl text-center">
               <p data-simon-review className="text-base leading-relaxed text-muted-foreground">
@@ -98,14 +98,14 @@ const BuyProperty = () => {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-screen-2xl px-6 pt-8 sm:pt-10 lg:px-10">
+        <div className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 pt-8 sm:pt-10 lg:px-10">
           <PressFeature integrated />
         </div>
 
         <BuyPriceGuide />
 
         {/* City pages, the same thumbnails as the home page. */}
-        <section aria-labelledby="buy-cities-heading" className="mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10">
+        <section aria-labelledby="buy-cities-heading" className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 py-14 sm:py-20 lg:px-10">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
             <div>
               <p className={`${eyebrow} text-muted-foreground`}>Browse by city</p>
@@ -120,7 +120,7 @@ const BuyProperty = () => {
           <MetroShortcuts links="buy" className="mt-10" />
         </section>
 
-        <div className="mx-auto w-full max-w-screen-2xl px-6 pb-14 sm:pb-20 lg:px-10">
+        <div className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 pb-14 sm:pb-20 lg:px-10">
           <BayerTeamCard />
         </div>
 
@@ -130,7 +130,7 @@ const BuyProperty = () => {
 
       {/* Buying editorial — shares the masthead's width and typographic hierarchy. */}
       <section className="border-t border-foreground/20 bg-background">
-        <div className="w-full max-w-screen-2xl mx-auto px-6 lg:px-10 py-12 sm:py-16">
+        <div className="w-full max-w-(--breakpoint-2xl) mx-auto px-6 lg:px-10 py-12 sm:py-16">
           <p className="text-center text-xs text-accent font-medium uppercase border-b border-foreground/20 pb-3">The buying perspective / Texas</p>
           <div className="text-center py-8 sm:py-10">
             <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl text-foreground leading-none">

@@ -181,7 +181,7 @@ export default function PaymentLinkDialog({ open, onClose, submission, adminName
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -232,7 +232,7 @@ export default function PaymentLinkDialog({ open, onClose, submission, adminName
                     <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 block">Description (shows on checkout)</label>
                     <input value={description} onChange={(e) => setDescription(e.target.value)}
                       placeholder="e.g. Cemetery plot — Restland, Section 12"
-                      className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                      className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
                   </div>
 
                   <div>
@@ -241,7 +241,7 @@ export default function PaymentLinkDialog({ open, onClose, submission, adminName
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
                       <input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)}
                         placeholder="0.00"
-                        className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                        className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-base font-medium focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
                     </div>
                   </div>
 
@@ -249,12 +249,12 @@ export default function PaymentLinkDialog({ open, onClose, submission, adminName
                     <div>
                       <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 block">Recipient name</label>
                       <input value={recipientName} onChange={(e) => setRecipientName(e.target.value)}
-                        className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                        className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
                     </div>
                     <div>
                       <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 block">Recipient email</label>
                       <input type="email" value={recipient} onChange={(e) => setRecipient(e.target.value)}
-                        className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                        className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
                     </div>
                   </div>
                 </>

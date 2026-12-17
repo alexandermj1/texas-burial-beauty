@@ -28,7 +28,7 @@ interface DocumentUploadCardProps {
   doc: DocRequirement;
   sessionId: string;
   file: { name: string; size: number } | null;
-  onFile: (meta: { name: string; size: number; url?: string } | null) => void;
+  onFile: (meta: { name: string; size: number; url?: string | undefined } | null) => void;
 }
 
 /**

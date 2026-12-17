@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { DALLAS_CEMETERY_PROFILES } from "@/data/dallasCemeteryProfiles";
@@ -146,12 +146,12 @@ const FeaturedDallasCemeteries = ({ variant = "full" }: { variant?: "full" | "co
                         </div>
 
                         {/* Ghost index */}
-                        <span className="absolute right-3 top-3 rounded-full bg-foreground/50 px-2 py-0.5 font-display text-[10px] leading-none tracking-[0.15em] text-background backdrop-blur-sm">
+                        <span className="absolute right-3 top-3 rounded-full bg-foreground/50 px-2 py-0.5 font-display text-[10px] leading-none tracking-[0.15em] text-background backdrop-blur-xs">
                           {String(i + 1).padStart(2, "0")}
                         </span>
 
                         {/* Overlapping detail thumbnails */}
-                        <div className={`absolute -bottom-5 flex gap-2 ${accent.thumbs}`}>
+                        <div className={`absolute -bottom-5 flex gap-2 ${accent!.thumbs}`}>
                           {c.photos.map((p) => (
                             <figure
                               key={p.src}
@@ -170,8 +170,8 @@ const FeaturedDallasCemeteries = ({ variant = "full" }: { variant?: "full" | "co
                         </div>
                       </div>
 
-                      <div className={`mt-8 rounded-lg p-4 sm:p-5 ${accent.panel}`}>
-                        <span className={`text-[9px] font-semibold uppercase tracking-[0.25em] ${accent.kicker}`}>
+                      <div className={`mt-8 rounded-lg p-4 sm:p-5 ${accent!.panel}`}>
+                        <span className={`text-[9px] font-semibold uppercase tracking-[0.25em] ${accent!.kicker}`}>
                           {c.city}, Texas
                         </span>
                         <h3 className="mt-1.5 mb-2 font-display text-xl leading-tight text-foreground md:text-[22px]">

@@ -83,7 +83,7 @@ const CustomerNotes = ({ customerId, submissionId }: Props) => {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const myId = user?.id ?? "anon";
-  const myName = cleanDisplayName(user?.user_metadata?.full_name) || user?.email?.split("@")[0] || "Someone";
+  const myName = cleanDisplayName(user?.user_metadata?.["full_name"]) || user?.email?.split("@")[0] || "Someone";
   const myColor = useMemo(() => colorFor(myId), [myId]);
 
   const scopeColumn = submissionId ? "submission_id" : "customer_profile_id";
@@ -194,7 +194,7 @@ const CustomerNotes = ({ customerId, submissionId }: Props) => {
     const pos = ta?.selectionStart ?? v.length;
     const before = v.slice(0, pos);
     const m = before.match(/(?:^|\s)@([\w.\-]*)$/);
-    setMentionQuery(m ? m[1] : null);
+    setMentionQuery(m ? m[1]! : null);
     setMentionIdx(0);
   };
 
@@ -335,14 +335,14 @@ const CustomerNotes = ({ customerId, submissionId }: Props) => {
               if (mentionQuery !== null && filteredMentions.length > 0) {
                 if (e.key === "ArrowDown") { e.preventDefault(); setMentionIdx(i => (i + 1) % filteredMentions.length); return; }
                 if (e.key === "ArrowUp") { e.preventDefault(); setMentionIdx(i => (i - 1 + filteredMentions.length) % filteredMentions.length); return; }
-                if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); insertMention(filteredMentions[mentionIdx]); return; }
+                if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); insertMention(filteredMentions[mentionIdx]!); return; }
                 if (e.key === "Escape") { e.preventDefault(); setMentionQuery(null); return; }
               }
               if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitNote(); }
             }}
             rows={2}
             placeholder={replyTo ? "Write your reply… (Enter to send, @ to mention)" : "Add a note for the team… (Enter to post, @ to mention)"}
-            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-none"
+            className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground resize-none focus:outline-hidden"
           />
           {mentionQuery !== null && filteredMentions.length > 0 && (
             <ul className="absolute left-0 bottom-full mb-1 w-56 max-h-48 overflow-auto bg-popover border border-border rounded-md shadow-lg z-50">
@@ -421,7 +421,7 @@ const CustomerNotes = ({ customerId, submissionId }: Props) => {
                         </div>
                         {editingId === note.id ? (
                           <div className="mt-1.5">
-                            <textarea value={editingDraft} onChange={(e) => setEditingDraft(e.target.value)} rows={2} className="w-full px-2 py-1.5 rounded-md bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none" />
+                            <textarea value={editingDraft} onChange={(e) => setEditingDraft(e.target.value)} rows={2} className="w-full px-2 py-1.5 rounded-md bg-background border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none" />
                             <div className="flex justify-end gap-2 mt-1">
                               <button onClick={() => setEditingId(null)} className="text-[11px] text-muted-foreground hover:text-foreground">Cancel</button>
                               <button onClick={() => saveEdit(note.id)} className="text-[11px] font-medium text-primary hover:underline">Save</button>

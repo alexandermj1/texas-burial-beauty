@@ -51,8 +51,8 @@ export type ExpectedFill = { names: string[]; plot: string; cemetery: string };
 /** Names printed on a prepared contract, from its saved fill data. */
 export function printedNames(fill: Record<string, unknown> | null | undefined): string[] {
   const f = fill ?? {};
-  const joint = Array.isArray(f.joint_names) ? (f.joint_names as unknown[]).map(String).filter((n) => n.trim()) : [];
-  return joint.length > 1 ? joint : [String(f.seller_name ?? "")].filter((n) => n.trim());
+  const joint = Array.isArray(f["joint_names"]) ? (f["joint_names"] as unknown[]).map(String).filter((n) => n.trim()) : [];
+  return joint.length > 1 ? joint : [String(f["seller_name"] ?? "")].filter((n) => n.trim());
 }
 
 /**
@@ -65,7 +65,7 @@ export function staleReasons(kind: string, fill: Record<string, unknown> | null 
   const out: string[] = [];
   if (kind === "affidavit_heirship") return out; // a blank form prints none of these, so it cannot go stale
   {
-    if (f.manual_edit === true) {
+    if (f["manual_edit"] === true) {
       const have = printedNames(f), want = requested.filter((n) => n.trim());
       if (want.length && (have.length !== want.length || want.some((n, i) => !compatibleNames(n, have[i]))))
         out.push(`name typed as "${have.join(" & ") || "nothing"}" but the checklist now asks for "${want.join(" & ")}"`);
@@ -74,13 +74,13 @@ export function staleReasons(kind: string, fill: Record<string, unknown> | null 
       if (want.length && (have.length !== want.length || want.some((n, i) => !sameWording(n, have[i]))))
         out.push(`name printed as "${have.join(" & ") || "nothing"}" but the record now says "${want.join(" & ")}"`);
     }
-    if (expected.plot.trim() && !sameWording(f.plot_description, expected.plot))
-      out.push(`property printed as "${String(f.plot_description ?? "").trim() || "nothing"}" but the record now says "${expected.plot.trim()}"`);
+    if (expected.plot.trim() && !sameWording(f["plot_description"], expected.plot))
+      out.push(`property printed as "${String(f["plot_description"] ?? "").trim() || "nothing"}" but the record now says "${expected.plot.trim()}"`);
   }
   // A shorter or longer form of the same cemetery name ("Sunset Memorial" / "Sunset Memorial Park") is not a change.
   const shortForm = (a: unknown, b: unknown) => { const x = words(a), y = words(b); const [sm, bg] = x.length <= y.length ? [x, y] : [y, x]; return sm.length > 0 && sm.every((w, i) => bg[i] === w); };
-  if (expected.cemetery.trim() && String(f.cemetery ?? "").trim() && !shortForm(f.cemetery, expected.cemetery))
-    out.push(`cemetery printed as "${String(f.cemetery).trim()}" but the record now says "${expected.cemetery.trim()}"`);
+  if (expected.cemetery.trim() && String(f["cemetery"] ?? "").trim() && !shortForm(f["cemetery"], expected.cemetery))
+    out.push(`cemetery printed as "${String(f["cemetery"]).trim()}" but the record now says "${expected.cemetery.trim()}"`);
   return out;
 }
 
@@ -123,7 +123,7 @@ export async function pdfText(bytes: Uint8Array): Promise<string> {
       const lit = (l: string) => l.replace(/\\([nrtbf()\\])/g, (_, c) => (c === "n" || c === "r" || c === "t" ? " " : c));
       if (t[1] != null) out.push(hex(t[1]));
       else if (t[2] != null) out.push(lit(t[2]));
-      else if (t[3] != null) out.push([...t[3].matchAll(/<([0-9A-Fa-f\s]+)>|\(((?:\\.|[^\\)])*)\)/g)].map((p) => (p[1] != null ? hex(p[1]) : lit(p[2]))).join(""));
+      else if (t[3] != null) out.push([...t[3].matchAll(/<([0-9A-Fa-f\s]+)>|\(((?:\\.|[^\\)])*)\)/g)].map((p) => (p[1] != null ? hex(p[1]) : lit(p[2]!))).join(""));
     }
   }
   return out.join(" ");

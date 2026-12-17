@@ -219,7 +219,7 @@ const SellProperty = () => {
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-screen-2xl px-6 pb-14 sm:pb-20 lg:px-10">
+      <div className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 pb-14 sm:pb-20 lg:px-10">
         <BayerTeamCard />
         <aside aria-label="The Cemetery Exchange endorsement" className="mt-8 rounded-2xl border border-foreground/20 bg-background p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">Recommended by The Cemetery Exchange</p>
@@ -286,7 +286,7 @@ const SellProperty = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.5, delay: (i % 2) * 0.08 }}
-                  className="group grid grid-cols-[auto,1fr] gap-x-4 md:gap-x-6 py-5 md:py-8 border-t border-foreground/15 first:border-t-0 md:[&:nth-child(2)]:border-t-0"
+                  className="group grid grid-cols-[auto_1fr] gap-x-4 md:gap-x-6 py-5 md:py-8 border-t border-foreground/15 first:border-t-0 md:[&:nth-child(2)]:border-t-0"
                 >
                   <div className="font-display italic text-3xl md:text-6xl text-primary/80 leading-none group-hover:text-primary transition-colors">
                     {b.num}

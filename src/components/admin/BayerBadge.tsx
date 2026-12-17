@@ -3,9 +3,9 @@
 import { Building2 } from "lucide-react";
 
 interface Props {
-  inquiryChannel?: string | null;
-  size?: "xs" | "sm";
-  className?: string;
+  inquiryChannel?: string | null | undefined;
+  size?: "xs" | "sm" | undefined;
+  className?: string | undefined;
 }
 
 const BayerBadge = ({ inquiryChannel, size = "sm", className = "" }: Props) => {

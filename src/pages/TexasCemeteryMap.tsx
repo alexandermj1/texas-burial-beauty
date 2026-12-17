@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowRight, MapPin, Compass, Receipt, Building2, Landmark, Search } from "lucide-react";
 import Navbar from "@/components/Navbar";

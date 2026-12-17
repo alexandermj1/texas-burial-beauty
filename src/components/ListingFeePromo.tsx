@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ArrowRight, Clock, Leaf, Check } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import starterImg from "@/assets/sell/starter-benefits-t.png";
 import proImg from "@/assets/sell/pro-benefits-t.png";
 import featuredImg from "@/assets/sell/featured-benefits-t.png";
@@ -130,7 +130,7 @@ const ListingFeePromo = ({ compact = false }: Props) => {
                 <div role="timer" aria-label="Time remaining in year-end offer" className="flex justify-center gap-3 sm:gap-5 tabular-nums">
                   {offerCountdown(now).map((value, index) => (
                     <div key={index} className="min-w-14 sm:min-w-16 text-center">
-                      <span className="block rounded-lg border border-primary/20 bg-primary/5 py-3 text-2xl sm:text-3xl font-semibold text-primary">{String(value).padStart(2, "0")}</span>
+                      <span suppressHydrationWarning className="block rounded-lg border border-primary/20 bg-primary/5 py-3 text-2xl sm:text-3xl font-semibold text-primary">{String(value).padStart(2, "0")}</span>
                       <span className="mt-2 block text-xs text-muted-foreground">{["Days", "Hours", "Minutes", "Seconds"][index]}</span>
                     </div>
                   ))}

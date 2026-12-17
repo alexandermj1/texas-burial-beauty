@@ -1,6 +1,6 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Loader2, Phone } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -118,7 +118,7 @@ const DossierBuyerForm = ({ cemeteryName, region }: Props) => {
 
   const eyebrow = "text-[11px] tracking-[0.3em] uppercase text-[hsl(var(--gold))]";
   const inputCls =
-    "w-full rounded-[10px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink))] px-4 py-3 text-[hsl(var(--parchment))] placeholder:text-[hsl(var(--parchment)/0.4)] focus:outline-none focus:border-[hsl(var(--gold))]";
+    "w-full rounded-[10px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink))] px-4 py-3 text-[hsl(var(--parchment))] placeholder:text-[hsl(var(--parchment)/0.4)] focus:outline-hidden focus:border-[hsl(var(--gold))]";
 
   return (
     <div className="rounded-[20px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.72)] p-7 md:p-10">

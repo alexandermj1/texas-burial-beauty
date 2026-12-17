@@ -6,7 +6,7 @@ import { CornerDownRight } from "lucide-react";
 import { Byline, Moderation, PostForm, StatusTag, type ForumStaff } from "@/components/forum/ForumParts";
 import { threadAnswers, type ForumAnswer } from "@/lib/forum";
 
-export const Prose = ({ text, lead, small }: { text: string; lead?: boolean; small?: boolean }) => (
+export const Prose = ({ text, lead, small }: { text: string; lead?: boolean | undefined; small?: boolean | undefined }) => (
   <div className={`space-y-4 leading-relaxed text-foreground/85 ${lead ? "text-lg md:text-xl md:leading-relaxed" : small ? "text-[0.9375rem]" : "text-base md:text-[1.0625rem]"}`}>
     {text.split(/\n{2,}/).map((p, i) => <p key={i} className="whitespace-pre-line break-words">{p}</p>)}
   </div>
@@ -20,7 +20,7 @@ export const addPosted = (update: Update, staff: ForumStaff) => (r: { status: st
 };
 
 export const ThreadReplies = ({ questionId, answers, staff, update, limit, compact }: {
-  questionId: string; answers: ForumAnswer[]; staff: ForumStaff; update: Update; limit?: number; compact?: boolean;
+  questionId: string; answers: ForumAnswer[]; staff: ForumStaff; update: Update; limit?: number | undefined; compact?: boolean | undefined;
 }) => {
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);

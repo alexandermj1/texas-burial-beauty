@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
@@ -109,7 +109,7 @@ function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; 
   return (
     <motion.div
       initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+      {...(reduceMotion ? {} : { whileInView: { opacity: 1, y: 0 } })}
       viewport={{ once: true, amount: 0.18 }}
       transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
@@ -177,7 +177,7 @@ const CemeteryExchangeRecommendation = () => {
             <div className="grid items-center gap-14 py-14 md:py-20 lg:grid-cols-[1.12fr_0.88fr] lg:gap-20 lg:py-24">
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                {...(reduceMotion ? {} : { animate: { opacity: 1, y: 0 } })}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 className="max-w-3xl"
               >
@@ -215,7 +215,7 @@ const CemeteryExchangeRecommendation = () => {
 
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 20 }}
-                animate={reduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                {...(reduceMotion ? {} : { animate: { opacity: 1, scale: 1, y: 0 } })}
                 transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
                 className="relative mx-auto w-full max-w-[480px] lg:mx-0 lg:ml-auto"
               >

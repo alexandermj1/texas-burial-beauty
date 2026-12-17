@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight, ChevronDown, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
@@ -16,14 +16,14 @@ export default function TrustedProvidersMenu({ mobile, className, onNavigate, on
   const id = useId();
   const show = () => { setOpen(true); onOpen(); };
   const navigate = () => { setOpen(false); onNavigate(); };
-  const itemClass = "group flex items-start justify-between gap-3 rounded-md px-4 py-2 text-foreground transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  const itemClass = "group flex items-start justify-between gap-3 rounded-md px-4 py-2 text-foreground transition-colors hover:bg-primary/10 focus-visible:bg-primary/10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
     <div className={`relative ${mobile ? "w-full" : ""}`} onMouseEnter={() => { if (!mobile) show(); }} onMouseLeave={() => { if (!mobile) setOpen(false); }}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
       onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); event.stopPropagation(); } }}>
       <div className={`flex items-center ${className}`}>
-        <Link to={CEMETERY_EXCHANGE_PATH} onClick={navigate} className="flex flex-1 items-center gap-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <Link to={CEMETERY_EXCHANGE_PATH} onClick={navigate} className="flex flex-1 items-center gap-2 py-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
           {mobile && <ShieldCheck className="h-5 w-5" />}Trusted
         </Link>
         <Button variant="ghost" size="icon" aria-label="Show trusted providers" aria-expanded={open} aria-controls={id}

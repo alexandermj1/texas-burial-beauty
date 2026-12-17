@@ -41,7 +41,7 @@ export const useAdminDisplayName = () => {
       if (cleaned) setName(applyOverrides(cleaned, data?.email || user.email));
       else if (!fromMeta) {
         const fallback = (data?.email || user.email || "").split("@")[0];
-        setName(applyOverrides(fallback, data?.email || user.email));
+        setName(applyOverrides(fallback!, data?.email || user.email));
       }
     })();
     return () => { cancelled = true; };

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { TrendingDown, TrendingUp, ArrowRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 const ServicesSection = () => {
   return (

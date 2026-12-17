@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Download, FileText, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";

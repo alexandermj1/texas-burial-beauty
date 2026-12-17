@@ -41,14 +41,14 @@ const ExpandableChart = ({ title, note, children }: { title: string; note?: Reac
             onClick={(e) => e.stopPropagation()}
             className="bg-card rounded-2xl shadow-xl w-full max-w-[1500px] max-h-full flex flex-col overflow-hidden"
           >
-            <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-4 border-b border-border flex-shrink-0">
+            <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-4 border-b border-border shrink-0">
               <div>
                 <h3 className="font-display text-2xl text-foreground">{title}</h3>
                 {note && <p className="text-sm text-muted-foreground mt-1">{note}</p>}
               </div>
               <button
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-sm text-foreground hover:border-primary/40 flex-shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border text-sm text-foreground hover:border-primary/40 shrink-0"
               >
                 <X className="w-4 h-4" /> Close
               </button>

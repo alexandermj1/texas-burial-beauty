@@ -1,6 +1,6 @@
 export type FileViewerSource =
-  | { bucket: "customer-files" | "cemetery-files" | "portal-uploads" | "contracts"; path: string; name?: string; mime?: string | null }
-  | { url: string; name?: string; mime?: string | null };
+  | { bucket: "customer-files" | "cemetery-files" | "portal-uploads" | "contracts"; path: string; name?: string | undefined; mime?: string | null | undefined }
+  | { url: string; name?: string | undefined; mime?: string | null | undefined };
 
 /** Encodes the file source directly into the viewer URL (base64url) so links
  *  survive refreshes and restored tabs — no sessionStorage hand-off. */

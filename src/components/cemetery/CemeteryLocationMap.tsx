@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import L from "leaflet";
+import L from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import { Navigation, Layers, MapPin, Maximize2 } from "lucide-react";
 
@@ -88,7 +88,7 @@ const CemeteryLocationMap = ({ name, address, lat, lng, note, heightClass = "h-[
         <button
           type="button"
           onClick={() => setSatellite((s) => !s)}
-          className="absolute top-4 right-4 z-[400] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-background/95 backdrop-blur border border-border text-xs font-medium text-foreground shadow-sm hover:border-primary transition-colors"
+          className="absolute top-4 right-4 z-[400] inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-background/95 backdrop-blur border border-border text-xs font-medium text-foreground shadow-xs hover:border-primary transition-colors"
         >
           <Layers className="w-3.5 h-3.5 text-primary" />
           {satellite ? "Street map" : "Satellite"}

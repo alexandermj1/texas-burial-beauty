@@ -13,14 +13,14 @@ describe("sales insights", () => {
   it("works out average profit per sale and margin for each agent", () => {
     const [joe, ana] = summarize(rows, (r) => r.agent, (r) => salesCemeteryName(r.cemetery));
     expect(joe).toMatchObject({ key: "Joe", count: 2, profit: 6000, avgProfit: 3000, avgSale: 8000, margin: 0.375, top: "Forest Lawn Covina Hills" });
-    expect(ana.avgProfit).toBe(50);
-    expect(ana.lastSale).toBe("2026-04-01");
+    expect(ana!.avgProfit).toBe(50);
+    expect(ana!.lastSale).toBe("2026-04-01");
   });
 
   it("merges sheet spellings of the same cemetery", () => {
     const groups = summarize(rows, (r) => salesCemeteryName(r.cemetery));
     expect(groups.map((g) => g.key)).toEqual(["Forest Lawn Covina Hills", "Westminster"]);
-    expect(groups[0].count).toBe(3);
+    expect(groups[0]!.count).toBe(3);
     expect(salesCemeteryName("  ")).toBeNull();
     expect(salesCemeteryName("DVMP")).toBe("DVMP");
   });

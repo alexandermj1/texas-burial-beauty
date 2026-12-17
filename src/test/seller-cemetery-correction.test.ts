@@ -3,7 +3,7 @@ import { applyCemeteryCorrection, correctionTarget } from "../../supabase/functi
 const rows=[{id:"a",name:"Forest Park Westheimer",city:"Houston"},{id:"b",name:"Restland Memorial Park",city:"Dallas"}];
 describe("seller cemetery correction",()=>{
   it("matches cemetery/park variants instead of creating duplicates",()=>{
-    expect(correctionTarget({cemetery:"Restland Cemetery",city:"Dallas"},rows)).toEqual({existing:rows[1]});
+    expect(correctionTarget({cemetery:"Restland Cemetery",city:"Dallas"},rows)).toEqual({existing:rows[1]!});
   });
   it("rejects contradictory cities and ambiguous same-name places",()=>{
     expect(()=>correctionTarget({cemetery:"Restland Cemetery",city:"Houston"},rows)).toThrow();
@@ -16,7 +16,7 @@ describe("seller cemetery correction",()=>{
     expect(()=>correctionTarget({...f,create_if_missing:"false"},rows)).toThrow();
   });
   it("blocks creation against retired and similar registry profiles",()=>{
-    expect(()=>correctionTarget({cemetery:"Restland Cemetery",city:"Dallas"},[{...rows[1],deleted_at:"2026-11-06"}])).toThrow();
+    expect(()=>correctionTarget({cemetery:"Restland Cemetery",city:"Dallas"},[{...rows[1]!,deleted_at:"2026-11-06"}])).toThrow();
     expect(()=>correctionTarget({cemetery:"Forest Park East",city:"Houston",create_if_missing:"true",evidence:"Deed identifies this cemetery at the stated city"},rows)).toThrow();
   });
   it("retries unfinished unsigned documents even after the cemetery was saved, never changes signed copies", async()=>{

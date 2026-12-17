@@ -11,8 +11,8 @@ describe("email row cache", () => {
   it("updates an old email in place (e.g. matched to a seller later)", () => {
     const out = mergeEmailRows([row("1", "2026-10-01")], [{ id: "1", matched_submission_id: "s9" }]);
     expect(out).toHaveLength(1);
-    expect(out[0].matched_submission_id).toBe("s9");
-    expect(out[0].from_email).toBe("a@x.com");
+    expect(out[0]!.matched_submission_id).toBe("s9");
+    expect(out[0]!.from_email).toBe("a@x.com");
   });
   it("drops deleted emails", () => {
     expect(mergeEmailRows([row("1", "2026-10-01"), row("2", "2026-10-02")], [], ["1"]).map((r) => r.id)).toEqual(["2"]);

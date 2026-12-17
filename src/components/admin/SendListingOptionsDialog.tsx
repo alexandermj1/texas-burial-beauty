@@ -167,7 +167,7 @@ export default function SendListingOptionsDialog({ open, onClose, seller, onAtta
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-start justify-center p-4 pt-10 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-start justify-center p-4 pt-10 overflow-y-auto"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -191,12 +191,12 @@ export default function SendListingOptionsDialog({ open, onClose, seller, onAtta
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 block">Net payment per plot (USD)</label>
                   <input type="number" min="0" step="50" value={netPerPlot} onChange={(e) => setNetPerPlot(e.target.value)}
                     placeholder="2000"
-                    className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
                 </div>
                 <div>
                   <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-1.5 block"># of plots</label>
                   <input type="number" min="1" step="1" value={plotCount} onChange={(e) => setPlotCount(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
                 </div>
               </div>
               <div>
@@ -211,7 +211,7 @@ export default function SendListingOptionsDialog({ open, onClose, seller, onAtta
                 <input type="number" min="0" step="5" value={transferFee}
                   onChange={(e) => { setTransferFee(e.target.value); setFeeAutofilled(false); }}
                   placeholder="Enter transfer fee (no record on file)"
-                  className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                  className="w-full h-10 px-3 rounded-lg bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
               </div>
 
               {canAttach && (

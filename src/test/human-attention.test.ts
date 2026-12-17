@@ -44,7 +44,7 @@ describe("human task judgments", () => {
   it("approves AI work independently without closing outstanding staff work", () => {
     expect(humanTaskDecisionError("update_fields", "execute", false, undefined, true)).toBeNull();
     const index = attentionIndex([flag("david"), { ...flag("david"), action_type: "update_fields", status: "executed" }]);
-    expect(prioritizeHumanAttention([{ id: "other" }, { id: "david" }], index, true)[0].id).toBe("david");
+    expect(prioritizeHumanAttention([{ id: "other" }, { id: "david" }], index, true)[0]!.id).toBe("david");
   });
   it("keeps the clicked duplicate's task when details use its stage-leading sibling", () => {
     const index = attentionIndex([flag("charles-intake"), flag("charles-documents", "normal")]);
@@ -91,7 +91,7 @@ describe("human task judgments", () => {
   });
   it("keeps separate records with the same email distinct", () => {
     const rows = [{ id: "ai-test-2", email: "same@example.com" }, { id: "david", email: "same@example.com" }];
-    expect(prioritizeHumanAttention(rows, attentionIndex([flag("david")]), true)[0].id).toBe("david");
+    expect(prioritizeHumanAttention(rows, attentionIndex([flag("david")]), true)[0]!.id).toBe("david");
   });
   it("removes resolved, declined, stale and soft-deleted flags from priority", () => {
     for (const status of ["acknowledged", "rejected", "superseded", "executed"]) expect(attentionIndex([{ ...flag("david"), status }]).size).toBe(0);
@@ -99,7 +99,7 @@ describe("human task judgments", () => {
   });
   it("does not promote archived or closed records", () => {
     for (const field of ["archived_at", "deleted_at", "sold_at", "closed_at"]) {
-      expect(prioritizeHumanAttention([{ id: "normal" }, { id: "david", [field]: "2026-11-05" }], attentionIndex([flag("david")]), true)[0].id).toBe("normal");
+      expect(prioritizeHumanAttention([{ id: "normal" }, { id: "david", [field]: "2026-11-05" }], attentionIndex([flag("david")]), true)[0]!.id).toBe("normal");
     }
   });
   it("keeps numbers inside a step", () => {

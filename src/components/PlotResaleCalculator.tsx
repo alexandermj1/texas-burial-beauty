@@ -1,6 +1,6 @@
 import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Search, Minus, Plus, Clock, ShieldCheck, Sparkles, Loader2, MapPin, ChevronDown, Flower2, Landmark, Layers, Trees } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -85,7 +85,7 @@ const PlotResaleCalculator = ({ compact = false, heading = "What is your cemeter
     finally { setLoading(false); }
   };
   const sellHref = `/sell?cemetery=${encodeURIComponent(est?.cemetery ?? query)}`;
-  const field = "w-full h-12 rounded-lg border border-border bg-background px-4 text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition";
+  const field = "w-full h-12 rounded-lg border border-border bg-background px-4 text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary transition";
   const transition = { duration: reduced ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] as const };
   return (
     <div id="plot-value-calculator" className={`plot-calculator ${compact ? "plot-calculator-compact" : ""} scroll-mt-28 rounded-xl border-2 border-primary/25 bg-background`}>

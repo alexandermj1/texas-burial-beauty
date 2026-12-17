@@ -11,7 +11,7 @@ import MortuariesPanel from "@/components/admin/MortuariesPanel";
 import CaliforniaInventoryPanel from "@/components/admin/CaliforniaInventoryPanel";
 import EmailMarketingPanel from "@/components/admin/EmailMarketingPanel";
 import TeamTasksStartup from "@/components/admin/TeamTasksStartup";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/hooks/useAuth";
 import { useAdmin } from "@/hooks/useAdmin";
 import { useStaff } from "@/hooks/useStaff";
@@ -73,7 +73,7 @@ function BayerTab() {
       <div className="mb-5 inline-flex gap-1 rounded-full bg-muted/60 p-1">
         {([["sales", "Sales"], ["mortuaries", "Mortuaries"]] as const).map(([k, label]) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${view === k ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{label}</button>
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-all ${view === k ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}>{label}</button>
         ))}
       </div>
       {view === "sales" ? <AgentPerformancePanel /> : <MortuariesPanel brand="bayer" />}
@@ -389,7 +389,7 @@ const Admin = () => {
     return c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q);
   });
 
-  const inputClass = "px-3 py-1.5 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const inputClass = "px-3 py-1.5 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 
   const totalSalesProfit = sales.reduce((s: number, sale: any) => s + (sale.profit || 0), 0);
   const totalCommissions = sales.reduce((s: number, sale: any) => s + (sale.commission_amount || 0), 0);
@@ -467,7 +467,7 @@ const Admin = () => {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="Email or username"
-                className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               />
               <input
                 type="password"
@@ -475,7 +475,7 @@ const Admin = () => {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="Password"
-                className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               />
               <Button
                 type="submit"
@@ -572,22 +572,22 @@ const Admin = () => {
                  )}
                 <div className="order-last w-full md:order-none md:w-auto md:flex-1 flex justify-center">
                   <div data-tour="search-bar" className="relative w-full max-w-2xl lg:max-w-3xl group">
-                    <div className="pointer-events-none absolute -inset-px rounded-full bg-gradient-to-r from-primary/20 via-transparent to-accent/20 opacity-0 group-focus-within:opacity-100 blur-sm transition-opacity" />
+                    <div className="pointer-events-none absolute -inset-px rounded-full bg-gradient-to-r from-primary/20 via-transparent to-accent/20 opacity-0 group-focus-within:opacity-100 blur-xs transition-opacity" />
                     <Search className="absolute left-3.5 lg:left-5 top-1/2 -translate-y-1/2 w-4 h-4 lg:w-5 lg:h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={e => setSearchQuery(e.target.value)}
                       placeholder={searchPlaceholder}
-                      className="relative w-full pl-10 lg:pl-14 pr-4 py-2 lg:py-3.5 rounded-full bg-background/80 backdrop-blur border border-border/70 text-sm lg:text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 shadow-sm transition-all"
+                      className="relative w-full pl-10 lg:pl-14 pr-4 py-2 lg:py-3.5 rounded-full bg-background/80 backdrop-blur border border-border/70 text-sm lg:text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-hidden focus:ring-2 focus:ring-primary/40 focus:border-primary/50 shadow-xs transition-all"
                     />
                   </div>
                 </div>
                 <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-background/60 border border-border/70 text-xs">
-                  <span className="w-6 h-6 rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground flex items-center justify-center text-[10px] font-semibold shadow-sm">
-                    {(cleanDisplayName(user.user_metadata?.full_name) || user.email || "?").charAt(0).toUpperCase()}
+                  <span className="w-6 h-6 rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground flex items-center justify-center text-[10px] font-semibold shadow-xs">
+                    {(cleanDisplayName(user.user_metadata?.["full_name"]) || user.email || "?").charAt(0).toUpperCase()}
                   </span>
-                  <span className="text-foreground font-medium truncate max-w-[140px]">{cleanDisplayName(user.user_metadata?.full_name) || user.email}</span>
+                  <span className="text-foreground font-medium truncate max-w-[140px]">{cleanDisplayName(user.user_metadata?.["full_name"]) || user.email}</span>
                 </div>
                 <button
                   onClick={() => setTeamMsgOpen(true)}
@@ -624,7 +624,7 @@ const Admin = () => {
                         onClick={() => { setTab(key); if (key !== "submissions" && key !== "inbox") setMenuOpen(false); }}
                         className={`px-3.5 py-1.5 text-xs rounded-full font-medium transition-all inline-flex items-center gap-1.5 ${
                           active
-                            ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-sm"
+                            ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-xs"
                             : "bg-background/70 text-muted-foreground hover:text-foreground hover:border-primary/40 border border-border/70"
                         }`}
                       >
@@ -643,7 +643,7 @@ const Admin = () => {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6 md:mb-8">
                 <div className="min-w-0">
                   <h1 className="font-display text-2xl md:text-3xl text-foreground">Admin Dashboard</h1>
-                  <p className="text-muted-foreground text-xs md:text-sm mt-1 truncate">Signed in as <span className="text-foreground font-medium">{cleanDisplayName(user.user_metadata?.full_name) || user.email}</span></p>
+                  <p className="text-muted-foreground text-xs md:text-sm mt-1 truncate">Signed in as <span className="text-foreground font-medium">{cleanDisplayName(user.user_metadata?.["full_name"]) || user.email}</span></p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -690,7 +690,7 @@ const Admin = () => {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               />
             </div>
           )}
@@ -824,7 +824,7 @@ const Admin = () => {
                     const prevStage = deriveBayerStage(before as any);
                     const nextStage = deriveBayerStage(after as any);
                     if (prevStage !== nextStage) {
-                      const actorName = cleanDisplayName(user?.user_metadata?.full_name) || (user?.email?.split("@")[0]) || "admin";
+                      const actorName = cleanDisplayName(user?.user_metadata?.["full_name"]) || (user?.email?.split("@")[0]) || "admin";
                       const fromLabel = BAYER_STAGE_META[prevStage]?.short ?? prevStage;
                       const toLabel = BAYER_STAGE_META[nextStage]?.short ?? nextStage;
                       const customerName = (after as any).name || (after as any).email || "customer";
@@ -947,7 +947,7 @@ const Admin = () => {
                     <div className="space-y-3">
                       <button
                         onClick={() => { setSearchQuery(cemSelected.name); setTab("submissions"); }}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-sm"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-xs"
                       >
                         View {selectedCount} submission{selectedCount === 1 ? "" : "s"} at this cemetery
                       </button>

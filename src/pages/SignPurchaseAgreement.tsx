@@ -1,5 +1,5 @@
 import { useId, useCallback, useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,7 @@ const LockedNote = () => (
 );
 
 const Section = ({ n, title, children }: { n: string; title: string; children: React.ReactNode }) => (
-  <section className="rounded-xl border border-border bg-card p-5 sm:p-7 shadow-sm">
+  <section className="rounded-xl border border-border bg-card p-5 sm:p-7 shadow-xs">
     <div className="flex items-baseline gap-3 mb-4">
       <span className="font-serif text-2xl text-primary">{n}</span>
       <h2 className="font-serif text-xl text-foreground">{title}</h2>

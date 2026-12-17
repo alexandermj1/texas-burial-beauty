@@ -107,7 +107,7 @@ export default function SellerDeedPreview({ submissionId, createdAt, deedLocatio
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button" className="group relative shrink-0 overflow-hidden rounded-md bg-background p-0.5 shadow-sm ring-1 ring-border/60 transition hover:ring-primary/60" title="View the deed they sent">
+        <button type="button" className="group relative shrink-0 overflow-hidden rounded-md bg-background p-0.5 shadow-xs ring-1 ring-border/60 transition hover:ring-primary/60" title="View the deed they sent">
           <img src={src} alt={`Deed: ${data.deed.name}`} loading="lazy" className="block h-16 w-12 rounded-[3px] object-cover" />
           <span className="absolute inset-0 grid place-items-center bg-foreground/0 opacity-0 transition group-hover:bg-foreground/30 group-hover:opacity-100"><Maximize2 className="h-3.5 w-3.5 text-background" /></span>
           {loading && <span className="absolute inset-0 grid place-items-center bg-background/60"><Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" /></span>}

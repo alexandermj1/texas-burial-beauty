@@ -1,5 +1,5 @@
-type Document = { doc_code?: string | null; label?: string | null; person_name?: string | null; needs_notary?: boolean | null; manual_override?: string | null; required_state?: string | null; status?: string | null };
-type Answers = { mailSkip?: string[]; mailOriginals?: Record<string, unknown> };
+type Document = { doc_code?: string | null | undefined; label?: string | null | undefined; person_name?: string | null | undefined; needs_notary?: boolean | null | undefined; manual_override?: string | null | undefined; required_state?: string | null | undefined; status?: string | null | undefined };
+type Answers = { mailSkip?: string[] | undefined; mailOriginals?: Record<string, unknown> | undefined };
 
 export function requiresPhysicalOriginal(doc: Document, answers: Answers = {}): boolean {
   const code = String(doc.doc_code ?? "");

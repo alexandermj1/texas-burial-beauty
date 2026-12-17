@@ -70,7 +70,7 @@ export default function CemeteryFiles({ cemeteryId, cemeteryName }: { cemeteryId
 
   const doUpload = async () => {
     if (!pendingFile) return;
-    const actorName = cleanDisplayName(user?.user_metadata?.full_name) || user?.email?.split("@")[0] || "admin";
+    const actorName = cleanDisplayName(user?.user_metadata?.["full_name"]) || user?.email?.split("@")[0] || "admin";
     setUploading(true);
     try {
       const safeName = pendingFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");

@@ -113,7 +113,7 @@ const CemeteryPicker = ({ value, isCustom, onChange, variant = "standard", autoF
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by cemetery name or city…"
-          className="w-full pl-11 pr-10 py-3.5 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="w-full pl-11 pr-10 py-3.5 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-hidden"
         />
         {query && (
           <button
@@ -210,7 +210,7 @@ const CemeteryPicker = ({ value, isCustom, onChange, variant = "standard", autoF
             onChange={(e) => onChange(e.target.value, true)}
             placeholder="Type the cemetery name and city"
             maxLength={200}
-            className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-sage focus:ring-0 focus:outline-none font-display text-2xl md:text-4xl text-foreground placeholder:text-foreground/25 placeholder:italic py-3"
+            className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-sage focus:ring-0 focus:outline-hidden font-display text-2xl md:text-4xl text-foreground placeholder:text-foreground/25 placeholder:italic py-3"
           />
           <button
             type="button"
@@ -229,7 +229,7 @@ const CemeteryPicker = ({ value, isCustom, onChange, variant = "standard", autoF
           type="button"
           autoFocus={autoFocus}
           onClick={() => setOpen((v) => !v)}
-          className="w-full flex items-center justify-between gap-4 bg-transparent border-0 border-b border-foreground/25 focus:border-sage focus:outline-none font-display text-2xl md:text-4xl text-left py-3 transition-colors"
+          className="w-full flex items-center justify-between gap-4 bg-transparent border-0 border-b border-foreground/25 focus:border-sage focus:outline-hidden font-display text-2xl md:text-4xl text-left py-3 transition-colors"
         >
           <span className={selected ? "text-foreground truncate" : "text-foreground/25 italic"}>
             {selected ? selected.name : "Search your cemetery…"}
@@ -251,7 +251,7 @@ const CemeteryPicker = ({ value, isCustom, onChange, variant = "standard", autoF
   const btnCls =
     "w-full min-h-12 px-4 py-2.5 rounded-xl bg-card border border-border text-left text-[15px] " +
     "text-foreground transition-all duration-200 flex items-center justify-between gap-2 " +
-    "hover:border-sage/40 hover:shadow-soft focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage/50";
+    "hover:border-sage/40 hover:shadow-soft focus:outline-hidden focus:ring-2 focus:ring-sage/30 focus:border-sage/50";
 
   if (isCustom) {
     return (
@@ -263,7 +263,7 @@ const CemeteryPicker = ({ value, isCustom, onChange, variant = "standard", autoF
             onChange={(e) => onChange(e.target.value, true)}
             placeholder="Type the cemetery name and city"
             maxLength={200}
-            className="w-full h-12 pl-4 pr-10 rounded-xl bg-card border border-sage/40 text-foreground text-[15px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage/50 transition-all"
+            className="w-full h-12 pl-4 pr-10 rounded-xl bg-card border border-sage/40 text-foreground text-[15px] placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-sage/30 focus:border-sage/50 transition-all"
           />
           <button
             type="button"

@@ -31,9 +31,9 @@ export interface ListingAgreementBlockInput {
 
 export const buildListingAgreementHtml = (opts: {
   signUrl: string;
-  cemetery?: string | null;
-  authorizedMinTotal?: number | null;
-  plotCount?: number | null;
+  cemetery?: string | null | undefined;
+  authorizedMinTotal?: number | null | undefined;
+  plotCount?: number | null | undefined;
 }): string => {
   const cem = (opts.cemetery || "").trim();
   const rows: string[] = [];

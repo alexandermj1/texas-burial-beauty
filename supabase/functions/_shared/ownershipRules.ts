@@ -14,120 +14,120 @@ import { hasFamilyTree, masterRequirements, type V2State } from "./plotInheritan
 export type OwnerKind = "living" | "deceased" | "trust" | "org";
 
 export type OwnershipAnswers = {
-  owner?: OwnerKind;
-  rel?: "self" | "spouse" | "child" | "grandchild" | "sibling" | "nibling" | "inlaw" | "rep" | "other";
-  signer?: "self" | "agent";
-  agentType?: "poa" | "guardian";
-  owners?: "sole" | "multiple";
-  co?: "all" | "deceased" | "blocked";
-  marital?: "on_deed" | "married" | "divorced" | "widowed" | "single" | "unsure";
+  owner?: OwnerKind | undefined;
+  rel?: "self" | "spouse" | "child" | "grandchild" | "sibling" | "nibling" | "inlaw" | "rep" | "other" | undefined;
+  signer?: "self" | "agent" | undefined;
+  agentType?: "poa" | "guardian" | undefined;
+  owners?: "sole" | "multiple" | undefined;
+  co?: "all" | "deceased" | "blocked" | undefined;
+  marital?: "on_deed" | "married" | "divorced" | "widowed" | "single" | "unsure" | undefined;
   /** Was the owner married at the time the plot was bought? Drives §711.039 waivers. */
-  maritalAtPurchase?: "yes" | "no" | "unsure";
-  occupied?: "no" | "yes";
+  maritalAtPurchase?: "yes" | "no" | "unsure" | undefined;
+  occupied?: "no" | "yes" | undefined;
   /** Who is buried in the spaces, when any have been used. */
-  occupiedBy?: string;
+  occupiedBy?: string | undefined;
   /** Does any deed holder have a current legal spouse who is not also on the deed? */
-  outsideSpouse?: "yes" | "no" | "unsure";
+  outsideSpouse?: "yes" | "no" | "unsure" | undefined;
   /** Do any deceased deed holders have surviving biological/adopted descendants? */
-  descendants?: "yes" | "no" | "unsure";
+  descendants?: "yes" | "no" | "unsure" | undefined;
   /** Stage 1 Q3 — is anyone named on the deed deceased? */
-  deceasedAny?: "yes" | "no";
+  deceasedAny?: "yes" | "no" | undefined;
   /** Stage 1 Q4 — does anyone hold a POA for a living person named on the deed? */
-  poaHolder?: "yes" | "no";
+  poaHolder?: "yes" | "no" | undefined;
   /** The details of that power of attorney, in the seller's words. */
-  poaDetails?: string;
+  poaDetails?: string | undefined;
 
 
-  will?: "yes" | "no";
-  probate?: "letters" | "muniment" | "none";
-  beneficiaries?: "sole" | "multiple";
-  heirclass?: "children" | "parents" | "siblings" | "unsure";
-  heirship?: "court" | "affidavit" | "sea" | "none";
-  spouse?: "yes" | "no";
-  chain?: "one" | "multi";
-  trustee?: "original" | "successor";
-  orgStatus?: "active" | "inactive";
-  deed?: "yes" | "no";
-  names?: "yes" | "no";
+  will?: "yes" | "no" | undefined;
+  probate?: "letters" | "muniment" | "none" | undefined;
+  beneficiaries?: "sole" | "multiple" | undefined;
+  heirclass?: "children" | "parents" | "siblings" | "unsure" | undefined;
+  heirship?: "court" | "affidavit" | "sea" | "none" | undefined;
+  spouse?: "yes" | "no" | undefined;
+  chain?: "one" | "multi" | undefined;
+  trustee?: "original" | "successor" | undefined;
+  orgStatus?: "active" | "inactive" | undefined;
+  deed?: "yes" | "no" | undefined;
+  names?: "yes" | "no" | undefined;
   /** Married couple signing a single joint power of attorney rather than one each. */
-  jointPoa?: "yes" | "no";
+  jointPoa?: "yes" | "no" | undefined;
   /** What differs between the names on the deed, the ID and any court papers. */
-  nameMismatch?: string;
+  nameMismatch?: string | undefined;
   /** Why a co-owner can't or won't sign, in the seller's words. */
-  blockedNotes?: string;
+  blockedNotes?: string | undefined;
   /** Steps the seller has personally settled, so a reload doesn't re-ask them. */
-  confirmedKeys?: string[];
+  confirmedKeys?: string[] | undefined;
   /** Questions we worked out ourselves (from the deed roster) and never ask. */
-  derived?: string[];
+  derived?: string[] | undefined;
 
 
 
 
   /** Named people gathered for the signing roster. */
-  people?: RosterPerson[];
+  people?: RosterPerson[] | undefined;
   /** Extra documents an admin has added by hand for this file only. */
   extraDocs?: {
-    id: string; label: string; why?: string; person?: string; needsNotary?: boolean;
+    id: string; label: string; why?: string | undefined; person?: string | undefined; needsNotary?: boolean | undefined;
     /**
      * Which kind of document this is. "custom" is a plain thing we ask the
      * seller for; the others are documents we prepare and issue ourselves, so
      * they get the same generate / check / edit machinery as the automatic ones.
      */
-    kind?: "custom" | "poa" | "joint_poa" | "affidavit_heirship";
+    kind?: "custom" | "poa" | "joint_poa" | "affidavit_heirship" | undefined;
     /** Second principal when kind is "joint_poa". */
-    person2?: string;
-  }[];
+    person2?: string | undefined;
+  }[] | undefined;
 
   /** Requirement keys an admin has removed outright from this file's checklist. */
-  removedDocs?: string[];
+  removedDocs?: string[] | undefined;
   /** Review/warning keys an admin has read and acknowledged, so they stop showing. */
-  acknowledgedWarnings?: string[];
+  acknowledgedWarnings?: string[] | undefined;
   /**
    * Files we already hold that an admin has linked to a checklist item by hand,
    * keyed by "CODE::personName" and holding storage paths. Used when a document
    * arrived by email long before the checklist existed.
    */
-  linkedFiles?: Record<string, string[]>;
+  linkedFiles?: Record<string, string[]> | undefined;
   /**
    * Files an admin has explicitly detached from a checklist item, keyed the same
    * way. Beats both a hand link and our own filename guesswork, so a wrongly
    * attached file stays off the item.
    */
-  unlinkedFiles?: Record<string, string[]>;
+  unlinkedFiles?: Record<string, string[]> | undefined;
 
   /** Keys that were filled in by the AI reading and not yet confirmed by a human. */
-  aiSuggested?: string[];
+  aiSuggested?: string[] | undefined;
   /** When we emailed the seller their own copy of this questionnaire. */
-  questionsSentAt?: string;
+  questionsSentAt?: string | undefined;
   /** When the seller submitted their confirmation. */
-  sellerConfirmedAt?: string;
+  sellerConfirmedAt?: string | undefined;
   /** Anything the seller wanted us to know, in their own words. */
-  sellerNotes?: string;
+  sellerNotes?: string | undefined;
   /**
    * Documents this cemetery will only accept as originals: the seller posts the
    * paper to us instead of photographing it. Keyed by "CODE::personName".
    */
-  mailOriginals?: Record<string, { address: string }>;
+  mailOriginals?: Record<string, { address: string }> | undefined;
   /** Items the admin has explicitly switched back to photo-upload only. */
-  mailSkip?: string[];
+  mailSkip?: string[] | undefined;
   /** Default postal address used when an item is switched to originals-by-mail. */
-  originalsAddress?: string;
+  originalsAddress?: string | undefined;
 
   /** Name the document-request email greets, when the auto-picked one is wrong. */
-  packetGreeting?: string;
+  packetGreeting?: string | undefined;
   /** The broker's own message inside the document-request email. */
-  packetEmailNote?: string;
+  packetEmailNote?: string | undefined;
   /** The broker's own message shown at the top of the seller's document page. */
-  packetNote?: string;
+  packetNote?: string | undefined;
 
   /** The last AI reading, kept so its explanation survives a reload. */
   aiReading?: {
-    answers?: Record<string, string>;
-    reasons?: { key: string; reason: string; confidence: string }[];
-    open_questions?: string[];
-    sources?: { emails: number; notes: number };
-    at?: string;
-  };
+    answers?: Record<string, string> | undefined;
+    reasons?: { key: string; reason: string; confidence: string }[] | undefined;
+    open_questions?: string[] | undefined;
+    sources?: { emails: number; notes: number } | undefined;
+    at?: string | undefined;
+  } | undefined;
 
 };
 
@@ -147,16 +147,16 @@ export type RosterPerson = {
   name: string;
   role: PersonRole;
   /** Free-text: "daughter", "brother", "surviving spouse"… */
-  relationship?: string;
-  email?: string;
-  phone?: string;
+  relationship?: string | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
   /** True for a person in the chain of title who has died. */
-  deceased?: boolean;
+  deceased?: boolean | undefined;
   /** Government name exactly as printed on their photo ID. */
-  legalName?: string;
+  legalName?: string | undefined;
   /** Home address as printed on their ID — we prefill the POA with it. */
-  address?: string;
-  notes?: string;
+  address?: string | undefined;
+  notes?: string | undefined;
 };
 
 
@@ -178,8 +178,8 @@ export type Question = {
   key: keyof OwnershipAnswers;
   eyebrow: string;
   question: string;
-  hint?: string;
-  answers: { value: string; label: string; detail?: string }[];
+  hint?: string | undefined;
+  answers: { value: string; label: string; detail?: string | undefined }[];
 };
 
 export const QUESTIONS: Record<string, Question> = {
@@ -438,19 +438,19 @@ export function progress(a: OwnershipAnswers): { answered: number; total: number
 // ── Cemetery-specific rules ──────────────────────────────────────────────────
 
 export type CemeteryDocRules = {
-  requires_originals?: boolean;
-  own_heirship_form?: boolean;
-  own_heirship_form_name?: string;
-  own_transfer_form?: boolean;
-  accepts_outside_poa?: boolean;
-  allows_remote_signing?: boolean;
-  in_person_lost_deed?: boolean;
+  requires_originals?: boolean | undefined;
+  own_heirship_form?: boolean | undefined;
+  own_heirship_form_name?: string | undefined;
+  own_transfer_form?: boolean | undefined;
+  accepts_outside_poa?: boolean | undefined;
+  allows_remote_signing?: boolean | undefined;
+  in_person_lost_deed?: boolean | undefined;
   /** The cemetery has its own lost-deed / lost-certificate affidavit. */
-  own_lost_deed_form?: boolean;
-  own_lost_deed_form_name?: string;
-  child_waiver_required?: boolean;
-  extra_docs?: { label: string; when?: "always" | "deceased_owner" | "no_deed" | "occupied" | "divorced"; why?: string }[];
-  notes?: string;
+  own_lost_deed_form?: boolean | undefined;
+  own_lost_deed_form_name?: string | undefined;
+  child_waiver_required?: boolean | undefined;
+  extra_docs?: { label: string; when?: "always" | "deceased_owner" | "no_deed" | "occupied" | "divorced" | undefined; why?: string | undefined }[] | undefined;
+  notes?: string | undefined;
 };
 
 // ── Requirements ─────────────────────────────────────────────────────────────
@@ -481,23 +481,23 @@ export type Requirement = {
   code: string;
   label: string;
   why: string;
-  statute?: string;
+  statute?: string | undefined;
   /** We generate and send this document ourselves. */
-  issuedByUs?: boolean;
+  issuedByUs?: boolean | undefined;
   /** Must be signed in front of a notary. */
-  needsNotary?: boolean;
+  needsNotary?: boolean | undefined;
   /** A blocker that a human has to resolve before anyone signs. */
-  review?: boolean;
+  review?: boolean | undefined;
   /** Cemetery-specific requirement rather than a statewide one. */
-  fromCemetery?: boolean;
+  fromCemetery?: boolean | undefined;
   /** Originals only — copies won't be accepted by this cemetery. */
-  originalsOnly?: boolean;
-  personName?: string;
-  personRole?: PersonRole;
+  originalsOnly?: boolean | undefined;
+  personName?: string | undefined;
+  personRole?: PersonRole | undefined;
   /** Both names when one document is signed by two people (a joint POA). */
-  jointNames?: string[];
+  jointNames?: string[] | undefined;
   /** The contract kind we can generate for this item, if any. */
-  contractKind?: "listing_agreement" | "poa" | "affidavit_heirship" | "spousal_consent";
+  contractKind?: "listing_agreement" | "poa" | "affidavit_heirship" | "spousal_consent" | undefined;
 };
 
 /**
@@ -578,7 +578,7 @@ export function computeRequirements(
   const add = (r: Requirement) => out.push(r);
   const rules = cem ?? {};
 
-  const tree = (raw as { v2?: unknown }).v2;
+  const tree = (raw as { v2?: unknown | undefined }).v2;
   if (hasFamilyTree(tree)) {
     // MASTER LOGIC — the only source of the document request.
     out.push(...masterRequirements(tree as V2State, rules, a.deed === "no"));
@@ -690,7 +690,7 @@ export type DocGuide = {
   /** How the seller can get hold of it. */
   how: string;
   /** Filename keywords used to spot an uploaded file for this item. */
-  match?: string[];
+  match?: string[] | undefined;
 };
 
 export const DOC_GUIDE: Record<string, DocGuide> = {

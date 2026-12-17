@@ -9,7 +9,7 @@ const OUR_ADDRESSES = [
 const extractAddress = (raw: string | null | undefined): string => {
   if (!raw) return "";
   const m = raw.match(/<([^>]+)>/);
-  return (m ? m[1] : raw).trim().toLowerCase();
+  return (m ? m[1] : raw)!.trim().toLowerCase();
 };
 
 export const isOutgoing = (from_email: string | null | undefined): boolean => {
@@ -140,10 +140,10 @@ export const extractQuoteDetails = (body?: string | null): QuoteEmailDetails => 
     || text.match(new RegExp(`transfer fee(?:\\s+of)?\\s*${money}`, "i"))
     || text.match(new RegExp(`${money}\\s+(?:cemetery\\s+)?transfer fee`, "i"));
   return {
-    perSpace: perSpaceMatch ? parseMoney(perSpaceMatch[1]) : null,
-    total: acrossMatch ? parseMoney(acrossMatch[1]) : null,
+    perSpace: perSpaceMatch ? parseMoney(perSpaceMatch[1]!) : null,
+    total: acrossMatch ? parseMoney(acrossMatch[1]!) : null,
     plotCount: acrossMatch ? Number(acrossMatch[2]) : propertyCountMatch ? Number(propertyCountMatch[1]) : null,
-    transferFee: feeMatch ? parseMoney(feeMatch[1]) : null,
+    transferFee: feeMatch ? parseMoney(feeMatch[1]!) : null,
   };
 };
 
@@ -167,7 +167,7 @@ export const extractQuoteAmount = (body?: string | null): number | null => {
   ];
   for (const re of priority) {
     const m = text.match(re);
-    const n = m ? parseMoney(m[1]) : null;
+    const n = m ? parseMoney(m[1]!) : null;
     if (n && n >= 500) return n;
   }
   // No structured figure found — do not guess from stray dollar amounts

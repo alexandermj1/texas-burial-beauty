@@ -137,15 +137,15 @@ export async function callSellerAgent(body: Record<string, unknown>) {
 
 type Props = {
   action: AiAction;
-  sellerName?: string | null;
-  sellerSub?: string | null;
-  onOpenSubmission?: (id: string) => void;
+  sellerName?: string | null | undefined;
+  sellerSub?: string | null | undefined;
+  onOpenSubmission?: ((id: string) => void) | undefined;
   /** Called after approval of an "open dialog" action, with which dialog to open. */
-  onOpen?: (which: "quote" | "documents", action: AiAction) => void;
+  onOpen?: ((which: "quote" | "documents", action: AiAction) => void) | undefined;
   onChanged: () => void;
-  compact?: boolean;
-  streamlined?: boolean;
-  prerequisites?: AiAction[];
+  compact?: boolean | undefined;
+  streamlined?: boolean | undefined;
+  prerequisites?: AiAction[] | undefined;
 };
 
 /** Ids of actions that should show their visuals: a run's shared deed/compare visuals appear on only the first card that carries them. */
@@ -159,7 +159,7 @@ export function visualOwners(actions: { id: string; submission_id?: string | nul
   return owners;
 }
 
-export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenSubmission, onOpen, onChanged, compact, streamlined = false, hideVisuals, prerequisites = [] }: Props & { hideVisuals?: boolean }) {
+export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenSubmission, onOpen, onChanged, compact, streamlined = false, hideVisuals, prerequisites = [] }: Props & { hideVisuals?: boolean | undefined }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(false);
   const [subject, setSubject] = useState(a.email_subject ?? "");
@@ -168,7 +168,7 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
   const [staffCompleted, setStaffCompleted] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const attention = HUMAN_ATTENTION_RELEASED ? parseHumanAttention(a.payload?.human_attention) : null;
-  const baseMeta = AI_TYPE_META[a.action_type] ?? AI_TYPE_META.add_note;
+  const baseMeta = (AI_TYPE_META[a.action_type] ?? AI_TYPE_META["add_note"])!;
   const humanTask = a.action_type === "flag_human";
   const meta = humanTask ? { ...baseMeta, approve: "Complete staff task & give findings to AI" } : baseMeta;
   const pending = a.status === "proposed";
@@ -189,8 +189,8 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
       if (op?.kind === "change_cemetery") {
         // Same audited reassignment as the Change cemetery button.
         try {
-          await updateSubmissionCemetery(a.submission_id, String(op.cemetery), (op.city as string | null) ?? null);
-          await callSellerAgent({ action: "client_result", action_id: a.id, ok: true, message: `cemetery set to ${op.cemetery}` });
+          await updateSubmissionCemetery(a.submission_id, String(op["cemetery"]), (op["city"] as string | null) ?? null);
+          await callSellerAgent({ action: "client_result", action_id: a.id, ok: true, message: `cemetery set to ${op["cemetery"]}` });
         } catch (e) {
           await callSellerAgent({ action: "client_result", action_id: a.id, ok: false, message: (e as Error).message }).catch(() => {});
           throw e;
@@ -202,7 +202,7 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
       if (r?.open && !(op?.kind === "change_cemetery")) {
         if (onOpen) onOpen(r.open, a);
         else { onOpenSubmission?.(a.submission_id); toast({ title: "Opening the record", description: r.open === "quote" ? "Use Send quote on the record to review and send." : "Open Family tree & documents to review and send." }); }
-      } else toast({ title: "Done", description: meta.label });
+      } else toast({ title: "Done", description: meta!.label });
       onChanged();
     } catch (e) { toast({ title: "Couldn't complete", description: (e as Error).message, variant: "destructive" }); }
     setBusy(false);
@@ -218,7 +218,7 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
   };
 
   return (
-    <div id={`ai-action-${a.id}`} className={`${streamlined ? "rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5" : `rounded-lg border border-border bg-card ${compact ? "p-3" : "p-4 md:p-5"}`} space-y-2.5`}>
+    <div id={`ai-action-${a.id}`} className={`${streamlined ? "rounded-2xl border border-border bg-card p-4 shadow-xs sm:p-5" : `rounded-lg border border-border bg-card ${compact ? "p-3" : "p-4 md:p-5"}`} space-y-2.5`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           {sellerName !== undefined && (
@@ -226,7 +226,7 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
           )}
           {sellerSub && <div className="text-xs text-muted-foreground">{sellerSub}</div>}
           <div className={streamlined ? "flex items-center gap-2.5 text-[15px] font-semibold text-foreground" : "flex items-center gap-1.5 text-xs font-medium text-primary"}>
-            {streamlined ? <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><meta.Icon className="h-4 w-4" /></span> : <meta.Icon className="w-3.5 h-3.5" />}{humanTask && streamlined ? "Staff task" : meta.label}
+            {streamlined ? <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><meta.Icon className="h-4 w-4" /></span> : <meta.Icon className="w-3.5 h-3.5" />}{humanTask && streamlined ? "Staff task" : meta!.label}
             {!streamlined && a.confidence != null && <span className="text-muted-foreground font-normal">· {Math.round(a.confidence * 100)}% sure</span>}
           </div>
         </div>
@@ -288,7 +288,7 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
         <div className={streamlined ? "flex flex-wrap items-center justify-end gap-3" : "flex flex-wrap gap-2"}>
           {streamlined && <button type="button" onClick={() => setDeclining((v) => !v)} disabled={busy} className="text-sm text-muted-foreground hover:text-foreground">{humanTask ? "Not needed" : "Decline"}</button>}
           <Button size="sm" onClick={approve} disabled={busy || prerequisites.length > 0 || (humanTask && (!staffCompleted || !decisionReason.trim()))} className="h-auto min-h-9 whitespace-normal text-left">
-            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" />{streamlined && humanTask ? "Send findings to AI" : meta.approve}</>}
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" />{streamlined && humanTask ? "Send findings to AI" : meta!.approve}</>}
           </Button>
           {!streamlined && <Button size="sm" variant="outline" onClick={() => { setWhy(decisionReason); setDeclining((v) => !v); }} disabled={busy}><X className="w-4 h-4 mr-1" />{humanTask ? "Task not needed…" : "Decline"}</Button>}
         </div>

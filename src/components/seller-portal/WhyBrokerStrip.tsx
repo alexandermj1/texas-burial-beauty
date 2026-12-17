@@ -52,7 +52,7 @@ export const WhyBrokerStrip = () => {
     return () => window.clearInterval(t);
   }, []);
   const active = STATS[idx];
-  const Icon = active.icon;
+  const Icon = active!.icon;
 
   if (!classifiedContentEnabled()) return null;
 
@@ -81,18 +81,18 @@ export const WhyBrokerStrip = () => {
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="text-[11px] tracking-[0.22em] uppercase text-primary-foreground/80 mb-3">
-                {active.eyebrow}
+                {active!.eyebrow}
               </div>
               <div className="flex items-baseline gap-3 mb-4">
                 <span className="font-display text-6xl md:text-7xl leading-none">
-                  {active.figureBig}
+                  {active!.figureBig}
                 </span>
                 <span className="font-display italic text-2xl md:text-3xl text-primary-foreground/80">
-                  {active.figureUnit}
+                  {active!.figureUnit}
                 </span>
               </div>
               <p className="text-sm md:text-base leading-relaxed text-primary-foreground/85 max-w-xl">
-                {active.body}
+                {active!.body}
               </p>
             </motion.div>
           </AnimatePresence>
@@ -118,7 +118,7 @@ export const WhyBrokerStrip = () => {
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             exit={{ opacity: 0, scale: 0.85, rotate: 8 }}
             transition={{ duration: 0.5 }}
-            className="hidden md:flex w-32 h-32 rounded-3xl bg-primary-foreground/10 border border-primary-foreground/20 items-center justify-center backdrop-blur-sm"
+            className="hidden md:flex w-32 h-32 rounded-3xl bg-primary-foreground/10 border border-primary-foreground/20 items-center justify-center backdrop-blur-xs"
           >
             <Icon className="w-14 h-14" strokeWidth={1.25} />
           </motion.div>

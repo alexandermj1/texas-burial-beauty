@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   Quote,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
@@ -183,7 +183,7 @@ const Partners = () => {
             transition={{ duration: 0.7 }}
             className="max-w-3xl"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground/85 text-xs tracking-[0.25em] uppercase font-medium mb-6 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground/85 text-xs tracking-[0.25em] uppercase font-medium mb-6 backdrop-blur-xs">
               <Handshake className="w-3.5 h-3.5" />
               Strategic Partnership
             </div>
@@ -203,7 +203,7 @@ const Partners = () => {
               </Link>
               <Link
                 to="/cemeteries"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground font-medium rounded-full text-sm hover:bg-primary-foreground/20 transition-all backdrop-blur-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground font-medium rounded-full text-sm hover:bg-primary-foreground/20 transition-all backdrop-blur-xs"
               >
                 Browse Cemeteries
               </Link>
@@ -211,7 +211,7 @@ const Partners = () => {
                 href={BAYER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-primary-foreground/5 border border-primary-foreground/20 text-primary-foreground/90 font-medium rounded-full text-sm hover:bg-primary-foreground/15 transition-all backdrop-blur-sm"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-primary-foreground/5 border border-primary-foreground/20 text-primary-foreground/90 font-medium rounded-full text-sm hover:bg-primary-foreground/15 transition-all backdrop-blur-xs"
               >
                 Visit Bayer <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -486,7 +486,7 @@ const Partners = () => {
                   transition={{ duration: 0.5, delay: i * 0.05 }}
                   className="relative pl-10 pb-14 last:pb-0"
                 >
-                  <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-primary border-4 border-background shadow-sm" />
+                  <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-primary border-4 border-background shadow-xs" />
                   <p className="font-display text-xl text-foreground mb-1">{m.year}</p>
                   <p className="text-sm text-muted-foreground leading-relaxed">{m.text}</p>
                 </motion.div>

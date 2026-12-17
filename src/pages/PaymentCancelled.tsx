@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { XCircle } from "lucide-react";
 import Seo from "@/components/Seo";
 
@@ -12,7 +12,7 @@ export default function PaymentCancelled() {
       noindex
     />
     <main className="min-h-[80vh] flex items-center justify-center bg-background px-6 py-16">
-      <div className="max-w-lg w-full bg-card border border-border/60 rounded-2xl shadow-sm p-10 text-center">
+      <div className="max-w-lg w-full bg-card border border-border/60 rounded-2xl shadow-xs p-10 text-center">
         <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center mx-auto mb-6">
           <XCircle className="w-9 h-9 text-amber-600" />
         </div>

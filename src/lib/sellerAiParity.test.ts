@@ -24,7 +24,7 @@ describe("seller AI family tree edits", () => {
   it("keeps the seller's contact details when the AI leaves them out", () => {
     const { contacts: _c, ...noContacts } = tree;
     const r = validateTreeEdit(tree, { ...noContacts, kids: [{ ...tree.kids[0], kids: [{ id: "g1", n: "David A Gershner" }] }] });
-    expect("tree" in r && r.tree.contacts).toEqual(tree.contacts);
+    expect("tree" in r && r.tree["contacts"]).toEqual(tree.contacts);
   });
   it("describes a misspelt name being corrected", () => {
     const next = { ...tree, kids: [{ ...tree.kids[0], n: "Adolf Gershner" }] };
@@ -64,7 +64,7 @@ describe("which new admin steps the seller AI may propose", () => {
   });
   it("a send waits for a tree correction from the same review", () => {
     const acts = [{ id: "a", run_id: "r", status: "proposed", action_type: "edit_family_tree" }, { id: "b", run_id: "r", status: "proposed", action_type: "send_document_request" }];
-    expect(pendingBefore(acts, acts[1])).toBe(true);
-    expect(pendingRecordChanges(acts, acts[1])).toBe(true);
+    expect(pendingBefore(acts, acts[1]!)).toBe(true);
+    expect(pendingRecordChanges(acts, acts[1]!)).toBe(true);
   });
 });

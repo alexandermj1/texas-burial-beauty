@@ -37,7 +37,7 @@ const AddSubmissionDialog = ({ open, onClose, onCreated }: Props) => {
 
   const update = (k: keyof typeof form, v: string) => setForm(prev => ({ ...prev, [k]: v }));
 
-  const myName = cleanDisplayName(user?.user_metadata?.full_name) || user?.email?.split("@")[0] || "Someone";
+  const myName = cleanDisplayName(user?.user_metadata?.["full_name"]) || user?.email?.split("@")[0] || "Someone";
 
   const submit = async () => {
     if (!form.name.trim() && !form.email.trim() && !form.phone.trim()) {
@@ -77,7 +77,7 @@ const AddSubmissionDialog = ({ open, onClose, onCreated }: Props) => {
     onClose();
   };
 
-  const inputCls = "w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const inputCls = "w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={onClose}>

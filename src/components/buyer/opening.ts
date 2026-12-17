@@ -20,13 +20,13 @@ export function assignOpening(page: boolean, preview: string | null): Opening {
     /* Private browsing: keep this assignment for the current visit. */
   }
   // The first random bit of a v4 UUID splits visitors evenly.
-  const version = parseInt(visitor[0], 16) < 8 ? "classic" : "3d";
+  const version = parseInt(visitor[0]!, 16) < 8 ? "classic" : "3d";
   const live = [
     "texascemeterybrokers.com",
     "www.texascemeterybrokers.com",
     "texas-burial-beauty.lovable.app",
   ].includes(location.hostname);
-  return { version, visitor: live ? visitor : undefined };
+  return live ? { version, visitor } : { version };
 }
 
 export async function measure(

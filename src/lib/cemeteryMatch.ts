@@ -37,9 +37,9 @@ export const score = (a: string, b: string): number => {
 
 export interface MatchOptions {
   /** Optional city / region to use as a tiebreaker (e.g. "Cypress"). */
-  city?: string | null;
+  city?: string | null | undefined;
   /** Minimum score to include in results (default 0.25). */
-  threshold?: number;
+  threshold?: number | undefined;
 }
 
 export interface Scored<T> { item: T; score: number }

@@ -34,8 +34,8 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
       MONTHS.map((label, m) => {
         const point: Record<string, number | string | null> = { month: label };
         for (const s of series) {
-          point[`c${s.year}`] = s.cumulative[m];
-          point[`m${s.year}`] = s.monthly[m];
+          point[`c${s.year}`] = s.cumulative[m]!;
+          point[`m${s.year}`] = s.monthly[m]!;
         }
         return point;
       }),
@@ -66,7 +66,7 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
         />
         <Legend wrapperStyle={{ fontSize: 13 }} />
         {shown.map((s) => {
-          const newest = s.year === newestFirst[0].year;
+          const newest = s.year === newestFirst[0]!.year;
           return (
             <Line
               key={s.year}
@@ -98,7 +98,7 @@ const YearComparisonCharts = ({ rows }: { rows: YearComparisonRow[] }) => {
             <button
               key={m.key}
               onClick={() => setMetric(m.key)}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${metric === m.key ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${metric === m.key ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               {m.label}
             </button>

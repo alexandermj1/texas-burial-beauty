@@ -25,7 +25,7 @@ export function mergeEmailRows(cached: LightEmailRow[], incoming: Partial<LightE
 }
 
 function pickLight(r: Partial<LightEmailRow>): Partial<LightEmailRow> {
-  const out: Partial<LightEmailRow> = { id: r.id };
+  const out: Partial<LightEmailRow> = { id: r.id! };
   for (const k of ["matched_submission_id", "from_email", "to_email", "received_at"] as const) {
     if (k in r) (out as any)[k] = r[k];
   }

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { STATS_EDITION, STATS_PATH } from "@/data/texasPlotStatistics";
 import simonPhoto from "@/assets/simon-james-portrait.jpg.asset.json";

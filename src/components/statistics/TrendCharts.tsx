@@ -128,7 +128,7 @@ export const PriceTrendChart = () => {
             const base = height - m.b;
             return (
               <g key={`${s.key}-${from}`}>
-                {s.fill > 0 && <path d={`${line} L${pts[pts.length - 1][0].toFixed(1)},${base} L${pts[0][0].toFixed(1)},${base} Z`} fill={color(s.token)} fillOpacity={s.fill} />}
+                {s.fill > 0 && <path d={`${line} L${pts[pts.length - 1]![0].toFixed(1)},${base} L${pts[0]![0].toFixed(1)},${base} Z`} fill={color(s.token)} fillOpacity={s.fill} />}
                 <motion.path d={line} fill="none" stroke={color(s.token)} strokeWidth={s.key === "texas" ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dash}
                   initial={false} transition={{ duration: 0.5, ease: EASE }} />
               </g>
@@ -273,7 +273,7 @@ export const InflationGapChart = () => {
 
       <motion.div ref={ref} className="mt-6"
         initial={reveal ? { clipPath: "inset(0 100% 0 0)" } : false}
-        whileInView={reveal ? { clipPath: "inset(0 0% 0 0)" } : undefined}
+        {...(reveal ? { whileInView: { clipPath: "inset(0 0% 0 0)" } } : {})}
         viewport={{ once: true, margin: "-60px" }} transition={{ duration: 1.4, ease: EASE }}>
         <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" className="block touch-pan-y select-none"
           aria-label={`Line chart of the average Texas cemetery price per space, ${TREND_BASE_YEAR} to ${TREND_LAST_YEAR}, against the ${TREND_BASE_YEAR} price adjusted for core inflation and the resale price through a broker at ${brokerPct}% of the cemetery price in each year. The full figures are in the table below.`}
@@ -303,23 +303,23 @@ export const InflationGapChart = () => {
           )))}
 
           {/* The broker price in the purchase year is the broker share of that year's cemetery price. */}
-          <line x1={startX} x2={startX} y1={y(first.cemetery) + 6} y2={y(first.broker) - 6} stroke={color("teal")} strokeWidth={1} strokeDasharray="2 3" />
-          <text x={compact ? endX : startX + 10} y={compact ? y(lo) - 30 : y((first.cemetery + first.broker) / 2) - 3} textAnchor={compact ? "end" : "start"} fontSize={compact ? 10 : 11} fontWeight={600} fill={color("teal")}>
-            {compact ? `Broker price in ${TREND_BASE_YEAR}: ${usd(first.broker)}` : `Bought through a broker in ${TREND_BASE_YEAR}: ${usd(first.broker)}`}
+          <line x1={startX} x2={startX} y1={y(first!.cemetery) + 6} y2={y(first!.broker) - 6} stroke={color("teal")} strokeWidth={1} strokeDasharray="2 3" />
+          <text x={compact ? endX : startX + 10} y={compact ? y(lo) - 30 : y((first!.cemetery + first!.broker) / 2) - 3} textAnchor={compact ? "end" : "start"} fontSize={compact ? 10 : 11} fontWeight={600} fill={color("teal")}>
+            {compact ? `Broker price in ${TREND_BASE_YEAR}: ${usd(first!.broker)}` : `Bought through a broker in ${TREND_BASE_YEAR}: ${usd(first!.broker)}`}
           </text>
-          <text x={compact ? endX : startX + 10} y={compact ? y(lo) - 16 : y((first.cemetery + first.broker) / 2) + 11} textAnchor={compact ? "end" : "start"} fontSize={compact ? 10 : 11} fill={muted}>
-            {compact ? `${brokerPct}% of the cemetery price` : `${brokerPct}% of the ${usd(first.cemetery)} cemetery price`}
+          <text x={compact ? endX : startX + 10} y={compact ? y(lo) - 16 : y((first!.cemetery + first!.broker) / 2) + 11} textAnchor={compact ? "end" : "start"} fontSize={compact ? 10 : 11} fill={muted}>
+            {compact ? `${brokerPct}% of the cemetery price` : `${brokerPct}% of the ${usd(first!.cemetery)} cemetery price`}
           </text>
 
           {width >= 760 && (
-            <text x={endX - 12} y={y((last.cemetery + last.inflationOnly) / 2) + 2} textAnchor="end" fontSize={11} fill={color("navy")} fontWeight={600}>
-              Above inflation: {usd(last.above)}
+            <text x={endX - 12} y={y((last!.cemetery + last!.inflationOnly) / 2) + 2} textAnchor="end" fontSize={11} fill={color("navy")} fontWeight={600}>
+              Above inflation: {usd(last!.above)}
             </text>
           )}
           {!compact && series.map((s) => (
             <g key={s.key}>
-              <text x={endX + 12} y={y(last[s.key]) - 1} fontSize={11} fill={color(s.token)} fontWeight={600}>{s.label}</text>
-              <text x={endX + 12} y={y(last[s.key]) + 13} fontSize={11} fill={muted} style={{ fontVariantNumeric: "tabular-nums" }}>{usd(last[s.key])} in {TREND_LAST_YEAR}</text>
+              <text x={endX + 12} y={y(last![s.key]) - 1} fontSize={11} fill={color(s.token)} fontWeight={600}>{s.label}</text>
+              <text x={endX + 12} y={y(last![s.key]) + 13} fontSize={11} fill={muted} style={{ fontVariantNumeric: "tabular-nums" }}>{usd(last![s.key])} in {TREND_LAST_YEAR}</text>
             </g>
           ))}
 

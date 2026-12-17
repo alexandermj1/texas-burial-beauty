@@ -20,8 +20,8 @@ var search_listings_default = defineTool({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ query, limit }) => {
     const supabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_PUBLISHABLE_KEY,
+      process.env["SUPABASE_URL"],
+      process.env["SUPABASE_PUBLISHABLE_KEY"],
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
     let q = supabase.from("listings").select("id, cemetery, city, plot_type, section, spaces, status").is("deleted_at", null).eq("status", "active").limit(limit ?? 20);
@@ -54,8 +54,8 @@ var get_listing_default = defineTool2({
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ id }) => {
     const supabase = createClient2(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_PUBLISHABLE_KEY,
+      process.env["SUPABASE_URL"],
+      process.env["SUPABASE_PUBLISHABLE_KEY"],
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
     const { data, error } = await supabase.from("listings").select("id, cemetery, city, plot_type, section, spaces, asking_price, description, status, photos").is("deleted_at", null).eq("id", id).eq("status", "active").maybeSingle();
@@ -91,8 +91,8 @@ var submit_inquiry_default = defineTool3({
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   handler: async ({ name, email, phone, kind, cemetery, message }) => {
     const supabase = createClient3(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_PUBLISHABLE_KEY,
+      process.env["SUPABASE_URL"],
+      process.env["SUPABASE_PUBLISHABLE_KEY"],
       { auth: { persistSession: false, autoRefreshToken: false } }
     );
     const { data, error } = await supabase.from("submissions").insert({
@@ -120,6 +120,7 @@ var mcp_default = defineMcp({
   title: "Texas Cemetery Brokers",
   version: "0.1.0",
   instructions: "Tools for the Texas Cemetery Brokers marketplace. Use `search_listings` to find active cemetery properties, `get_listing` to fetch details, and `submit_inquiry` to send a buyer/seller inquiry into the brokerage inbox.",
+  // Cast: the SDK's tool type rejects its own optional fields under exactOptionalPropertyTypes.
   tools: [search_listings_default, get_listing_default, submit_inquiry_default]
 });
 

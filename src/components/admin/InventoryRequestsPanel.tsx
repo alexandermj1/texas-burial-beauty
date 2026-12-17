@@ -59,7 +59,8 @@ const InventoryRequestsPanel = () => {
     toast({ title: "Updated" });
     setResponseDraft(d => ({ ...d, [id]: "" }));
     load();
-  };
+  return undefined;
+};
 
   const filtered = filter === "all" ? reqs : reqs.filter(r => r.status === filter);
 

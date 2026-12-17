@@ -1,0 +1,370 @@
+{
+ "functions": [
+  {
+   "name": "activate-starter-listing",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (create-payment-link)",
+   "outcome": "left"
+  },
+  {
+   "name": "attach-seller-files",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "autopilot",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (activate-starter-listing, get-payment-summary, seller-agent, seller-autopilot)",
+   "outcome": "left"
+  },
+  {
+   "name": "bayer-guarantee-offer",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "bayer-purchase-offer",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "buyer-agent",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"buyer-ai-sweep\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "buyer-watch",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"buyer-watch-tick\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "community-forum",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "create-payment-link",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (purchase-agreement, seller-agent)",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-rebuild",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-briefing",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"daily-briefing-5pm-texas\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "daily-summary-email",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"daily-summary-email-5pm-pt\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "deed-highlights",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "document-request-followup",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"document-request-followup-daily\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "draft-email-reply",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "email-signed-contract",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (seller-agent)",
+   "outcome": "left"
+  },
+  {
+   "name": "estimate-quote",
+   "classification": "unknown",
+   "signal": "no call sites under src/ and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "explain-document-request",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "extract-attachment-info",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (attach-seller-files, file-documents, infer-ownership, sync-inbox)",
+   "outcome": "left"
+  },
+  {
+   "name": "family-tree-followup",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"family-tree-followup-hourly\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "file-documents",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (extract-attachment-info)",
+   "outcome": "left"
+  },
+  {
+   "name": "full-backup",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"nightly-full-backup\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "generate-contract",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (autopilot, seller-agent)",
+   "outcome": "left"
+  },
+  {
+   "name": "get-payment-summary",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "glendale-scan",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "gmail-action",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (email-signed-contract, ownership-questions, seller-agent, send-contract-link)",
+   "outcome": "left"
+  },
+  {
+   "name": "infer-ownership",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "inquiry-notification-email",
+   "classification": "Deno-only dependency",
+   "signal": "uses EdgeRuntime.waitUntil, which exists only in the edge runtime",
+   "outcome": "left"
+  },
+  {
+   "name": "listing-agreement-reminder",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"listing-agreement-reminder\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "map-geocode",
+   "classification": "internal-only",
+   "signal": "called from 4 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "map-route",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file; no database access, no shared modules",
+   "outcome": "migrated"
+  },
+  {
+   "name": "marketing-import-contacts",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-preview",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-send-campaign",
+   "classification": "Deno-only dependency",
+   "signal": "uses EdgeRuntime.waitUntil, which exists only in the edge runtime",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-send-test",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "marketing-unsubscribe",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "mcp",
+   "classification": "MCP server",
+   "signal": "generated MCP endpoint (@lovable.dev/mcp-js); fixed URL for outside clients",
+   "outcome": "left"
+  },
+  {
+   "name": "missing-deed-followup",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"missing-deed-followup-daily\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "mortuary-scan",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "ownership-questions",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (autopilot)",
+   "outcome": "left"
+  },
+  {
+   "name": "payments-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies the sender's webhook signature; URL registered with the payment/email provider",
+   "outcome": "left"
+  },
+  {
+   "name": "plot-value-estimator",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed. AGENTS.md names this edge function as the required path.",
+   "outcome": "left"
+  },
+  {
+   "name": "promote-email-to-submission",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "proofread-email",
+   "classification": "internal-only",
+   "signal": "called from 2 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "purchase-agreement",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed. AGENTS.md names this edge function as the required path.",
+   "outcome": "left"
+  },
+  {
+   "name": "quote-expiry-reminder",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"quote-expiry-reminder-daily\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "quote-in-progress-followup",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"quote-in-progress-followup-daily\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "refund-payment",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "resend-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies the sender's webhook signature; URL registered with the payment/email provider",
+   "outcome": "left"
+  },
+  {
+   "name": "seller-agent",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (seller-autopilot) and SQL",
+   "outcome": "left"
+  },
+  {
+   "name": "seller-autopilot",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"seller-autopilot-10min\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "seller-completion-check",
+   "classification": "cron target",
+   "signal": "live HTTP schedule \"seller-completion-check-monday\" calls this URL",
+   "outcome": "left"
+  },
+  {
+   "name": "seller-files",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "seller-packet",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "seller-thankyou-email",
+   "classification": "internal-only",
+   "signal": "called from 1 src/ file(s); not translated this turn: depends on the service-role key and/or supabase/functions/_shared Deno modules shared with functions that stay, and the owner asked for the backend to be left undisturbed.",
+   "outcome": "left"
+  },
+  {
+   "name": "send-contract-link",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (autopilot, seller-agent)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-document-packet",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (seller-agent)",
+   "outcome": "left"
+  },
+  {
+   "name": "sign-contract",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (seller-agent)",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-account-info",
+   "classification": "unknown",
+   "signal": "no call sites under src/ and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "summarize-submission",
+   "classification": "unknown",
+   "signal": "no call sites under src/ and no signature signal",
+   "outcome": "left"
+  },
+  {
+   "name": "sync-inbox",
+   "classification": "unknown",
+   "signal": "URL is load-bearing: referenced by other backend functions (daily-summary-email)",
+   "outcome": "left"
+  }
+ ]
+}

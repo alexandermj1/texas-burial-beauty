@@ -22,14 +22,14 @@ describe("seller AI waiting-loop guard", () => {
   });
   it("lets the AI say it twice, then stops the third and hands it to a person", () => {
     expect(WAITING_REPLY_LIMIT).toBe(2);
-    expect(waitingLoop({ draft: jay[2], sent: [{ body: jay[0], at: at(1) }], lastHumanAt: 0 }).stop).toBe(false);
-    expect(waitingLoop({ draft: jay[2], sent: [{ body: jay[0], at: at(1) }, { body: jay[1], at: at(2) }], lastHumanAt: 0 })).toEqual({ stop: true, already: 2 });
+    expect(waitingLoop({ draft: jay[2], sent: [{ body: jay[0]!, at: at(1) }], lastHumanAt: 0 }).stop).toBe(false);
+    expect(waitingLoop({ draft: jay[2], sent: [{ body: jay[0]!, at: at(1) }, { body: jay[1]!, at: at(2) }], lastHumanAt: 0 })).toEqual({ stop: true, already: 2 });
   });
   it("still sends a reply that is not about waiting", () => {
-    expect(waitingLoop({ draft: "Here is how the notary step works.", sent: [{ body: jay[0], at: at(1) }, { body: jay[1], at: at(2) }], lastHumanAt: 0 }).stop).toBe(false);
+    expect(waitingLoop({ draft: "Here is how the notary step works.", sent: [{ body: jay[0]!, at: at(1) }, { body: jay[1]!, at: at(2) }], lastHumanAt: 0 }).stop).toBe(false);
   });
   it("starts counting again after a person emails the seller or adds a note", () => {
-    const sent = [{ body: jay[0], at: at(1) }, { body: jay[1], at: at(2) }];
+    const sent = [{ body: jay[0]!, at: at(1) }, { body: jay[1]!, at: at(2) }];
     const staffEmail = lastHumanTouch({ staffNoteAts: [], ourEmailAts: [at(1), at(2), at(3)], autopilotSendAts: [at(1), at(2)] });
     expect(staffEmail).toBe(Date.parse(at(3)));
     expect(waitingLoop({ draft: jay[2], sent, lastHumanAt: staffEmail }).stop).toBe(false);

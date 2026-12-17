@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowUpRight } from "lucide-react";
 import { FLAGSHIP_CEMETERIES } from "@/data/flagshipCemeteries";
 import { RESTLAND_HERO } from "@/data/restlandDossierPhotos";
@@ -33,7 +33,7 @@ const eyebrow = "text-[11px] font-semibold uppercase tracking-[0.2em] text-muted
 
 const BuyCemeteryProfiles = () => (
   <section aria-labelledby="buy-cemeteries-heading" className="border-t border-foreground/15 bg-background">
-    <div className="mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10">
+    <div className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 py-14 sm:py-20 lg:px-10">
       <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
         <div className="lg:col-span-7">
           <p className={eyebrow}>Cemetery profiles</p>
@@ -52,8 +52,8 @@ const BuyCemeteryProfiles = () => (
             <Link to={`/cemeteries/${c.slug}`} className="group flex h-full flex-col">
               <div className={`overflow-hidden bg-muted ${i === 0 ? "lg:flex-1" : ""}`}>
                 <img
-                  src={PHOTOS[c.slug].src}
-                  alt={PHOTOS[c.slug].alt}
+                  src={PHOTOS[c.slug]!.src}
+                  alt={PHOTOS[c.slug]!.alt}
                   loading="lazy"
                   width={i === 0 ? 1200 : 600}
                   height={i === 0 ? 800 : 450}

@@ -126,7 +126,7 @@ const ReassignCemeteryDialog = ({ open, onClose, submissionId, currentCemetery, 
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search cemeteries…"
-                  className="w-full pl-8 pr-3 py-2 rounded-md bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full pl-8 pr-3 py-2 rounded-md bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
               </div>
             </div>

@@ -20,7 +20,7 @@ const FILTERS: { key: string; label: string; test: (t: Tone) => boolean }[] = [
   { key: "negative", label: "Negative", test: (t) => t === "negative" },
 ];
 const chip = (on: boolean) => `shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border/70 bg-card text-foreground/70 hover:border-primary/50"}`;
-const field = "w-full rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30";
+const field = "w-full rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 
 /** The list can exceed one page of results, so read it in pages. */
 async function allMortuaries(brand: MortuaryBrand): Promise<Row[]> {
@@ -43,7 +43,7 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
   const [contacts, setContacts] = useState<Row[]>([]);
   const [photos, setPhotos] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
-  const [metro, setMetro] = useState<string>(B.metros[0]);
+  const [metro, setMetro] = useState<string>(B.metros[0]!);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -65,23 +65,23 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
   useEffect(() => { load(); }, []);
 
   const lastVisit = useMemo(() => lastVisitByMortuary(visits as any), [visits]);
-  const inMetro = useMemo(() => rows.filter((r) => metro === ALL || r.metro === metro), [rows, metro]);
+  const inMetro = useMemo(() => rows.filter((r) => metro === ALL || r["metro"] === metro), [rows, metro]);
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
     const test = FILTERS.find((f) => f.key === filter)!.test;
-    const hit = inMetro.filter((r) => test(outreachTone(r.standing)) &&
-      (!needle || [r.name, r.also_known_as, r.group_name, r.city, r.address, r.zip, r.owner_contact].some((x) => (x ?? "").toLowerCase().includes(needle))));
-    const sorted = sortForOutreach(hit as any, visits as any).sort((a: Row, b: Row) => TONE_ORDER[outreachTone(a.standing)] - TONE_ORDER[outreachTone(b.standing)]) as Row[];
+    const hit = inMetro.filter((r) => test(outreachTone(r["standing"])) &&
+      (!needle || [r["name"], r["also_known_as"], r["group_name"], r["city"], r["address"], r["zip"], r["owner_contact"]].some((x) => (x ?? "").toLowerCase().includes(needle))));
+    const sorted = sortForOutreach(hit as any, visits as any).sort((a: Row, b: Row) => TONE_ORDER[outreachTone(a["standing"])] - TONE_ORDER[outreachTone(b["standing"])]) as Row[];
     // "Working with" reads as businesses: every location of one group sits together.
-    return filter === "partner" ? sorted.sort((a, b) => (a.group_name || a.name).localeCompare(b.group_name || b.name)) : sorted;
+    return filter === "partner" ? sorted.sort((a, b) => (a["group_name"] || a["name"]).localeCompare(b["group_name"] || b["name"])) : sorted;
   }, [inMetro, visits, q, filter]);
-  const pins = useMemo<MapItem[]>(() => list.filter((r) => r.latitude != null && r.longitude != null)
-    .map((r) => ({ id: r.id, name: r.name, city: r.city, latitude: r.latitude, longitude: r.longitude, tone: outreachTone(r.standing) })), [list]);
-  const spoken = inMetro.filter((r) => outreachTone(r.standing) !== "none");
-  const positive = spoken.filter((r) => outreachTone(r.standing) === "positive").length;
-  const working = spoken.filter((r) => outreachTone(r.standing) === "partner").length;
+  const pins = useMemo<MapItem[]>(() => list.filter((r) => r["latitude"] != null && r["longitude"] != null)
+    .map((r) => ({ id: r["id"], name: r["name"], city: r["city"], latitude: r["latitude"], longitude: r["longitude"], tone: outreachTone(r["standing"]) })), [list]);
+  const spoken = inMetro.filter((r) => outreachTone(r["standing"]) !== "none");
+  const positive = spoken.filter((r) => outreachTone(r["standing"]) === "positive").length;
+  const working = spoken.filter((r) => outreachTone(r["standing"]) === "partner").length;
   const groups = useMemo(() => groupNames(rows as any), [rows]);
-  const selected = rows.find((r) => r.id === selectedId) ?? null;
+  const selected = rows.find((r) => r["id"] === selectedId) ?? null;
 
   const select = (id: string | null) => {
     setSelectedId(id);
@@ -92,29 +92,31 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
   const patch = async (id: string, changes: Row) => {
     const { error } = await db("mortuaries").update(changes).eq("id", id);
     if (error) return toast({ title: "Could not save", description: error.message, variant: "destructive" });
-    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
-  };
+    setRows((prev) => prev.map((r) => (r["id"] === id ? { ...r, ...changes } : r)));
+  return undefined;
+};
   /** Tag every location of one business at once. */
   const patchMany = async (ids: string[], changes: Row) => {
     const { error } = await db("mortuaries").update(changes).in("id", ids);
     if (error) return toast({ title: "Could not save", description: error.message, variant: "destructive" });
-    setRows((prev) => prev.map((r) => (ids.includes(r.id) ? { ...r, ...changes } : r)));
-  };
+    setRows((prev) => prev.map((r) => (ids.includes(r["id"]) ? { ...r, ...changes } : r)));
+  return undefined;
+};
 
   const addMortuary = async () => {
-    if (!form.name.trim()) return toast({ title: "Add the mortuary's name", variant: "destructive" });
+    if (!form["name"].trim()) return toast({ title: "Add the mortuary's name", variant: "destructive" });
     setBusy(true);
-    const place = [form.address, form.city, `${B.state} ${form.zip}`].map((s: string) => s.trim()).filter(Boolean).join(", ");
+    const place = [form["address"], form["city"], `${B.state} ${form["zip"]}`].map((s: string) => s.trim()).filter(Boolean).join(", ");
     // Place the pin from the address once, when the record is saved.
     let spot: { lat: number; lng: number } | null = null;
-    if (form.address.trim() || form.city.trim()) {
+    if (form["address"].trim() || form["city"].trim()) {
       const { data } = await supabase.functions.invoke("map-geocode", { body: { target: "query", query: place } });
       const loc = (data as any)?.location;
       if (loc && typeof loc.lat === "number") spot = loc;
     }
     const { data, error } = await db("mortuaries").insert({
-      name: form.name.trim(), address: form.address.trim() || null, city: form.city.trim() || null, zip: form.zip.trim() || null,
-      phone: form.phone.trim() || null, metro: metro === ALL ? B.rest : metro, source: "Added by the team", brand,
+      name: form["name"].trim(), address: form["address"].trim() || null, city: form["city"].trim() || null, zip: form["zip"].trim() || null,
+      phone: form["phone"].trim() || null, metro: metro === ALL ? B.rest : metro, source: "Added by the team", brand,
       latitude: spot?.lat ?? null, longitude: spot?.lng ?? null, location_precision: spot ? "address" : null, created_by: user?.id ?? null,
     }).select("id").single();
     setBusy(false);
@@ -122,7 +124,8 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
     if (!spot) toast({ title: "Saved without a map pin", description: "We could not place that address on the map." });
     setAdding(false); setForm({ name: "", address: "", city: "", zip: "", phone: "" });
     await load(); select(data.id);
-  };
+  return undefined;
+};
 
   if (loading) return <div className="flex justify-center py-20 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /></div>;
 
@@ -147,11 +150,11 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
 
       {adding && (
         <div className="mb-5 grid gap-2 rounded-3xl border border-border/70 bg-card p-4 sm:grid-cols-2 lg:grid-cols-[2fr_2fr_1.2fr_.8fr_1.2fr_auto]">
-          <input aria-label="Name" placeholder="Name" className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input aria-label="Street address" placeholder="Street address" className={field} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-          <input aria-label="City" placeholder="City" className={field} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-          <input aria-label="ZIP" placeholder="ZIP" className={field} value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} />
-          <input aria-label="Phone" placeholder="Phone" className={field} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <input aria-label="Name" placeholder="Name" className={field} value={form["name"]} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <input aria-label="Street address" placeholder="Street address" className={field} value={form["address"]} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+          <input aria-label="City" placeholder="City" className={field} value={form["city"]} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+          <input aria-label="ZIP" placeholder="ZIP" className={field} value={form["zip"]} onChange={(e) => setForm({ ...form, zip: e.target.value })} />
+          <input aria-label="Phone" placeholder="Phone" className={field} value={form["phone"]} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           <button type="button" disabled={busy} onClick={addMortuary} className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60">{busy ? "Saving…" : "Save"}</button>
         </div>
       )}
@@ -166,12 +169,12 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
         <label className="relative min-w-[14rem] flex-1 sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input aria-label="Search mortuaries" placeholder="Search by name, city or person" value={q} onChange={(e) => setQ(e.target.value)}
-            className="w-full rounded-full border border-border/70 bg-background py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none" />
+            className="w-full rounded-full border border-border/70 bg-background py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-hidden" />
         </label>
         <div className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-full bg-muted/60 p-1">
           {FILTERS.map((f) => (
             <button key={f.key} type="button" aria-pressed={f.key === filter} onClick={() => setFilter(f.key)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${f.key === filter ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>{f.label}</button>
+              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${f.key === filter ? "bg-card text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}>{f.label}</button>
           ))}
         </div>
       </div>
@@ -181,21 +184,21 @@ export default function MortuariesPanel({ brand = "texas" }: { brand?: MortuaryB
 
         <div ref={panel} className="no-scrollbar scroll-mt-24 overflow-y-auto rounded-3xl border border-border/70 bg-card lg:h-[46rem]">
           {selected ? (
-            <MortuaryDetail m={selected} visits={visits.filter((v) => v.mortuary_id === selected.id)} contacts={contacts.filter((c) => c.mortuary_id === selected.id)}
-              photos={photos.filter((p) => p.mortuary_id === selected.id)} onBack={() => setSelectedId(null)} onPatch={patch} onReload={load}
+            <MortuaryDetail m={selected} visits={visits.filter((v) => v["mortuary_id"] === selected["id"])} contacts={contacts.filter((c) => c["mortuary_id"] === selected["id"])}
+              photos={photos.filter((p) => p["mortuary_id"] === selected["id"])} onBack={() => setSelectedId(null)} onPatch={patch} onReload={load}
               state={B.state} groups={groups} siblings={groupSiblings(selected as any, rows as any)} onSelect={select} onPatchMany={patchMany} />
           ) : (
             <ul className="m-0 max-h-[30rem] list-none divide-y divide-border/50 overflow-y-auto p-0 lg:max-h-none">
               {list.map((r) => {
-                const tone = outreachTone(r.standing);
+                const tone = outreachTone(r["standing"]);
                 return (
-                  <li key={r.id} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 62px" }}>
-                    <button type="button" onClick={() => select(r.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 sm:px-5">
+                  <li key={r["id"]} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 62px" }}>
+                    <button type="button" onClick={() => select(r["id"])} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 sm:px-5">
                       <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${toneDot[tone]}`} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-medium text-foreground">{r.name}</span>
+                        <span className="block truncate text-[15px] font-medium text-foreground">{r["name"]}</span>
                         <span className="block truncate text-[13px] text-muted-foreground">
-                          {r.city || "City not recorded"}{r.group_name ? ` · ${r.group_name}` : ""}{lastVisit[r.id] ? ` · visited ${niceDate(lastVisit[r.id])}` : ""}
+                          {r["city"] || "City not recorded"}{r["group_name"] ? ` · ${r["group_name"]}` : ""}{lastVisit[r["id"]] ? ` · visited ${niceDate(lastVisit[r["id"]]!)}` : ""}
                         </span>
                       </span>
                       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />

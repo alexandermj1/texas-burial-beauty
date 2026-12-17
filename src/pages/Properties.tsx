@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Search, SlidersHorizontal, Phone, ArrowRight, TrendingUp } from "lucide-react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdmin } from "@/hooks/useAdmin";
 import Navbar from "@/components/Navbar";
@@ -328,11 +328,11 @@ const Properties = () => {
           </div>
 
           {/* Search & Filters — NOT sticky on mobile */}
-          <div className="sm:sticky sm:top-[72px] z-30 bg-background/95 backdrop-blur-sm py-4 -mx-6 px-6 border-b border-border mb-6">
+          <div className="sm:sticky sm:top-[72px] z-30 bg-background/95 backdrop-blur-xs py-4 -mx-6 px-6 border-b border-border mb-6">
             <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
               <div className="relative flex-1 w-full sm:max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input type="text" placeholder={tab === "plots" ? "Search by cemetery, city, plot type, veteran..." : "Search by cemetery, city, or address..."} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                <input type="text" placeholder={tab === "plots" ? "Search by cemetery, city, plot type, veteran..." : "Search by cemetery, city, or address..."} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-full bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {tab === "cemeteries" ? (

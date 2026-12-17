@@ -43,18 +43,18 @@ interface TexasCemetery {
 interface Props {
   texasSubmissions: Submission[];
   /** Canonical key of the cemetery currently filtering the parent list, or null. */
-  activeCemeteryCanon?: string | null;
+  activeCemeteryCanon?: string | null | undefined;
   /** Click a cemetery to filter the submissions list (pass null to clear). */
-  onSelectCemetery?: (canon: string | null, label: string | null) => void;
+  onSelectCemetery?: ((canon: string | null, label: string | null) => void) | undefined;
   /** Called after a merge so the parent can reload submissions. */
-  onRefresh?: () => Promise<void> | void;
+  onRefresh?: (() => Promise<void> | void) | undefined;
   /** When true, render without the collapsible wrapper (full-page mode). */
-  standalone?: boolean;
+  standalone?: boolean | undefined;
   /** When true, hide the inline "Add profile info"/"Edit profile" footer + editor.
    *  Profile editing then happens in the right-pane CemeteryInfoCard instead. */
-  hideProfileEditor?: boolean;
+  hideProfileEditor?: boolean | undefined;
   /** Top-level search query used to filter the cemetery list. */
-  searchQuery?: string;
+  searchQuery?: string | undefined;
 }
 
 // Volume tiers → left-bar accent (structural indicator) + badge tint (numeric).
@@ -410,7 +410,7 @@ const TexasCemeteriesPanel = ({ texasSubmissions, activeCemeteryCanon, onSelectC
           <select
             value={sortMode}
             onChange={e => setSortMode(e.target.value as any)}
-            className="h-9 pl-3 pr-8 rounded-xl text-xs font-medium border border-border/60 bg-background hover:bg-muted/40 cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="h-9 pl-3 pr-8 rounded-xl text-xs font-medium border border-border/60 bg-background hover:bg-muted/40 cursor-pointer appearance-none focus:outline-hidden focus:ring-2 focus:ring-primary/20"
             title="Sort order"
           >
             <option value="volume">Sort: Volume</option>

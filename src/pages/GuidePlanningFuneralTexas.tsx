@@ -13,7 +13,7 @@ import {
   Phone,
   Wallet,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
@@ -132,7 +132,7 @@ const TimelineStep = ({ n, title, children, last = false }: { n: string; title: 
   >
     {!last && <span className="absolute bottom-0 left-6 top-12 hidden w-px bg-border md:block" />}
     <div className="relative flex items-start">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-background text-sm font-semibold text-primary shadow-sm">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-background text-sm font-semibold text-primary shadow-xs">
         {n.padStart(2, "0")}
       </span>
     </div>
@@ -389,7 +389,7 @@ const jsonLd: Record<string, unknown>[] = [
 /* ------------------------------------------------------------------ */
 
 const GuidePlanningFuneralTexas = () => {
-  const [active, setActive] = useState<string>(SECTIONS[0].id);
+  const [active, setActive] = useState<string>(SECTIONS[0]!.id);
   const [tocOpen, setTocOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -500,7 +500,7 @@ const GuidePlanningFuneralTexas = () => {
                 type="button"
                 onClick={() => setTocOpen((v) => !v)}
                 aria-expanded={tocOpen}
-                className="flex w-full items-center justify-between rounded-xl border border-border bg-card/60 px-4 py-3 text-sm font-semibold text-foreground shadow-sm transition-colors hover:border-primary/40"
+                className="flex w-full items-center justify-between rounded-xl border border-border bg-card/60 px-4 py-3 text-sm font-semibold text-foreground shadow-xs transition-colors hover:border-primary/40"
               >
                 <span className="inline-flex items-center gap-2">
                   <ListChecks className="h-4 w-4 text-primary" /> In this guide
@@ -508,7 +508,7 @@ const GuidePlanningFuneralTexas = () => {
                 <ChevronDown className={`h-4 w-4 transition-transform ${tocOpen ? "rotate-180" : ""}`} />
               </button>
               {tocOpen && (
-                <ul className="mt-2 grid gap-x-6 gap-y-1 rounded-xl border border-border bg-card/60 p-4 shadow-sm sm:grid-cols-2">
+                <ul className="mt-2 grid gap-x-6 gap-y-1 rounded-xl border border-border bg-card/60 p-4 shadow-xs sm:grid-cols-2">
                   {SECTIONS.map((s) => (
                     <li key={s.id}>
                       <a
@@ -573,7 +573,7 @@ const GuidePlanningFuneralTexas = () => {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-60px" }}
                       transition={{ duration: 0.5, delay: i * 0.12 }}
-                      className={`rounded-xl border p-6 shadow-sm transition-transform hover:-translate-y-1 ${
+                      className={`rounded-xl border p-6 shadow-xs transition-transform hover:-translate-y-1 ${
                         i === 0
                           ? "border-primary/30 bg-primary/[0.07]"
                           : i === 1
@@ -1072,7 +1072,7 @@ const GuidePlanningFuneralTexas = () => {
                     </thead>
                     <tbody>
                       {PRICE_ROWS.map(([where, what, price]) => (
-                        <tr key={where + what} className="border-t border-border/70">
+                        <tr key={where! + what!} className="border-t border-border/70">
                           <th scope="row" className="px-5 py-3 text-left font-medium text-foreground">
                             {where}
                           </th>

@@ -96,7 +96,7 @@ const SellerVsl = ({ ctaHref = "#quote-form", embedded = false, title, posterTit
                     variant="ghost"
                     onClick={playVideo}
                     aria-label={`Play video: ${filmTitle}, 2 minutes 39 seconds`}
-                    className="group absolute inset-0 h-full w-full overflow-hidden rounded-none p-0 text-left whitespace-normal focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring"
+                    className="group absolute inset-0 h-full w-full overflow-hidden rounded-none p-0 text-left whitespace-normal focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <img
                       src={coverSrc}

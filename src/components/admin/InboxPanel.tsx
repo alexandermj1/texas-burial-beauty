@@ -241,7 +241,7 @@ const InboxPanel = ({ onJumpToSubmission }: Props) => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search inbox..."
-            className="px-3 py-2 rounded-full bg-background border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 w-44"
+            className="px-3 py-2 rounded-full bg-background border border-border text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30 w-44"
           />
           <div className="flex bg-background rounded-full border border-border p-0.5">
             {(["all", "unread", "matched", "unmatched"] as const).map((f) => (
@@ -294,7 +294,7 @@ const InboxPanel = ({ onJumpToSubmission }: Props) => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(i * 0.02, 0.3) }}
                   onClick={() => openEmail(email)}
-                  className={`w-full text-left bg-card rounded-xl border p-4 transition-all hover:border-primary/40 hover:shadow-sm ${
+                  className={`w-full text-left bg-card rounded-xl border p-4 transition-all hover:border-primary/40 hover:shadow-xs ${
                     isSelected ? "border-primary/60 ring-2 ring-primary/10" : "border-border/50"
                   } ${!email.is_read ? "border-l-4 border-l-primary" : ""}`}
                 >
@@ -428,7 +428,7 @@ const InboxPanel = ({ onJumpToSubmission }: Props) => {
                     value={replyBody}
                     onChange={(e) => setReplyBody(e.target.value)}
                     rows={8}
-                    className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 mb-3"
+                    className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 mb-3"
                     placeholder="Write your reply..."
                   />
                   <div className="flex justify-between items-center gap-2">
@@ -487,26 +487,26 @@ const InboxPanel = ({ onJumpToSubmission }: Props) => {
                   value={compose.to}
                   onChange={(e) => setCompose({ ...compose, to: e.target.value })}
                   placeholder="To (comma-separated)"
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
                 <input
                   value={compose.cc}
                   onChange={(e) => setCompose({ ...compose, cc: e.target.value })}
                   placeholder="Cc (optional)"
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
                 <input
                   value={compose.subject}
                   onChange={(e) => setCompose({ ...compose, subject: e.target.value })}
                   placeholder="Subject"
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
                 <textarea
                   value={compose.body}
                   onChange={(e) => setCompose({ ...compose, body: e.target.value })}
                   rows={10}
                   placeholder="Write your message..."
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
               </div>
               <div className="flex items-center justify-end gap-2 p-4 border-t border-border bg-muted/20">

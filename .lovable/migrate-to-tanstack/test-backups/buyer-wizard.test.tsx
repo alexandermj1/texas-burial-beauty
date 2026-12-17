@@ -1,0 +1,153 @@
+import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import BuyerWizard from "@/components/BuyerWizard";
+
+const { insert, invoke } = vi.hoisted(() => ({
+  insert: vi.fn().mockResolvedValue({ error: null }),
+  invoke: vi.fn().mockResolvedValue({ error: null }),
+}));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: () => ({ insert }), functions: { invoke } } }));
+vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock("@/lib/adsConversions", () => ({ reportLeadConversion: vi.fn() }));
+vi.mock("@/hooks/useCemeteryRegistry", () => ({
+  REGISTRY_REGIONS: ["Greater Houston"],
+  useCemeteryRegistry: () => ({ loading: false, cemeteries: [
+    { id: "a", name: "Test Cemetery", city: "Houston", region: "Greater Houston" },
+    { id: "b", name: "Second Cemetery", city: "Houston", region: "Greater Houston" },
+    { id: "c", name: "Third Cemetery", city: "Katy", region: "Greater Houston" },
+  ] }),
+}));
+
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+describe("Embedded buyer enquiries", () => {
+  it("submits a complete enquiry as a buyer and preserves the article attribution", async () => {
+    render(<MemoryRouter><BuyerWizard variant="embedded" source="cost_guide_wizard" inquiryChannel="texas_cost_guide" /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Pre-Need \(Future\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Flexible \/ Not Sure/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Any cemetery in Greater Houston/ }));
+    const submit = await screen.findByRole("button", { name: "Submit Request" });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByRole("textbox", { name: "Full name" }), { target: { value: "Form Check" } });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "form-check@example.invalid" } });
+    fireEvent.click(submit);
+    await waitFor(() => expect(insert).toHaveBeenCalledOnce());
+    expect(insert.mock.calls[0][0]).toMatchObject({
+      customer_kind: "buyer", source: "cost_guide_wizard", inquiry_channel: "texas_cost_guide",
+      name: "Form Check", email: "form-check@example.invalid", region: "Greater Houston",
+      property_type: "Burial Plot", timeline: "Pre-Need (Future)", budget: "Flexible / Not Sure", state: "TX",
+      cemetery: null, other_cemeteries: [],
+    });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("inquiry-notification-email", { body: { submission_id: insert.mock.calls[0][0].id } }));
+  });
+
+  it("lets a buyer choose several cemeteries and records every one in the order chosen", async () => {
+    render(<MemoryRouter><BuyerWizard variant="embedded" /></MemoryRouter>);
+    fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /At-Need \(Now\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Flexible \/ Not Sure/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Third Cemetery/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Test Cemetery/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Second Cemetery/ }));
+    // Changing their mind removes a cemetery without losing the others.
+    fireEvent.click(screen.getByRole("button", { name: "Remove Second Cemetery" }));
+    fireEvent.click(screen.getByRole("button", { name: /Continue with 2 cemeteries/ }));
+    fireEvent.change(await screen.findByRole("textbox", { name: "Full name" }), { target: { value: "Multi Check" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "multi-check@example.invalid" } });
+    fireEvent.click(screen.getByRole("button", { name: "Submit Request" }));
+    await waitFor(() => expect(insert).toHaveBeenCalledOnce());
+    const row = insert.mock.calls[0][0];
+    expect(row.cemetery).toBe("Third Cemetery");
+    expect(row.other_cemeteries).toEqual(["Test Cemetery"]);
+    expect(row.details).toContain("Cemeteries: Third Cemetery; Test Cemetery");
+  });
+});
+
+it('saves the chosen 3D configuration and quantity through the buyer flow', async () => {
+  render(<MemoryRouter initialEntries={['/buy?opening=3d']}><BuyerWizard /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button',{name:'View all 8'}));
+  fireEvent.click(screen.getByRole('button',{name:'Cremation niche'}));
+  fireEvent.click(screen.getByRole('button',{name:'Two urns'}));
+  fireEvent.click(screen.getByRole('button',{name:'Add one'}));
+  fireEvent.change(screen.getByRole('combobox'),{target:{value:'separate'}});
+  fireEvent.click(screen.getByRole('button',{name:'Choose this type'}));
+  fireEvent.click(await screen.findByRole('button',{name:/At-Need \(Now\)/}));
+  fireEvent.click(await screen.findByRole('button',{name:/Flexible \/ Not Sure/}));
+  fireEvent.click(await screen.findByRole('button',{name:/Greater Houston 3 cemeteries/}));
+  fireEvent.click(await screen.findByRole('button',{name:/Any cemetery in Greater Houston/}));
+  fireEvent.change(await screen.findByRole('textbox',{name:'Full name'}),{target:{value:'Test Buyer'}});
+  fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
+  fireEvent.click(screen.getByRole('button',{name:'Submit Request'}));
+  await waitFor(()=>expect(insert).toHaveBeenCalledOnce());
+  const row=insert.mock.calls[0][0];
+  expect(row.property_type).toBe('Niche');
+  expect(row.details).toContain('Configuration: Two urns · Separate');
+  expect(row.details).toContain('Plots wanted: 2');
+});
+
+it.each([
+  ['0', 'classic', 'Burial Plot'],
+  ['8', '3d', 'Burial Plot'],
+])('uses the shared %s opening on the homepage without counting it in the Buy-page test', async (digit, version, expected) => {
+  localStorage.setItem('tcb:buyer-opening:v1', `${digit}0000000-0000-4000-8000-000000000000`);
+  const rpc = vi.fn().mockResolvedValue({error:null});
+  const {supabase} = await import('@/integrations/supabase/client');
+  Object.assign(supabase, {rpc});
+  vi.stubGlobal('location', {hostname:'texascemeterybrokers.com'});
+  try {
+    render(<MemoryRouter initialEntries={['/']}><BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" /></MemoryRouter>);
+    const click = async (name: RegExp) => fireEvent.click(await screen.findByRole('button', {name}));
+    await click(version === '3d' ? /Choose this type/ : /Burial Plot Traditional/);
+    await click(/At-Need \(Now\)/);
+    await click(/Flexible \/ Not Sure/);
+    await click(/Greater Houston 3 cemeteries/);
+    await click(/Any cemetery in Greater Houston/);
+    fireEvent.change(await screen.findByRole('textbox', {name:'Full name'}), {target:{value:'Homepage Check'}});
+    fireEvent.change(screen.getByRole('textbox', {name:'Email'}), {target:{value:'homepage-check@example.invalid'}});
+    await click(/Submit Request/);
+    await waitFor(() => expect(insert).toHaveBeenCalledOnce());
+    expect(insert.mock.calls[0][0]).toMatchObject({property_type:expected, source:'homepage_buy_wizard', inquiry_channel:'texas_home_buy_wizard', customer_kind:'buyer'});
+    expect(rpc).not.toHaveBeenCalled();
+  } finally {localStorage.clear(); vi.unstubAllGlobals();}
+}, 10000);
+
+it.each([
+  ['0', 'classic', 'Burial Plot'],
+  ['8', '3d', 'Burial Plot'],
+])('tracks the %s assignment through a successful buyer submission only', async (digit, version, expected) => {
+  const visitor = `${digit}0000000-0000-4000-8000-000000000000`;
+  localStorage.setItem('tcb:buyer-opening:v1',visitor);
+  const rpc = vi.fn().mockResolvedValue({error:null});
+  const {supabase} = await import('@/integrations/supabase/client');
+  Object.assign(supabase, {rpc});
+  vi.stubGlobal('location',{hostname:'texascemeterybrokers.com'});
+  vi.stubGlobal('IntersectionObserver',class {
+    constructor(private cb: (entries: {isIntersecting:boolean}[])=>void) {}
+    observe(){this.cb([{isIntersecting:true}]);}
+    disconnect(){}
+  });
+  try {
+    render(<MemoryRouter initialEntries={['/buy']}><BuyerWizard /></MemoryRouter>);
+    const click = async (name:RegExp) => fireEvent.click(await screen.findByRole('button',{name}));
+    await click(version==='3d'? /Choose this type/:/Burial Plot Traditional/);
+    await click(/At-Need \(Now\)/);
+    await click(/Flexible \/ Not Sure/);
+    await click(/Greater Houston 3 cemeteries/);
+    await click(/Any cemetery in Greater Houston/);
+    fireEvent.change(await screen.findByRole('textbox',{name:'Full name'}),{target:{value:'Test Buyer'}});
+    fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
+    insert.mockResolvedValueOnce({error:{message:'test failure'}});
+    await click(/Submit Request/);
+    await waitFor(()=>expect(insert).toHaveBeenCalledTimes(1));
+    expect(rpc).toHaveBeenCalledTimes(2);
+    await click(/Submit Request/);
+    await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(3));
+    expect(insert.mock.calls[1][0]).toMatchObject({property_type:expected,customer_kind:'buyer',source:'buy_property_wizard'});
+    expect(rpc.mock.calls).toEqual(['view','answer','complete'].map(p_milestone=>['record_buyer_opening',{p_visitor:visitor,p_version:version,p_milestone}]));
+  } finally {localStorage.clear();vi.unstubAllGlobals();}
+},10000);

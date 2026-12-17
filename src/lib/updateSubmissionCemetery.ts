@@ -12,7 +12,7 @@ export async function updateSubmissionCemetery(submissionId: string, cemetery: s
 
   const history = Array.isArray(data.cemetery_merge_history) ? data.cemetery_merge_history : [];
   const answers = (data.ownership_answers ?? {}) as Record<string, unknown>;
-  const autopilot = (answers.autopilot ?? {}) as Record<string, unknown>;
+  const autopilot = (answers["autopilot"] ?? {}) as Record<string, unknown>;
   const patch: Record<string, unknown> = {
     cemetery,
     cemetery_city: city,
@@ -20,8 +20,8 @@ export async function updateSubmissionCemetery(submissionId: string, cemetery: s
     cemetery_merge_history: [...history, { at: new Date().toISOString(), from: oldName, to: cemetery, kind: "reassign" }],
   };
   if (plotDescription !== undefined) {
-    patch.plot_description = plotDescription;
-    patch.ownership_answers = { ...answers, autopilot: { ...autopilot, plotDescription, plotDescriptionUpdatedAt: new Date().toISOString() } };
+    patch["plot_description"] = plotDescription;
+    patch["ownership_answers"] = { ...answers, autopilot: { ...autopilot, plotDescription, plotDescriptionUpdatedAt: new Date().toISOString() } };
   }
   const { error } = await supabase.from("contact_submissions").update(patch as never).eq("id", submissionId);
   if (error) throw error;

@@ -1,6 +1,6 @@
 import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion, useReducedMotion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import walkthrough from "@/assets/team/tcb-plot-walkthrough-v2.jpg.asset.json";

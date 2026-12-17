@@ -510,10 +510,10 @@ function nextOfferDeadline(now: Date = new Date()): string {
 
 function buildPropertyDescription(opts: {
   cemetery: string;
-  lawn?: string | null;
-  section?: string | null;
-  propertyType?: string | null;
-  spaceNumbers?: string | null;
+  lawn?: string | null | undefined;
+  section?: string | null | undefined;
+  propertyType?: string | null | undefined;
+  spaceNumbers?: string | null | undefined;
   plotCount: number;
 }) {
   const bits: string[] = [escapeHtml(opts.cemetery)];

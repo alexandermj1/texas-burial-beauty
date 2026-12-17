@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, CalendarClock, PiggyBank, Footprints } from "lucide-react";
 import { PriceAppreciationChart } from "@/components/guides/PreneedSavingsGraphics";
 

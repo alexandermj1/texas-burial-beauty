@@ -2,7 +2,7 @@ import { expect, it, vi, afterEach } from "vitest";
 import { assignOpening } from "@/components/buyer/opening";
 import { initialChoice, properties } from "@/components/buyer/properties";
 it("opens every shared 3D buyer selector on one single-depth burial plot", () => {
-  expect(properties[initialChoice.index].type).toBe("plot");
+  expect(properties[initialChoice.index]!.type).toBe("plot");
   expect(initialChoice.variant).toBe("single");
   expect(initialChoice.count).toBe(1);
 });

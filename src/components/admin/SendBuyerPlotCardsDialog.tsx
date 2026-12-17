@@ -122,7 +122,7 @@ export default function SendBuyerPlotCardsDialog({ open, onClose, buyer, adminNa
     setSelected((cur) => {
       const next = { ...cur };
       if (next[r.id]?.selected) {
-        next[r.id] = { ...next[r.id], selected: false };
+        next[r.id] = { ...next[r.id]!, selected: false };
       } else {
         next[r.id] = {
           selected: true,
@@ -235,7 +235,7 @@ export default function SendBuyerPlotCardsDialog({ open, onClose, buyer, adminNa
           ? `${cems[0]} and ${cems[1]}`
           : `${cems.slice(0, -1).join(", ")}, and ${cems[cems.length - 1]}`;
         const countWord = links.length === 1 ? "one option" : `${links.length} options`;
-        const intro = `<p style="font-family:Georgia,serif;font-size:15px;line-height:1.6;margin:0 0 14px;">Based on what you're looking for, I've put together ${countWord} currently available at ${escapeHtml(cemPhrase)}. Details and pricing for each are below.</p>`;
+        const intro = `<p style="font-family:Georgia,serif;font-size:15px;line-height:1.6;margin:0 0 14px;">Based on what you're looking for, I've put together ${countWord} currently available at ${escapeHtml(cemPhrase!)}. Details and pricing for each are below.</p>`;
         // Wrap in a labelled block so the admin can see/remove it in the editor.
         const block = `<div data-plot-cards="1" style="margin:18px 0;">${intro}${cards}</div><p><br></p>`;
         onAttach?.(block);
@@ -286,7 +286,7 @@ export default function SendBuyerPlotCardsDialog({ open, onClose, buyer, adminNa
         <motion.div
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-start justify-center p-4 pt-10 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-start justify-center p-4 pt-10 overflow-y-auto"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -311,7 +311,7 @@ export default function SendBuyerPlotCardsDialog({ open, onClose, buyer, adminNa
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search cemetery, section, type…"
-                  className="w-full h-9 pl-8 pr-3 rounded-lg bg-background border border-border/60 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full h-9 pl-8 pr-3 rounded-lg bg-background border border-border/60 text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
               </div>
             </div>
@@ -368,7 +368,7 @@ export default function SendBuyerPlotCardsDialog({ open, onClose, buyer, adminNa
                               value={price}
                               onChange={(e) => setPrice(r.id, e.target.value)}
                               onFocus={() => !isSel && toggle(r)}
-                              className="w-28 h-8 pl-6 pr-2 rounded-md bg-background border border-border/60 text-xs text-right focus:outline-none focus:ring-2 focus:ring-primary/30"
+                              className="w-28 h-8 pl-6 pr-2 rounded-md bg-background border border-border/60 text-xs text-right focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                             />
                           </div>
                           {!r.list_price && (
@@ -386,7 +386,7 @@ export default function SendBuyerPlotCardsDialog({ open, onClose, buyer, adminNa
                             value={selected[r.id]?.description ?? ""}
                             onChange={(e) => setDescription(r.id, e.target.value)}
                             placeholder="e.g. Peaceful corner lot beneath mature oaks, near the chapel."
-                            className="w-full rounded-md bg-background border border-border/60 text-xs p-2 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                            className="w-full rounded-md bg-background border border-border/60 text-xs p-2 focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none"
                           />
                         </div>
                       )}

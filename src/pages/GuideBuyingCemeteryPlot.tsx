@@ -1,7 +1,7 @@
 import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowLeft, Plus, MapPin, ShieldCheck, Eye, Wallet, Search, FileCheck2, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";

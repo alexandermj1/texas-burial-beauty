@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import "@/styles/scam-guide.css";
@@ -30,7 +30,7 @@ const ScamGuideIntro = ({ titleAs: Title = "h1", brief = false, onOpen }: { titl
           <div className="sg-hero-foot">
             <span>Free to reprint with credit</span>
             <span className="sg-noprint">Jump to: {JUMPS.map(([label, hash], i) => (
-              <span key={hash}>{i > 0 && ", "}<Link to={{ hash: `#${hash}` }}>{label}</Link></span>
+              <span key={hash}>{i > 0 && ", "}<Link to={`#${hash}`}>{label}</Link></span>
             ))}</span>
           </div>
         </div>

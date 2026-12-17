@@ -82,11 +82,11 @@ describe("private price sheet", () => {
     expect(sheetPaperwork(seller, [{ submission_id: "seller", doc_code: "D1", status: "received" }]).state).toBe("pending");
   });
   it("recognizes our actual D21 limited POA code, not the D15 outside POA", () => {
-    expect(sheetPaperwork(seller, [docs[0], { ...docs[1], doc_code: "D21", document_type: "D21" }]).state).toBe("complete");
-    expect(sheetPaperwork(seller, [docs[0], { ...docs[1], doc_code: "D15", document_type: "D15" }]).state).toBe("review");
+    expect(sheetPaperwork(seller, [docs[0]!, { ...docs[1]!, doc_code: "D21", document_type: "D21" }]).state).toBe("complete");
+    expect(sheetPaperwork(seller, [docs[0]!, { ...docs[1]!, doc_code: "D15", document_type: "D15" }]).state).toBe("review");
   });
   it("keeps staff-marked Complete green while flagging outstanding checklist items separately", () => {
-    const row = sheetPaperwork({ ...seller, documents_completed_at: "2026-11-21" }, [docs[0], { ...docs[1], status: "pending" }]);
+    const row = sheetPaperwork({ ...seller, documents_completed_at: "2026-11-21" }, [docs[0]!, { ...docs[1]!, status: "pending" }]);
     expect(row.state).toBe("complete");
     expect(row.staffComplete).toBe(true);
     expect(row.conflicts).toContain("Completion milestone conflicts with outstanding checklist items.");
@@ -94,11 +94,11 @@ describe("private price sheet", () => {
     expect(row.pending).toHaveLength(1);
   });
   it("never treats an uploaded copy or a deed alone as all documents back", () => {
-    expect(sheetPaperwork(seller, [{ ...docs[1], status: "uploaded", manual_override: null }]).state).toBe("pending");
-    expect(sheetPaperwork(seller, [docs[0]]).state).not.toBe("complete");
+    expect(sheetPaperwork(seller, [{ ...docs[1]!, status: "uploaded", manual_override: null }]).state).toBe("pending");
+    expect(sheetPaperwork(seller, [docs[0]!]).state).not.toBe("complete");
   });
   it("does not invent document returns for a staff-completed record with uploaded copies", () => {
-    const row = buildSheetRow({ ...seller, documents_completed_at: "2026-11-21" }, [{ ...docs[1], status: "uploaded", manual_override: null }], directory);
+    const row = buildSheetRow({ ...seller, documents_completed_at: "2026-11-21" }, [{ ...docs[1]!, status: "uploaded", manual_override: null }], directory);
     expect(row.documentState).toBe("complete");
     expect(row.docsReceived).toBe(0);
     expect(row.docsTotal).toBe(1);
@@ -148,7 +148,7 @@ describe("uploaded vs at Glendale", () => {
     expect(p.sellerPostedOnly).toBe(2);
   });
   it("an upload alone never puts a deed at Glendale", () => {
-    const p = documentProgress([docs[2]], {});
+    const p = documentProgress([docs[2]!], {});
     expect(p.uploaded).toBe(1);
     expect(p.atGlendale).toBe(0);
   });

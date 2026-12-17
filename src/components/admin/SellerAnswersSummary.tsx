@@ -55,10 +55,10 @@ const SellerAnswersSummary = ({
   deedNames,
 }: {
   v2: V2State;
-  people?: { name: string; relationship?: string; deceased?: boolean }[];
-  notes?: string;
+  people?: { name: string; relationship?: string; deceased?: boolean }[] | undefined;
+  notes?: string | undefined;
   /** The owner names we typed in from the deed before sending the link. */
-  deedNames?: string;
+  deedNames?: string | undefined;
 }) => {
   const deed = (v2.deed ?? []).filter((d) => (d.n || "").trim());
   const nameOf = (id: string) => deed.find((d) => d.id === id)?.n || "";
@@ -90,7 +90,7 @@ const SellerAnswersSummary = ({
   };
   if (v2.couple === "yes" && deed.length === 2) {
     marriages.push({
-      person: `${deed[0].n} & ${deed[1].n}`,
+      person: `${deed[0]!.n} & ${deed[1]!.n}`,
       text: "Married to each other — both are on the deed, so no extra consent",
       flag: false,
     });
@@ -219,7 +219,7 @@ const SellerAnswersSummary = ({
                           <Row
                             key={g.id}
                             label="Grandchild — steps into their share"
-                            value={`${g.n}${v2.heirSpouse?.[g.id]?.has === "yes" ? ` · ${spouseValue(v2.heirSpouse[g.id], g.n)}` : ""}`}
+                            value={`${g.n}${v2.heirSpouse?.[g.id]?.has === "yes" ? ` · ${spouseValue(v2.heirSpouse[g.id]!, g.n)}` : ""}`}
                           />
                         ))
                       )}

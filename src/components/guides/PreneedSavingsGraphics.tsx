@@ -129,7 +129,7 @@ export const FinancingGraphic = () => {
   ];
 
   return (
-    <div ref={ref} className="grid md:grid-cols-[1.15fr,1fr] gap-5">
+    <div ref={ref} className="grid md:grid-cols-[1.15fr_1fr] gap-5">
       {/* bars */}
       <div className="rounded-3xl border border-border/60 bg-card p-6 md:p-8">
         <div className="flex items-center gap-3 mb-6">

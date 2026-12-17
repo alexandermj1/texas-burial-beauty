@@ -1,6 +1,6 @@
 import { useRef, useMemo } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Phone, Mail, ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -29,7 +29,7 @@ const propertyTypes = [
 
 /* ─── Helpers ──────────────────────────────────────────────────── */
 
-function useParallax(target: React.RefObject<HTMLElement>, range: [number, number]) {
+function useParallax(target: React.RefObject<HTMLElement | null>, range: [number, number]) {
   const { scrollYProgress } = useScroll({ target, offset: ["start end", "end start"] });
   return useTransform(scrollYProgress, [0, 1], range);
 }
@@ -306,28 +306,28 @@ const Section1 = () => {
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <motion.div style={{ y: imgY }} className="lg:col-span-5 relative flex justify-center">
             <motion.span style={{ y: numY }} className="absolute -top-4 -left-4 text-[10rem] md:text-[13rem] font-display font-bold text-foreground/[0.03] leading-none select-none pointer-events-none">01</motion.span>
-            <motion.img src={item.image} alt={item.title} className="relative z-10 w-[280px] md:w-[380px] lg:w-[440px] h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)]" initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
+            <motion.img src={item!.image} alt={item!.title} className="relative z-10 w-[280px] md:w-[380px] lg:w-[440px] h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)]" initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
             <motion.div initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="absolute bottom-2 right-4 z-20 bg-card/90 backdrop-blur-md border border-border/40 rounded-2xl px-4 py-2 shadow-hover">
-              <p className="font-display text-xl text-foreground leading-none">{item.stat.value}</p>
-              <p className="text-muted-foreground text-[10px] mt-0.5">{item.stat.unit}</p>
+              <p className="font-display text-xl text-foreground leading-none">{item!.stat.value}</p>
+              <p className="text-muted-foreground text-[10px] mt-0.5">{item!.stat.unit}</p>
             </motion.div>
           </motion.div>
           <motion.div style={{ y: textY }} className="lg:col-span-7 lg:pl-6">
             <div className="flex items-center gap-3 mb-3">
               <div className="h-px w-10 bg-primary" />
-              <span className="text-primary text-xs tracking-[0.2em] uppercase font-medium">{item.subtitle}</span>
+              <span className="text-primary text-xs tracking-[0.2em] uppercase font-medium">{item!.subtitle}</span>
             </div>
-            <h2 className="font-display text-3xl md:text-4xl lg:text-[2.8rem] text-foreground leading-tight mb-4">{item.title}</h2>
-            <DropCapText text={item.description} />
+            <h2 className="font-display text-3xl md:text-4xl lg:text-[2.8rem] text-foreground leading-tight mb-4">{item!.title}</h2>
+            <DropCapText text={item!.description} />
             <div className="space-y-2 mb-5">
-              {item.features.map((f, i) => (
+              {item!.features.map((f, i) => (
                 <motion.div key={i} initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: 0.06 + i * 0.05 }} className="flex items-start gap-2.5">
                   <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5"><Check className="w-2.5 h-2.5 text-primary" /></div>
                   <span className="text-sm text-muted-foreground">{f}</span>
                 </motion.div>
               ))}
             </div>
-            <p className="text-xs tracking-wider uppercase text-muted-foreground border-t border-border/30 pt-3">{item.stat.detail}</p>
+            <p className="text-xs tracking-wider uppercase text-muted-foreground border-t border-border/30 pt-3">{item!.stat.detail}</p>
           </motion.div>
         </div>
       </div>
@@ -349,18 +349,18 @@ const Section2And3 = () => {
       <div className="container mx-auto px-6 max-w-7xl">
         <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
           {items.map((item, idx) => (
-            <div key={item.id} className="relative">
+            <div key={item!.id} className="relative">
               <motion.div style={{ y: idx === 0 ? imgY1 : imgY2 }} className="flex justify-center mb-5">
                 <span className="absolute -top-2 left-0 text-[8rem] md:text-[10rem] font-display font-bold text-foreground/[0.03] leading-none select-none pointer-events-none">{String(idx + 2).padStart(2, "0")}</span>
-                <motion.img src={item.image} alt={item.title} className="relative z-10 w-[240px] md:w-[320px] lg:w-[380px] h-auto drop-shadow-[0_15px_40px_rgba(0,0,0,0.1)]" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: idx * 0.15 }} />
+                <motion.img src={item!.image} alt={item!.title} className="relative z-10 w-[240px] md:w-[320px] lg:w-[380px] h-auto drop-shadow-[0_15px_40px_rgba(0,0,0,0.1)]" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6, delay: idx * 0.15 }} />
               </motion.div>
               <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.1 + idx * 0.15 }}>
-                <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item.subtitle}</span>
-                <h3 className="font-display text-2xl md:text-3xl text-foreground leading-tight mt-1 mb-3">{item.title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-4">{item.description}</p>
-                <PullQuote text={item.pullQuote} />
+                <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item!.subtitle}</span>
+                <h3 className="font-display text-2xl md:text-3xl text-foreground leading-tight mt-1 mb-3">{item!.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed mb-4">{item!.description}</p>
+                <PullQuote text={item!.pullQuote} />
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {item.features.map((f, i) => (
+                  {item!.features.map((f, i) => (
                     <span key={i} className="text-[11px] px-3 py-1.5 rounded-full bg-card border border-accent/20 text-muted-foreground inline-flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-accent/40" />{f}</span>
                   ))}
                 </div>
@@ -388,23 +388,23 @@ const Section4 = () => {
       <div className="container mx-auto px-6 max-w-5xl">
         <motion.div style={{ scale: imgScale }} className="relative flex justify-center mb-7">
           <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[14rem] md:text-[18rem] font-display font-bold text-foreground/[0.02] leading-none select-none pointer-events-none">04</span>
-          <motion.img src={item.image} alt={item.title} className="relative z-10 w-[260px] md:w-[380px] lg:w-[440px] h-auto drop-shadow-[0_25px_60px_rgba(0,0,0,0.15)]" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} />
+          <motion.img src={item!.image} alt={item!.title} className="relative z-10 w-[260px] md:w-[380px] lg:w-[440px] h-auto drop-shadow-[0_25px_60px_rgba(0,0,0,0.15)]" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} />
           <motion.div initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="absolute -bottom-2 right-1/4 z-20 bg-card/90 backdrop-blur-md border border-border/40 rounded-2xl px-5 py-2.5 shadow-hover">
-            <p className="font-display text-2xl text-foreground leading-none">{item.stat.value}</p>
-            <p className="text-muted-foreground text-xs mt-0.5">{item.stat.unit}</p>
+            <p className="font-display text-2xl text-foreground leading-none">{item!.stat.value}</p>
+            <p className="text-muted-foreground text-xs mt-0.5">{item!.stat.unit}</p>
           </motion.div>
         </motion.div>
         <motion.div style={{ y: textY }} className="max-w-2xl mx-auto text-center">
           <div className="flex items-center justify-center gap-3 mb-3">
             <div className="h-px w-10 bg-primary" />
-            <span className="text-primary text-xs tracking-[0.2em] uppercase font-medium">{item.subtitle}</span>
+            <span className="text-primary text-xs tracking-[0.2em] uppercase font-medium">{item!.subtitle}</span>
             <div className="h-px w-10 bg-primary" />
           </div>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight mb-4">{item.title}</h2>
-          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-4">{item.description}</p>
-          <PullQuote text={item.pullQuote} />
+          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight mb-4">{item!.title}</h2>
+          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-4">{item!.description}</p>
+          <PullQuote text={item!.pullQuote} />
           <div className="grid sm:grid-cols-2 gap-2.5 text-left max-w-lg mx-auto mt-4">
-            {item.features.map((f, i) => (
+            {item!.features.map((f, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.08 + i * 0.06 }} className="flex items-start gap-2">
                 <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5"><Check className="w-2.5 h-2.5 text-primary" /></div>
                 <span className="text-sm text-muted-foreground">{f}</span>
@@ -432,12 +432,12 @@ const Section5 = () => {
       <div className="container mx-auto px-6 max-w-7xl">
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <motion.div style={{ y: textY }} className="lg:col-span-7 lg:pr-6 order-2 lg:order-1">
-            <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item.subtitle}</span>
-            <h2 className="font-display text-3xl md:text-4xl text-foreground leading-tight mt-2 mb-4">{item.title}</h2>
-            <DropCapText text={item.description} />
-            <PullQuote text={item.pullQuote} />
+            <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item!.subtitle}</span>
+            <h2 className="font-display text-3xl md:text-4xl text-foreground leading-tight mt-2 mb-4">{item!.title}</h2>
+            <DropCapText text={item!.description} />
+            <PullQuote text={item!.pullQuote} />
             <div className="grid grid-cols-2 gap-3 mt-4">
-              {item.features.map((f, i) => (
+              {item!.features.map((f, i) => (
                 <motion.div key={i} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.06 + i * 0.05 }} className="bg-card/60 border border-border/30 rounded-xl px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <Check className="w-3 h-3 text-primary shrink-0" />
@@ -449,10 +449,10 @@ const Section5 = () => {
           </motion.div>
           <motion.div style={{ y: imgY }} className="lg:col-span-5 relative flex justify-center order-1 lg:order-2">
             <span className="absolute -top-4 -right-4 text-[10rem] md:text-[13rem] font-display font-bold text-foreground/[0.03] leading-none select-none pointer-events-none">05</span>
-            <motion.img src={item.image} alt={item.title} className="relative z-10 w-[220px] md:w-[300px] lg:w-[360px] h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)]" initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
+            <motion.img src={item!.image} alt={item!.title} className="relative z-10 w-[220px] md:w-[300px] lg:w-[360px] h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)]" initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
             <motion.div initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="absolute bottom-2 left-4 z-20 bg-card/90 backdrop-blur-md border border-border/40 rounded-2xl px-4 py-2 shadow-hover">
-              <p className="font-display text-xl text-foreground leading-none">{item.stat.value}</p>
-              <p className="text-muted-foreground text-[10px] mt-0.5">{item.stat.unit}</p>
+              <p className="font-display text-xl text-foreground leading-none">{item!.stat.value}</p>
+              <p className="text-muted-foreground text-[10px] mt-0.5">{item!.stat.unit}</p>
             </motion.div>
           </motion.div>
         </div>
@@ -481,19 +481,19 @@ const Section6 = () => {
         <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <motion.div style={{ y: imgY }} className="lg:col-span-5 relative flex justify-center">
             <span className="absolute -top-4 -left-4 text-[10rem] md:text-[13rem] font-display font-bold text-foreground/[0.03] leading-none select-none pointer-events-none">06</span>
-            <motion.img src={item.image} alt={item.title} className="relative z-10 w-[220px] md:w-[300px] lg:w-[360px] h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)]" initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
+            <motion.img src={item!.image} alt={item!.title} className="relative z-10 w-[220px] md:w-[300px] lg:w-[360px] h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.12)]" initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
           </motion.div>
           <motion.div style={{ y: textY }} className="lg:col-span-7 lg:pl-6">
-            <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item.subtitle}</span>
-            <h2 className="font-display text-3xl md:text-4xl lg:text-[2.8rem] text-foreground leading-tight mt-2 mb-4">{item.title}</h2>
-            <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-4 max-w-lg">{item.description}</p>
+            <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item!.subtitle}</span>
+            <h2 className="font-display text-3xl md:text-4xl lg:text-[2.8rem] text-foreground leading-tight mt-2 mb-4">{item!.title}</h2>
+            <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-4 max-w-lg">{item!.description}</p>
             <div className="flex items-center gap-4 mb-4 border-l-2 border-primary/30 pl-4">
               <div>
-                <p className="font-display text-3xl text-foreground">{item.stat.value}</p>
-                <p className="text-xs text-muted-foreground/60 uppercase tracking-wider">{item.stat.unit}</p>
+                <p className="font-display text-3xl text-foreground">{item!.stat.value}</p>
+                <p className="text-xs text-muted-foreground/60 uppercase tracking-wider">{item!.stat.unit}</p>
               </div>
               <div className="h-8 w-px bg-border/40" />
-              <p className="text-xs text-muted-foreground/60 uppercase tracking-wider">{item.stat.detail}</p>
+              <p className="text-xs text-muted-foreground/60 uppercase tracking-wider">{item!.stat.detail}</p>
             </div>
             {/* Generational markers */}
             <div className="flex gap-3 mt-4">
@@ -520,7 +520,7 @@ const Section6 = () => {
                 <span className="text-[9px] tracking-wider uppercase text-primary/50 ml-1">& beyond</span>
               </motion.div>
             </div>
-            <PullQuote text={item.pullQuote} />
+            <PullQuote text={item!.pullQuote} />
           </motion.div>
         </div>
       </div>
@@ -570,18 +570,18 @@ const Section7 = () => {
       <div className="container mx-auto px-6 max-w-5xl text-center relative z-10">
         <motion.div style={{ scale: imgScale }} className="relative flex justify-center mb-7">
           <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[12rem] md:text-[16rem] font-display font-bold text-foreground/[0.02] leading-none select-none pointer-events-none">07</span>
-          <motion.img src={item.image} alt={item.title} className="relative z-10 w-[260px] md:w-[360px] lg:w-[420px] h-auto drop-shadow-[0_25px_60px_rgba(0,0,0,0.15)]" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
+          <motion.img src={item!.image} alt={item!.title} className="relative z-10 w-[260px] md:w-[360px] lg:w-[420px] h-auto drop-shadow-[0_25px_60px_rgba(0,0,0,0.15)]" initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }} />
         </motion.div>
         <motion.div style={{ y: textY }}>
-          <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item.subtitle}</span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight mt-2 mb-4">{item.title}</h2>
-          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-4 max-w-xl mx-auto">{item.description}</p>
+          <span className="text-primary text-[10px] tracking-[0.25em] uppercase font-medium">{item!.subtitle}</span>
+          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight mt-2 mb-4">{item!.title}</h2>
+          <p className="text-muted-foreground text-base md:text-lg leading-relaxed mb-4 max-w-xl mx-auto">{item!.description}</p>
           <div className="flex flex-wrap justify-center gap-2 mb-4">
-            {item.features.map((f, i) => (
+            {item!.features.map((f, i) => (
               <motion.span key={i} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.05 + i * 0.06 }} className="text-[11px] px-3 py-1.5 rounded-full bg-card border border-border/40 text-muted-foreground">{f}</motion.span>
             ))}
           </div>
-          <p className="font-display text-lg italic text-foreground/60">"{item.pullQuote}"</p>
+          <p className="font-display text-lg italic text-foreground/60">"{item!.pullQuote}"</p>
         </motion.div>
       </div>
     </div>

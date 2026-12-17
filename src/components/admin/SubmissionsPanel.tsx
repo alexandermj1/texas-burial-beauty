@@ -238,7 +238,7 @@ interface ViewRow { submission_id: string; user_id: string; user_name: string | 
 // Ownership questionnaire ("family tree") state for a submission row.
 const ftState = (s: any): { sentAt: string | null; doneAt: string | null } => {
   const a = (s?.ownership_answers ?? {}) as Record<string, any>;
-  return { sentAt: a.questionsSentAt ?? null, doneAt: a.sellerConfirmedAt ?? null };
+  return { sentAt: a["questionsSentAt"] ?? null, doneAt: a["sellerConfirmedAt"] ?? null };
 };
 
 const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusSubmissionId, onRefresh, deletedSubmissions = [], onRestore, onViewCemeteries, guidedMode = false, onExitGuidedMode }: Props) => {
@@ -552,7 +552,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
   const VIEW_COLORS = ["#0ea5e9", "#f59e0b", "#10b981", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6"];
   const colorFor = (id: string) => {
     let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-    return VIEW_COLORS[h % VIEW_COLORS.length];
+    return VIEW_COLORS[h % VIEW_COLORS.length]!;
   };
  
   // Load paid listing transactions once and subscribe to new payments so the
@@ -631,8 +631,8 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
         arr.forEach((p: any) => {
           if (!p?.submission_id) return;
           if (!map[p.submission_id]) map[p.submission_id] = [];
-          if (!map[p.submission_id].some(u => u.user_id === p.user_id)) {
-            map[p.submission_id].push({ user_id: p.user_id, user_name: p.user_name || "Teammate" });
+          if (!map[p.submission_id]!.some(u => u.user_id === p.user_id)) {
+            map[p.submission_id]!.push({ user_id: p.user_id, user_name: p.user_name || "Teammate" });
           }
         });
       });
@@ -689,7 +689,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
       const parts = raw.split(",");
       for (const p of parts) {
         const m = p.match(/<([^>]+)>/);
-        out.push((m ? m[1] : p).trim().toLowerCase());
+        out.push((m ? m[1] : p)!.trim().toLowerCase());
       }
       return out.join(",");
     };
@@ -853,7 +853,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
         const dismissedAt = sub?.reply_dismissed_at;
         if (!dismissedAt) continue;
         const lastInbound = nextAwaiting[sid];
-        if (new Date(lastInbound).getTime() <= new Date(dismissedAt).getTime()) {
+        if (new Date(lastInbound!).getTime() <= new Date(dismissedAt).getTime()) {
           delete nextAwaiting[sid];
         }
       }
@@ -991,7 +991,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
     if (a.documents_requested_at) {
       const e = (s.email || "").trim().toLowerCase();
       const ans = (a.ownership_answers ?? {}) as Record<string, any>;
-      if ((e && returnedDocsEmails.has(e)) || ans.docsReturnedAt) return 8;
+      if ((e && returnedDocsEmails.has(e)) || ans["docsReturnedAt"]) return 8;
       return 7;
     }
     if (ftState(s).doneAt) return 6;
@@ -1126,7 +1126,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
       const repliedAt = lastOutgoingMap[sid];
       const open = list.filter(a => !repliedAt || new Date(repliedAt).getTime() < new Date(a.created_at).getTime());
       if (!open.length) continue;
-      out[sid] = { reason: open[0].reason, at: open[0].created_at, count: open.length };
+      out[sid] = { reason: open[0]!.reason, at: open[0]!.created_at, count: open.length };
     }
     return out;
   }, [buyerWatch.alerts, lastOutgoingMap]);
@@ -1413,7 +1413,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
   // seller-intake template can ask the right ownership follow-up question.
   const [selectedDeedOwners, setSelectedDeedOwners] = useState<string[]>([]);
   const [deedHighlightOwners, setDeedHighlightOwners] = useState<{ id: string; owners: string[] } | null>(null);
-  const [aiFacts, setAiFacts] = useState<Array<{ label: string; value: string; source: string; status: "match" | "differs" | "new"; customerValue?: string; customerLabel?: string }>>([]);
+  const [aiFacts, setAiFacts] = useState<Array<{ label: string; value: string; source: string; status: "match" | "differs" | "new"; customerValue?: string | undefined; customerLabel?: string | undefined }>>([]);
   const [aiSummaries, setAiSummaries] = useState<Array<{ file: string; summary: string }>>([]);
   const [aiFactsOpen, setAiFactsOpen] = useState(false);
 
@@ -1445,7 +1445,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
 
       if (cancelled || !files) return;
       const owners = new Set<string>();
-      type Fact = { label: string; value: string; source: string; status: "match" | "differs" | "new"; customerValue?: string; customerLabel?: string };
+      type Fact = { label: string; value: string; source: string; status: "match" | "differs" | "new"; customerValue?: string | undefined; customerLabel?: string | undefined };
       const facts: Fact[] = [];
       const seen = new Set<string>();
       // Map AI labels to the customer-submitted field on `selected`
@@ -1714,9 +1714,9 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
       if (!window.confirm(warning)) return;
       const now = new Date().toISOString();
       const ans = { ...(seller.ownership_answers ?? {}) } as Record<string, any>;
-      ans.questionsSentAt = step >= 5 ? (ans.questionsSentAt || now) : null;
-      ans.sellerConfirmedAt = step >= 6 ? (ans.sellerConfirmedAt || now) : null;
-      ans.docsReturnedAt = step >= 8 ? (ans.docsReturnedAt || now) : null;
+      ans["questionsSentAt"] = step >= 5 ? (ans["questionsSentAt"] || now) : null;
+      ans["sellerConfirmedAt"] = step >= 6 ? (ans["sellerConfirmedAt"] || now) : null;
+      ans["docsReturnedAt"] = step >= 8 ? (ans["docsReturnedAt"] || now) : null;
       await onUpdate(selected.id, {
         ownership_answers: ans,
         quote_sent_at: step >= 3 ? (seller.quote_sent_at || now) : null,
@@ -1746,7 +1746,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
       if (!approved) return;
       setLocationSaving(true);
       const answers = { ...(seller.ownership_answers ?? {}) } as Record<string, any>;
-      const autopilot = { ...((answers.autopilot ?? {}) as Record<string, any>), plotDescription: next || null, plotDescriptionUpdatedAt: new Date().toISOString() };
+      const autopilot = { ...((answers["autopilot"] ?? {}) as Record<string, any>), plotDescription: next || null, plotDescriptionUpdatedAt: new Date().toISOString() };
       try {
         await onUpdate(selected.id, { plot_description: next, ownership_answers: { ...answers, autopilot } } as any);
         const rebuilt = await rebuildUnsignedSubmissionDocuments(selected.id, { plotDescription: next });
@@ -1874,7 +1874,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                        ); })()}
                       <div className="mt-3 border-t border-border pt-3">
                           <Button type="button" size="sm" variant="outline" style={stageSecondaryStyle} className="w-full justify-start hover:brightness-95" onClick={() => setManualStageOpen(v => !v)}><Pencil className="h-3.5 w-3.5" />Correct stage</Button>
-                         {manualStageOpen && <div className="mt-1 grid gap-1 rounded-md border border-border bg-background p-2 shadow-sm">
+                         {manualStageOpen && <div className="mt-1 grid gap-1 rounded-md border border-border bg-background p-2 shadow-xs">
                            <p className="px-1 pb-1 text-[10px] leading-relaxed text-muted-foreground">Administrative correction only. Later stages record a manual Starter-option move.</p>
                            {sellerStages.slice(2).map(({ label, icon: StageIcon }, index) => <Button key={label} type="button" variant="ghost" size="sm" style={{ color: toneVar("-fg") }} className="justify-start hover:brightness-95" onClick={() => moveSellerStage(index + 3)}><StageIcon className="h-3.5 w-3.5" />{label}</Button>)}
                         </div>}
@@ -1892,14 +1892,14 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                       <div>
                         <div className="mb-3 flex items-center justify-between gap-4">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Property</p>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground"><span>{selected.property_type || "Plot type not provided"}</span><span aria-hidden="true">·</span><label className="flex items-center gap-1.5"><span>Plots</span><input aria-label="Number of plots being sold" type="number" min="1" defaultValue={seller.plot_count ?? selected.spaces ?? ""} placeholder="—" onBlur={e => { const value=Math.max(1,Number(e.currentTarget.value)||1); if(value !== Number(seller.plot_count ?? selected.spaces)) onUpdate(selected.id,{plot_count:value,spaces:String(value)} as any); }} className="w-10 border-0 border-b border-border bg-transparent p-0 text-center text-xs font-semibold text-foreground outline-none focus:border-primary" /></label></div>
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground"><span>{selected.property_type || "Plot type not provided"}</span><span aria-hidden="true">·</span><label className="flex items-center gap-1.5"><span>Plots</span><input aria-label="Number of plots being sold" type="number" min="1" defaultValue={seller.plot_count ?? selected.spaces ?? ""} placeholder="—" onBlur={e => { const value=Math.max(1,Number(e.currentTarget.value)||1); if(value !== Number(seller.plot_count ?? selected.spaces)) onUpdate(selected.id,{plot_count:value,spaces:String(value)} as any); }} className="w-10 border-0 border-b border-border bg-transparent p-0 text-center text-xs font-semibold text-foreground outline-hidden focus:border-primary" /></label></div>
                         </div>
                         <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
                           <div className="flex items-start justify-between gap-4">
                             <div className="flex min-w-0 items-start gap-3"><SellerDeedPreview submissionId={selected.id} createdAt={selected.created_at} deedLocation={deedLocation} locationMatch={deedLocationMatch(sellingLocation, deedLocation)} onOwners={(owners) => setDeedHighlightOwners({ id: selected.id, owners })} /><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Locations being sold</p><p className="mt-1 flex items-start gap-1.5 text-base font-semibold leading-snug text-foreground"><span>{sellingLocation}</span>{(() => { const m = deedLocationMatch(sellingLocation, deedLocation); if (!m) return null; const tip = m === "green" ? "Matches the deed exactly" : m === "orange" ? "Selling only some of the spaces on the deed" : "Includes a space that is not on the deed"; return <span title={tip} className="mt-1 shrink-0"><CheckCircle aria-label={tip} className="h-4 w-4" style={{ color: m === "green" ? "hsl(var(--status-docs))" : m === "orange" ? "hsl(var(--status-quote))" : "hsl(var(--destructive))" }} /></span>; })()}</p><p className="mt-1 text-[10px] text-muted-foreground">{locationUpdatedAt ? `Updated ${new Date(locationUpdatedAt).toLocaleString()} — anything signed before then still shows the older wording.` : "Used in the quote, agreements, family confirmation and document request."}</p></div></div>
                              {!locationEditing && <Button type="button" size="icon" variant="outline" style={stageSecondaryStyle} className="h-8 w-8 shrink-0 hover:brightness-95" title="Edit the selling location everywhere" onClick={() => { setLocationDraft(sellingLocation === "Not provided" ? "" : sellingLocation); setLocationEditing(true); }}><Pencil className="h-3.5 w-3.5" /><span className="sr-only">Edit locations being sold</span></Button>}
                           </div>
-                           {locationEditing && <div className="mt-3 space-y-2 border-t border-border/60 pt-3"><textarea aria-label="Locations being sold" value={locationDraft} onChange={e => setLocationDraft(e.currentTarget.value)} rows={2} autoFocus className="w-full resize-y rounded-md border bg-background px-2.5 py-2 text-base font-medium text-foreground outline-none" style={{ borderColor: toneVar("-border") }} /><div className="flex flex-wrap items-center gap-2"><Button type="button" size="sm" style={stagePrimaryStyle} className="hover:brightness-95" onClick={() => void saveSellingLocation(locationDraft)} disabled={locationSaving}><Save className="h-3.5 w-3.5" />{locationSaving ? "Updating…" : "Update everywhere"}</Button><Button type="button" size="sm" variant="outline" style={stageSecondaryStyle} className="hover:brightness-95" onClick={() => { setLocationEditing(false); setLocationDraft(""); }} disabled={locationSaving}><X className="h-3.5 w-3.5" />Cancel</Button></div></div>}
+                           {locationEditing && <div className="mt-3 space-y-2 border-t border-border/60 pt-3"><textarea aria-label="Locations being sold" value={locationDraft} onChange={e => setLocationDraft(e.currentTarget.value)} rows={2} autoFocus className="w-full resize-y rounded-md border bg-background px-2.5 py-2 text-base font-medium text-foreground outline-hidden" style={{ borderColor: toneVar("-border") }} /><div className="flex flex-wrap items-center gap-2"><Button type="button" size="sm" style={stagePrimaryStyle} className="hover:brightness-95" onClick={() => void saveSellingLocation(locationDraft)} disabled={locationSaving}><Save className="h-3.5 w-3.5" />{locationSaving ? "Updating…" : "Update everywhere"}</Button><Button type="button" size="sm" variant="outline" style={stageSecondaryStyle} className="hover:brightness-95" onClick={() => { setLocationEditing(false); setLocationDraft(""); }} disabled={locationSaving}><X className="h-3.5 w-3.5" />Cancel</Button></div></div>}
                           {(customerLocation !== "Not provided" || deedLocation) && <details className="mt-3 border-t border-border/60 pt-2"><summary className="cursor-pointer text-xs font-medium text-muted-foreground">Compare source wording</summary><div className="mt-3 grid gap-3 sm:grid-cols-2"><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Customer wrote</span><span className="mt-1 block text-xs text-muted-foreground">{customerLocation}</span></div><div><span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"><Sparkles className="h-3 w-3" />AI read from deed</span><span className="mt-1 block text-xs font-medium text-foreground">{deedLocation || "No property description found"}</span>{deedLocation && deedLocation !== String(seller.plot_description || "").trim() && <button type="button" disabled={locationSaving} onClick={() => saveSellingLocation(deedLocation)} className="mt-2 inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-foreground hover:border-primary/60 disabled:opacity-50"><Sparkles className="h-3 w-3" />Use this as locations being sold</button>}{deedLocationSource && <span className="mt-1 block truncate text-[10px] text-muted-foreground" title={deedLocationSource}>From {deedLocationSource}</span>}</div></div></details>}
                         </div>
                       </div>
@@ -2034,7 +2034,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                       plotIdentifier,
                     ].filter(Boolean).join(" · ") || "Property not specified";
 
-                    const bandBase = "inline-flex items-center gap-3 px-3 py-1.5 rounded-lg border-2 shadow-sm flex-wrap";
+                    const bandBase = "inline-flex items-center gap-3 px-3 py-1.5 rounded-lg border-2 shadow-xs flex-wrap";
                     const emerald = "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300";
                     const purple = "bg-purple-500/10 border-purple-500/40 text-purple-700 dark:text-purple-300";
                     const teal = "bg-teal-500/10 border-teal-500/40 text-teal-700 dark:text-teal-300";
@@ -2351,7 +2351,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                 const have = new Set(wants.map(w => norm(w.k)));
                 String(selected.message || selected.details || "").split(/\n+/).forEach(line => {
                   const m = line.match(/^\s*([A-Za-z][A-Za-z /]{1,30}):\s*(.+)$/);
-                  if (m) { const k = norm(m[1]); if (!have.has(k)) { have.add(k); wants.push({ k: m[1].trim(), v: m[2].trim() }); } }
+                  if (m) { const k = norm(m[1]!); if (!have.has(k)) { have.add(k); wants.push({ k: m[1]!.trim(), v: m[2]!.trim() }); } }
                   else if (line.trim()) wroteNote.push(line.trim());
                 });
               }
@@ -2396,7 +2396,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
 
                   {/* Plot matches we can offer today */}
                   <div>
-                    <div role="region" aria-label="Available plots and seller progress" tabIndex={0} className="max-h-[65vh] overflow-y-auto overscroll-contain pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+                    <div role="region" aria-label="Available plots and seller progress" tabIndex={0} className="max-h-[65vh] overflow-y-auto overscroll-contain pr-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
                       <BuyerCemeteryInventory
                       cemetery={selected.cemetery}
                       listings={liveListings}
@@ -2432,7 +2432,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                         value={matchQuery}
                         onChange={e => setMatchQuery(e.target.value)}
                         placeholder="Search sellers by name, cemetery or email…"
-                        className="w-full pl-8 pr-3 py-2 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500/50"
+                        className="w-full pl-8 pr-3 py-2 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-emerald-500/50"
                       />
                     </div>
                     {matchCandidates.length > 0 && (
@@ -2559,7 +2559,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                         if (e.key === "Enter") { e.currentTarget.blur(); }
                         if (e.key === "Escape") { (e.currentTarget as HTMLInputElement).value = currentTag; e.currentTarget.blur(); }
                       }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium border outline-none transition-colors w-44 focus:w-56 ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium border outline-hidden transition-colors w-44 focus:w-56 ${
                         currentTag
                           ? "bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-800 focus:ring-2 focus:ring-amber-400/40"
                           : "bg-card text-foreground border-dashed border-border focus:ring-2 focus:ring-primary/30"
@@ -2664,7 +2664,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
             })()}
     </>);
     const sellerWorkspaceNav = kind !== "buyer" ? (
-       <nav aria-label="Seller workspace" className="sticky top-2 z-20 grid grid-cols-4 gap-1 overflow-x-auto rounded-xl border p-1.5 shadow-sm backdrop-blur" style={{ borderColor: toneVar("-border"), backgroundColor: toneVar("-soft") }}>
+       <nav aria-label="Seller workspace" className="sticky top-2 z-20 grid grid-cols-4 gap-1 overflow-x-auto rounded-xl border p-1.5 shadow-xs backdrop-blur" style={{ borderColor: toneVar("-border"), backgroundColor: toneVar("-soft") }}>
         {([
           { key: "email", label: "Email", icon: Mail },
           { key: "paperwork", label: guidedMode ? "Documents" : "Family tree & documents", icon: Users },
@@ -3230,8 +3230,8 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                       </span>
                       <span className="opacity-80">
                         {done
-                          ? `Seller confirmed the deed and family on ${formatDate(ft.doneAt)}`
-                          : `Questionnaire emailed ${formatDate(ft.sentAt)} — waiting on the seller`}
+                          ? `Seller confirmed the deed and family on ${formatDate(ft.doneAt!)}`
+                          : `Questionnaire emailed ${formatDate(ft.sentAt!)} — waiting on the seller`}
                       </span>
                     </div>
                   );
@@ -3303,7 +3303,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                "--seller-stage-soft": `var(--pipeline-${stageTone}-soft)`,
                "--seller-stage-fg": `var(--pipeline-${stageTone}-fg)`,
                "--seller-stage-border": `var(--pipeline-${stageTone}-border)`,
-             } as React.CSSProperties}
+             } as never}
           >
             {kind !== "buyer" ? (
               <div className="space-y-5">
@@ -3352,7 +3352,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
         records={submissions}
         initialIds={filtered.map(s => s.id)}
         noteRecord={selected}
-        attention={selectedAttention(humanTasks, selectedRaw?.id, selected?.id)}
+        attention={selectedAttention(humanTasks, selectedRaw?.id, selected?.id!)}
         staffTasks={guidedStaffTasks.filter(a => a.submission_id === selectedRaw?.id || a.submission_id === selected?.id)}
         onTasksChanged={() => { loadAiPending(); onRefresh?.(); }}
         needsReply={!!(selectedRaw && awaitingAll[selectedRaw.id])}
@@ -3511,36 +3511,36 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
               }[] = [
                 { key: "archived", label: "Archived", icon: Archive,
                   count: archivedCount,
-                  active: archivedView, toggle: () => setArchivedView(!archivedView), tone: tones.amber },
+                  active: archivedView, toggle: () => setArchivedView(!archivedView), tone: tones["amber"]! },
                 { key: "no-docs", label: "No attachments", icon: FileX,
                   count: sellerStageCount(1),
                   active: docsFilter === "without",
-                  toggle: () => setDocsFilter(docsFilter === "without" ? "all" : "without"), tone: tones.slate },
+                  toggle: () => setDocsFilter(docsFilter === "without" ? "all" : "without"), tone: tones["slate"]! },
                 { key: "docs", label: "Attachments", icon: Paperclip,
                   count: sellerStageCount(2),
                   active: docsFilter === "with",
-                  toggle: () => setDocsFilter(docsFilter === "with" ? "all" : "with"), tone: tones.amber },
+                  toggle: () => setDocsFilter(docsFilter === "with" ? "all" : "with"), tone: tones["amber"]! },
                 { key: "quoted", label: "Quoted", icon: DollarSign,
                   count: sellerStageCount(3),
-                  active: quotedFilter, toggle: () => setQuotedFilter(!quotedFilter), tone: tones.purple },
+                  active: quotedFilter, toggle: () => setQuotedFilter(!quotedFilter), tone: tones["purple"]! },
                 { key: "accepted", label: "Accepted", icon: CheckCircle,
                   count: sellerStageCount(4),
-                  active: acceptedFilter, toggle: () => setAcceptedFilter(!acceptedFilter), tone: tones.emerald },
+                  active: acceptedFilter, toggle: () => setAcceptedFilter(!acceptedFilter), tone: tones["emerald"]! },
                 { key: "tree-sent", label: "Tree sent", icon: Send,
                   count: sellerStageCount(5),
-                  active: ftSentFilter, toggle: () => setFtSentFilter(!ftSentFilter), tone: tones.indigo },
+                  active: ftSentFilter, toggle: () => setFtSentFilter(!ftSentFilter), tone: tones["indigo"]! },
                 { key: "tree-done", label: "Tree done", icon: Users,
                   count: sellerStageCount(6),
-                  active: ftDoneFilter, toggle: () => setFtDoneFilter(!ftDoneFilter), tone: tones.teal },
+                  active: ftDoneFilter, toggle: () => setFtDoneFilter(!ftDoneFilter), tone: tones["teal"]! },
                 { key: "docs-out", label: "Docs out", icon: FileText,
                   count: sellerStageCount(7),
-                  active: docsOutFilter, toggle: () => setDocsOutFilter(!docsOutFilter), tone: tones.sky },
+                  active: docsOutFilter, toggle: () => setDocsOutFilter(!docsOutFilter), tone: tones["sky"]! },
                 { key: "docs-returned", label: "Docs returned", icon: FileCheck,
                   count: sellerStageCount(8),
-                  active: docsReturnedFilter, toggle: () => setDocsReturnedFilter(!docsReturnedFilter), tone: tones.cyan },
+                  active: docsReturnedFilter, toggle: () => setDocsReturnedFilter(!docsReturnedFilter), tone: tones["cyan"]! },
                 { key: "complete", label: "Complete", icon: Sparkles,
                   count: sellerStageCount(9),
-                  active: completeFilter, toggle: () => setCompleteFilter(!completeFilter), tone: tones.green },
+                  active: completeFilter, toggle: () => setCompleteFilter(!completeFilter), tone: tones["green"]! },
               ];
               // Buyers don't move through the seller pipeline — in buyer view
               // only the attachment filters stay; the stage tabs are hidden.
@@ -3570,14 +3570,14 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                               <span
                                 className={`w-6 h-6 rounded-full grid place-items-center transition-all ${
                                   st.active
-                                    ? `${st.tone.dot} text-white shadow-sm`
+                                    ? `${st.tone.dot} text-white shadow-xs`
                                     : `${st.tone.soft} ${st.tone.text} group-hover:scale-105`
                                 }`}
                               >
                                 <Icon className="w-3.5 h-3.5" strokeWidth={2} />
                               </span>
                               {st.count > 0 && (
-                                <span className={`absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[8px] font-semibold leading-none grid place-items-center border border-card shadow-sm ${
+                                <span className={`absolute -top-1 -right-1 min-w-[14px] h-3.5 px-1 rounded-full text-[8px] font-semibold leading-none grid place-items-center border border-card shadow-xs ${
                                   st.active ? "bg-foreground text-background" : `${st.tone.dot} text-white`
                                 }`}>
                                   {st.count}
@@ -3737,7 +3737,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
               if ((sg as any).documents_requested_at) {
                 const retE = (sg.email || "").trim().toLowerCase();
                 const retAns = ((sg as any).ownership_answers ?? {}) as Record<string, any>;
-                if ((retE && returnedDocsEmails.has(retE)) || retAns.docsReturnedAt)
+                if ((retE && returnedDocsEmails.has(retE)) || retAns["docsReturnedAt"])
                   return { step: 8, label: "Docs returned", accent: "cyan", cls: "bg-cyan-600 text-white border-cyan-700", bar: "bg-cyan-500", tint: "bg-cyan-500/[0.07] hover:bg-cyan-500/[0.12]", icon: FileCheck, at: (sg as any).documents_requested_at };
                 return { step: 7, label: "Docs out", accent: "sky", cls: "bg-sky-600 text-white border-sky-700", bar: "bg-sky-500", tint: "bg-sky-500/[0.07] hover:bg-sky-500/[0.12]", icon: FileText, at: (sg as any).documents_requested_at };
               }
@@ -3888,7 +3888,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                     if (isMobile && isActive) { setSelectedId(null); return; }
                     setSelectedId(s.id); setNotesDraft(s.admin_notes || ""); recordView(s.id);
                   }}
-                  className={`group relative w-full text-left px-4 py-4 border-b border-border/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${bgCls}`}
+                  className={`group relative w-full text-left px-4 py-4 border-b border-border/70 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${bgCls}`}
                 >
                   {isActive && <span className="absolute inset-y-0 left-0 w-[2px] bg-primary" />}
 
@@ -3975,7 +3975,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                             title={`${workers.map(w => w.user_name).join(", ")} viewing now`}
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-                            {workers[0].user_name}{workers.length > 1 ? ` +${workers.length - 1}` : ""}
+                            {workers[0]!.user_name}{workers.length > 1 ? ` +${workers.length - 1}` : ""}
                           </span>
                         )}
                       </div>
@@ -4063,7 +4063,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
           <div className="flex items-center gap-2">
             <button
               onClick={() => setDrawerOpen(true)}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-card/80 backdrop-blur-md border border-border/60 text-foreground hover:bg-muted/60 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-card/80 backdrop-blur-md border border-border/60 text-foreground hover:bg-muted/60 transition-colors shadow-xs"
             >
               <PanelLeftOpen className="w-3.5 h-3.5" />
               Submissions
@@ -4079,7 +4079,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
             {cemeteriesOpen && (
               <button
                 onClick={() => setCemeteriesOpen(false)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-sm"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity shadow-xs"
               >
                 View submissions at {cemeteryLabel}
               </button>
@@ -4183,7 +4183,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
             submission={(() => {
               const selectedRecord = selected as any;
               const answers = (selectedRecord.ownership_answers ?? {}) as Record<string, any>;
-              const savedAutopilotLocation = String(answers.autopilot?.plotDescription || "").trim();
+              const savedAutopilotLocation = String(answers["autopilot"]?.plotDescription || "").trim();
               const hasOfficeVerifiedLocation = savedAutopilotLocation && savedAutopilotLocation === String(selectedRecord.plot_description || "").trim();
               const deedLocation = ["Section", "Block", "Lot", "Space", "Plot type"]
                 .map((label) => aiFacts.find((fact) => fact.label === label))
@@ -4505,7 +4505,7 @@ const PipelineOverview = ({
             <button
               key={stage}
               onClick={() => onSelectStage(stage)}
-              className={`text-left rounded-lg border p-2.5 transition-all hover:shadow-sm bg-card ${
+              className={`text-left rounded-lg border p-2.5 transition-all hover:shadow-xs bg-card ${
                 isActive
                   ? "border-primary ring-1 ring-primary/30"
                   : "border-border/60 hover:border-primary/40"

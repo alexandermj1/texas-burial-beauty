@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -260,13 +260,13 @@ export default function SignContract() {
         const fd = (data.fill_data ?? {}) as Record<string, string>;
         const next: SellerFields = {
           seller_name: "",
-          address: fd.address ?? "",
-          city_state_zip: fd.city_state_zip ?? "",
-          phone: fd.phone ?? "",
-          email: fd.email ?? "",
-          plot_description: fd.plot_description ?? "",
-          listing_option: fd.listing_option ?? "Starter",
-          authorized_min_per_plot: fd.authorized_min_per_plot != null ? String(fd.authorized_min_per_plot) : "",
+          address: fd["address"] ?? "",
+          city_state_zip: fd["city_state_zip"] ?? "",
+          phone: fd["phone"] ?? "",
+          email: fd["email"] ?? "",
+          plot_description: fd["plot_description"] ?? "",
+          listing_option: fd["listing_option"] ?? "Starter",
+          authorized_min_per_plot: fd["authorized_min_per_plot"] != null ? String(fd["authorized_min_per_plot"]) : "",
         };
         setFields(next);
         // Lock anything the admin pre-filled. Mailing address + city/state/zip
@@ -278,7 +278,7 @@ export default function SignContract() {
           phone: !!next.phone.trim(),
           email: !!next.email.trim(),
           plot_description: !!next.plot_description.trim(),
-          listing_option: !!fd.listing_option,
+          listing_option: !!fd["listing_option"],
           authorized_min_per_plot: false,
         });
         setDone(data.already_signed);
@@ -304,7 +304,7 @@ export default function SignContract() {
   const ownPrice = /own price/i.test(fields.listing_option);
   const plotsOnContract = Math.max(
     1,
-    Number(((info?.fill_data ?? {}) as Record<string, unknown>).plot_count) || 1,
+    Number(((info?.fill_data ?? {}) as Record<string, unknown>)["plot_count"]) || 1,
   );
 
   /** What we actually post to the function: the seller's own price only counts
@@ -313,10 +313,10 @@ export default function SignContract() {
     const out: Record<string, unknown> = { ...fields };
     const per = Number(fields.authorized_min_per_plot) || 0;
     if (ownPrice && per > 0) {
-      out.authorized_min_per_plot = per;
-      out.authorized_min_total = per * plotsOnContract;
+      out["authorized_min_per_plot"] = per;
+      out["authorized_min_total"] = per * plotsOnContract;
     } else {
-      delete out.authorized_min_per_plot;
+      delete out["authorized_min_per_plot"];
     }
     return out;
   };
@@ -413,7 +413,8 @@ export default function SignContract() {
     } finally {
       setBusy(false);
     }
-  };
+  return undefined;
+};
 
   const submitPoa = async () => {
     if (!fields.address.trim() || !fields.city_state_zip.trim())
@@ -445,7 +446,8 @@ export default function SignContract() {
     } finally {
       setBusy(false);
     }
-  };
+  return undefined;
+};
 
   if (loading) {
     return (
@@ -503,7 +505,7 @@ export default function SignContract() {
 
       <div className="max-w-5xl mx-auto px-4 md:px-6 py-10 space-y-8">
         {!done && (
-          <Card className="p-8 md:p-10 bg-white border-border/70 shadow-sm">
+          <Card className="p-8 md:p-10 bg-white border-border/70 shadow-xs">
             <div className="flex items-baseline gap-3 mb-6">
               <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Step 1</span>
               <h2 className="text-xl font-serif">Confirm your details</h2>
@@ -618,7 +620,7 @@ export default function SignContract() {
           </Card>
         )}
 
-        <Card className="overflow-hidden bg-white border-border/70 shadow-sm">
+        <Card className="overflow-hidden bg-white border-border/70 shadow-xs">
           <div className="flex items-center justify-between px-6 py-3 border-b bg-[#f5f1ea]/60">
             <div className="flex items-center gap-3">
               <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Step 2</span>
@@ -638,7 +640,7 @@ export default function SignContract() {
 
         {done ? (
           isNotaryDoc ? (
-            <Card className="p-8 md:p-10 bg-white border-emerald-300 shadow-sm space-y-7">
+            <Card className="p-8 md:p-10 bg-white border-emerald-300 shadow-xs space-y-7">
               <div className="text-center">
                 <CheckCircle2 className="h-11 w-11 text-emerald-600 mx-auto mb-3" />
                 <h2 className="text-2xl font-serif text-[#1f2a37]">Your {title} is complete and filled in.</h2>
@@ -768,7 +770,7 @@ export default function SignContract() {
 
 
               {!!info && (
-              <Card className="p-8 md:p-10 bg-white border-border/70 shadow-sm space-y-8">
+              <Card className="p-8 md:p-10 bg-white border-border/70 shadow-xs space-y-8">
                 <div className="text-center">
                   <div className="text-[10px] uppercase tracking-[0.3em] text-[#8a6d3b] mb-2">Two last things</div>
                   <h3 className="text-xl font-serif text-[#1f2a37]">Send us a photo, then post the originals</h3>
@@ -845,7 +847,7 @@ export default function SignContract() {
             </div>
           )
         ) : isNotaryDoc ? (
-          <Card className="p-8 md:p-10 bg-white border-border/70 shadow-sm space-y-6">
+          <Card className="p-8 md:p-10 bg-white border-border/70 shadow-xs space-y-6">
             <div className="flex items-baseline gap-3">
               <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Step 3</span>
               <h2 className="text-xl font-serif">Finish your document</h2>
@@ -890,7 +892,7 @@ export default function SignContract() {
             </div>
           </Card>
         ) : (
-          <Card className="p-8 md:p-10 bg-white border-border/70 shadow-sm space-y-6">
+          <Card className="p-8 md:p-10 bg-white border-border/70 shadow-xs space-y-6">
             <div className="flex items-baseline gap-3">
               <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Step 3</span>
               <h2 className="text-xl font-serif">Sign this document</h2>

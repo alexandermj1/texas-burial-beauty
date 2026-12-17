@@ -20,7 +20,7 @@ export interface MortuaryLike { id: string; name: string; standing: string }
 export function lastVisitByMortuary(visits: VisitLike[]): Record<string, string> {
   const out: Record<string, string> = {};
   for (const v of visits) {
-    if (!out[v.mortuary_id] || v.visited_on > out[v.mortuary_id]) out[v.mortuary_id] = v.visited_on;
+    if (!out[v.mortuary_id] || v.visited_on > out[v.mortuary_id]!) out[v.mortuary_id] = v.visited_on;
   }
   return out;
 }

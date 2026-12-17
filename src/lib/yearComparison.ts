@@ -41,8 +41,8 @@ export function buildYearSeries(rows: YearComparisonRow[], metric: YearMetric, t
       byYear.set(year, Array(12).fill(0));
       counts.set(year, Array(12).fill(0));
     }
-    byYear.get(year)![month] += valueOf(r, metric);
-    counts.get(year)![month] += 1;
+    byYear.get(year)![month]! += valueOf(r, metric);
+    counts.get(year)![month]! += 1;
   }
   const nowYear = today.getFullYear();
   const nowMonth = today.getMonth();
@@ -62,7 +62,7 @@ export function buildYearSeries(rows: YearComparisonRow[], metric: YearMetric, t
           return;
         }
         running += v;
-        runningCount += n[m];
+        runningCount += n[m]!;
         monthly.push(average ? (n[m] ? v / n[m] : 0) : v);
         cumulative.push(average ? (runningCount ? running / runningCount : 0) : running);
       });

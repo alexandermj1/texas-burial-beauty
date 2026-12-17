@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import MetroCemeteryMap from "@/components/MetroCemeteryMap";
 import { METRO_OPTIONS } from "@/data/metroRegions";
@@ -20,8 +20,8 @@ const HomeCemeteryMap = () => (
       </div>
 
       <MetroCemeteryMap
-        regions={METRO_OPTIONS[0].regions}
-        metro={METRO_OPTIONS[0].label}
+        regions={METRO_OPTIONS[0]!.regions}
+        metro={METRO_OPTIONS[0]!.label}
         searchable
         hideTitle
         compact

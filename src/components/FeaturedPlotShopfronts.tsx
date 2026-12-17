@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -33,7 +33,7 @@ const cemeteryLabel = (value: string) => cleanText(value).replace(/ Funeral Home
 const Shopfront = ({ listing, index }: { listing: FeaturedPlot; index: number }) => (
   <Link data-listing-id={listing.id} to={`/buy?cemetery=${encodeURIComponent(listing.cemetery)}`} className={`plot-shop plot-shop-${index % 6} group`} aria-label={`Inquire about ${listing.cemetery}${listing.section ? `, ${cleanText(listing.section)}` : ""}`}>
     <div className="plot-shop-art">
-    <img src={backgrounds[index % backgrounds.length].url} alt="" loading="lazy" width={646} height={846} className="plot-shop-background" />
+    <img src={backgrounds[index % backgrounds.length]!.url} alt="" loading="lazy" width={646} height={846} className="plot-shop-background" />
     <div className="plot-shop-content">
       <p className="plot-shop-location">{listing.city ? `${cleanText(listing.city)}, Texas` : "Texas"}</p>
       <h3 className="plot-shop-name font-display">{cemeteryLabel(listing.cemetery)}</h3>
@@ -60,10 +60,11 @@ export default function FeaturedPlotShopfronts() {
   const [visible, setVisible] = useState(false);
   const reducedMotion = useReducedMotion();
   const mobile = useIsMobile();
-  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1200px)").matches);
+  const [wide, setWide] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1200px)");
     const update = () => setWide(query.matches);
+    update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);

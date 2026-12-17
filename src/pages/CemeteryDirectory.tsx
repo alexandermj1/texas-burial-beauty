@@ -14,7 +14,7 @@ import {
   Navigation,
   Sparkles,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
@@ -271,7 +271,7 @@ function HeroSearch({
       />
       {/* Clean, bright search bar — cream-white so it pops off the warm hero */}
       <div className="rounded-full bg-background shadow-[0_28px_70px_-28px_hsl(var(--foreground)/0.45),0_0_0_1px_hsl(var(--border)/0.5)]">
-        <div className="flex items-center rounded-full p-2.5 gap-1 bg-background/95 backdrop-blur-sm">
+        <div className="flex items-center rounded-full p-2.5 gap-1 bg-background/95 backdrop-blur-xs">
           <Segment
             icon={<MapPin className="w-[18px] h-[18px] text-primary" strokeWidth={2} />}
             label="Where"
@@ -395,7 +395,7 @@ function SearchPanel({
                   setStep("cemetery");
                 }}
                 className={`flex items-center justify-between text-left px-4 py-3.5 rounded-full text-[13.5px] font-semibold transition-all hover:-translate-y-0.5 ${
-                  selected ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted hover:bg-accent/40 text-foreground"
+                  selected ? "bg-primary text-primary-foreground shadow-xs" : "bg-muted hover:bg-accent/40 text-foreground"
                 }`}
               >
                 <span className="truncate">{r === "All" ? "All of Texas" : r}</span>
@@ -416,7 +416,7 @@ function SearchPanel({
                 setQuery(e.target.value);
               }}
               placeholder="Search cemeteries, cities or regions"
-              className="flex-1 bg-transparent text-[14.5px] font-medium text-foreground placeholder:text-foreground/45 focus:outline-none"
+              className="flex-1 bg-transparent text-[14.5px] font-medium text-foreground placeholder:text-foreground/45 focus:outline-hidden"
             />
             {typed && (
               <button
@@ -520,7 +520,7 @@ const FeaturedCemeteryCard = ({ c, index }: { c: Cem; index: number }) => {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/18 via-transparent to-transparent" />
 
-        <div className="absolute left-4 right-4 bottom-4 sm:left-5 sm:right-5 sm:bottom-5 rounded-xl bg-background/95 backdrop-blur-sm px-5 py-4 shadow-[0_10px_28px_-16px_hsl(var(--foreground)/0.5)]">
+        <div className="absolute left-4 right-4 bottom-4 sm:left-5 sm:right-5 sm:bottom-5 rounded-xl bg-background/95 backdrop-blur-xs px-5 py-4 shadow-[0_10px_28px_-16px_hsl(var(--foreground)/0.5)]">
           <p className="flex items-center gap-2 text-[10.5px] uppercase tracking-[0.18em] text-accent font-semibold mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden />
             {label}
@@ -726,14 +726,14 @@ const CemeteryDirectory = () => {
             alt=""
             width={1024}
             height={1408}
-            className="absolute -left-32 top-0 h-[580px] w-auto max-w-[38vw] object-contain object-left-top opacity-90 select-none drop-shadow-sm"
+            className="absolute -left-32 top-0 h-[580px] w-auto max-w-[38vw] object-contain object-left-top opacity-90 select-none drop-shadow-xs"
           />
           <img
             src={heroBotanicalRight}
             alt=""
             width={1024}
             height={1408}
-            className="absolute -right-32 top-0 h-[590px] w-auto max-w-[38vw] object-contain object-right-top opacity-90 select-none drop-shadow-sm"
+            className="absolute -right-32 top-0 h-[590px] w-auto max-w-[38vw] object-contain object-right-top opacity-90 select-none drop-shadow-xs"
           />
         </div>
         {/* On phones, small sprigs wrap around the search bar instead of towering side arrangements. */}
@@ -882,7 +882,7 @@ const CemeteryDirectory = () => {
             Pick a metro to zoom in — every pin is a cemetery we hold a profile for, with pricing and the current transfer fee.
           </p>
         </div>
-        <div className="rounded-3xl border border-border/60 bg-background/80 backdrop-blur-sm shadow-[0_24px_50px_-30px_hsl(var(--foreground)/0.4)] px-5 py-6 md:px-8 md:py-8">
+        <div className="rounded-3xl border border-border/60 bg-background/80 backdrop-blur-xs shadow-[0_24px_50px_-30px_hsl(var(--foreground)/0.4)] px-5 py-6 md:px-8 md:py-8">
           <Suspense
             fallback={<div className="h-[320px] flex items-center justify-center text-sm text-foreground/60">Loading map…</div>}
           >
@@ -1010,7 +1010,7 @@ const CemeteryDirectory = () => {
                       }}
                       className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all ${
                         region === "All"
-                          ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                          ? "bg-primary text-primary-foreground border-primary shadow-xs"
                           : "bg-background/80 text-foreground/80 border-border hover:border-primary/50 hover:bg-secondary"
                       }`}
                     >
@@ -1026,7 +1026,7 @@ const CemeteryDirectory = () => {
                         }}
                         className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-all ${
                           region === r
-                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            ? "bg-primary text-primary-foreground border-primary shadow-xs"
                             : "bg-background/80 text-foreground/80 border-border hover:border-primary/50 hover:bg-secondary"
                         }`}
                       >

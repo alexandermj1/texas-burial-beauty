@@ -38,7 +38,7 @@ export default function PdfCanvasViewer({ url, title }: { url: string; title: st
         canvas.height = Math.floor(viewport.height * ratio);
         canvas.style.width = `${Math.floor(viewport.width)}px`;
         canvas.style.height = `${Math.floor(viewport.height)}px`;
-        canvas.className = "block max-w-full bg-background shadow-sm";
+        canvas.className = "block max-w-full bg-background shadow-xs";
         canvas.setAttribute("aria-label", `${title}, page ${pageNumber} of ${pdf.numPages}`);
         staging.appendChild(canvas);
         await page.render({ canvasContext: context, viewport, transform: ratio === 1 ? undefined : [ratio, 0, 0, ratio, 0, 0] }).promise;

@@ -54,8 +54,8 @@ const FamilyTreeInlinePanel = ({ seller, hasGenerated, onGenerated }: Props) => 
         .maybeSingle();
       if (!active) return;
       const a = (data?.ownership_answers ?? {}) as Record<string, unknown>;
-      setSentAt(typeof a.questionsSentAt === "string" ? a.questionsSentAt : null);
-      setDoneAt(typeof a.sellerConfirmedAt === "string" ? a.sellerConfirmedAt : null);
+      setSentAt(typeof a["questionsSentAt"] === "string" ? a["questionsSentAt"] : null);
+      setDoneAt(typeof a["sellerConfirmedAt"] === "string" ? a["sellerConfirmedAt"] : null);
       setLoading(false);
     })();
     return () => { active = false; };
@@ -105,7 +105,7 @@ const FamilyTreeInlinePanel = ({ seller, hasGenerated, onGenerated }: Props) => 
           value={paragraphs}
           onChange={(e) => setParagraphs(e.target.value)}
           rows={7}
-          className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-y"
+          className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-emerald-500 resize-y"
         />
       </div>
 
@@ -115,7 +115,7 @@ const FamilyTreeInlinePanel = ({ seller, hasGenerated, onGenerated }: Props) => 
           <input
             value={ctaLabel}
             onChange={(e) => setCtaLabel(e.target.value)}
-            className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
           />
         </div>
         <div className="space-y-1">
@@ -123,7 +123,7 @@ const FamilyTreeInlinePanel = ({ seller, hasGenerated, onGenerated }: Props) => 
           <input
             value={helpNote}
             onChange={(e) => setHelpNote(e.target.value)}
-            className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-emerald-500"
+            className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-emerald-500"
           />
         </div>
       </div>

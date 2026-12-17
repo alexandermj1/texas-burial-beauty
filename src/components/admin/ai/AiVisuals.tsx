@@ -92,7 +92,7 @@ function CompareVisual({ v }: { v: Extract<AiVisual, { kind: "compare" }> }) {
   );
 }
 
-export default function AiVisuals({ visuals }: { visuals?: AiVisual[] | null }) {
+export default function AiVisuals({ visuals }: { visuals?: AiVisual[] | null | undefined }) {
   if (!visuals?.length) return null;
   return (
     <div className="space-y-2">

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, BellRing, Download, ExternalLink, Maximize2, Search, X } from "lucide-react";
 
 import { RESTLAND_GARDENS } from "./restlandGardens";
@@ -29,7 +29,7 @@ const RestlandGardenMap = () => {
     );
     const map = new Map<string, typeof matched>();
     matched.forEach((g) => {
-      const letter = g.name[0].toUpperCase();
+      const letter = g.name[0]!.toUpperCase();
       map.set(letter, [...(map.get(letter) ?? []), g]);
     });
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
@@ -141,7 +141,7 @@ const RestlandGardenMap = () => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a garden…"
               aria-label="Search Restland gardens"
-              className="w-full pl-11 pr-4 py-3 rounded-full border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors"
+              className="w-full pl-11 pr-4 py-3 rounded-full border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-primary transition-colors"
             />
           </label>
         </div>

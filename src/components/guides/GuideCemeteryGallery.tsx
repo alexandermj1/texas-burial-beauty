@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight } from "lucide-react";
 import { RESTLAND_HERO } from "@/data/restlandDossierPhotos";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
@@ -134,7 +134,7 @@ const GuideCemeteryGallery = ({ id = "cemeteries", eyebrow, title, intro, footer
       <p className="text-foreground/80 leading-relaxed mb-8 text-lg max-w-3xl">{intro}</p>
 
       <div className="grid md:grid-cols-2 gap-4 md:gap-5">
-        <Card f={lead} tall />
+        <Card f={lead!} tall />
         <div className="grid gap-4 md:gap-5">
           {rest.slice(0, 2).map((f) => (
             <Card key={f.slug} f={f} />

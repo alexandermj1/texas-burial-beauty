@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { withRouter } from "./router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BuyerWizard from "@/components/BuyerWizard";
 
@@ -23,7 +23,7 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("Embedded buyer enquiries", () => {
   it("submits a complete enquiry as a buyer and preserves the article attribution", async () => {
-    render(<MemoryRouter><BuyerWizard variant="embedded" source="cost_guide_wizard" inquiryChannel="texas_cost_guide" /></MemoryRouter>);
+    render(await withRouter(<BuyerWizard variant="embedded" source="cost_guide_wizard" inquiryChannel="texas_cost_guide" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Pre-Need \(Future\)/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Flexible \/ Not Sure/ }));
@@ -36,17 +36,17 @@ describe("Embedded buyer enquiries", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "form-check@example.invalid" } });
     fireEvent.click(submit);
     await waitFor(() => expect(insert).toHaveBeenCalledOnce());
-    expect(insert.mock.calls[0][0]).toMatchObject({
+    expect(insert.mock.calls[0]![0]).toMatchObject({
       customer_kind: "buyer", source: "cost_guide_wizard", inquiry_channel: "texas_cost_guide",
       name: "Form Check", email: "form-check@example.invalid", region: "Greater Houston",
       property_type: "Burial Plot", timeline: "Pre-Need (Future)", budget: "Flexible / Not Sure", state: "TX",
       cemetery: null, other_cemeteries: [],
     });
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith("inquiry-notification-email", { body: { submission_id: insert.mock.calls[0][0].id } }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("inquiry-notification-email", { body: { submission_id: insert.mock.calls[0]![0].id } }));
   });
 
   it("lets a buyer choose several cemeteries and records every one in the order chosen", async () => {
-    render(<MemoryRouter><BuyerWizard variant="embedded" /></MemoryRouter>);
+    render(await withRouter(<BuyerWizard variant="embedded" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /At-Need \(Now\)/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Flexible \/ Not Sure/ }));
@@ -61,7 +61,7 @@ describe("Embedded buyer enquiries", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "multi-check@example.invalid" } });
     fireEvent.click(screen.getByRole("button", { name: "Submit Request" }));
     await waitFor(() => expect(insert).toHaveBeenCalledOnce());
-    const row = insert.mock.calls[0][0];
+    const row = insert.mock.calls[0]![0];
     expect(row.cemetery).toBe("Third Cemetery");
     expect(row.other_cemeteries).toEqual(["Test Cemetery"]);
     expect(row.details).toContain("Cemeteries: Third Cemetery; Test Cemetery");
@@ -69,7 +69,7 @@ describe("Embedded buyer enquiries", () => {
 });
 
 it('saves the chosen 3D configuration and quantity through the buyer flow', async () => {
-  render(<MemoryRouter initialEntries={['/buy?opening=3d']}><BuyerWizard /></MemoryRouter>);
+  render(await withRouter(<BuyerWizard />, '/buy?opening=3d'));
   fireEvent.click(screen.getByRole('button',{name:'View all 8'}));
   fireEvent.click(screen.getByRole('button',{name:'Cremation niche'}));
   fireEvent.click(screen.getByRole('button',{name:'Two urns'}));
@@ -84,7 +84,7 @@ it('saves the chosen 3D configuration and quantity through the buyer flow', asyn
   fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
   fireEvent.click(screen.getByRole('button',{name:'Submit Request'}));
   await waitFor(()=>expect(insert).toHaveBeenCalledOnce());
-  const row=insert.mock.calls[0][0];
+  const row=insert.mock.calls[0]![0];
   expect(row.property_type).toBe('Niche');
   expect(row.details).toContain('Configuration: Two urns · Separate');
   expect(row.details).toContain('Plots wanted: 2');
@@ -100,7 +100,7 @@ it.each([
   Object.assign(supabase, {rpc});
   vi.stubGlobal('location', {hostname:'texascemeterybrokers.com'});
   try {
-    render(<MemoryRouter initialEntries={['/']}><BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" /></MemoryRouter>);
+    render(await withRouter(<BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" />, '/'));
     const click = async (name: RegExp) => fireEvent.click(await screen.findByRole('button', {name}));
     await click(version === '3d' ? /Choose this type/ : /Burial Plot Traditional/);
     await click(/At-Need \(Now\)/);
@@ -111,7 +111,7 @@ it.each([
     fireEvent.change(screen.getByRole('textbox', {name:'Email'}), {target:{value:'homepage-check@example.invalid'}});
     await click(/Submit Request/);
     await waitFor(() => expect(insert).toHaveBeenCalledOnce());
-    expect(insert.mock.calls[0][0]).toMatchObject({property_type:expected, source:'homepage_buy_wizard', inquiry_channel:'texas_home_buy_wizard', customer_kind:'buyer'});
+    expect(insert.mock.calls[0]![0]).toMatchObject({property_type:expected, source:'homepage_buy_wizard', inquiry_channel:'texas_home_buy_wizard', customer_kind:'buyer'});
     expect(rpc).not.toHaveBeenCalled();
   } finally {localStorage.clear(); vi.unstubAllGlobals();}
 }, 10000);
@@ -132,7 +132,7 @@ it.each([
     disconnect(){}
   });
   try {
-    render(<MemoryRouter initialEntries={['/buy']}><BuyerWizard /></MemoryRouter>);
+    render(await withRouter(<BuyerWizard />, '/buy'));
     const click = async (name:RegExp) => fireEvent.click(await screen.findByRole('button',{name}));
     await click(version==='3d'? /Choose this type/:/Burial Plot Traditional/);
     await click(/At-Need \(Now\)/);
@@ -147,7 +147,7 @@ it.each([
     expect(rpc).toHaveBeenCalledTimes(2);
     await click(/Submit Request/);
     await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(3));
-    expect(insert.mock.calls[1][0]).toMatchObject({property_type:expected,customer_kind:'buyer',source:'buy_property_wizard'});
+    expect(insert.mock.calls[1]![0]).toMatchObject({property_type:expected,customer_kind:'buyer',source:'buy_property_wizard'});
     expect(rpc.mock.calls).toEqual(['view','answer','complete'].map(p_milestone=>['record_buyer_opening',{p_visitor:visitor,p_version:version,p_milestone}]));
   } finally {localStorage.clear();vi.unstubAllGlobals();}
 },10000);

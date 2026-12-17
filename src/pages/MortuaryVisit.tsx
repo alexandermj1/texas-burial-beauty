@@ -15,7 +15,7 @@ import { MORTUARY_BRANDS, PHOTO_KINDS, TONE_CHOICES, isHandheld, metroFor, mortu
 
 type Row = Record<string, any>;
 const db = (t: string) => supabase.from(t as any) as any;
-const field = "w-full rounded-xl bg-muted/60 px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30";
+const field = "w-full rounded-xl bg-muted/60 px-3.5 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 const card = "rounded-3xl border border-border/70 bg-card p-5 sm:p-6";
 const step = "mb-3 text-[13px] font-medium text-muted-foreground";
 const primary = "rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-50";
@@ -52,7 +52,7 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
-  useEffect(() => { if (user && !me) setMe(user.user_metadata?.full_name || user.user_metadata?.name || ""); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user?.id]);
+  useEffect(() => { if (user && !me) setMe(user.user_metadata?.["full_name"] || user.user_metadata?.["name"] || ""); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user?.id]);
 
   useEffect(() => {
     if (!allowed) return;
@@ -71,18 +71,18 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
   useEffect(() => {
     if (!picked) { setPhotos([]); return; }
     const read = async () => {
-      const { data } = await db("mortuary_photos").select("id,caption").eq("mortuary_id", picked.id).is("deleted_at", null).gte("created_at", since).order("created_at");
+      const { data } = await db("mortuary_photos").select("id,caption").eq("mortuary_id", picked["id"]).is("deleted_at", null).gte("created_at", since).order("created_at");
       if (data) setPhotos(data);
     };
     read();
     const timer = setInterval(read, 4000);
     return () => clearInterval(timer);
-  }, [picked?.id, since]);
+  }, [picked?.["id"], since]);
 
   const matches = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (needle.length < 2) return [];
-    return rows.filter((r) => [r.name, r.city, r.address].some((x) => (x ?? "").toLowerCase().includes(needle))).slice(0, 8);
+    return rows.filter((r) => [r["name"], r["city"], r["address"]].some((x) => (x ?? "").toLowerCase().includes(needle))).slice(0, 8);
   }, [rows, q]);
   const near = useMemo(() => (here ? nearestMortuaries(here, rows as any, 5) : []), [here, rows]);
 
@@ -94,10 +94,11 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
       () => { setLocating(false); toast({ title: "We couldn't get your location", description: "Allow location for this site, or search by name." }); },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
-  };
+  return undefined;
+};
 
   // Start from how the mortuary already stands, so a routine visit never drops a "working with" tag by accident.
-  const choose = (m: Row) => { const t = outreachTone(m.standing); setOutcome(t === "none" ? null : t); setPicked(m); setQr(""); setAdding(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const choose = (m: Row) => { const t = outreachTone(m["standing"]); setOutcome(t === "none" ? null : t); setPicked(m); setQr(""); setAdding(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const addMortuary = async () => {
     if (!form.name.trim()) return toast({ title: "Add the mortuary's name", variant: "destructive" });
@@ -118,15 +119,16 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
     setBusy(false);
     if (error) return toast({ title: "Could not add it", description: error.message, variant: "destructive" });
     setRows((r) => [...r, data]); setForm(blank); choose(data);
-  };
+  return undefined;
+};
 
   const addFiles = async (files: FileList | null, caption: string) => {
     if (!picked || !files?.length) return;
     setBusy(true);
     for (const file of Array.from(files)) {
-      const storage_path = await uploadPhoto(picked.id, file);
+      const storage_path = await uploadPhoto(picked["id"], file);
       if (!storage_path) continue;
-      const { data, error } = await db("mortuary_photos").insert({ mortuary_id: picked.id, storage_path, caption, created_by: user?.id ?? null }).select("id,caption").single();
+      const { data, error } = await db("mortuary_photos").insert({ mortuary_id: picked["id"], storage_path, caption, created_by: user?.id ?? null }).select("id,caption").single();
       if (error) toast({ title: "Could not save the photo", description: error.message, variant: "destructive" });
       else setPhotos((p) => [...p, data]);
     }
@@ -136,11 +138,12 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
   const showQr = async () => {
     if (!picked) return;
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke("mortuary-scan", { body: { action: "create_link", mortuaryId: picked.id } });
+    const { data, error } = await supabase.functions.invoke("mortuary-scan", { body: { action: "create_link", mortuaryId: picked["id"] } });
     setBusy(false);
     if (error || !data?.token) return toast({ title: "Could not make the phone code", description: "Please try again.", variant: "destructive" });
     setQr(await QRCode.toDataURL(mortuaryPhotoUrl(data.token, brand), { width: 240, margin: 2 }));
-  };
+  return undefined;
+};
 
   const save = async () => {
     if (!picked || !outcome) return toast({ title: "Choose how it went", variant: "destructive" });
@@ -148,17 +151,18 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
     setBusy(true);
     localStorage.setItem("mortuary-visit-name", me.trim());
     const { error } = await db("mortuary_visits").insert({
-      mortuary_id: picked.id, visited_on: visit.visited_on, met_by: me.trim(), people_met: visit.people_met.trim() || null,
+      mortuary_id: picked["id"], visited_on: visit.visited_on, met_by: me.trim(), people_met: visit.people_met.trim() || null,
       summary: visit.summary.trim(), next_step: visit.next_step.trim() || null, created_by: user?.id ?? null,
     });
     if (error) { setBusy(false); return toast({ title: "Could not save the visit", description: error.message, variant: "destructive" }); }
     const standing = TONE_CHOICES.find((c) => c.tone === outcome)!.standing;
-    const { error: e2 } = await db("mortuaries").update({ standing }).eq("id", picked.id);
+    const { error: e2 } = await db("mortuaries").update({ standing }).eq("id", picked["id"]);
     setBusy(false);
     if (e2) toast({ title: "Visit saved, but the colour did not update", description: e2.message, variant: "destructive" });
-    setRows((r) => r.map((x) => (x.id === picked.id ? { ...x, standing } : x)));
-    setDone(picked.name);
-  };
+    setRows((r) => r.map((x) => (x["id"] === picked["id"] ? { ...x, standing } : x)));
+    setDone(picked["name"]);
+  return undefined;
+};
 
   const another = () => {
     setDone(null); setPicked(null); setOutcome(null); setQr(""); setQ(""); setHere(null);
@@ -181,11 +185,11 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
     </main>
   );
   const row = (m: Row, extra?: string) => (
-    <li key={m.id}>
+    <li key={m["id"]}>
       <button type="button" onClick={() => choose(m)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-muted/50">
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-medium text-foreground">{m.name}</span>
-          <span className="block truncate text-[13px] text-muted-foreground">{[m.address, m.city].filter(Boolean).join(", ") || "Address not recorded"}</span>
+          <span className="block truncate text-[15px] font-medium text-foreground">{m["name"]}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">{[m["address"], m["city"]].filter(Boolean).join(", ") || "Address not recorded"}</span>
         </span>
         {extra && <span className="shrink-0 text-[13px] font-medium text-primary">{extra}</span>}
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/50" />
@@ -267,8 +271,8 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
     <div className="space-y-4">
       <div>
         <button type="button" onClick={() => setPicked(null)} className="text-[13px] font-medium text-primary">Change mortuary</button>
-        <h1 className="mt-1 font-display text-3xl leading-tight tracking-tight [text-wrap:balance]">{picked.name}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{[picked.address, picked.city].filter(Boolean).join(", ")}</p>
+        <h1 className="mt-1 font-display text-3xl leading-tight tracking-tight [text-wrap:balance]">{picked["name"]}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{[picked["address"], picked["city"]].filter(Boolean).join(", ")}</p>
       </div>
 
       <section className={card}>
@@ -280,7 +284,7 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
           ))}
         </div>
         <button type="button" role="radio" aria-checked={outcome === "partner"} onClick={() => setOutcome("partner")}
-          className={`mt-2 w-full rounded-2xl py-4 text-sm font-medium transition-colors ${outcome === "partner" ? outcomeStyle.partner : "bg-muted/60 text-foreground hover:bg-muted"}`}>Currently working with</button>
+          className={`mt-2 w-full rounded-2xl py-4 text-sm font-medium transition-colors ${outcome === "partner" ? outcomeStyle["partner"] : "bg-muted/60 text-foreground hover:bg-muted"}`}>Currently working with</button>
       </section>
 
       <section className={`${card} space-y-2`}>
@@ -315,7 +319,7 @@ export default function MortuaryVisit({ brand = "texas" }: { brand?: MortuaryBra
         ) : (
           <button type="button" disabled={busy} onClick={showQr} className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary"><Smartphone className="h-4 w-4" /> Use my phone's camera instead</button>
         )}
-        {photos.length > 0 && <p className="mt-3 text-[13px] text-muted-foreground">{photos.map((p) => p.caption || "Photo").join(" · ")}</p>}
+        {photos.length > 0 && <p className="mt-3 text-[13px] text-muted-foreground">{photos.map((p) => p["caption"] || "Photo").join(" · ")}</p>}
       </section>
 
       <button type="button" disabled={busy} onClick={save} className={`${primary} w-full`}>{busy ? "Working…" : "Save visit"}</button>

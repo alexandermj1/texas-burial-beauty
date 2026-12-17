@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowLeft, ArrowRight, ExternalLink, MapPin, Search, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { filterTransferRecords, recordedTransferFee, transferRegions } from "@/lib/cemeteryTransferDirectory";
 const PAGE_SIZE = 12;
 
-export default function CemeteryTransferDirectory({ area, scope, compact = false }: { area?: string; scope?: string; compact?: boolean }) {
+export default function CemeteryTransferDirectory({ area, scope, compact = false }: { area?: string | undefined; scope?: string | undefined; compact?: boolean | undefined }) {
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("all");
   const [page, setPage] = useState(0);

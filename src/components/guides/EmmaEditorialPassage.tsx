@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { emmaEditorial, type EmmaTopic } from "@/data/emmaEditorial";
 
 export default function EmmaEditorialPassage({ topic }: { topic: EmmaTopic }) {

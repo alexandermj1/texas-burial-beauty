@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ArrowRight, MapPin, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GUIDE_CEMETERY_FEATURES } from "@/components/guides/GuideCemeteryGallery";
@@ -13,7 +13,7 @@ export function PlotWorthLocalContext() {
     <EmmaEditorialPassage topic="demand" />
     <div className="space-y-9 md:space-y-12">
       {GUIDE_CEMETERY_FEATURES.slice(0, 3).map((cemetery) => <figure key={cemetery.slug}>
-        <Link to={`/cemeteries/${cemetery.slug}`} className="group block overflow-hidden rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <Link to={`/cemeteries/${cemetery.slug}`} className="group block overflow-hidden rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
           <img src={cemetery.src} alt={cemetery.alt} loading="lazy" decoding="async" width={1400} height={650} className="w-full aspect-[16/9] sm:aspect-[16/6] object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.02]" />
         </Link>
         <figcaption className="pt-4">

@@ -21,7 +21,7 @@ export default function DocumentWalkthrough() {
         <span className="text-xs text-muted-foreground">3 min 52 sec</span>
       </div>
       <figure className="mx-auto max-w-4xl">
-        <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted shadow-sm">
+        <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted shadow-xs">
           <video ref={videoRef} src={videoAsset.url} poster={coverAsset.url} controls={started} playsInline preload="none"
             aria-label={DOCUMENT_WALKTHROUGH.title} aria-describedby="document-film-summary" title={DOCUMENT_WALKTHROUGH.title}
             onPlay={() => setStarted(true)} onError={() => setFailed(true)} className="h-full w-full object-contain">
@@ -29,7 +29,7 @@ export default function DocumentWalkthrough() {
           </video>
           {!started && <Button variant="ghost" onClick={play} aria-label="Play the document walkthrough" className="absolute inset-0 h-full w-full whitespace-normal rounded-none p-0">
             <img src={coverAsset.url} alt={DOCUMENT_WALKTHROUGH.coverAlt} width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover" />
-            <span className="absolute bottom-3 left-3 right-3 flex items-center justify-center gap-2 rounded-md bg-background/95 px-3 py-3 text-sm font-semibold text-foreground shadow-sm sm:left-5 sm:right-auto">
+            <span className="absolute bottom-3 left-3 right-3 flex items-center justify-center gap-2 rounded-md bg-background/95 px-3 py-3 text-sm font-semibold text-foreground shadow-xs sm:left-5 sm:right-auto">
               <Play className="h-4 w-4 fill-current text-primary" aria-hidden="true" /> Watch the document walkthrough
             </span>
           </Button>}

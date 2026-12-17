@@ -23,7 +23,7 @@ export default function AutopilotStrip({ submissionId, refreshKey, canControl = 
       supabase.from("ai_outbox").select("id,send_at").eq("submission_id", submissionId).eq("status", "held").order("send_at").limit(1).maybeSingle(),
       supabase.from("ai_agent_settings").select("value").eq("key", "seller_autopilot").maybeSingle(),
     ]);
-    const currentMode = String((config?.value as Record<string, unknown> | undefined)?.mode ?? "off");
+    const currentMode = String((config?.value as Record<string, unknown> | undefined)?.["mode"] ?? "off");
     setMode(currentMode);
     setOn(sellerAutopilotOn(currentMode, !!sub?.ai_autopilot, sub?.ai_paused_at ?? null));
     setMem((m as Memory) ?? null);

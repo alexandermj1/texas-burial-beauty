@@ -1,6 +1,6 @@
 import { computeRequirements, type OwnershipAnswers } from "@/lib/ownershipRules";
 
-const label = (r: { label: string; personName?: string }) => r.personName && !r.label.includes(r.personName) ? `${r.label} — ${r.personName}` : r.label;
+const label = (r: { label: string; personName?: string | undefined }) => r.personName && !r.label.includes(r.personName) ? `${r.label} — ${r.personName}` : r.label;
 
 /** Documents the rules engine asks for from one family tree vs another (cemetery rules excluded). */
 export function treeDocumentChanges(before: Record<string, unknown> | null, after: Record<string, unknown>) {

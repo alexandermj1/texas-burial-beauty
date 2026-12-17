@@ -1,7 +1,7 @@
 import { classifiedContentEnabled } from "@/config/classifiedContent";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowLeft, Mail, Plus, CheckCircle2, MapPin, ShieldCheck, FileSearch, BadgeCheck, Footprints } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import singlePlot from "@/assets/property-types/single-plot.png";
@@ -197,7 +197,7 @@ const GuidePreneedCemeteryPlots = () => {
 
     {/* Editorial preneed masthead — Vogue-style, over a watercolour wash. */}
     <section aria-labelledby="preneed-title" className="preneed-masthead relative overflow-hidden bg-background pt-24 sm:pt-28 pb-8">
-      <div className="mx-auto max-w-screen-2xl px-6 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-(--breakpoint-2xl) px-6 sm:px-8 lg:px-10">
         <div className="flex items-center justify-between gap-4 border-b border-foreground/20 pb-3 text-[10px] sm:text-xs uppercase text-muted-foreground">
           <Link to="/guides" className="inline-flex items-center gap-2 hover:text-primary transition-colors"><ArrowLeft className="h-3.5 w-3.5" /> All Guides</Link>
           <span className="hidden sm:flex items-center gap-3 text-accent/70">

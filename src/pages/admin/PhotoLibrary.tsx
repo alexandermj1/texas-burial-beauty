@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import * as exifr from "exifr";
 import {
   Upload, FolderOpen, MapPin, Check, X, Loader2, ImageIcon,
@@ -144,7 +144,7 @@ export default function PhotoLibrary() {
       setThumbs((prev) => {
         const next = { ...prev };
         data.forEach((r, i) => {
-          if (r.signedUrl) next[missing[i].id] = r.signedUrl;
+          if (r.signedUrl) next[missing[i]!.id] = r.signedUrl;
         });
         return next;
       });

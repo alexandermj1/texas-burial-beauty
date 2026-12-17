@@ -85,7 +85,7 @@ export const median = (values: number[]): number => {
   if (values.length === 0) return 0;
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
 };
 
 const BUCKETS: { label: string; min: number; max: number }[] = [
@@ -104,7 +104,7 @@ export function profitHistogram(rows: InsightRow[]): { label: string; count: num
   for (const r of rows) {
     if (r.profit == null) continue;
     const i = BUCKETS.findIndex((b) => r.profit! >= b.min && r.profit! < b.max);
-    if (i >= 0) out[i].count += 1;
+    if (i >= 0) out[i]!.count += 1;
   }
   return out;
 }
@@ -121,11 +121,11 @@ export function seasonality(rows: InsightRow[], m: Measure, today: Date = new Da
     const year = Number(r.sale_date.slice(0, 4));
     const month = Number(r.sale_date.slice(5, 7)) - 1;
     if (!Number.isFinite(year) || month < 0 || month > 11 || year * 12 + month >= cutoff) continue;
-    const cur = months[month].get(year) ?? { count: 0, revenue: 0, profit: 0 };
+    const cur = months[month]!.get(year) ?? { count: 0, revenue: 0, profit: 0 };
     cur.count += 1;
     cur.revenue += r.sale_amount ?? 0;
     cur.profit += r.profit ?? 0;
-    months[month].set(year, cur);
+    months[month]!.set(year, cur);
   }
   return months.map((byYear) => {
     const years = Array.from(byYear.values());

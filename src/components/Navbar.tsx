@@ -4,7 +4,7 @@ import TrustedProvidersMenu from "@/components/TrustedProvidersMenu";
 import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo-hq.png.asset.json";
 import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
@@ -40,7 +40,9 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
   const holdMs = editorial && !reduceMotion ? 620 : 0;
   const computeScrolled = () =>
     forceScrolled || (typeof window !== "undefined" && window.scrollY > 40);
-  const [scrolled, setScrolled] = useState(computeScrolled);
+  // Starts as the server drew it; the layout effect below reads the real scroll
+  // position before the first paint.
+  const [scrolled, setScrolled] = useState(!!forceScrolled);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [lastMenu, setLastMenu] = useState<MenuKey>("cemeteries");
@@ -106,7 +108,8 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
         document.body.style.overflow = prev;
       };
     }
-  }, [menuOpen]);
+  return undefined;
+}, [menuOpen]);
 
   const links = [
     { to: "/buy", label: "Buy", desc: "Available listings", Icon: ShoppingBag },
@@ -176,7 +179,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
             : solid
               ? `${editorial && megaBar && !menuOpen ? "bg-background" : "bg-background/95 backdrop-blur-lg"} ${megaBar && !menuOpen ? "" : "shadow-soft"} border-b ${editorial && megaBar && !menuOpen ? "border-transparent" : "border-border"}`
               : warm
-                ? "bg-background/20 backdrop-blur-sm border-b border-foreground/5"
+                ? "bg-background/20 backdrop-blur-xs border-b border-foreground/5"
                 : "bg-transparent"
         }`}
       >
@@ -259,7 +262,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                     ? "rounded-full bg-[hsl(var(--gold))] text-[hsl(var(--ink))] hover:bg-[hsl(var(--parchment))]"
                     : solid || warm
                       ? "rounded-full bg-primary text-primary-foreground hover:opacity-90"
-                      : "rounded-full bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/30 hover:bg-primary-foreground/20 backdrop-blur-sm"
+                      : "rounded-full bg-primary-foreground/10 text-primary-foreground border border-primary-foreground/30 hover:bg-primary-foreground/20 backdrop-blur-xs"
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
@@ -312,7 +315,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                   style: { transitionDelay: shown && megaOpen ? `${(editorial ? (scrolled ? 260 : 640) : 90) + i * 50}ms` : "0ms" },
                 });
                 return (
-                  <div key={k} ref={(el) => { panelRefs.current[k] = el; }} {...(!shown ? { inert: "" } : {})} className={`${shown ? "relative" : "absolute inset-x-0 top-0"} transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
+                  <div key={k} ref={(el) => { panelRefs.current[k] = el; }} inert={!shown} className={`${shown ? "relative" : "absolute inset-x-0 top-0"} transition-[opacity,transform] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${offset}`}>
                     {k === "trusted" ? (
                       <div aria-label="Trusted providers" className="container mx-auto grid grid-cols-[12rem_minmax(0,1fr)] gap-6 px-6 py-4">
                         <aside className={`border-l pl-5 ${dark ? "border-[hsl(var(--gold)/0.25)] text-[hsl(var(--parchment))]" : "border-border text-foreground"}`}>
@@ -461,7 +464,7 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                             ? "border-[hsl(var(--gold)/0.5)] bg-[hsl(var(--gold)/0.12)]"
                             : "border-[hsl(var(--gold)/0.2)] bg-[hsl(var(--ink-deep)/0.6)] hover:border-[hsl(var(--gold)/0.45)] active:scale-[0.98]"
                           : active
-                            ? "border-primary/30 bg-primary/5 shadow-sm"
+                            ? "border-primary/30 bg-primary/5 shadow-xs"
                             : "border-border/60 bg-card/40 hover:border-primary/20 hover:bg-primary/5 active:scale-[0.98]"
                       }`}
                     >

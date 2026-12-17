@@ -9,7 +9,7 @@ describe("explicit seller model across review steps", () => {
       invoke.mockResolvedValueOnce({ data: { status: "pending", run_id: "run-1" } }).mockResolvedValueOnce({ data: { status: "pending", run_id: "run-1" } }).mockResolvedValueOnce({ data: { status: "done", model } });
       expect((await runSellerReview("seller-1", model)).model).toBe(model);
       expect(invoke.mock.calls.map(c => c[1].body.model)).toEqual([model, model, model]);
-      expect(invoke.mock.calls[1][1].body).toEqual({ action: "continue_review", run_id: "run-1", model });
+      expect(invoke.mock.calls[1]![1].body).toEqual({ action: "continue_review", run_id: "run-1", model });
     });
   }
   it("does not replay a failed step", async () => {

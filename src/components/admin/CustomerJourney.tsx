@@ -227,7 +227,7 @@ const CustomerJourney = ({ submission, onSubmissionPatched }: Props) => {
   };
 
   const docusignStatus = submission.docusign_status ?? "not_sent";
-  const dStep = docusignSteps[docusignStatus] ?? docusignSteps.not_sent;
+  const dStep = docusignSteps[docusignStatus] ?? docusignSteps["not_sent"];
 
   const pendingDocs = docs.filter((d) => d.status === "pending");
   const receivedDocs = docs.filter((d) => d.status === "received" || d.status === "verified");
@@ -328,8 +328,8 @@ const CustomerJourney = ({ submission, onSubmissionPatched }: Props) => {
             <h4 className="text-sm font-medium text-foreground">Dropbox Sign</h4>
             <CustomerKindBadge kind={kind} size="xs" />
           </div>
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${dStep.cls}`}>
-            <dStep.Icon className="w-3 h-3" /> {dStep.label}
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${dStep!.cls}`}>
+            {(() => { const StepIcon = dStep!.Icon; return <StepIcon className="w-3 h-3" />; })()} {dStep!.label}
           </span>
         </div>
 
@@ -344,7 +344,7 @@ const CustomerJourney = ({ submission, onSubmissionPatched }: Props) => {
                   : "bg-card text-muted-foreground border-border hover:text-foreground"
               }`}
             >
-              {docusignSteps[s].label}
+              {docusignSteps[s]!.label}
             </button>
           ))}
         </div>
@@ -357,7 +357,7 @@ const CustomerJourney = ({ submission, onSubmissionPatched }: Props) => {
             onChange={(e) => setEnvelopeUrlDraft(e.target.value)}
             onBlur={saveEnvelopeUrl}
             placeholder="https://www.dropbox.com/sign/..."
-            className="flex-1 px-3 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="flex-1 px-3 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
           />
           {submission.docusign_envelope_url && (
             <a
@@ -438,7 +438,7 @@ const CustomerJourney = ({ submission, onSubmissionPatched }: Props) => {
             value={customDocLabel}
             onChange={(e) => setCustomDocLabel(e.target.value)}
             placeholder="Add custom document…"
-            className="flex-1 px-3 py-1.5 rounded-lg bg-background border border-border text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="flex-1 px-3 py-1.5 rounded-lg bg-background border border-border text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30"
           />
           <button onClick={addCustomDoc} className="inline-flex items-center gap-1 px-3 py-1.5 bg-card border border-border rounded-lg text-xs hover:bg-muted/50">
             <Plus className="w-3 h-3" /> Add

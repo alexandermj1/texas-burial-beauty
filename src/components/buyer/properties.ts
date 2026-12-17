@@ -120,7 +120,7 @@ export const initialChoice: Choice = {
 export function describeChoice(choice: Choice) {
   const property = properties[choice.index];
   return [
-    property.options[choice.variant],
+    property!.options[choice.variant],
     choice.count > 1 && layouts[choice.layout],
   ]
     .filter(Boolean)

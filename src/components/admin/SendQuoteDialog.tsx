@@ -10,7 +10,7 @@ import { formatPlotDescription } from "@/lib/plotDescription";
 const parseDirectoryFee = (raw: string | null | undefined): string => {
   if (!raw) return "";
   const m = String(raw).replace(/,/g, "").match(/\$?\s*(\d{2,6})/);
-  return m ? m[1] : "";
+  return m ? m[1]! : "";
 };
 
 interface Props {
@@ -243,7 +243,7 @@ const SendQuoteDialog = ({ submission, open, onClose, onSave, directoryTransferF
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
@@ -291,7 +291,7 @@ const SendQuoteDialog = ({ submission, open, onClose, onSave, directoryTransferF
                           value={retail}
                           onChange={(e) => handleRetailChange(e.target.value)}
                           placeholder="from intake"
-                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                         />
                       </div>
                       <p className="text-[10px] text-muted-foreground mt-1.5">Auto-filled from Stage 1. Quote auto-calcs at 55% of retail.</p>
@@ -305,7 +305,7 @@ const SendQuoteDialog = ({ submission, open, onClose, onSave, directoryTransferF
                         min={1}
                         value={plotCount}
                         onChange={(e) => setPlotCount(e.target.value)}
-                        className="w-full h-11 px-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                        className="w-full h-11 px-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                       />
                       <p className="text-[10px] text-muted-foreground mt-1.5">
                         From intake. Retail, net proceeds and transfer fee below are all per space.
@@ -322,7 +322,7 @@ const SendQuoteDialog = ({ submission, open, onClose, onSave, directoryTransferF
                           value={quote}
                           onChange={(e) => handleQuoteChange(e.target.value)}
                           placeholder="e.g. 4500"
-                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                         />
                       </div>
                       {quote && (() => {
@@ -365,7 +365,7 @@ const SendQuoteDialog = ({ submission, open, onClose, onSave, directoryTransferF
                           value={transferFee}
                           onChange={(e) => setTransferFee(e.target.value)}
                           placeholder="e.g. 350"
-                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                         />
                       </div>
                       {(() => {
@@ -389,7 +389,7 @@ const SendQuoteDialog = ({ submission, open, onClose, onSave, directoryTransferF
                       onChange={(e) => setCustomMessage(e.target.value)}
                       placeholder="Optional. Anything you want to add for this seller specifically."
                       rows={3}
-                      className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-none"
+                      className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-none"
                     />
                   </div>
 

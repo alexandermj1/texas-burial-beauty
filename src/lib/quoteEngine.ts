@@ -63,14 +63,14 @@ export async function loadSales(): Promise<SaleRow[]> {
     });
     const rows: SaleRow[] = parsed.data
       .map((r) => ({
-        cem_key: (r.cem_key || "").toUpperCase().trim(),
-        lawn_key: (r.lawn_key || "").toUpperCase().trim(),
-        ptype_norm: (r.ptype_norm || "").toUpperCase().trim(),
-        retail_price: Number(r.retail_price),
-        resale_price: Number(r.resale_price),
-        resale_pct: Number(r.resale_pct),
-        year: r.year ? Number(r.year) : null,
-        sold_date: r.sold_date || null,
+        cem_key: (r["cem_key"] || "").toUpperCase().trim(),
+        lawn_key: (r["lawn_key"] || "").toUpperCase().trim(),
+        ptype_norm: (r["ptype_norm"] || "").toUpperCase().trim(),
+        retail_price: Number(r["retail_price"]),
+        resale_price: Number(r["resale_price"]),
+        resale_pct: Number(r["resale_pct"]),
+        year: r["year"] ? Number(r["year"]) : null,
+        sold_date: r["sold_date"] || null,
       }))
       .filter((r) => r.cem_key && r.retail_price > 0 && r.resale_pct > 0);
     cachedRows = rows;
@@ -112,20 +112,20 @@ export interface CompResult {
 
 export interface QuoteResult {
   refuse: boolean;
-  reason?: string;
-  tier?: number;
-  tierLabel?: string;
-  confidence?: "HIGH" | "MEDIUM" | "LOW" | "VERY_LOW";
-  predictedSalePct?: number;
-  predictedSaleDollars?: number;
-  lowerDollars?: number;
-  upperDollars?: number;
-  band?: number;
-  effN?: number;
-  nComps?: number;
-  offers?: { aggressive: number; standard: number; generous: number };
-  topComps?: CompResult[];
-  rationale?: string;
+  reason?: string | undefined;
+  tier?: number | undefined;
+  tierLabel?: string | undefined;
+  confidence?: "HIGH" | "MEDIUM" | "LOW" | "VERY_LOW" | undefined;
+  predictedSalePct?: number | undefined;
+  predictedSaleDollars?: number | undefined;
+  lowerDollars?: number | undefined;
+  upperDollars?: number | undefined;
+  band?: number | undefined;
+  effN?: number | undefined;
+  nComps?: number | undefined;
+  offers?: { aggressive: number; standard: number; generous: number } | undefined;
+  topComps?: CompResult[] | undefined;
+  rationale?: string | undefined;
 }
 
 const TIER_LABELS: Record<number, string> = {
@@ -192,14 +192,14 @@ export function computeQuote(rows: SaleRow[], input: QuoteInput): QuoteResult {
     return { refuse: true, reason: "Comparable weights collapsed to zero." };
   }
   const meanAdj = enriched.reduce((s, c) => s + c.weight * c.adjustedPct, 0) / sumW;
-  const calibratedRaw = meanAdj + TIER_BIAS_PP[selected.tier];
+  const calibratedRaw = meanAdj + TIER_BIAS_PP[selected.tier]!;
   const calibrated = Math.min(1.5, Math.max(0.05, calibratedRaw));
 
   const band = TIER_BAND_80[selected.tier];
   const qty = Math.max(1, input.quantity || 1);
   const predictedSaleDollars = calibrated * input.retail_price * qty;
-  const lowerDollars = Math.max(0.05, calibrated - band) * input.retail_price * qty;
-  const upperDollars = Math.min(1.5, calibrated + band) * input.retail_price * qty;
+  const lowerDollars = Math.max(0.05, calibrated - band!) * input.retail_price * qty;
+  const upperDollars = Math.min(1.5, calibrated + band!) * input.retail_price * qty;
 
   const effN = (sumW * sumW) / sumW2;
 
@@ -217,12 +217,12 @@ export function computeQuote(rows: SaleRow[], input: QuoteInput): QuoteResult {
   const rationale =
     `Engine matched at Tier ${selected.tier} (${TIER_LABELS[selected.tier]}) using ${selected.rows.length} comparable sales. ` +
     `The match group has a time-adjusted, bias-corrected mean resale ratio of ${(calibrated * 100).toFixed(1)}% of retail, ` +
-    `with an empirical 80% confidence band of ±${(band * 100).toFixed(1)}%.`;
+    `with an empirical 80% confidence band of ±${(band! * 100).toFixed(1)}%.`;
 
   return {
     refuse: false,
     tier: selected.tier,
-    tierLabel: TIER_LABELS[selected.tier],
+    tierLabel: TIER_LABELS[selected.tier]!,
     confidence,
     predictedSalePct: calibrated,
     predictedSaleDollars,

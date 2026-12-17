@@ -635,7 +635,7 @@ function parseCsv(text: string): Record<string, string>[] {
   }
   if (field.length || cur.length) { cur.push(field); rows.push(cur); }
   if (rows.length < 2) return [];
-  const header = rows[0].map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
+  const header = rows[0]!.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
   const known = new Set([
     "email", "email_address", "e_mail",
     "first_name", "firstname", "fname",
@@ -650,7 +650,7 @@ function parseCsv(text: string): Record<string, string>[] {
       const val = (r[idx] || "").trim();
       if (!val) return;
       if (known.has(h)) obj[h] = val;
-      else obj._extra[h] = val;
+      else obj["_extra"][h] = val;
     });
     return obj;
   });

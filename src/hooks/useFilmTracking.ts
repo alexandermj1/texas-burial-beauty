@@ -1,7 +1,7 @@
 import { RefObject, useEffect } from "react";
 
 /** Records film starts and watch time (seconds actually played) for site films. */
-export function useFilmTracking(ref: RefObject<HTMLVideoElement>, film: string) {
+export function useFilmTracking(ref: RefObject<HTMLVideoElement | null>, film: string) {
   useEffect(() => {
     const video = ref.current;
     if (!video) return;

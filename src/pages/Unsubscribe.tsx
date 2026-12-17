@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { BRAND_UI, type MarketingBrand } from "@/lib/marketingBrands";
 
-const FUNCTION_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/marketing-unsubscribe`;
+const FUNCTION_URL = `${import.meta.env["VITE_SUPABASE_URL"]}/functions/v1/marketing-unsubscribe`;
 
 const Unsubscribe = () => {
   const [params] = useSearchParams();

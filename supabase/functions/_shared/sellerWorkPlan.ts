@@ -4,10 +4,10 @@ export type ExecutionPlan = { independent: boolean; reason: string; depends_on_a
 export function parseExecutionPlan(value: unknown): ExecutionPlan | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
-  if (typeof v.independent !== "boolean" || typeof v.reason !== "string" || !v.reason.trim()) return null;
-  const types = Array.isArray(v.depends_on_action_types) ? v.depends_on_action_types.filter((x): x is string => typeof x === "string" && /^[a-z_]+$/.test(x)).slice(0, 15) : [];
-  const tasks = Array.isArray(v.depends_on_staff_task_ids) ? v.depends_on_staff_task_ids.filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 15) : [];
-  return { independent: v.independent && !tasks.length, reason: v.reason.trim().slice(0, 1000), depends_on_action_types: types, depends_on_staff_task_ids: tasks };
+  if (typeof v["independent"] !== "boolean" || typeof v["reason"] !== "string" || !v["reason"].trim()) return null;
+  const types = Array.isArray(v["depends_on_action_types"]) ? v["depends_on_action_types"].filter((x): x is string => typeof x === "string" && /^[a-z_]+$/.test(x)).slice(0, 15) : [];
+  const tasks = Array.isArray(v["depends_on_staff_task_ids"]) ? v["depends_on_staff_task_ids"].filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/i.test(x)).slice(0, 15) : [];
+  return { independent: v["independent"] && !tasks.length, reason: v["reason"].trim().slice(0, 1000), depends_on_action_types: types, depends_on_staff_task_ids: tasks };
 }
 export function workBlocker(action: WorkAction, siblings: WorkAction[], staffTasks: WorkAction[]): string | null {
   const p = parseExecutionPlan(action.payload?.execution);

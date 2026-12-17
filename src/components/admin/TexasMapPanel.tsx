@@ -1,4 +1,5 @@
 /// <reference types="google.maps" />
+import { mapRoute, type MapRouteResult } from "@/lib/mapRoute.functions";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cemeteryCanon } from "@/lib/cemeteryCanon";
@@ -187,7 +188,7 @@ export default function TexasMapPanel({ onViewSubmissions }: Props) {
         position: pos,
         map: mapRef.current!,
         title: `${c.name} — ${c.count} submission${c.count === 1 ? "" : "s"}`,
-        label: c.count > 0 ? { text: String(c.count), color: "#ffffff", fontSize: "11px", fontWeight: "700" } : undefined,
+        ...(c.count > 0 ? { label: { text: String(c.count), color: "#ffffff", fontSize: "11px", fontWeight: "700" } } : {}),
         icon: {
           path: g.maps.SymbolPath.CIRCLE,
           scale: c.count > 0 ? 12 : 8,
@@ -288,12 +289,17 @@ export default function TexasMapPanel({ onViewSubmissions }: Props) {
     if (selection.length !== 2) return;
     setRouting(true);
     const [a, b] = selection;
-    const { data, error } = await supabase.functions.invoke("map-route", {
-      body: { origin: { lat: a.lat, lng: a.lng }, destination: { lat: b.lat, lng: b.lng } },
-    });
+    let data: MapRouteResult;
+    try {
+      data = await mapRoute({
+        data: { origin: { lat: a!.lat, lng: a!.lng }, destination: { lat: b!.lat, lng: b!.lng } },
+      });
+    } catch (e) {
+      data = { error: e instanceof Error ? e.message : "Route failed" };
+    }
     setRouting(false);
-    if (error || (data as any)?.error) {
-      toast({ title: "Route failed", description: error?.message || (data as any)?.error, variant: "destructive" });
+    if (data.error !== undefined) {
+      toast({ title: "Route failed", description: data.error, variant: "destructive" });
       return;
     }
     setRoute(data as any);
@@ -372,7 +378,7 @@ export default function TexasMapPanel({ onViewSubmissions }: Props) {
               value={addressQuery}
               onChange={(e) => setAddressQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && searchAddress()}
-              className="w-full pl-9 pr-8 py-2 rounded-full bg-card/95 backdrop-blur border border-border text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full pl-9 pr-8 py-2 rounded-full bg-card/95 backdrop-blur border border-border text-sm shadow-md focus:outline-hidden focus:ring-2 focus:ring-primary/30"
             />
             {(addressQuery || searchLoc) && (
               <button onClick={clearSearch} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="w-3.5 h-3.5" /></button>

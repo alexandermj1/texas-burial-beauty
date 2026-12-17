@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,7 +53,7 @@ const BuyPriceGuide = ({ area }: { area?: CityPageData }) => {
 
   return (
     <section aria-labelledby="buy-prices-heading" className="border-t border-foreground/15 bg-background">
-      <div className={area ? "mx-auto max-w-[1280px] px-6 py-12 lg:px-10 lg:py-16" : "mx-auto w-full max-w-screen-2xl px-6 py-14 sm:py-20 lg:px-10"}>
+      <div className={area ? "mx-auto max-w-[1280px] px-6 py-12 lg:px-10 lg:py-16" : "mx-auto w-full max-w-(--breakpoint-2xl) px-6 py-14 sm:py-20 lg:px-10"}>
         <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
             <p className={eyebrow}>Typical resale prices · In-ground burial plots</p>
@@ -73,7 +73,7 @@ const BuyPriceGuide = ({ area }: { area?: CityPageData }) => {
               <li key={r.cemetery}>
                 <Link to={hrefFor(r.cemetery)} className="group block">
                   <div className="overflow-hidden bg-muted">
-                    <img src={PHOTOS[r.cemetery].src} alt={PHOTOS[r.cemetery].alt} loading="lazy" width={600} height={450} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                    <img src={PHOTOS[r.cemetery]!.src} alt={PHOTOS[r.cemetery]!.alt} loading="lazy" width={600} height={450} className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                   </div>
                   <p className={`${eyebrow} mt-4`}>{r.city}</p>
                   <p className="mt-1.5 flex items-start justify-between gap-3 font-display text-xl leading-tight text-foreground lg:min-h-[3.1rem]">

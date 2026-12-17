@@ -1,7 +1,7 @@
 // Charts for the public statistics page. Drawn with plain markup so every
 // label and figure is real text in the page (readable without JavaScript).
 import { useState, useSyncExternalStore } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import {
   BROKER_SHARE, CLASSIFIED_SHARE, PRICE_AREAS, PRICE_BANDS, PROPERTY_TYPES, SPACES_OWNED, TEXAS, TRANSFER_FEES,
@@ -25,8 +25,7 @@ const useScrollReveal = (axis: "scaleX" | "scaleY") => {
   const enabled = useScrollMotionEnabled();
   return {
     initial: enabled ? { [axis]: 0 } : false as const,
-    whileInView: enabled ? { [axis]: 1 } : undefined,
-    animate: enabled ? undefined : { [axis]: 1 },
+    ...(enabled ? { whileInView: { [axis]: 1 } } : { animate: { [axis]: 1 } }),
     viewport: inView,
   };
 };

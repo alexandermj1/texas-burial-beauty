@@ -159,7 +159,7 @@ const AgentPerformancePanel = () => {
             <button
               key={k}
               onClick={() => setRange(k)}
-              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${range === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${range === k ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`}
             >
               {k === "ytd" ? "Year-to-date" : k === "year" ? "By Year" : k === "month" ? "By Month" : "All time"}
             </button>
@@ -330,21 +330,21 @@ const BrandTile = ({ name }: { name: string }) => {
   const brand = mortuaryBrand(name);
   if (!brand) {
     return (
-      <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+      <div className="w-14 h-14 shrink-0 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
         <Building2 className="w-6 h-6" />
       </div>
     );
   }
   if (brand.logoUrl) {
     return (
-      <div className="w-24 h-14 flex-shrink-0 rounded-lg bg-primary border border-border flex items-center justify-center overflow-hidden p-2">
+      <div className="w-24 h-14 shrink-0 rounded-lg bg-primary border border-border flex items-center justify-center overflow-hidden p-2">
         <img src={brand.logoUrl} alt={`${brand.displayName} logo`} className="max-w-full max-h-full object-contain" />
       </div>
     );
   }
   return (
     <div
-      className={`w-14 h-14 flex-shrink-0 rounded-xl flex items-center justify-center text-center leading-none px-1 ${brand.serif ? "font-display text-[13px]" : "font-semibold text-lg tracking-wide"}`}
+      className={`w-14 h-14 shrink-0 rounded-xl flex items-center justify-center text-center leading-none px-1 ${brand.serif ? "font-display text-[13px]" : "font-semibold text-lg tracking-wide"}`}
       style={{ backgroundColor: brand.tileBg, color: brand.tileFg }}
       aria-label={`${brand.displayName} logo`}
     >
@@ -362,7 +362,7 @@ const SectionHeading = ({ title, sellers, noun, count, profit }: { title: string
   </div>
 );
 
-const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: number; top?: boolean; allTime?: { count: number; profit: number }; onOpen: () => void }) => {
+const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: number; top?: boolean | undefined; allTime?: { count: number; profit: number } | undefined; onOpen: () => void }) => {
   const brand = a.isMortuary ? mortuaryBrand(a.name) : undefined;
   return (
     <motion.button
@@ -378,7 +378,7 @@ const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: n
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="font-display text-lg text-foreground leading-tight">{sellerDisplayName(a.name)}</h3>
-              {top && <Trophy className="w-4 h-4 text-amber-500 flex-shrink-0" />}
+              {top && <Trophy className="w-4 h-4 text-amber-500 shrink-0" />}
             </div>
             <span className={`inline-block mt-1 text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full ${a.isMortuary ? "bg-amber-100 text-amber-800" : "bg-primary/10 text-primary"}`}>
               {a.isMortuary ? "Mortuary partner" : "Agent"}
@@ -388,7 +388,7 @@ const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: n
             )}
           </div>
         </div>
-        <div className="text-right flex-shrink-0">
+        <div className="text-right shrink-0">
           <div className="text-2xl font-display text-foreground">{a.count}</div>
           <div className="text-[10px] uppercase tracking-wide text-muted-foreground">sales</div>
         </div>
@@ -408,8 +408,8 @@ const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: n
       )}
       {a.cemeteries.size > 0 && (
         <div className="mt-3 pt-3 border-t border-border flex items-center gap-1 text-xs text-muted-foreground truncate">
-          <Building2 className="w-3 h-3 flex-shrink-0" />
-          Top: {salesCemeteryName(Array.from(a.cemeteries.entries()).sort((x, y) => y[1] - x[1])[0][0])}
+          <Building2 className="w-3 h-3 shrink-0" />
+          Top: {salesCemeteryName(Array.from(a.cemeteries.entries()).sort((x, y) => y[1] - x[1])[0]![0])}
         </div>
       )}
     </motion.button>
@@ -418,7 +418,7 @@ const SellerCard = ({ a, idx, top, allTime, onOpen }: { a: SellerSummary; idx: n
 
 /** Tile that marks a card as a cemetery, not a person or a mortuary. */
 const CemeteryTile = () => (
-  <div className="w-14 h-14 flex-shrink-0 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
+  <div className="w-14 h-14 shrink-0 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
     <Landmark className="w-6 h-6" />
   </div>
 );
@@ -440,7 +440,7 @@ const CemeteryCard = ({ c, idx, rank, onOpen }: { c: GroupSummary; idx: number; 
           <div className="mt-1 text-[11px] text-muted-foreground">#{rank} by profit</div>
         </div>
       </div>
-      <div className="text-right flex-shrink-0">
+      <div className="text-right shrink-0">
         <div className="text-2xl font-display text-foreground">{c.count}</div>
         <div className="text-[10px] uppercase tracking-wide text-muted-foreground">sales</div>
       </div>
@@ -461,7 +461,7 @@ const CemeteryCard = ({ c, idx, rank, onOpen }: { c: GroupSummary; idx: number; 
     </div>
     {c.top && (
       <div className="mt-3 pt-3 border-t border-primary/15 flex items-center gap-1 text-xs text-muted-foreground truncate">
-        <Award className="w-3 h-3 flex-shrink-0" />
+        <Award className="w-3 h-3 shrink-0" />
         Top seller: {c.top}
       </div>
     )}

@@ -20,7 +20,7 @@ export const useForumStaff = () => {
       if (cancelled) return;
       setState({
         isStaff: !!roles?.length,
-        name: staffForumName(profile?.forum_name, profile?.full_name),
+        name: staffForumName(profile?.forum_name, profile?.full_name)!,
         title: profile?.forum_title || DEFAULT_STAFF_TITLE,
       });
     })();

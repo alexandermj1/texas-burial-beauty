@@ -32,9 +32,9 @@ describe("seller paperwork parity", () => {
     const existing = row({ status: "received", required_state: "received", manual_override: "received", file_url: "seller/deed.pdf" });
     const plan = planChecklistSync("sub-1", [requirement({ why: "Fresh explanation" })], [existing], false);
     expect(plan.updates).toHaveLength(1);
-    expect(plan.updates[0].patch).not.toHaveProperty("status");
-    expect(plan.updates[0].patch).not.toHaveProperty("manual_override");
-    expect(plan.updates[0].patch).not.toHaveProperty("file_url");
+    expect(plan.updates[0]!.patch).not.toHaveProperty("status");
+    expect(plan.updates[0]!.patch).not.toHaveProperty("manual_override");
+    expect(plan.updates[0]!.patch).not.toHaveProperty("file_url");
     expect(plan.inserts).toHaveLength(0);
     expect(plan.staleIds).toHaveLength(0);
   });
@@ -90,7 +90,7 @@ describe("seller paperwork parity", () => {
       greeting_name: "Alice", email_note: "We have updated the request.", page_note: "Please send the certificate.",
     });
     expect(applied.next.extraDocs).toHaveLength(1);
-    expect(applied.next.extraDocs[0].label).toBe("Certified death certificate");
+    expect(applied.next.extraDocs![0]!.label).toBe("Certified death certificate");
     expect(applied.next.packetEmailNote).toContain("updated");
     expect(applied.removing.map((r) => r.label)).toEqual(["Old certificate"]);
   });
@@ -106,6 +106,6 @@ describe("seller paperwork parity", () => {
     const current = { deed: [{ id: "a", n: "Alice Example", st: "living" }], contacts: { "alice example": { phone: "123" } }, submitted: true };
     const result = validateTreeEdit(current, { deed: [{ id: "a", n: "Alice Example", st: "deceased" }] });
     expect(result).toHaveProperty("tree");
-    if ("tree" in result) expect(result.tree.contacts).toEqual(current.contacts);
+    if ("tree" in result) expect(result.tree["contacts"]).toEqual(current.contacts);
   });
 });

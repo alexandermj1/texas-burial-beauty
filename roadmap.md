@@ -389,3 +389,7 @@
 - [x] Email Simon (simonjamesphd@gmail.com) the black-and-white Dallas sheet PDF
 
 - [x] Buyer AI emails: write as one composed email, no repeated phrasings (e.g. readiness wording), not blocks stuck together
+
+## Staff phone app (owner request 17 Dec 2026)
+- [x] Move the project onto the foundation phone apps need, with the website unchanged
+- [ ] Build the staff/agent app (price sheet, showings, AI chat with property cards, holds, purchase agreements, transfer requests) — starts on the owner's next message

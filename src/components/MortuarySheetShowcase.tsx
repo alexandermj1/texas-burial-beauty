@@ -164,7 +164,7 @@ const MortuarySheetShowcase = () => {
                 {featured.map((f) => (
                   <article
                     key={f.name}
-                    className="grid sm:grid-cols-[150px,1fr] rounded-xl border border-foreground/15 bg-[hsl(var(--warm-white))] overflow-hidden shadow-soft"
+                    className="grid sm:grid-cols-[150px_1fr] rounded-xl border border-foreground/15 bg-[hsl(var(--warm-white))] overflow-hidden shadow-soft"
                   >
                     <img
                       src={f.photo}

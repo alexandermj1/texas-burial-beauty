@@ -43,7 +43,7 @@ describe("mortuary outreach", () => {
     ];
     const near = nearestMortuaries(garland, places, 2);
     expect(near.map((p) => p.id)).toEqual(["garland", "richardson"]);
-    expect(near[0].miles).toBeLessThan(1);
+    expect(near[0]!.miles).toBeLessThan(1);
   });
   it("gives mortuaries we are currently working with their own tag, separate from positive", () => {
     expect(outreachTone("partner")).toBe("partner");
@@ -52,8 +52,8 @@ describe("mortuary outreach", () => {
     const all = [
       { id: "1", group_name: "McKay's" }, { id: "2", group_name: "mckay's " }, { id: "3", group_name: "Guerra Gutierrez" }, { id: "4", group_name: null },
     ];
-    expect(groupSiblings(all[0], all).map((r) => r.id)).toEqual(["2"]);
-    expect(groupSiblings(all[3], all)).toEqual([]);
+    expect(groupSiblings(all[0]!, all).map((r) => r.id)).toEqual(["2"]);
+    expect(groupSiblings(all[3]!, all)).toEqual([]);
   });
   it("gives Bayer its own link and California areas, leaving the Texas link unchanged", () => {
     expect(mortuaryVisitUrl("bayer")).toBe("https://texascemeterybrokers.com/bayer/mortuary-visit");

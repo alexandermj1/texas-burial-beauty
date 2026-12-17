@@ -96,7 +96,7 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  return s.length % 2 ? s[m] : (s[m - 1]! + s[m]!) / 2;
 };
 const round5 = (n: number) => Math.round(n / 5) * 5;
 const feeStat = (name: string, list: number[]) => ({ name, count: list.length, average: round5(mean(list)), smallSample: list.length < 10 });
@@ -108,7 +108,7 @@ export const TRANSFER_FEES = {
   cemeteriesTracked: records.length,
   recorded: fees.length,
   average: round5(mean(fees.map((f) => f.transferFee))),
-  median: round5(median(fees.map((f) => f.transferFee))),
+  median: round5(median(fees.map((f) => f.transferFee))!),
   highest: Math.max(...fees.map((f) => f.transferFee)),
   lowest: Math.min(...fees.map((f) => f.transferFee)),
   areas: [...grouped, rest].filter((a) => a.count > 0).sort((a, b) => b.average - a.average),
@@ -161,7 +161,7 @@ export const CALIFORNIA = {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const indexed = (series: Record<number, number>, year: number) =>
-  series[year] === undefined ? null : round1((series[year] / series[TREND_BASE_YEAR]) * 100);
+  series[year] === undefined ? null : round1((series[year] / series[TREND_BASE_YEAR]!) * 100);
 
 export type TrendKey = "texas" | "california" | "core" | "headline";
 export type TrendPoint = { year: number } & Record<TrendKey, number | null>;
@@ -170,7 +170,7 @@ export type TrendPoint = { year: number } & Record<TrendKey, number | null>;
 const texasIndex = (year: number): number =>
   year <= TREND_BASE_YEAR
     ? 100 / (1 + PLOT_GROWTH_BEFORE_2021) ** (TREND_BASE_YEAR - year)
-    : texasIndex(year - 1) * (1 + PLOT_GROWTH_BY_YEAR[year]);
+    : texasIndex(year - 1) * (1 + PLOT_GROWTH_BY_YEAR[year]!);
 
 /** Every series indexed to 2021 = 100. */
 export const TREND: TrendPoint[] = Array.from({ length: TREND_LAST_YEAR - 2018 + 1 }, (_, i) => {
@@ -190,11 +190,11 @@ const lastPoint = TREND[TREND.length - 1];
 const years = TREND_LAST_YEAR - TREND_BASE_YEAR;
 /** Headline trend figures, 2021 to 2026. */
 export const TREND_SUMMARY = {
-  plotTotal: Math.round(lastPoint.texas! - 100),
-  coreTotal: Math.round(lastPoint.core! - 100),
-  coreAnnual: round1(((lastPoint.core! / 100) ** (1 / years) - 1) * 100),
+  plotTotal: Math.round(lastPoint!.texas! - 100),
+  coreTotal: Math.round(lastPoint!.core! - 100),
+  coreAnnual: round1(((lastPoint!.core! / 100) ** (1 / years) - 1) * 100),
   /** Plot price growth after core inflation is taken out. */
-  realTotal: Math.round((lastPoint.texas! / lastPoint.core! - 1) * 100),
+  realTotal: Math.round((lastPoint!.texas! / lastPoint!.core! - 1) * 100),
 };
 
 /** Statewide average cemetery price implied for each year by the yearly rises. */
@@ -222,19 +222,19 @@ const matchIndex = INFLATION_GAP.findIndex((p, i) => p.cemetery <= brokerNow && 
 const matchFrom = INFLATION_GAP[matchIndex];
 const matchTo = INFLATION_GAP[matchIndex + 1];
 export const INFLATION_GAP_SUMMARY = {
-  basePrice: gapBase.cemetery,
-  lastPrice: gapLast.cemetery,
-  inflationOnly: gapLast.inflationOnly,
-  rise: gapLast.cemetery - gapBase.cemetery,
-  inflationPart: gapLast.inflationOnly - gapBase.cemetery,
-  abovePart: gapLast.above,
+  basePrice: gapBase!.cemetery,
+  lastPrice: gapLast!.cemetery,
+  inflationOnly: gapLast!.inflationOnly,
+  rise: gapLast!.cemetery - gapBase!.cemetery,
+  inflationPart: gapLast!.inflationOnly - gapBase!.cemetery,
+  abovePart: gapLast!.above,
   /** Share of the dollar rise that is above core inflation. */
-  aboveShare: Math.round((gapLast.above / (gapLast.cemetery - gapBase.cemetery)) * 100),
+  aboveShare: Math.round((gapLast!.above / (gapLast!.cemetery - gapBase!.cemetery)) * 100),
   broker: brokerNow,
   /** The broker price in the base year: the broker share of that year's cemetery price. */
-  brokerBase: gapBase.broker,
+  brokerBase: gapBase!.broker,
   /** How far today's broker resale price sits below the inflation-only price. */
-  brokerBelowInflationOnly: Math.round((1 - brokerNow / gapLast.inflationOnly) * 100),
+  brokerBelowInflationOnly: Math.round((1 - brokerNow / gapLast!.inflationOnly) * 100),
   /** The years whose average cemetery prices sit either side of today's broker resale price. */
   brokerMatch: matchFrom && matchTo
     ? { from: matchFrom.year, to: matchTo.year, at: matchFrom.year + (brokerNow - matchFrom.cemetery) / (matchTo.cemetery - matchFrom.cemetery) }

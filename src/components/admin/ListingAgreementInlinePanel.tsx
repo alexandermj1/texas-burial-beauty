@@ -75,7 +75,7 @@ const Field = ({
 );
 
 const inputCls =
-  "w-full h-9 px-2 rounded-md bg-background border border-border/60 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+  "w-full h-9 px-2 rounded-md bg-background border border-border/60 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 
 export default function ListingAgreementInlinePanel({ seller, hasGenerated, hideListingOption, netPerPlot, plotDescriptionOverride, onGenerated }: Props) {
   const { toast } = useToast();

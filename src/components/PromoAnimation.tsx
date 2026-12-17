@@ -1,7 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, CheckCircle, Search, MapPin, Shield, TrendingDown, FileText, DollarSign, Users, Clock, Award, Heart, Home } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 function useCountUp(target: number, duration = 2000, inView: boolean) {
   const [count, setCount] = useState(0);

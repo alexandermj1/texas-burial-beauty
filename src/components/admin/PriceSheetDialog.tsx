@@ -181,7 +181,7 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
   const field = (label: string, value: string) => <div className="flex justify-between gap-4 border-b border-border/50 py-2 text-xs"><dt className="text-muted-foreground">{label}</dt><dd className="text-right font-medium tabular-nums">{value}</dd></div>;
 
   return <Dialog open={open} onOpenChange={v => { if (!v) onClose(); }}>
-    <DialogContent className="flex h-[94dvh] w-[calc(100%-24px)] max-w-[1536px] flex-col gap-0 overflow-y-auto rounded-xl bg-card p-0 font-body sm:overflow-hidden [&_h2]:!font-body [&_h4]:!font-body sm:w-[calc(100%-48px)] motion-reduce:animate-none [&>button]:print:hidden">
+    <DialogContent className="flex h-[94dvh] w-[calc(100%-24px)] max-w-[1536px] flex-col gap-0 overflow-y-auto rounded-xl bg-card p-0 font-body sm:overflow-hidden [&_h2]:!font-body [&_h4]:!font-body sm:w-[calc(100%-48px)] motion-reduce:animate-none print:[&>button]:hidden">
       <header className="flex flex-wrap items-center shrink-0 gap-3 border-b border-border px-5 py-3 pr-12 sm:px-7 sm:pr-14">
         <FileSpreadsheet className="h-6 w-6 text-primary" />
         <div className="mr-auto min-w-40 flex-1"><DialogTitle className="text-xl font-semibold tracking-normal">Price sheet</DialogTitle><DialogDescription className="mt-1 text-xs">{loading ? "Checking inventory and paperwork…" : `${rows.filter(r => r.active).length} active seller records · ${rows.filter(r => !r.active).length} sold / closed · Checked ${updated || "—"}`}</DialogDescription></div>

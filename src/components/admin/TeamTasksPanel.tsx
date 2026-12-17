@@ -65,7 +65,7 @@ const TeamTasksPanel = () => {
   const [editDetail, setEditDetail] = useState("");
   const [confirmTask, setConfirmTask] = useState<Task | null>(null);
 
-  const myName = cleanDisplayName(user?.user_metadata?.full_name) || user?.email?.split("@")[0] || "Someone";
+  const myName = cleanDisplayName(user?.user_metadata?.["full_name"]) || user?.email?.split("@")[0] || "Someone";
 
   const load = async () => {
     const { data } = await supabase
@@ -227,7 +227,7 @@ const TeamTasksPanel = () => {
                     </span>
                   )}
                   {t.priority !== "normal" && (
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${p.cls}`}>{p.label}</span>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${p!.cls}`}>{p!.label}</span>
                   )}
                   <span className="text-[10px] text-muted-foreground">
                     {t.done
@@ -277,14 +277,14 @@ const TeamTasksPanel = () => {
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) addTask(); }}
           placeholder="What needs doing?"
-          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
         />
         <textarea
           value={detail}
           onChange={(e) => setDetail(e.target.value)}
           rows={2}
           placeholder="Any helpful context (optional)"
-          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs resize-none focus:outline-hidden focus:ring-2 focus:ring-primary/30"
         />
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -356,7 +356,7 @@ const TeamTasksPanel = () => {
       )}
 
       {confirmTask && (
-        <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-sm" onClick={() => setConfirmTask(null)}>
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-xs" onClick={() => setConfirmTask(null)}>
           <div className="bg-card border border-border rounded-2xl w-full max-w-sm p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
             <div>
               <h3 className="font-display text-lg text-foreground">Mark this as done?</h3>

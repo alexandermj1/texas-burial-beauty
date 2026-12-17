@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cleanAttentionText, taskSteps } from "@/lib/attentionText";
 import { isQuoteNeededAttention, type AttentionEntry } from "@/lib/humanAttention";
 
-export default function StaffTaskNotice({ entry, submissionId }: { entry?: AttentionEntry; submissionId?: string }) {
+export default function StaffTaskNotice({ entry, submissionId }: { entry?: AttentionEntry | undefined; submissionId?: string | undefined }) {
   if (!entry) return null;
   const task = entry.attention;
   const quote = isQuoteNeededAttention(task);

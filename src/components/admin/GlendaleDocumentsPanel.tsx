@@ -87,7 +87,7 @@ export default function GlendaleDocumentsPanel({ uploadToken }: { uploadToken?: 
     setPages(old => old.filter(p => p.id !== id));
   };
   const move = (index: number, direction: number) => {
-    setPages(old => { const next = [...old]; const destination = index + direction; if (destination < 0 || destination >= next.length) return old; [next[index], next[destination]] = [next[destination], next[index]]; return next; });
+    setPages(old => { const next = [...old]; const destination = index + direction; if (destination < 0 || destination >= next.length) return old; [next[index], next[destination]] = [next[destination]!, next[index]!]; return next; });
   };
   const save = async () => {
     if ((!uploadOnly && !user) || busy || !pages.length) return;
@@ -109,10 +109,10 @@ export default function GlendaleDocumentsPanel({ uploadToken }: { uploadToken?: 
       if (!validScanPages(paths)) throw new Error('Invalid document pages');
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i]; const path = paths[i];
-        if (uploaded.current.has(path)) continue;
-        const { error } = await supabase.storage.from(GLENDALE_BUCKET).upload(path, page.blob, { contentType: 'image/jpeg', upsert: false });
+        if (uploaded.current.has(path!)) continue;
+        const { error } = await supabase.storage.from(GLENDALE_BUCKET).upload(path!, page!.blob, { contentType: 'image/jpeg', upsert: false });
         if (error && !/already exists|duplicate/i.test(error.message)) throw error;
-        uploaded.current.add(path);
+        uploaded.current.add(path!);
       }
       const { error: insertError } = await supabase.from('glendale_documents' as any).insert({ id: documentId.current, name: scanName(name), pages: paths, created_by: user.id });
       if (insertError && insertError.code !== '23505') throw insertError;

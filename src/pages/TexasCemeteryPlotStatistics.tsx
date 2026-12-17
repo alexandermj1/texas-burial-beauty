@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, Phone } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
@@ -40,7 +40,7 @@ const sanAntonio = channelPrices(area("san-antonio").average);
 const ground = PROPERTY_TYPES.find((t) => t.id === "ground")!;
 const topFee = TRANSFER_FEES.areas[0];
 const growthPct = Math.round(PLOT_GROWTH * 100);
-const latestGrowthPct = Math.round(PLOT_GROWTH_LATEST * 100);
+const latestGrowthPct = Math.round(PLOT_GROWTH_LATEST! * 100);
 /** How the plot rise compares with core inflation, in words that stay true if the figures change. */
 const plotRatio = TREND_SUMMARY.plotTotal / TREND_SUMMARY.coreTotal;
 const plotVsCore = plotRatio >= 3 ? "more than three times" : plotRatio >= 2 ? "more than twice" : "well above";
@@ -94,7 +94,7 @@ const keyFacts = [
   `Greater Houston is the most expensive area at ${usd(houston.cemetery)} per space, followed by Dallas–Fort Worth at ${usd(dallas.cemetery)}.`,
   `${SHARE_AT_OR_ABOVE_15K}% of Texas plots carry a cemetery price of $15,000 or more per space.`,
   `Texas cemeteries charge an average recorded transfer fee of ${usd(TRANSFER_FEES.average)} when a plot changes hands.`,
-  `${SPACES_OWNED[0].share}% of Texas plot owners hold a single space and ${SPACES_OWNED[1].share}% hold two; the average owner holds ${AVERAGE_SPACES_OWNED}.`,
+  `${SPACES_OWNED[0]!.share}% of Texas plot owners hold a single space and ${SPACES_OWNED[1]!.share}% hold two; the average owner holds ${AVERAGE_SPACES_OWNED}.`,
 ];
 
 const faqs = [
@@ -105,7 +105,7 @@ const faqs = [
   { q: "How much is a burial plot in Dallas–Fort Worth?", a: `${usd(dallas.cemetery)} per space at the cemetery's current price. Resold, a Dallas–Fort Worth plot averages ${usd(dallas.broker)} through a cemetery broker and ${usd(dallas.classified)} through online classifieds or eBay.` },
   { q: "How much does a cemetery plot cost in Austin and San Antonio?", a: `Austin and Central Texas average ${usd(austin.cemetery)} per space and San Antonio and South Texas average ${usd(sanAntonio.cemetery)}, at the cemetery's current price. Both figures rest on smaller samples than Houston and Dallas–Fort Worth.` },
   { q: "How much does a cemetery plot resell for in Texas?", a: `A Texas plot sold through a cemetery broker averages ${brokerPct}% of the cemetery's current price, and one sold through online classified listings or eBay averages ${classifiedPct}%. On the average Texas plot that is ${usd(tx.broker)} against ${usd(tx.classified)}, a difference of ${usd(tx.broker - tx.classified)} before commissions and fees.` },
-  { q: "How much is a cemetery transfer fee in Texas?", a: `The average recorded transfer fee across ${TRANSFER_FEES.recorded} Texas cemeteries is ${usd(TRANSFER_FEES.average)} and the median is ${usd(TRANSFER_FEES.median)}. ${topFee.name} averages ${usd(topFee.average)}, and the highest fee recorded is ${usd(TRANSFER_FEES.highest)}.` },
+  { q: "How much is a cemetery transfer fee in Texas?", a: `The average recorded transfer fee across ${TRANSFER_FEES.recorded} Texas cemeteries is ${usd(TRANSFER_FEES.average)} and the median is ${usd(TRANSFER_FEES.median)}. ${topFee!.name} averages ${usd(topFee!.average)}, and the highest fee recorded is ${usd(TRANSFER_FEES.highest)}.` },
 ];
 
 const jsonLd: Record<string, unknown>[] = [
@@ -373,7 +373,7 @@ const TexasCemeteryPlotStatistics = () => (
                 {trendRows.map((p) => (
                   <tr key={p.year} className="border-b border-foreground/10">
                     <th scope="row" className="py-3 pr-4 font-medium text-foreground">{p.year}</th>
-                    <td className="py-3 pr-4 text-foreground/85">{PLOT_GROWTH_BY_YEAR[p.year] ? `${Math.round(PLOT_GROWTH_BY_YEAR[p.year] * 100)}%` : "Base year"}</td>
+                    <td className="py-3 pr-4 text-foreground/85">{PLOT_GROWTH_BY_YEAR[p.year] ? `${Math.round(PLOT_GROWTH_BY_YEAR[p.year]! * 100)}%` : "Base year"}</td>
                     <td className="py-3 pr-4 text-foreground/85">{p.texas!.toFixed(1)}</td>
                     <td className="py-3 pr-4 text-foreground/85">{usd(impliedTexasAverage(p.year))}</td>
                     <td className="py-3 pr-4 text-foreground/85">{p.core!.toFixed(1)}</td>
@@ -636,7 +636,7 @@ const TexasCemeteryPlotStatistics = () => (
 
         <Stat ownerWritten id="price-bands" n={6} eyebrow="Price distribution" figure="Distribution of Texas plots by cemetery price, with the cumulative share."
           title="How are Texas burial plot prices distributed?"
-          answer={<>Prices of burial plots across the state are fairly evenly distributed, with no band making up more than 30% of the total market. Half of all burial plots were between {usd(TEXAS_MIDDLE_HALF.low)} and {usd(TEXAS_MIDDLE_HALF.high)}, and almost 40% of burial plots have a cemetery retail price of more than $15,000. As of {STATS_EDITION}, about {PRICE_BANDS[0].share}% are under $5,000, excluding church cemeteries and municipal cemeteries.</>}
+          answer={<>Prices of burial plots across the state are fairly evenly distributed, with no band making up more than 30% of the total market. Half of all burial plots were between {usd(TEXAS_MIDDLE_HALF.low)} and {usd(TEXAS_MIDDLE_HALF.high)}, and almost 40% of burial plots have a cemetery retail price of more than $15,000. As of {STATS_EDITION}, about {PRICE_BANDS[0]!.share}% are under $5,000, excluding church cemeteries and municipal cemeteries.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations by the cemetery's current price per space. The upper panel adds the bands together from the lowest price up.`}>
           <PriceBandChart />
         </Stat>
@@ -650,7 +650,7 @@ const TexasCemeteryPlotStatistics = () => (
 
         <Stat ownerWritten id="transfer-fees" n={8} eyebrow="Transfer fees" figure="Average recorded cemetery transfer fee, by area."
           title="How much is a cemetery transfer fee in Texas?"
-          answer={<>Transfer fees in Texas did not change much compared with last year, with average fees of {usd(TRANSFER_FEES.average)} and a median of {usd(TRANSFER_FEES.median)}. Fees are highest in {topFee.name} at {usd(topFee.average)} on average, which is in alignment with Houston having the highest-priced cemetery property in the state. The largest single fee recorded is {usd(TRANSFER_FEES.highest)} and the lowest is {usd(TRANSFER_FEES.lowest)}.</>}
+          answer={<>Transfer fees in Texas did not change much compared with last year, with average fees of {usd(TRANSFER_FEES.average)} and a median of {usd(TRANSFER_FEES.median)}. Fees are highest in {topFee!.name} at {usd(topFee!.average)} on average, which is in alignment with Houston having the highest-priced cemetery property in the state. The largest single fee recorded is {usd(TRANSFER_FEES.highest)} and the lowest is {usd(TRANSFER_FEES.lowest)}.</>}
           source={`Source: Texas Cemetery Brokers transfer-fee directory, ${STATS_EDITION} Annual Report. Average of fees recorded at ${TRANSFER_FEES.recorded} of the ${TRANSFER_FEES.cemeteriesTracked} Texas cemeteries tracked. Fees are set by each cemetery and can change; areas marked "smaller sample" have fewer than 10 recorded fees.`}>
           <TransferFeeChart />
           <p className="mt-8 text-sm text-muted-foreground">Fees for individual cemeteries are listed in the <Link to="/cemetery-transfer-process-texas#cemetery-transfer-fees" className="font-medium text-report-blue underline decoration-report-blue/30 underline-offset-4 hover:decoration-report-blue">Texas transfer-fee directory</Link>.</p>
@@ -661,7 +661,7 @@ const TexasCemeteryPlotStatistics = () => (
 
         <Stat ownerWritten id="ownership" n={9} eyebrow="Ownership" figure="Share of owners by number of spaces held."
           title="How many spaces does a Texas plot owner hold?"
-          answer={<>The average cemetery property owner looking to sell on the secondary market owns {AVERAGE_SPACES_OWNED} spaces, with slightly less than half of all people reselling owning a single space ({SPACES_OWNED[0].share}%) and {SPACES_OWNED[1].share}% owning a pair. {SPACES_OWNED[2].share + SPACES_OWNED[3].share}% of families owned three or more spaces.</>}
+          answer={<>The average cemetery property owner looking to sell on the secondary market owns {AVERAGE_SPACES_OWNED} spaces, with slightly less than half of all people reselling owning a single space ({SPACES_OWNED[0]!.share}%) and {SPACES_OWNED[1]!.share}% owning a pair. {SPACES_OWNED[2]!.share + SPACES_OWNED[3]!.share}% of families owned three or more spaces.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations (${SAMPLE.spaces} spaces) by number of spaces held.`}>
           <SpacesOwnedChart />
         </Stat>
@@ -755,7 +755,7 @@ const TexasCemeteryPlotStatistics = () => (
                 ["/what-is-my-cemetery-plot-worth-texas", "What is my cemetery plot worth?"],
                 ["/cemetery-transfer-process-texas", "The Texas cemetery transfer process"],
                 ["/cemeteries", "Texas cemetery directory"],
-              ].map(([to, label]) => <li key={to}><Link to={to} className="flex items-center justify-between gap-4 py-4 text-foreground/85 transition-colors hover:text-report-blue">{label}<ArrowRight className="h-4 w-4 shrink-0" /></Link></li>)}
+              ].map(([to, label]) => <li key={to}><Link to={to!} className="flex items-center justify-between gap-4 py-4 text-foreground/85 transition-colors hover:text-report-blue">{label}<ArrowRight className="h-4 w-4 shrink-0" /></Link></li>)}
             </ul>
           </div>
         </section>

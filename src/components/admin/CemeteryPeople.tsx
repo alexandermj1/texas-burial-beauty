@@ -304,7 +304,7 @@ function Field({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+        className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
       />
     </label>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, BellRing, Camera } from "lucide-react";
 import type { FlagshipCemetery, FlagshipSection, PriceTier } from "@/data/flagshipCemeteries";

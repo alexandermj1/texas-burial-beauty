@@ -229,7 +229,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
@@ -282,7 +282,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                               value={p.description}
                               onChange={(e) => setPlots((ps) => ps.map((x) => x.id === p.id ? { ...x, description: e.target.value } : x))}
                               placeholder={`Plot ${i + 1} description (cemetery, section, type, space #)`}
-                              className="h-10 px-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                              className="h-10 px-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                             />
                             <div className="relative">
                               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
@@ -291,7 +291,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                                 value={p.amount}
                                 onChange={(e) => setPlots((ps) => ps.map((x) => x.id === p.id ? { ...x, amount: e.target.value } : x))}
                                 placeholder="0"
-                                className="w-full h-10 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                                className="w-full h-10 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                               />
                             </div>
                           </div>
@@ -324,7 +324,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                           value={totalOverride}
                           onChange={(e) => setTotalOverride(e.target.value)}
                           placeholder="Defaults to sum above"
-                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                         />
                       </div>
                     </div>
@@ -339,7 +339,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                           value={feeCap}
                           onChange={(e) => setFeeCap(e.target.value)}
                           placeholder="e.g. 350"
-                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                          className="w-full h-11 pl-7 pr-3 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                         />
                       </div>
                     </div>
@@ -354,7 +354,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                       onChange={(e) => setCustomMessage(e.target.value)}
                       placeholder="Optional. Anything you want to add for this seller specifically."
                       rows={3}
-                      className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-none"
+                      className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-none"
                     />
                   </div>
                 </>
@@ -367,7 +367,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                         <input
                           value={editedSubject}
                           onChange={(e) => setEditedSubject(e.target.value)}
-                          className="flex-1 h-8 px-2 rounded bg-background border border-border/60 text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
+                          className="flex-1 h-8 px-2 rounded bg-background border border-border/60 text-foreground text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                         />
                       ) : (
                         <span className="text-xs text-foreground truncate">{currentSubject}</span>
@@ -386,7 +386,7 @@ const TexasQuoteDialog = ({ submission, open, onClose, onSave }: Props) => {
                       value={editedBody}
                       onChange={(e) => setEditedBody(e.target.value)}
                       rows={22}
-                      className="w-full font-mono text-[12px] leading-relaxed p-4 rounded-lg bg-background border border-border/60 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-y"
+                      className="w-full font-mono text-[12px] leading-relaxed p-4 rounded-lg bg-background border border-border/60 text-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-y"
                     />
                   ) : (
                     <div className="bg-muted/30 rounded-lg p-5 border border-border/40 font-mono text-[12px] leading-relaxed text-foreground whitespace-pre-wrap">

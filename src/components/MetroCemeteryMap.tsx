@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
-import L from "leaflet";
+import L from "@/lib/leaflet";
 import "leaflet/dist/leaflet.css";
 import {
   MapPin,
@@ -111,8 +111,8 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
   const [metroIdx, setMetroIdx] = useState(() => metroIndexForRegions(regions));
   const activeMetro = METRO_OPTIONS[metroIdx];
   const showTabs = metroTabs;
-  const effRegions = showTabs ? activeMetro.regions : regions;
-  const effMetro = showTabs ? (activeMetro.label === "All Texas" ? "Texas" : activeMetro.label) : metro;
+  const effRegions = showTabs ? activeMetro!.regions : regions;
+  const effMetro = showTabs ? (activeMetro!.label === "All Texas" ? "Texas" : activeMetro!.label) : metro;
 
   // Keep the selected tab in step when the caller's region scope changes.
   const regionsKey = regions.join("|");
@@ -199,7 +199,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
     if (!set.length || !mapEl.current || mapRef.current) return;
     try {
         const map = L.map(mapEl.current, {
-          center: [set[0].lat, set[0].lng],
+          center: [set[0]!.lat, set[0]!.lng],
           zoom: DEFAULT_ZOOM,
           zoomControl: true,
           scrollWheelZoom: false,
@@ -246,8 +246,8 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
     if (!mapRef.current) return;
     Object.keys(markers.current).forEach((n) => {
       if (n !== active) {
-        markers.current[n].setIcon(markerIcon(bandInfo(metaFor(n).band).pin));
-        markers.current[n].setZIndexOffset(0);
+        markers.current[n]!.setIcon(markerIcon(bandInfo(metaFor(n).band).pin));
+        markers.current[n]!.setZIndexOffset(0);
       }
     });
     if (active && markers.current[active]) {
@@ -285,7 +285,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
     if (!filtered.length) return;
     if (sort === "distance" && here) return; // keep the "near me" framing
     if (filtered.length === 1) {
-      map.setView([filtered[0].lat, filtered[0].lng], 13);
+      map.setView([filtered[0]!.lat, filtered[0]!.lng], 13);
     } else {
       map.fitBounds(L.latLngBounds(filtered.map((c) => [c.lat, c.lng] as [number, number])), { padding: [64, 64] });
     }
@@ -468,7 +468,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by cemetery or city"
                 aria-label="Search cemeteries"
-                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-background border border-border/70 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-background border border-border/70 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-primary/50 transition-colors"
               />
             </label>
 
@@ -484,7 +484,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
                 type="text"
                 autoComplete="street-address"
                 inputMode="text"
-                className="w-full pl-10 pr-[6.5rem] py-2.5 rounded-full bg-background border border-border/70 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                className="w-full pl-10 pr-[6.5rem] py-2.5 rounded-full bg-background border border-border/70 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-primary/50 transition-colors"
               />
               <div className="absolute right-1.5 flex items-center gap-1">
                 <button
@@ -532,7 +532,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className={`relative overflow-hidden bg-card ${widget ? "rounded-2xl border border-border/60 shadow-sm" : "rounded-3xl border border-border/70 shadow-soft"}`}
+            className={`relative overflow-hidden bg-card ${widget ? "rounded-2xl border border-border/60 shadow-xs" : "rounded-3xl border border-border/70 shadow-soft"}`}
           >
             <div ref={mapEl} className={`w-full bg-[hsl(38_35%_95%)] ${widget ? "h-[19rem] sm:h-[24rem] lg:h-[28rem]" : "h-[20rem] sm:h-[32rem] md:h-[40rem] lg:h-[46rem] xl:h-[52rem]"}`} />
 
@@ -552,7 +552,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
 
             {/* Overlay chrome */}
             <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2.5 sm:p-4">
-              <span className="pointer-events-auto rounded-full bg-background/90 backdrop-blur px-2.5 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.22em] text-foreground/70 border border-border/60 shadow-sm">
+              <span className="pointer-events-auto rounded-full bg-background/90 backdrop-blur px-2.5 py-1.5 sm:px-4 sm:py-2 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.22em] text-foreground/70 border border-border/60 shadow-xs">
                 {filtered.length} {filtered.length === 1 ? "cemetery" : "cemeteries"}
                 <span className="hidden sm:inline"> · {effMetro}</span>
               </span>
@@ -561,7 +561,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
                   type="button"
                   onClick={resetView}
                   aria-label="Reset view"
-                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-background/90 backdrop-blur px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-foreground/80 border border-border/60 shadow-sm hover:text-primary transition-colors"
+                  className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-background/90 backdrop-blur px-2.5 py-1.5 sm:px-4 sm:py-2 text-xs font-medium text-foreground/80 border border-border/60 shadow-xs hover:text-primary transition-colors"
                 >
                   <Maximize2 className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Reset view</span>
                 </button>
@@ -574,7 +574,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
                 type="button"
                 onClick={() => setLegendOpen((o) => !o)}
                 aria-expanded={legendOpen}
-                className="sm:hidden inline-flex items-center gap-1.5 rounded-full bg-background/92 backdrop-blur border border-border/60 shadow-sm px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-foreground/70"
+                className="sm:hidden inline-flex items-center gap-1.5 rounded-full bg-background/92 backdrop-blur border border-border/60 shadow-xs px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-foreground/70"
               >
                 <span className="flex -space-x-1">
                   {([5, 3, 1] as const).map((b) => (
@@ -585,7 +585,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
               </button>
 
               <div
-                className={`${legendOpen ? "block" : "hidden"} sm:block pointer-events-none mt-2 sm:mt-0 rounded-2xl bg-background/92 backdrop-blur border border-border/60 shadow-sm px-3 py-2.5 sm:px-4 sm:py-3`}
+                className={`${legendOpen ? "block" : "hidden"} sm:block pointer-events-none mt-2 sm:mt-0 rounded-2xl bg-background/92 backdrop-blur border border-border/60 shadow-xs px-3 py-2.5 sm:px-4 sm:py-3`}
               >
                 <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground mb-2">Buyer interest</p>
                 <ul className="list-none p-0 m-0 space-y-1.5">
@@ -620,7 +620,7 @@ const MetroCemeteryMap = ({ regions, metro, blurb, searchable = false, fullBleed
                 const t = bandInfo(m.band);
                 const miles = here ? milesBetween(here, c) : null;
                 return (
-                  <li key={c.name} ref={(el) => (cardRefs.current[c.name] = el)}>
+                  <li key={c.name} ref={(el) => { cardRefs.current[c.name] = el; }}>
                     <div
                       onMouseEnter={() => {
                         fromListRef.current = true;

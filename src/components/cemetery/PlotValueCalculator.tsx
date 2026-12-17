@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowRight, Calculator, Minus, Plus, TrendingDown, Receipt } from "lucide-react";
 import type { FlagshipCemetery } from "@/data/flagshipCemeteries";
@@ -19,10 +19,10 @@ const PlotValueCalculator = ({ cemetery }: { cemetery: FlagshipCemetery }) => {
   const row = cemetery.pricing[typeIdx] ?? cemetery.pricing[0];
 
   const result = useMemo(() => {
-    const retailLo = row.retail[0] * spaces;
-    const retailHi = row.retail[1] * spaces;
-    const resaleLo = row.resale[0] * spaces;
-    const resaleHi = row.resale[1] * spaces;
+    const retailLo = row!.retail[0] * spaces;
+    const retailHi = row!.retail[1] * spaces;
+    const resaleLo = row!.resale[0] * spaces;
+    const resaleHi = row!.resale[1] * spaces;
     const saveLo = retailLo - resaleHi;
     const saveHi = retailHi - resaleLo;
     const pct = Math.round((1 - (resaleLo + resaleHi) / (retailLo + retailHi)) * 100);
@@ -173,7 +173,7 @@ const PlotValueCalculator = ({ cemetery }: { cemetery: FlagshipCemetery }) => {
                 {money(result.resaleLo)} – {money(result.resaleHi)}
               </p>
               <p className="text-sm text-background/75 leading-relaxed mb-5">
-                Based on what comparable {row.type.toLowerCase()} property at {cemetery.name} has been trading for.
+                Based on what comparable {row!.type.toLowerCase()} property at {cemetery.name} has been trading for.
                 Garden, section and location move this number meaningfully — a broker confirms it against the deed.
               </p>
               <ul className="space-y-2.5 text-sm text-background/80">

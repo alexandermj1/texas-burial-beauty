@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 type StoryVariant = "split" | "wide" | "overlay" | "compact";
 
@@ -137,7 +137,7 @@ const StoryStrip = ({
                 {title}
               </h2>
               {body && (
-                <p className="text-sm sm:text-base font-light text-primary-foreground/85 leading-relaxed mb-5 drop-shadow-sm">
+                <p className="text-sm sm:text-base font-light text-primary-foreground/85 leading-relaxed mb-5 drop-shadow-xs">
                   {body}
                 </p>
               )}

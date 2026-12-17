@@ -215,7 +215,7 @@ const TYPE_CODES: { test: RegExp; codes: string[] }[] = [
 ];
 
 const codesForFile = (f: AnyFile): string[] => {
-  const type = String(f.extractedData?.document_type ?? "").toLowerCase();
+  const type = String(f.extractedData?.["document_type"] ?? "").toLowerCase();
   const hit = type ? TYPE_CODES.find((t) => t.test.test(type)) : undefined;
   if (hit) return hit.codes;
   // Nothing read yet (email attachments arrive unclassified): fall back to what
@@ -334,10 +334,10 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
   /** The "ask the seller these questions" email review flow. */
   const [ask, setAsk] = useState<null | {
     /** "names" = admin types the deed names off the deed; "email" = review + send. */
-    step?: "names" | "email";
-    deedNames?: { name: string; deceased: boolean }[];
-    loading?: boolean; sending?: boolean; html?: string; subject?: string;
-    known?: { label: string; value: string }[]; missing?: string[];
+    step?: "names" | "email" | undefined;
+    deedNames?: { name: string; deceased: boolean }[] | undefined;
+    loading?: boolean | undefined; sending?: boolean | undefined; html?: string | undefined; subject?: string | undefined;
+    known?: { label: string; value: string }[] | undefined; missing?: string[] | undefined;
   }>(null);
 
   /** Adding a one-off document to this file's checklist. */
@@ -385,21 +385,21 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         .eq("reminder_type", "document_request_auto_followup").eq("status", "sent")
         .is("deleted_at", null).order("sent_at", { ascending: false }).limit(1),
     ]);
-    const a = ((sub as Record<string, unknown> | null)?.ownership_answers ?? {}) as OwnershipAnswers;
+    const a = ((sub as Record<string, unknown> | null)?.["ownership_answers"] ?? {}) as OwnershipAnswers;
     setAnswers(a && typeof a === "object" ? a : {});
     setDeedNamesRaw(((sub as { deed_owner_names?: string | null } | null)?.deed_owner_names ?? "") || "");
     const savedPlotDesc = ((sub as { plot_description?: string | null } | null)?.plot_description ?? "").trim();
     // Mirror the "Locations being sold" line at the top of the profile exactly:
     // an office-verified autopilot location wins; otherwise the AI's reading of
     // the deed beats stale seller-entered wording saved earlier.
-    const verified = String((a as Record<string, any>)?.autopilot?.plotDescription ?? "").trim();
+    const verified = String((a as Record<string, any>)?.["autopilot"]?.plotDescription ?? "").trim();
     if (verified && verified === savedPlotDesc) {
       setPlotDescription(savedPlotDesc);
     } else {
       const deedLoc = await fetchDeedSellingLocation((sub as { email?: string | null } | null)?.email);
       setPlotDescription(deedLoc || savedPlotDesc);
     }
-    setPlotDescUpdatedAt(String((a as Record<string, any>)?.autopilot?.plotDescriptionUpdatedAt ?? "") || null);
+    setPlotDescUpdatedAt(String((a as Record<string, any>)?.["autopilot"]?.plotDescriptionUpdatedAt ?? "") || null);
     setRequestedAt(((sub as { documents_requested_at?: string | null } | null)?.documents_requested_at ?? null));
     setLastAutoFollowupAt(reminders?.[0]?.sent_at ?? null);
     setFollowupPausedAt(((sub as { document_followup_paused_at?: string | null } | null)?.document_followup_paused_at ?? null));
@@ -475,10 +475,10 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
           const { data: fuzzy } = await supabase.from("texas_cemeteries")
             .select("name, doc_rules, city").ilike("name", `%${stem}%`).limit(5);
           const rows = (fuzzy ?? []) as { name?: string; doc_rules?: unknown }[];
-          cem = (rows.find(r => r.doc_rules && Object.keys(r.doc_rules as object).length > 0) ?? rows[0]) as typeof cem;
+          cem = (rows.find(r => r.doc_rules && Object.keys(r.doc_rules as object).length > 0) ?? rows[0]) as unknown as typeof cem;
         }
       }
-      setRules(((cem as Record<string, unknown> | null)?.doc_rules ?? null) as CemeteryDocRules | null);
+      setRules(((cem as Record<string, unknown> | null)?.["doc_rules"] ?? null) as CemeteryDocRules | null);
       setCemName((cem as { name?: string } | null)?.name ?? null);
       setCemCity((cem as { city?: string | null } | null)?.city ?? null);
     }
@@ -497,8 +497,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     try {
       const at = new Date().toISOString();
       const nextAnswers = { ...(answers as Record<string, unknown>) };
-      nextAnswers.autopilot = {
-        ...((nextAnswers.autopilot ?? {}) as Record<string, unknown>),
+      nextAnswers["autopilot"] = {
+        ...((nextAnswers["autopilot"] ?? {}) as Record<string, unknown>),
         plotDescription: next,
         plotDescriptionUpdatedAt: at,
       };
@@ -631,8 +631,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     if (!frozen) return computedRequirements;
     // Once staff deliberately reassigns the cemetery, its old C-* forms must
     // disappear from the next request even though the sent checklist is frozen.
-    const cemeteryChanged = !!(answers as Record<string, unknown>).checklistCemetery
-      && !sameCemetery(String((answers as Record<string, unknown>).checklistCemetery), cemetery ?? "");
+    const cemeteryChanged = !!(answers as Record<string, unknown>)["checklistCemetery"]
+      && !sameCemetery(String((answers as Record<string, unknown>)["checklistCemetery"]), cemetery ?? "");
     const byKey = new Map(computedRequirements.map((r) => [reqDbKey(r), r]));
     const persisted = rows
       .filter((r) => r.doc_code && r.doc_code !== "REVIEW" && !(cemeteryChanged && r.doc_code.startsWith("C-")))
@@ -695,7 +695,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       // POAs are per-person; everything else is a single submission-level item.
       const poaPeople = requirements.filter((r) => r.code === "D21").map((r) => r.personName).filter(Boolean);
       const poaPerson = c.signature_name
-        || ((c.fill_data as Record<string, unknown> | null)?.seller_name as string | undefined)
+        || ((c.fill_data as Record<string, unknown> | null)?.["seller_name"] as string | undefined)
         || c.principal_key
         || (poaPeople.length === 1 ? poaPeople[0] : "");
       const key = code === "D21" ? `D21::${personKey(poaPerson)}` : `${code}::`;
@@ -828,9 +828,9 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
   useEffect(() => {
     if (review?.step !== 1) return;
     const a = answers as Record<string, unknown>;
-    setGreetName(String(a.packetGreeting ?? "").trim() || (sellerName ?? "").trim().split(/\s+/)[0] || "");
-    setEmailNote(String(a.packetEmailNote ?? ""));
-    setPageNote(String(a.packetNote ?? ""));
+    setGreetName(String(a["packetGreeting"] ?? "").trim() || (sellerName ?? "").trim().split(/\s+/)[0] || "");
+    setEmailNote(String(a["packetEmailNote"] ?? ""));
+    setPageNote(String(a["packetNote"] ?? ""));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [review?.step]);
 
@@ -1082,13 +1082,13 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       .eq("submission_id", submissionId).is("deleted_at", null).neq("status", "void");
     const rowsC = (cons ?? []) as Record<string, unknown>[];
     const drifted = rowsC.filter((c) => {
-      const fd = (c.fill_data ?? {}) as Record<string, unknown>;
-      const was = String(fd.cemetery ?? "").trim();
+      const fd = (c["fill_data"] ?? {}) as Record<string, unknown>;
+      const was = String(fd["cemetery"] ?? "").trim();
       return !!was && !sameCemetery(was, current);
     });
-    const markerWas = String((answers as Record<string, unknown>).checklistCemetery ?? "");
-    const changed = drifted.some((c) => !c.signed_at && !c.notarized_at && !c.completed_at
-      && !["signed", "notarized", "completed"].includes(String(c.status)))
+    const markerWas = String((answers as Record<string, unknown>)["checklistCemetery"] ?? "");
+    const changed = drifted.some((c) => !c["signed_at"] && !c["notarized_at"] && !c["completed_at"]
+      && !["signed", "notarized", "completed"].includes(String(c["status"])))
       || (!!markerWas && !sameCemetery(markerWas, current));
     if (!changed) {
       if (!markerWas) {
@@ -1099,24 +1099,24 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
 
     const countyState = cemCity ? `${cemCity}, TX` : "";
     for (const c of drifted) {
-      const fd = { ...((c.fill_data ?? {}) as Record<string, unknown>) };
-       const executed = !!c.signed_at || !!c.notarized_at || !!c.completed_at
-         || ["signed", "notarized", "completed"].includes(String(c.status));
+      const fd = { ...((c["fill_data"] ?? {}) as Record<string, unknown>) };
+       const executed = !!c["signed_at"] || !!c["notarized_at"] || !!c["completed_at"]
+         || ["signed", "notarized", "completed"].includes(String(c["status"]));
       if (executed) continue; // never rewrite paper someone has already signed
       const overrides: Record<string, unknown> = {
         ...fd,
         cemetery: current,
         ...(countyState ? { county_state: countyState, county: countyState } : {}),
-        supersede_contract_id: c.id,
+        supersede_contract_id: c["id"],
       };
       try {
         await supabase.functions.invoke("generate-contract", {
-          body: { submission_id: submissionId, kind: c.kind, overrides },
+          body: { submission_id: submissionId, kind: c["kind"], overrides },
         });
       } catch {
         // If the rebuild fails, retire the stale copy so nobody signs the wrong
         // cemetery — the broker can regenerate it from the checklist.
-        await supabase.from("contracts").update({ status: "void" }).eq("id", c.id as string);
+        await supabase.from("contracts").update({ status: "void" }).eq("id", c["id"] as string);
       }
     }
     await persistAnswers({ ...answers, checklistCemetery: current } as OwnershipAnswers);
@@ -1143,7 +1143,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         .eq("customer_profile_id", profileId);
       for (const f of cf ?? []) {
         const existing = candidates.find((c) => c.path === f.file_path);
-        if (existing) existing.summary = f.extracted_summary ?? existing.summary;
+        if (existing) existing.summary = (f.extracted_summary ?? existing.summary)!;
         else candidates.push({ name: f.file_name, path: f.file_path, summary: f.extracted_summary });
       }
     }
@@ -1181,12 +1181,12 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       const notes = [row?.notes, reason].filter(Boolean).join(" · ");
       const patch: Record<string, unknown> = { notes };
       if (!original) {
-        patch.status = "received";
-        patch.required_state = "received";
-        patch.manual_override = "received";
+        patch["status"] = "received";
+        patch["required_state"] = "received";
+        patch["manual_override"] = "received";
         closed += 1;
       }
-      await supabase.from("submission_documents").update(patch).eq("id", m.docId);
+      await supabase.from("submission_documents").update(patch as never).eq("id", m.docId);
     }
     return closed;
   };
@@ -1212,7 +1212,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         );
         const fresh: Record<string, unknown>[] = [];
         for (const ins of plan.inserts) {
-          const id = buriedByKey.get(keyOf(ins.doc_code as string, ins.person_name as string | null));
+          const id = buriedByKey.get(keyOf(ins["doc_code"] as string, ins["person_name"] as string | null));
           if (id) {
             const { error } = await supabase.from("submission_documents")
               .update({ ...ins, deleted_at: null, deleted_by: null } as never).eq("id", id);
@@ -1236,14 +1236,14 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         .select("id, principal_key, signature_name, fill_data, signed_at, notarized_at, completed_at, status")
         .eq("submission_id", submissionId).eq("kind", "poa").neq("status", "void");
       for (const c of (poaContracts ?? []) as Record<string, unknown>[]) {
-        if (c.signed_at || c.notarized_at || c.completed_at || ["signed", "notarized", "completed"].includes(String(c.status))) continue;
-        const fill = (c.fill_data ?? {}) as Record<string, unknown>;
+        if (c["signed_at"] || c["notarized_at"] || c["completed_at"] || ["signed", "notarized", "completed"].includes(String(c["status"]))) continue;
+        const fill = (c["fill_data"] ?? {}) as Record<string, unknown>;
         const names = [
-          ...(Array.isArray(fill.joint_names) ? fill.joint_names as string[] : []),
-          ...String(fill.seller_name ?? c.signature_name ?? c.principal_key ?? "").split(/\s*&\s*|\s+and\s+/i),
+          ...(Array.isArray(fill["joint_names"]) ? fill["joint_names"] as string[] : []),
+          ...String(fill["seller_name"] ?? c["signature_name"] ?? c["principal_key"] ?? "").split(/\s*&\s*|\s+and\s+/i),
         ].map((n) => personKey(n)).filter(Boolean);
-        if (names.length && names.some((n) => plan.wantedPoaPeople.has(n))) continue;
-        const { error } = await supabase.from("contracts").update({ status: "void" }).eq("id", c.id as string)
+        if (names.length && names.some((n) => plan.wantedPoaPeople.has(n!))) continue;
+        const { error } = await supabase.from("contracts").update({ status: "void" }).eq("id", c["id"] as string)
           .is("signed_at", null).is("notarized_at", null).is("completed_at", null);
         if (error) throw error;
       }
@@ -1337,7 +1337,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       const url = c.sign_token ? `${PUBLIC_SITE_URL}/sign/${c.sign_token}` : null;
       if (path && poas.some((p) => p.path === path)) continue;
       const name = (c as { signature_name?: string | null }).signature_name
-        ?? ((c as { fill_data?: Record<string, unknown> | null }).fill_data?.seller_name as string | undefined)
+        ?? ((c as { fill_data?: Record<string, unknown> | null }).fill_data?.["seller_name"] as string | undefined)
         ?? (r?.jointNames?.length ? r.jointNames.join(" & ") : null)
         ?? r?.personName ?? null;
       poas.push({ name: name ?? null, url, path });
@@ -1377,7 +1377,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     }
 
     const poaMailTo = poaRequirements.length
-      ? (mailFor(poaRequirements[0])?.address ?? null)
+      ? (mailFor(poaRequirements[0]!)?.address ?? null)
       : ORIGINALS_MAIL_ADDRESS;
     return { items, poas, docs, poaUrl, poaFor, poaMailTo };
 
@@ -1439,8 +1439,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
           .select("name,city").ilike("name", newCemetery).is("deleted_at", null).limit(2);
         if (cemeteryError) throw cemeteryError;
         if (matches?.length !== 1) throw new Error(`Could not uniquely match “${newCemetery}” to a current cemetery. Choose one with “Match to different cemetery” on the record.`);
-        selectedCemetery = matches[0];
-        if (!window.confirm(`Move this seller from ${cemetery || "the current cemetery"} to ${selectedCemetery.name}? ${newPlot ? `Also replace Locations being sold with “${newPlot}”.` : "The existing plot wording will remain; check that it belongs at the new cemetery."} Unsigned prepared documents will be rebuilt; signed copies stay unchanged.`)) return;
+        selectedCemetery = matches[0]!;
+        if (!window.confirm(`Move this seller from ${cemetery || "the current cemetery"} to ${selectedCemetery!.name}? ${newPlot ? `Also replace Locations being sold with “${newPlot}”.` : "The existing plot wording will remain; check that it belongs at the new cemetery."} Unsigned prepared documents will be rebuilt; signed copies stay unchanged.`)) return;
       }
       const done: string[] = [];
       const next = { ...(answers as Record<string, any>) } as Record<string, any>;
@@ -1449,8 +1449,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       const removing = requirements.filter((r) => plan.remove_keys.includes(reqKey(r)));
       if (removing.length) {
         const extraIds = removing.filter((r) => r.code.startsWith("X-")).map((r) => r.code.slice(2));
-        next.extraDocs = (next.extraDocs ?? []).filter((d: { id: string }) => !extraIds.includes(d.id));
-        next.removedDocs = [...new Set([...(next.removedDocs ?? []), ...removing.filter((r) => !r.code.startsWith("X-")).map(reqKey)])];
+        next["extraDocs"] = (next["extraDocs"] ?? []).filter((d: { id: string }) => !extraIds.includes(d.id));
+        next["removedDocs"] = [...new Set([...(next["removedDocs"] ?? []), ...removing.filter((r) => !r.code.startsWith("X-")).map(reqKey)])];
         const live = await fetchLiveRows();
         const ids = live.filter((x) => removing.some((r) => keyOf(x.doc_code, x.person_name) === reqDbKey(r))).map((x) => x.id);
         if (ids.length) await softDelete("submission_documents", ids);
@@ -1465,22 +1465,22 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
             : d.kind === "joint_poa" ? `Joint limited power of attorney — ${d.person} & ${d.person2}`
               : d.kind === "affidavit_heirship" ? "Affidavit of Heirship" : d.label);
         const doc = { id: crypto.randomUUID().slice(0, 8), kind: d.kind, label, why: d.why || undefined, person: d.person || undefined, person2: d.person2 || undefined, needsNotary: d.kind === "custom" ? d.needsNotary : true };
-        next.extraDocs = [...(next.extraDocs ?? []), doc];
+        next["extraDocs"] = [...(next["extraDocs"] ?? []), doc];
         const code = d.kind === "affidavit_heirship" ? "D12" : d.kind === "custom" ? `X-${doc.id}` : "D21";
-        next.removedDocs = (next.removedDocs ?? []).filter((k: string) => k !== `${code}::${d.person}`);
+        next["removedDocs"] = (next["removedDocs"] ?? []).filter((k: string) => k !== `${code}::${d.person}`);
         done.push(`added ${label}`);
       }
 
       // Locations being sold
       const plotChanged = !!newPlot && newPlot !== plotDescription.trim();
       if (plotChanged) {
-        next.autopilot = { ...(next.autopilot ?? {}), plotDescription: newPlot, plotDescriptionUpdatedAt: new Date().toISOString() };
+        next["autopilot"] = { ...(next["autopilot"] ?? {}), plotDescription: newPlot, plotDescriptionUpdatedAt: new Date().toISOString() };
         done.push(`changed the plot wording to "${newPlot}"`);
       }
 
-      next.packetGreeting = plan.greeting_name || greetName.trim();
-      next.packetEmailNote = plan.email_note;
-      next.packetNote = plan.page_note || (selectedCemetery && (answers.packetNote ?? "").includes(cemetery ?? "")
+      next["packetGreeting"] = plan.greeting_name || greetName.trim();
+      next["packetEmailNote"] = plan.email_note;
+      next["packetNote"] = plan.page_note || (selectedCemetery && (answers.packetNote ?? "").includes(cemetery ?? "")
         ? (answers.packetNote ?? "").split(cemetery ?? "").join(selectedCemetery.name)
         : plan.page_note);
       await persistAnswers(next as OwnershipAnswers);
@@ -1499,9 +1499,9 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         await supabase.from("customer_notes").insert({ submission_id: submissionId, body: `Updated the document request: ${done.join("; ")}.`, author_name: "AI agent (asked by staff)" } as never);
       }
       await load();
-      setGreetName(next.packetGreeting);
+      setGreetName(next["packetGreeting"]);
       setEmailNote(plan.email_note);
-      setPageNote(next.packetNote);
+      setPageNote(next["packetNote"]);
       setAiAskOpen(false);
       setAiInstruction("");
       toast.success(done.length ? "AI updated the request" : "AI filled in the notes", { description: plan.reason || "Check it, then preview and send." });
@@ -1513,7 +1513,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     } finally {
       setAiApplying(false);
     }
-  };
+  return undefined;
+};
 
   /** Save the greeting and messages so both the email and the seller's page use them. */
   const persistPacketMessages = async () => {
@@ -1540,7 +1541,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
 
       if (error || (data as { error?: string } | null)?.error) throw new Error((data as { error?: string } | null)?.error || error?.message);
       const res = data as { html?: string; subject?: string };
-      setReview({ step: 2, html: res?.html, subject: res?.subject });
+      setReview({ step: 2, html: res?.html!, subject: res?.subject! });
     } catch (e) {
       toast.error((e as Error).message);
       setReview({ step: 1 });
@@ -1590,7 +1591,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     } finally {
       setSending(false);
     }
-  };
+  return undefined;
+};
 
 
   /** One signer's mailing details exactly as the seller typed them in the family confirmation. */
@@ -1604,21 +1606,21 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     // The seller's confirmation page saves these under `v2.contacts`; the older
     // roster editor put them at the top level or on each person.
     const a = answers as Record<string, unknown>;
-    const v2c = ((a.v2 as Record<string, unknown> | undefined)?.contacts ?? {}) as Record<
+    const v2c = ((a["v2"] as Record<string, unknown> | undefined)?.["contacts"] ?? {}) as Record<
       string, { addr?: string; email?: string; phone?: string }
     >;
     const contacts: Record<string, { addr?: string; email?: string; phone?: string }> = {
       ...v2c,
-      ...((a.contacts ?? {}) as Record<string, { addr?: string; email?: string; phone?: string }>),
+      ...((a["contacts"] ?? {}) as Record<string, { addr?: string; email?: string; phone?: string }>),
     };
-    for (const p of (Array.isArray(a.people) ? (a.people as Record<string, string>[]) : [])) {
-      const pk = key(p?.name);
+    for (const p of (Array.isArray(a["people"]) ? (a["people"] as Record<string, string>[]) : [])) {
+      const pk = key(p?.["name"]!);
       if (!pk) continue;
       const ex = contacts[pk] ?? {};
       contacts[pk] = {
-        addr: ex.addr || String(p?.address ?? ""),
-        email: ex.email || String(p?.email ?? ""),
-        phone: ex.phone || String(p?.phone ?? ""),
+        addr: ex.addr || String(p?.["address"] ?? ""),
+        email: ex.email || String(p?.["email"] ?? ""),
+        phone: ex.phone || String(p?.["phone"] ?? ""),
       };
     }
     const k = key(name);
@@ -1626,17 +1628,17 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     if (!hit && k) {
       const [first] = k.split(" ");
       const last = k.split(" ").slice(-1)[0];
-      hit = Object.entries(contacts).find(([ck]) => ck.startsWith(first) && ck.endsWith(last))?.[1];
+      hit = Object.entries(contacts).find(([ck]) => ck.startsWith(first!) && ck.endsWith(last!))?.[1];
     }
     const raw = String(hit?.addr ?? "").replace(/\r/g, "").trim();
     const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
     let address = raw, city_state_zip = "";
     if (lines.length > 1) {
       address = lines.slice(0, -1).join(", ");
-      city_state_zip = lines[lines.length - 1];
+      city_state_zip = lines[lines.length - 1]!;
     } else {
       const m = /^(.*?),\s*([^,]+,\s*[A-Za-z]{2}\.?\s*\d{5}(?:-\d{4})?)$/.exec(raw);
-      if (m) { address = m[1].trim(); city_state_zip = m[2].trim(); }
+      if (m) { address = m[1]!.trim(); city_state_zip = m[2]!.trim(); }
     }
     return { address, city_state_zip, phone: String(hit?.phone ?? ""), email: String(hit?.email ?? "") };
   };
@@ -1673,8 +1675,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       const existing =
         live.find((c) => {
           const f = (c.fill_data ?? {}) as Record<string, unknown>;
-          const name = `${String(f.seller_name ?? "")} ${c.signature_name ?? ""}`.toLowerCase();
-          return wantedKeys.length ? wantedKeys.some((k) => name.includes(k)) : true;
+          const name = `${String(f["seller_name"] ?? "")} ${c.signature_name ?? ""}`.toLowerCase();
+          return wantedKeys.length ? wantedKeys.some((k) => name.includes(k!)) : true;
         }) ?? (wantedKeys.length ? undefined : live[0]);
       const prior = (existing?.fill_data ?? undefined) as Record<string, unknown> | undefined;
       const locked = !!(existing && ["signed", "notarized", "completed"].includes(String(existing.status)));
@@ -1689,27 +1691,27 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         locked,
 
         fields: (() => {
-          const principal = r.jointNames?.[0] ?? r.personName ?? str(prior?.seller_name) ?? str(s.name) ?? "";
+          const principal = r.jointNames?.[0] ?? r.personName ?? str(prior?.["seller_name"]) ?? str(s["name"]) ?? "";
           // The seller already gave us their mailing address in the family
           // confirmation — the POA is built from that, not asked for again.
           const c = questionnaireContact(principal);
           return {
             seller_name: principal,
             joint_second: r.jointNames?.[1] ?? "",
-            address: str(prior?.address) || c.address,
-            city_state_zip: str(prior?.city_state_zip) || c.city_state_zip,
-            phone: str(prior?.phone) || c.phone || str(s.phone),
-            email: str(prior?.email) || c.email || str(s.email),
-            cemetery: str(prior?.cemetery) || str(s.cemetery) || (cemName ?? ""),
-            county_state: str(prior?.county_state) || (s.cemetery_city ? `${str(s.cemetery_city)}, TX` : ""),
+            address: str(prior?.["address"]) || c.address,
+            city_state_zip: str(prior?.["city_state_zip"]) || c.city_state_zip,
+            phone: str(prior?.["phone"]) || c.phone || str(s["phone"]),
+            email: str(prior?.["email"]) || c.email || str(s["email"]),
+            cemetery: str(prior?.["cemetery"]) || str(s["cemetery"]) || (cemName ?? ""),
+            county_state: str(prior?.["county_state"]) || (s["cemetery_city"] ? `${str(s["cemetery_city"])}, TX` : ""),
             // Use the same resolved location shown at the top of the profile
             // ("Locations being sold") — office-verified wording, else the AI's
             // deed reading — never a stale seller-entered value saved earlier.
-            plot_description: plotDescription.trim() || str(s.plot_description) || str(prior?.plot_description) || plotHints[0]?.text ||
-              formatPlotDescription({ section: str(s.section), lawn: str(s.lawn), space_numbers: str(s.space_numbers) }),
-            plot_count: str(s.plot_count) || str(prior?.plot_count) || str(s.spaces),
-            listing_option: str(prior?.listing_option) || str(s.listing_tier) || "Starter",
-            authorized_min_total: str(prior?.authorized_min_total) || str(s.quote_amount),
+            plot_description: plotDescription.trim() || str(s["plot_description"]) || str(prior?.["plot_description"]) || plotHints[0]?.text ||
+              formatPlotDescription({ section: str(s["section"]), lawn: str(s["lawn"]), space_numbers: str(s["space_numbers"]) }),
+            plot_count: str(s["plot_count"]) || str(prior?.["plot_count"]) || str(s["spaces"]),
+            listing_option: str(prior?.["listing_option"]) || str(s["listing_tier"]) || "Starter",
+            authorized_min_total: str(prior?.["authorized_min_total"]) || str(s["quote_amount"]),
           };
         })(),
 
@@ -1725,7 +1727,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
    * extractor read off those documents rather than from our own intake fields.
    */
   const collectDeedPlots = async (s: Record<string, unknown>) => {
-    const profileId = s.customer_profile_id as string | undefined;
+    const profileId = s["customer_profile_id"] as string | undefined;
     if (!profileId) return [];
     const { data: cfiles } = await supabase.from("customer_files")
       .select("file_name, document_type, extracted_data").is("deleted_at", null)
@@ -1733,9 +1735,9 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     const out: { text: string; source: string }[] = [];
     const seen = new Set<string>();
     for (const f of (cfiles ?? []) as Record<string, unknown>[]) {
-      const d = (f.extracted_data ?? {}) as Record<string, unknown>;
-      const type = String(d.document_type ?? f.document_type ?? "");
-      if (!/deed|certificate|interment|ownership|contract/i.test(`${type} ${String(f.file_name ?? "")}`)) continue;
+      const d = (f["extracted_data"] ?? {}) as Record<string, unknown>;
+      const type = String(d["document_type"] ?? f["document_type"] ?? "");
+      if (!/deed|certificate|interment|ownership|contract/i.test(`${type} ${String(f["file_name"] ?? "")}`)) continue;
       const val = (k: string) => {
         const v = d[k];
         return v == null ? "" : String(v).replace(/\s+/g, " ").trim();
@@ -1753,7 +1755,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       const key = text.toLowerCase();
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ text, source: type || String(f.file_name ?? "Document") });
+      out.push({ text, source: type || String(f["file_name"] ?? "Document") });
     }
     return out;
   };
@@ -1782,13 +1784,13 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       out.push({ name: v, source });
     };
 
-    push(s.name, "Submission");
-    for (const n of String(s.deed_owner_names ?? "").split(/[,;\n]|\band\b|&/)) push(n, "Deed owner names");
-    for (const p of (Array.isArray(s.ownership_roster) ? s.ownership_roster : []) as Record<string, unknown>[]) {
-      push(p?.name, "Owner roster");
+    push(s["name"], "Submission");
+    for (const n of String(s["deed_owner_names"] ?? "").split(/[,;\n]|\band\b|&/)) push(n, "Deed owner names");
+    for (const p of (Array.isArray(s["ownership_roster"]) ? s["ownership_roster"] : []) as Record<string, unknown>[]) {
+      push(p?.["name"], "Owner roster");
     }
 
-    const profileId = s.customer_profile_id as string | undefined;
+    const profileId = s["customer_profile_id"] as string | undefined;
     const [{ data: cfiles }, { data: mails }] = await Promise.all([
       profileId
         ? supabase.from("customer_files")
@@ -1803,8 +1805,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     // which is where witnesses and cemetery staff end up.
     const SIGNER_KEYS = ["owners", "previous_owners", "purchaser", "principal", "seller", "owner", "purchaser_name", "grantee", "name_on_id", "full_name"];
     for (const f of (cfiles ?? []) as Record<string, unknown>[]) {
-      const d = (f.extracted_data ?? {}) as Record<string, unknown>;
-      const label = `Uploaded: ${String(d.document_type || f.document_type || f.file_name || "document")}`;
+      const d = (f["extracted_data"] ?? {}) as Record<string, unknown>;
+      const label = `Uploaded: ${String(d["document_type"] || f["document_type"] || f["file_name"] || "document")}`;
       for (const k of SIGNER_KEYS) {
         const v = d[k];
         if (typeof v === "string") push(v, label);
@@ -1814,10 +1816,10 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
 
     // How the seller writes their own name in email — display name and sign-off.
     for (const m of (mails ?? []) as Record<string, unknown>[]) {
-      const from = String(m.from_email ?? "").toLowerCase();
+      const from = String(m["from_email"] ?? "").toLowerCase();
       if (sellerEmail && from && from !== sellerEmail.toLowerCase()) continue;
-      push(m.from_name, "Email display name");
-      const body = String(m.body_text ?? "");
+      push(m["from_name"], "Email display name");
+      const body = String(m["body_text"] ?? "");
       const tail = body.trim().split(/\n/).slice(-6).join("\n");
       const sig = tail.match(/(?:regards|thanks|thank you|sincerely|best)[,!.]?\s*\n+\s*([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){0,3})/i);
       if (sig?.[1]) push(sig[1], "Email sign-off");
@@ -1825,7 +1827,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
 
     // Finally, keep only spellings that plausibly belong to a signer on this
     // document: the named principal(s), or anyone sharing a name part with them.
-    const signers = [r.personName, ...(r.jointNames ?? []), String(s.name ?? "")]
+    const signers = [r.personName, ...(r.jointNames ?? []), String(s["name"] ?? "")]
       .filter(Boolean).map((n) => String(n).toLowerCase());
     const parts = new Set(
       signers.flatMap((n) => n.split(/\s+/).filter((w) => w.length > 2)),
@@ -1878,7 +1880,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
           };
       // Revising an existing copy: the old version is retired server-side so the
       // seller's page can never keep showing it.
-      if (supersedeId) overrides.supersede_contract_id = supersedeId;
+      if (supersedeId) overrides["supersede_contract_id"] = supersedeId;
       const { data, error } = await supabase.functions.invoke("generate-contract", {
         body: { submission_id: submissionId, kind: r.contractKind, overrides },
       });
@@ -1927,9 +1929,9 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     // Reload, then wait until this panel shows the family tree that is saved now.
     const fresh = async () => {
       const { data } = await supabase.from("contact_submissions").select("ownership_answers").eq("id", submissionId).maybeSingle();
-      const want = JSON.stringify(((data?.ownership_answers ?? {}) as Record<string, unknown>).v2 ?? null);
+      const want = JSON.stringify(((data?.ownership_answers ?? {}) as Record<string, unknown>)["v2"] ?? null);
       await L().load();
-      await waitFor(() => JSON.stringify((L().answers as Record<string, unknown>).v2 ?? null) === want);
+      await waitFor(() => JSON.stringify((L().answers as Record<string, unknown>)["v2"] ?? null) === want);
       await sleep(150);
     };
     try {
@@ -1939,14 +1941,14 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
         try {
           if (op.kind === "instruction") {
             await fresh();
-            await L().applyAiInstruction(String(op.instruction ?? ""));
+            await L().applyAiInstruction(String(op["instruction"] ?? ""));
             await report(true, "document request updated — check it, then preview and send");
           } else if (op.kind === "sync") {
             await fresh();
-            await L().syncChecklist(true, { fromTree: !!op.fromTree });
+            await L().syncChecklist(true, { fromTree: !!op["fromTree"] });
             await fresh();
-            toast.success(op.fromTree ? "Family tree corrected — checklist re-synced" : "Checklist synced");
-            await report(true, op.fromTree ? "family tree saved and checklist re-synced from it" : "checklist synced");
+            toast.success(op["fromTree"] ? "Family tree corrected — checklist re-synced" : "Checklist synced");
+            await report(true, op["fromTree"] ? "family tree saved and checklist re-synced from it" : "checklist synced");
           } else if (op.kind === "prepare_listing_agreement") {
             await fresh();
             const r = L().requirements.find((x) => x.contractKind === "listing_agreement");
@@ -1961,7 +1963,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
             // Prepared POAs/affidavits fill in the background; wait for their PDFs like staff would.
             let sent: { items: number; poas: number; docs: number } | null = null;
             for (let i = 0; i < 30 && !sent; i++) {
-              try { sent = await L().sendPacketCore(String(op.greeting ?? "").trim() || greetName.trim(), String(op.note ?? "")); }
+              try { sent = await L().sendPacketCore(String(op["greeting"] ?? "").trim() || greetName.trim(), String(op["note"] ?? "")); }
               catch (e) {
                 if (!/being prepared|no PDF yet|could not be found/i.test((e as Error).message) || i === 29) throw e;
                 await sleep(3000); await fresh();
@@ -1995,7 +1997,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
   /** Who a prepared contract is made out to — the signature if signed, else the filled name. */
   const contractNameOf = (c: ContractRow) =>
     (c.signature_name
-      || ((c.fill_data as Record<string, unknown> | null)?.seller_name as string | undefined)
+      || ((c.fill_data as Record<string, unknown> | null)?.["seller_name"] as string | undefined)
       || "").toLowerCase();
 
   /** Re-open the already-prepared contract PDF for a requirement, inline. */
@@ -2004,7 +2006,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     // Several POAs can exist (one per signer) — prefer the one made for this person.
     const wanted = (r.jointNames?.join(" & ") ?? r.personName ?? "").toLowerCase();
     const c = matches.find((x) => contractNameOf(x) === wanted)
-      ?? matches.find((x) => wanted && contractNameOf(x).includes(wanted.split(" ")[0]))
+      ?? matches.find((x) => wanted && contractNameOf(x).includes(wanted.split(" ")[0]!))
       ?? matches[0];
     if (!c) return;
     setBusy(`${reqKey(r)}-open`);
@@ -2033,7 +2035,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     const wanted = (r.jointNames?.join(" & ") ?? r.personName ?? "").toLowerCase();
     const list = contracts.filter((x) => x.kind === "poa" && x.status !== "void");
     return list.find((x) => contractNameOf(x) === wanted)
-      ?? (wanted ? list.find((x) => contractNameOf(x).includes(wanted.split(" ")[0])) : list[0]);
+      ?? (wanted ? list.find((x) => contractNameOf(x).includes(wanted.split(" ")[0]!)) : list[0]);
   };
 
   const explanationItems = useMemo(() => requirements
@@ -2049,7 +2051,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     })), [requirements, stateByKey]);
   const explanationSignature = useMemo(() => JSON.stringify({
     cemetery: cemName ?? cemetery ?? "",
-    answers: (answers as Record<string, unknown>).v2 ?? answers.people ?? [],
+    answers: (answers as Record<string, unknown>)["v2"] ?? answers.people ?? [],
     items: explanationItems,
   }), [cemName, cemetery, answers, explanationItems]);
   const fallbackExplanation = useMemo(() => {
@@ -2083,7 +2085,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     const c = preparedPoaFor(r);
     if (!c) return false;
     const name = contractNameOf(c);
-    return !r.jointNames.every((n) => name.includes(n.trim().toLowerCase().split(" ")[0]));
+    return !r.jointNames.every((n) => name.includes(n.trim().toLowerCase().split(" ")[0]!));
   };
 
   /**
@@ -2165,7 +2167,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     }
     toast.success(`"${label}" added — press Sync checklist to publish it to the seller's page`);
 
-  };
+  return undefined;
+};
 
   /** Warnings are notes, not documents — read one, tick it off, it goes away. */
   const acknowledgeWarning = async (r: Requirement) => {
@@ -2221,12 +2224,12 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       .select("id, kind, principal_key, signature_name, fill_data")
       .eq("submission_id", submissionId).neq("status", "void");
     for (const c of (data ?? []) as Record<string, unknown>[]) {
-      if (c.kind !== r.contractKind) continue;
+      if (c["kind"] !== r.contractKind) continue;
       const signer = String(
-        (c.fill_data as Record<string, unknown> | null)?.seller_name ?? c.signature_name ?? c.principal_key ?? "",
+        (c["fill_data"] as Record<string, unknown> | null)?.["seller_name"] ?? c["signature_name"] ?? c["principal_key"] ?? "",
       );
-      if (!keys.size || keys.has(personKey(signer)) || keys.has(personKey(String(c.principal_key ?? "")))) {
-        await supabase.from("contracts").update({ status: "void" }).eq("id", c.id as string);
+      if (!keys.size || keys.has(personKey(signer)) || keys.has(personKey(String(c["principal_key"] ?? "")))) {
+        await supabase.from("contracts").update({ status: "void" }).eq("id", c["id"] as string);
       }
     }
   };
@@ -2269,7 +2272,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
   };
   /** The seller ticks "this is in the post" on their page — surface that here. */
   const mailedConfirmed =
-    ((answers as Record<string, unknown>).mailedConfirmed as Record<string, string> | undefined) ?? {};
+    ((answers as Record<string, unknown>)["mailedConfirmed"] as Record<string, string> | undefined) ?? {};
   const postedAt = (r: Requirement): string | undefined => {
     const exact = mailedConfirmed[reqKey(r)];
     if (exact) return exact;
@@ -2297,7 +2300,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     } as OwnershipAnswers);
     setMailDoc(null);
     toast.success("This document will be requested as an original by post");
-  };
+  return undefined;
+};
   const clearMailOriginal = async (r: Requirement) => {
     const next = { ...mailOriginals };
     delete next[reqKey(r)];
@@ -2314,7 +2318,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
    * like a POA: open it, print it, then post or upload it back to us.
    */
   const brokerForms =
-    ((answers as Record<string, unknown>).brokerForms as Record<string, { path?: string; name?: string }> | undefined) ?? {};
+    ((answers as Record<string, unknown>)["brokerForms"] as Record<string, { path?: string; name?: string }> | undefined) ?? {};
   const brokerFormFor = (r: Requirement) => brokerForms[reqDbKey(r)];
 
   const attachBrokerForm = async (r: Requirement, file: File) => {
@@ -2377,8 +2381,8 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
     for (const r of documentRequirements) {
       if (!r.personName || claimed.has(personKey(r.personName))) continue;
       const k = personKey(r.personName);
-      if (!m.has(k)) m.set(k, { name: r.personName, items: [] });
-      m.get(k)!.items.push(r);
+      if (!m.has(k!)) m.set(k!, { name: r.personName, items: [] });
+      m.get(k!)!.items.push(r);
     }
     return [...m.values()];
   })();
@@ -2651,7 +2655,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
                   <div key={f.path} className="relative w-[104px]">
                     <button
                       onClick={() => void openFile(f)}
-                      className="group w-full text-left rounded-lg border border-border/60 bg-background overflow-hidden hover:border-teal-400 hover:shadow-sm transition"
+                      className="group w-full text-left rounded-lg border border-border/60 bg-background overflow-hidden hover:border-teal-400 hover:shadow-xs transition"
                       title={f.name}
                     >
                       <div className="h-[72px] bg-muted/50 flex items-center justify-center overflow-hidden">
@@ -2670,7 +2674,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
                       type="button"
                       onClick={() => void unlinkFileFromRequirement(r, f.path)}
                       title="Take this file off this document"
-                      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-background border border-border text-muted-foreground hover:text-rose-600 hover:border-rose-300 shadow-sm flex items-center justify-center"
+                      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-background border border-border text-muted-foreground hover:text-rose-600 hover:border-rose-300 shadow-xs flex items-center justify-center"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -2778,25 +2782,25 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
       ) : (
         <div className="space-y-4">
           {(() => {
-            const prepared = ((answers as Record<string, unknown>).autopilot ?? {}) as Record<string, unknown>;
+            const prepared = ((answers as Record<string, unknown>)["autopilot"] ?? {}) as Record<string, unknown>;
             const money = (value: unknown) => {
               const number = Number(value);
               return Number.isFinite(number) && number > 0
                 ? number.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
                 : "—";
             };
-            const savedLocation = (sellingLocation || plotDescription || String(prepared.plotDescription || "")).trim();
+            const savedLocation = (sellingLocation || plotDescription || String(prepared["plotDescription"] || "")).trim();
             const facts = [
               { label: "Cemetery", value: cemetery || "—" },
-              { label: "Deed owners entered", value: String(prepared.deedOwnerNames || deedNamesRaw || "—") },
+              { label: "Deed owners entered", value: String(prepared["deedOwnerNames"] || deedNamesRaw || "—") },
               { label: "Relationship to deed owner", value: relationshipToOwner || "Not provided" },
-              { label: "Plots", value: String(prepared.plotCount || "—") },
-              { label: "County / state", value: String(prepared.countyState || "—") },
-              { label: "Minimum per plot", value: money(prepared.netPerPlot) },
-              { label: "Minimum authorized price", value: money(prepared.authorizedMinTotal) },
-              { label: "Expected sale price per plot", value: money(prepared.salesPricePerPlot) },
-              { label: "Transfer fee per plot", value: money(prepared.transferFee) },
-              { label: "Listing option", value: String(prepared.listingOption || "Not selected yet") },
+              { label: "Plots", value: String(prepared["plotCount"] || "—") },
+              { label: "County / state", value: String(prepared["countyState"] || "—") },
+              { label: "Minimum per plot", value: money(prepared["netPerPlot"]) },
+              { label: "Minimum authorized price", value: money(prepared["authorizedMinTotal"]) },
+              { label: "Expected sale price per plot", value: money(prepared["salesPricePerPlot"]) },
+              { label: "Transfer fee per plot", value: money(prepared["transferFee"]) },
+              { label: "Listing option", value: String(prepared["listingOption"] || "Not selected yet") },
             ];
             return (
               <div className="rounded-lg border border-border/70 bg-muted/20 p-4">
@@ -2805,7 +2809,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
                     <p className="text-xs font-semibold text-foreground">Information this file is based on</p>
                     <p className="mt-0.5 text-[10px] text-muted-foreground">Started with the quote. Edit the selling location here and everything follows it.</p>
                   </div>
-                  {prepared.preparedAt && <span className="text-[10px] text-muted-foreground">{new Date(String(prepared.preparedAt)).toLocaleDateString()}</span>}
+                  {!!prepared["preparedAt"] && <span className="text-[10px] text-muted-foreground">{new Date(String(prepared["preparedAt"])).toLocaleDateString()}</span>}
                 </div>
 
                 <div className="mb-4 rounded-lg border border-primary/30 bg-background p-3">
@@ -2883,14 +2887,14 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
 
 
           {/* ── Exactly what the seller selected on their page ── */}
-          {(answers as Record<string, unknown>).v2 ? (
+          {(answers as Record<string, unknown>)["v2"] ? (
             <div className="border rounded-lg bg-background/60">
               <button type="button" className="flex w-full items-center justify-between gap-3 p-3 text-left" onClick={() => setSellerAnswersOpen(v => !v)}>
                 <span className="text-xs font-semibold flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-muted-foreground" /> The seller's answers</span>
                 <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${sellerAnswersOpen ? "rotate-180" : ""}`} />
               </button>
               {sellerAnswersOpen && <div className="border-t border-border/60 p-3"><SellerAnswersSummary
-                v2={(answers as Record<string, unknown>).v2 as V2State}
+                v2={(answers as Record<string, unknown>)["v2"] as V2State}
                 people={(answers.people ?? []) as { name: string; relationship?: string; deceased?: boolean }[]}
                 notes={(answers as { sellerNotes?: string }).sellerNotes}
                 deedNames={deedNamesRaw}
@@ -2969,7 +2973,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
           })()}
 
           {/* ── Checklist ── */}
-          <div id="document-request-workflow" className="min-w-0 space-y-3 scroll-mt-28 rounded-xl border border-[#d8e2eb] bg-[#f7fafd] p-3 sm:p-4 shadow-sm transition-colors duration-200">
+          <div id="document-request-workflow" className="min-w-0 space-y-3 scroll-mt-28 rounded-xl border border-[#d8e2eb] bg-[#f7fafd] p-3 sm:p-4 shadow-xs transition-colors duration-200">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <span className="text-sm font-semibold flex items-center gap-1.5"><FileText className="h-4 w-4 text-primary" />Step 2 · Document request</span>
@@ -3681,7 +3685,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
                         className="h-8 text-xs"
                         onChange={(e) => setAsk((a) => {
                           const list = [...(a?.deedNames ?? [])];
-                          list[i] = { ...list[i], name: e.target.value };
+                          list[i] = { ...list[i]!, name: e.target.value };
                           return { ...(a ?? {}), deedNames: list };
                         })}
                       />
@@ -3691,7 +3695,7 @@ export default function OwnershipPaperworkPanel({ submissionId, cemetery, seller
                           checked={n.deceased}
                           onChange={(e) => setAsk((a) => {
                             const list = [...(a?.deedNames ?? [])];
-                            list[i] = { ...list[i], deceased: e.target.checked };
+                            list[i] = { ...list[i]!, deceased: e.target.checked };
                             return { ...(a ?? {}), deedNames: list };
                           })}
                         />

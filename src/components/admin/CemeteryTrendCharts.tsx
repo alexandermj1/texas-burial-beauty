@@ -32,7 +32,7 @@ const compact = (n: number) => {
   return a >= 1_000_000 ? `${sign}$${(a / 1_000_000).toFixed(1)}M` : a >= 1000 ? `${sign}$${Math.round(a / 1000)}k` : `${sign}$${Math.round(a)}`;
 };
 const pill = (on: boolean) =>
-  `px-3 py-1.5 rounded-full text-sm font-medium transition-all ${on ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`;
+  `px-3 py-1.5 rounded-full text-sm font-medium transition-all ${on ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"}`;
 const axisTick = { fontSize: 12, fill: "hsl(var(--muted-foreground))" };
 const tooltipStyle = { background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12, fontSize: 13 };
 
@@ -43,7 +43,7 @@ const CemeteryTrendCharts = ({ rows }: { rows: Row[] }) => {
   const latest = years[years.length - 1];
   const [toYear, setToYear] = useState<number | null>(null);
   const to = toYear && years.includes(toYear) && toYear !== years[0] ? toYear : latest;
-  const from = to - 1;
+  const from = to! - 1;
   const [preset, setPreset] = useState<Preset>("top");
   const [picked, setPicked] = useState<string[] | null>(null);
   const [runYear, setRunYear] = useState<number | null>(null);
@@ -55,13 +55,13 @@ const CemeteryTrendCharts = ({ rows }: { rows: Row[] }) => {
   const signed = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${isCount ? Math.abs(Math.round(n)) : compact(Math.abs(n))}`;
   const metricLabel = METRICS.find((m) => m.key === metric)!.label;
 
-  const moves = useMemo(() => (years.length > 1 ? movers(table, metric, from, to) : []), [table, metric, from, to, years.length]);
+  const moves = useMemo(() => (years.length > 1 ? movers(table, metric, from, to!) : []), [table, metric, from, to, years.length]);
   const gainers = moves.filter((m) => m.change > 0);
   const fallers = moves.filter((m) => m.change < 0).reverse(); // biggest fall first
   const moverBars = [...gainers.slice(0, 8), ...fallers.slice(0, 8).reverse()];
   const allMoverBars = moves.filter((m) => m.change !== 0);
 
-  const bySize = useMemo(() => [...table.cemeteries].sort((a, b) => trendValue(b, latest, metric) - trendValue(a, latest, metric)), [table, latest, metric]);
+  const bySize = useMemo(() => [...table.cemeteries].sort((a, b) => trendValue(b, latest!, metric) - trendValue(a, latest!, metric)), [table, latest, metric]);
   const presetKeys = preset === "top" ? bySize.slice(0, 8).map((c) => c.key) : (preset === "gainers" ? gainers : fallers).slice(0, 8).map((m) => m.key);
   const lineKeys = (picked ?? presetKeys).slice(0, 8);
   const colorOf = (key: string) => LINE_COLORS[lineKeys.indexOf(key) % LINE_COLORS.length];
@@ -80,7 +80,7 @@ const CemeteryTrendCharts = ({ rows }: { rows: Row[] }) => {
     }));
     return MONTHS.map((month, m) => {
       const point: Record<string, number | string | null> = { month };
-      for (const { key, s } of series) point[key] = s ? s.cumulative[m] : m <= table.throughMonth || running < latest ? 0 : null;
+      for (const { key, s } of series) point[key] = s ? s.cumulative[m]! : m <= table.throughMonth || running! < latest! ? 0 : null;
       return point;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -141,7 +141,7 @@ const CemeteryTrendCharts = ({ rows }: { rows: Row[] }) => {
                 {col.list.slice(0, 3).map((m) => (
                   <div key={m.key} className="flex items-baseline justify-between gap-3 py-1 text-sm">
                     <span className="text-foreground truncate">{m.key}</span>
-                    <span className="flex-shrink-0 text-muted-foreground">
+                    <span className="shrink-0 text-muted-foreground">
                       {fmt(m.from)} → {fmt(m.to)} <span className={`font-semibold ${col.up ? "text-primary" : "text-destructive"}`}>{signed(m.change)}</span>
                     </span>
                   </div>
@@ -272,13 +272,13 @@ const CemeteryTrendCharts = ({ rows }: { rows: Row[] }) => {
               <tr className="text-xs text-muted-foreground">
                 <th className="text-left font-medium px-2">Cemetery</th>
                 {years.map((y) => <th key={y} className="font-medium px-2 w-28">{y}</th>)}
-                {years.length > 1 && <th className="font-medium px-2 w-28">{latest} vs {latest - 1}</th>}
+                {years.length > 1 && <th className="font-medium px-2 w-28">{latest} vs {latest! - 1}</th>}
               </tr>
             </thead>
             <tbody>
               {grid.map((c) => {
-                const now = trendValue(c, latest, metric);
-                const before = trendValue(c, latest - 1, metric);
+                const now = trendValue(c, latest!, metric);
+                const before = trendValue(c, latest! - 1, metric);
                 const diff = now - before;
                 return (
                   <tr key={c.key}>
@@ -292,7 +292,7 @@ const CemeteryTrendCharts = ({ rows }: { rows: Row[] }) => {
                           key={y}
                           className={`px-2 py-1.5 text-center rounded-md ${strength > 0.55 ? "text-primary-foreground" : "text-foreground"}`}
                           style={{ background: !sold ? "hsl(var(--muted) / 0.4)" : v < 0 ? `hsl(var(--destructive) / ${0.15 + strength * 0.6})` : `hsl(var(--primary) / ${0.06 + strength * 0.94})` }}
-                          title={sold ? `${c.byYear[y].count} sales` : "No sales"}
+                          title={sold ? `${c.byYear[y]!.count} sales` : "No sales"}
                         >
                           {sold ? (isCount ? v : compact(v)) : "—"}
                         </td>

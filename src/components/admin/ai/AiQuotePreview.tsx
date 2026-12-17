@@ -8,7 +8,7 @@ import { buildListingOptionsBlock } from "../../../../supabase/functions/_shared
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
 
 /** Shows the quote email the AI will send, built with the same shared builder (payment buttons are placeholders). */
-export default function AiQuotePreview({ submissionId, fields, intro }: { submissionId: string; fields?: Record<string, string>; intro?: string | null }) {
+export default function AiQuotePreview({ submissionId, fields, intro }: { submissionId: string; fields?: Record<string, string> | undefined; intro?: string | null | undefined }) {
   const [open, setOpen] = useState(false);
   const [html, setHtml] = useState<string | null>(null);
   const [subject, setSubject] = useState("");
@@ -22,14 +22,14 @@ export default function AiQuotePreview({ submissionId, fields, intro }: { submis
         .select("id,name,email,cemetery,section,property_type,space_numbers,lawn,transfer_fee_amount,plot_description,quote_amount,plot_count")
         .eq("id", submissionId).maybeSingle();
       if (error || !sub) throw new Error(error?.message ?? "Record not found");
-      const per = Number(fields?.per_space ?? sub.quote_amount);
-      const n = Number(fields?.spaces ?? sub.plot_count);
+      const per = Number(fields?.["per_space"] ?? sub.quote_amount);
+      const n = Number(fields?.["spaces"] ?? sub.plot_count);
       const fee = Number(sub.transfer_fee_amount ?? 0);
       if (!(per > 0) || !(n >= 1)) throw new Error("This suggestion has no price per space or space count.");
       const block = await buildListingOptionsBlock({
         seller: { id: sub.id, name: sub.name, email: sub.email, cemetery: sub.cemetery, section: sub.section, property_type: sub.property_type, spaces: String(n), space_numbers: sub.space_numbers, lawn: sub.lawn, transfer_fee_amount: fee } as never,
         netPerPlot: per, plotCount: n, transferFee: fee, environment: "live",
-        plotDescription: (fields?.plot_description || sub.plot_description || null) as string | null,
+        plotDescription: (fields?.["plot_description"] || sub.plot_description || null) as string | null,
         createLink: async () => ({ url: "#preview" }),
       });
       const first = (sub.name ?? "").trim().split(/\s+/)[0] || "there";

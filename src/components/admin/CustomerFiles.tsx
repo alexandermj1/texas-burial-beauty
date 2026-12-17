@@ -124,7 +124,7 @@ export default function CustomerFiles({ customerId, customerName }: { customerId
     const finalDisplayName = ext && !baseDisplay.toLowerCase().endsWith("." + ext.toLowerCase())
       ? `${baseDisplay}.${ext}`
       : baseDisplay;
-    const actorName = cleanDisplayName(user?.user_metadata?.full_name) || (user?.email?.split("@")[0]) || "admin";
+    const actorName = cleanDisplayName(user?.user_metadata?.["full_name"]) || (user?.email?.split("@")[0]) || "admin";
     setUploading(true);
     try {
       const safeName = finalDisplayName.replace(/[^a-zA-Z0-9._-]/g, "_");
@@ -213,7 +213,7 @@ export default function CustomerFiles({ customerId, customerName }: { customerId
       toast({ title: "Could not hide file", description: rmErr.message, variant: "destructive" });
       return;
     }
-    const actorName = cleanDisplayName(user?.user_metadata?.full_name) || (user?.email?.split("@")[0]) || "admin";
+    const actorName = cleanDisplayName(user?.user_metadata?.["full_name"]) || (user?.email?.split("@")[0]) || "admin";
     await supabase.from("customer_activity_log" as any).insert({
       customer_profile_id: customerId,
       actor_user_id: user?.id ?? null,
@@ -453,11 +453,11 @@ export default function CustomerFiles({ customerId, customerName }: { customerId
                     <FileQuestion className="w-10 h-10 text-muted-foreground/60" />
                   )}
                   {f.document_type && (
-                    <span className="absolute top-1.5 left-1.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-background/90 text-foreground border border-border/50 backdrop-blur-sm">
+                    <span className="absolute top-1.5 left-1.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-background/90 text-foreground border border-border/50 backdrop-blur-xs">
                       {f.document_type}
                     </span>
                   )}
-                  <span className="absolute bottom-1.5 right-1.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-primary/90 text-primary-foreground backdrop-blur-sm" title={`Received ${formatDate(f.created_at)}`}>
+                  <span className="absolute bottom-1.5 right-1.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-primary/90 text-primary-foreground backdrop-blur-xs" title={`Received ${formatDate(f.created_at)}`}>
                     {formatDateOnly(f.created_at)}
                   </span>
                 </button>

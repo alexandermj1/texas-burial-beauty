@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
-import { useLocation, useOutlet } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Outlet, useLocation } from "@/lib/router-compat";
 
 const BRAND = "Texas Cemetery Brokers";
 
@@ -9,7 +9,12 @@ let hasShownSplash = false;
 
 const PageTransition = () => {
   const location = useLocation();
-  const outlet = useOutlet();
+  const outlet = <Outlet />;
+  // The first page arrives already drawn by the server, so it never fades in.
+  const hydrated = useRef(false);
+  useEffect(() => {
+    hydrated.current = true;
+  }, []);
   const shouldReduceMotion = useReducedMotion();
 
   const isHome = location.pathname === "/";
@@ -37,31 +42,21 @@ const PageTransition = () => {
 
   const initialState = shouldReduceMotion ? { opacity: 1 } : { opacity: 0 };
   const animateState = { opacity: 1 };
-  const exitState = { opacity: 0 };
 
   return (
     <div className="grid min-h-screen bg-background isolate overflow-hidden">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={location.pathname}
-          initial={initialState}
-          animate={animateState}
-          exit={exitState}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0.15 }
-              : {
-                  duration: 0.35,
-                  ease: "easeOut",
-                  delay: shouldShowSplash ? splashHoldMs / 1000 : 0,
-                }
-          }
-          style={{ willChange: "opacity" }}
-          className="col-start-1 row-start-1 overflow-hidden bg-background"
-        >
-          {outlet}
-        </motion.div>
-      </AnimatePresence>
+      {/* Each page fades in as it arrives. The outlet always holds the current
+          page, so there is no fade-out of the previous one. */}
+      <motion.div
+        key={location.pathname}
+        initial={hydrated.current ? initialState : false}
+        animate={animateState}
+        transition={shouldReduceMotion ? { duration: 0.15 } : { duration: 0.35, ease: "easeOut" }}
+        style={{ willChange: "opacity" }}
+        className="col-start-1 row-start-1 overflow-hidden bg-background"
+      >
+        {outlet}
+      </motion.div>
 
       {/* Home-only first-load splash — Apple-minimal */}
       <AnimatePresence>

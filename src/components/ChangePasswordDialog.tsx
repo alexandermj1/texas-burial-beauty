@@ -70,7 +70,7 @@ const ChangePasswordDialog = ({ variant = "icon", className = "" }: Props) => {
               minLength={8}
               value={pw}
               onChange={e => setPw(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               autoComplete="new-password"
             />
           </div>
@@ -82,7 +82,7 @@ const ChangePasswordDialog = ({ variant = "icon", className = "" }: Props) => {
               minLength={8}
               value={confirm}
               onChange={e => setConfirm(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               autoComplete="new-password"
             />
           </div>

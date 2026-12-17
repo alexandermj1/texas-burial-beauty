@@ -15,7 +15,7 @@ interface Props {
   onClose: () => void;
   submissionId: string;
   recipientEmail: string;
-  recipientName?: string | null;
+  recipientName?: string | null | undefined;
   onAttach: (buttonHtml: string) => void;
 }
 
@@ -167,7 +167,7 @@ const AttachPaymentButtonDialog = ({ open, onClose, submissionId, recipientEmail
               value={amount}
               onChange={(e) => { setAmount(e.target.value); setPreset(null); }}
               placeholder="0.00"
-              className="w-full text-sm pl-7 pr-3 py-2 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full text-sm pl-7 pr-3 py-2 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-primary"
             />
           </div>
         </div>
@@ -182,7 +182,7 @@ const AttachPaymentButtonDialog = ({ open, onClose, submissionId, recipientEmail
             onChange={(e) => setDescription(e.target.value)}
             placeholder="e.g. Deed transfer & recording fee for Restland Memorial Park"
             rows={3}
-            className="w-full text-sm px-3 py-2 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary resize-none"
+            className="w-full text-sm px-3 py-2 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-primary resize-none"
           />
           <p className="text-[10px] text-muted-foreground">
             Shown on the Stripe checkout page and on the button in the email.

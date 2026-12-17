@@ -1,7 +1,7 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Loader2, Send, ShieldCheck, Clock3, BadgePercent } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -75,7 +75,7 @@ const PreneedInquiryForm = () => {
     navigate("/thank-you");
   };
 
-  const field = "w-full rounded-xl border border-border bg-background px-4 py-3 text-[15px] text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all";
+  const field = "w-full rounded-xl border border-border bg-background px-4 py-3 text-[15px] text-foreground placeholder:text-foreground/40 focus:outline-hidden focus:border-primary/60 focus:ring-2 focus:ring-primary/15 transition-all";
   const label = "block text-xs uppercase tracking-[0.16em] text-foreground/55 font-semibold mb-2";
 
   return (

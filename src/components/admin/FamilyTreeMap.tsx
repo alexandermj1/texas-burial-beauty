@@ -144,7 +144,7 @@ const FamilyTreeMap = ({ answers, people, requirements, stateOf, onDocClick, onA
     const Icon = ROLE_ICON[p.role] ?? User;
     return (
       <div
-        className={`relative w-[228px] shrink-0 rounded-xl border px-3 py-2.5 transition shadow-sm hover:shadow-md ${
+        className={`relative w-[228px] shrink-0 rounded-xl border px-3 py-2.5 transition shadow-xs hover:shadow-md ${
           dead
             ? "border-stone-300 bg-stone-50/80"
             : docs.length && done === docs.length

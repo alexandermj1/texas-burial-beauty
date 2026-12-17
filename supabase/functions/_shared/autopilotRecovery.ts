@@ -1,6 +1,6 @@
 // Only billing/credit circuit-breaker pauses may recover automatically.
 // Owner switches, per-record pauses, permission failures and rate-limit pauses stay untouched.
-export function shouldAttemptCreditRecovery(job: { status?: string | null; pause_reason?: string | null }) {
+export function shouldAttemptCreditRecovery(job: { status?: string | null | undefined; pause_reason?: string | null | undefined }) {
   if (job.status !== "paused") return false;
   const reason = String(job.pause_reason ?? "");
   return /(?:^|\D)402(?:\D|$)/.test(reason)

@@ -20,13 +20,13 @@ const text = (v: unknown, max: number) => typeof v === "string" ? v.trim().slice
 export function parseHumanAttention(value: unknown): HumanAttention | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
-  if (!["urgent", "high", "normal", "low"].includes(String(v.priority)) ||
-      !["call", "check", "human_task", "uncertain"].includes(String(v.category))) return null;
-  if (typeof v.importance !== "number" || !Number.isFinite(v.importance) || v.importance < 0 || v.importance > 100) return null;
-  const task = text(v.task, 1000), reason = text(v.reason, 1000), evidence = text(v.evidence, 1000);
+  if (!["urgent", "high", "normal", "low"].includes(String(v["priority"])) ||
+      !["call", "check", "human_task", "uncertain"].includes(String(v["category"]))) return null;
+  if (typeof v["importance"] !== "number" || !Number.isFinite(v["importance"]) || v["importance"] < 0 || v["importance"] > 100) return null;
+  const task = text(v["task"], 1000), reason = text(v["reason"], 1000), evidence = text(v["evidence"], 1000);
   if (!task || !reason || !evidence) return null;
-  const outcome = text(v.outcome_needed, 1000), after = text(v.after_outcome, 1000);
-  const parsed = { priority: v.priority as HumanAttention["priority"], category: v.category as HumanAttention["category"], importance: Math.round(v.importance), task, reason, evidence, ...(outcome ? { outcome_needed: outcome } : {}), ...(after ? { after_outcome: after } : {}), ...(/^[0-9a-f-]{36}$/i.test(String(v.existing_task_id ?? "")) ? { existing_task_id: String(v.existing_task_id) } : {}) };
+  const outcome = text(v["outcome_needed"], 1000), after = text(v["after_outcome"], 1000);
+  const parsed = { priority: v["priority"] as HumanAttention["priority"], category: v["category"] as HumanAttention["category"], importance: Math.round(v["importance"]), task, reason, evidence, ...(outcome ? { outcome_needed: outcome } : {}), ...(after ? { after_outcome: after } : {}), ...(/^[0-9a-f-]{36}$/i.test(String(v["existing_task_id"] ?? "")) ? { existing_task_id: String(v["existing_task_id"]) } : {}) };
   return isQuoteNeededAttention(parsed) ? { ...parsed, priority: "low" as const, importance: Math.min(parsed.importance, QUOTE_TASK_IMPORTANCE) } : parsed;
 }
 export const humanAttentionNote = (a: HumanAttention) =>

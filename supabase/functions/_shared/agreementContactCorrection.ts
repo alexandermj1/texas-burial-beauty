@@ -9,7 +9,7 @@ export function correctedAgreementEmail(c: { kind: string; status: string; signe
 
 /** Evidence-backed descriptive repair only; financial and seller-entered terms stay exact. */
 export function repairedUnsignedAgreement(c: Parameters<typeof correctedAgreementEmail>[0], patch: Record<string, unknown>): Record<string, any> {
-  const fill = correctedAgreementEmail(c, patch.email ?? c.fill_data?.email);
+  const fill = correctedAgreementEmail(c, patch["email"] ?? c.fill_data?.["email"]);
   for (const key of ["seller_name", "plot_description", "cemetery"] as const) {
     if (patch[key] == null) continue;
     const value = String(patch[key]).trim();
@@ -17,10 +17,10 @@ export function repairedUnsignedAgreement(c: Parameters<typeof correctedAgreemen
     fill[key] = value;
   }
   // The co-owner line may be corrected or cleared (a seller is never their own co-owner).
-  if (patch.co_owner_name != null) {
-    const value = String(patch.co_owner_name).trim();
+  if (patch["co_owner_name"] != null) {
+    const value = String(patch["co_owner_name"]).trim();
     if (value.length > 500) throw new Error("Invalid co_owner_name");
-    fill.co_owner_name = value;
+    fill["co_owner_name"] = value;
   }
   return fill;
 }

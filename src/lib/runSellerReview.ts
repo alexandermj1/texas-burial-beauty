@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { SellerModel } from "../../supabase/functions/seller-agent/models";
 import type { ScanUsage } from "../../supabase/functions/seller-agent/scanUsage";
-export type ReviewProgress = { stage: string; model: SellerModel; usage?: ScanUsage | null; startedAt: number };
+export type ReviewProgress = { stage: string; model: SellerModel; usage?: ScanUsage | null | undefined; startedAt: number };
 
 /** Continue only after a successful checkpoint acknowledgement. Never retry failed inference. */
 export async function runSellerReview(submissionId: string, model: SellerModel, instruction?: string, onProgress?: (progress: ReviewProgress) => void) {
@@ -10,11 +10,11 @@ export async function runSellerReview(submissionId: string, model: SellerModel, 
   let body: Record<string, unknown> = { action: "run", submission_id: submissionId, model, ...(instruction ? { instruction } : {}) };
   for (let step = 0; step < 100; step++) {
     let active = true, polling = false;
-    const timer = onProgress && body.run_id ? setInterval(async () => {
+    const timer = onProgress && body["run_id"] ? setInterval(async () => {
       if (polling) return;
       polling = true;
       try {
-        const { data: row } = await supabase.from("ai_agent_runs" as never).select("stage_summary,scan_usage").eq("id", body.run_id).maybeSingle();
+        const { data: row } = await supabase.from("ai_agent_runs" as never).select("stage_summary,scan_usage").eq("id", body["run_id"] as never).maybeSingle();
         const saved = row as { stage_summary?: string; scan_usage?: ScanUsage } | null;
         if (active && saved?.stage_summary) onProgress({ stage: saved.stage_summary, model, usage: saved.scan_usage, startedAt });
       } catch { /* Observing progress must never retry or interrupt inference. */ }

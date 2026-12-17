@@ -24,7 +24,7 @@ describe("submission attachment detection", () => {
     const rows = Array.from({ length: 1435 }, (_, id) => ({ id }));
     const result = await readAttachmentPages(async (from, to) => ({ data: rows.slice(from, to + 1), error: null }));
     expect(result).toHaveLength(1435);
-    expect(result[1434].id).toBe(1434);
+    expect(result[1434]!.id).toBe(1434);
   });
   it("rejects an incomplete lookup rather than replacing existing labels", async () => {
     await expect(readAttachmentPages(async from => from === 0 ? { data: Array(1000).fill({}), error: null } : { data: null, error: new Error("offline") })).rejects.toThrow("offline");

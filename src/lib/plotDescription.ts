@@ -46,7 +46,7 @@ export function formatPlotDescription(input: PlotDescriptionInput): string {
     [input.section == null ? "" : String(input.section), "section"],
     [input.lawn == null ? "" : String(input.lawn), "lot"],
     [input.space_numbers == null ? "" : String(input.space_numbers), "space"],
-  ].filter(([v]) => v.trim().length > 0) as Array<[string, Slot]>;
+  ].filter(([v]) => v!.trim().length > 0) as Array<[string, Slot]>;
 
   const values: Partial<Record<Slot, string[]>> = {};
   const loose: Array<[string, Slot]> = [];

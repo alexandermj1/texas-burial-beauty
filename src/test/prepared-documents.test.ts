@@ -34,7 +34,7 @@ describe("prepared seller documents must match the record", () => {
   });
 
   it("the heirship affidavit is a blank form by design and never stale", () => {
-    expect(BLANK_BY_DESIGN.affidavit_heirship).toMatch(/blank/i);
+    expect(BLANK_BY_DESIGN["affidavit_heirship"]).toMatch(/blank/i);
     expect(staleReasons("affidavit_heirship", {}, record)).toEqual([]);
     expect(missingInputs("affidavit_heirship", { names: [], plot: "", cemetery: "" })).toEqual([]);
   });
@@ -71,8 +71,8 @@ describe("prepared seller documents must match the record", () => {
       contacts: { "jennifer reid": { legal: "Jennifer Rene Reid", phone: "1" }, "darla goolishian": { legal: "Darla Jo Goolishian" } } };
     const next = { ...current, deed: [{ id: "1", n: "Jennifer Renee Reid", st: "living" }, { id: "2", n: "Darla Goolishian", st: "living" }] };
     const out = syncLegalNames(current, next);
-    expect(out.contacts["jennifer reid"]).toEqual({ legal: "Jennifer Renee Reid", phone: "1" });
-    expect(out.contacts["darla goolishian"].legal).toBe("Darla Jo Goolishian");
+    expect(out["contacts"]["jennifer reid"]).toEqual({ legal: "Jennifer Renee Reid", phone: "1" });
+    expect(out["contacts"]["darla goolishian"].legal).toBe("Darla Jo Goolishian");
   });
 });
 
@@ -94,6 +94,6 @@ describe("the co-owner line never repeats the seller", () => {
   it("an unsigned agreement's co-owner can be corrected or cleared without touching its price", () => {
     const c = { kind: "listing_agreement", status: "sent", fill_data: { email: "a@example.com", seller_name: "Old Name", co_owner_name: "Simon James", authorized_min_total: 11000 } };
     expect(repairedUnsignedAgreement(c, { seller_name: "Alexander Maclaren James", co_owner_name: "Emily Rose James" })).toMatchObject({ seller_name: "Alexander Maclaren James", co_owner_name: "Emily Rose James", authorized_min_total: 11000 });
-    expect(repairedUnsignedAgreement(c, { co_owner_name: "" }).co_owner_name).toBe("");
+    expect(repairedUnsignedAgreement(c, { co_owner_name: "" })["co_owner_name"]).toBe("");
   });
 });

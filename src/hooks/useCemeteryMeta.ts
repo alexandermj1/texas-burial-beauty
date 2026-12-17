@@ -76,7 +76,7 @@ export const useCemeteryMeta = () => {
       }
 
       const b: Record<string, number> = {};
-      for (const row of (demand.data as { cemetery_key: string; band: number }[]) || []) {
+      for (const row of (demand.data as unknown as { cemetery_key: string; band: number }[]) || []) {
         const k = loose(row.cemetery_key);
         if (k) b[k] = Math.max(b[k] || 0, Number(row.band) || 0);
       }

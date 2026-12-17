@@ -28,22 +28,22 @@ import type { EmailTemplate } from "@/lib/emailTemplates";
 
 interface Props {
   to: string;
-  defaultSubject?: string;
-  threadId?: string | null;
-  inReplyToGmailId?: string | null;
-  recipientName?: string | null;
+  defaultSubject?: string | undefined;
+  threadId?: string | null | undefined;
+  inReplyToGmailId?: string | null | undefined;
+  recipientName?: string | null | undefined;
   /** Called after a successful send. Receives the active template id (if any). */
-  onSent?: (meta?: { templateId?: string | null }) => void;
+  onSent?: ((meta?: { templateId?: string | null }) => void) | undefined;
   /** Called when the user dismisses the composer. */
-  onCancel?: () => void;
+  onCancel?: (() => void) | undefined;
   /** Optional label override for the send button (e.g. "Send reply"). */
-  sendLabel?: string;
+  sendLabel?: string | undefined;
   /** Optional preset templates to pick from. First one is loaded by default. */
-  templates?: EmailTemplate[];
+  templates?: EmailTemplate[] | undefined;
   /** Force a specific template open on mount (e.g. the seller quote packet). */
-  initialTemplateId?: string | null;
+  initialTemplateId?: string | null | undefined;
   /** Enables the "Attach payment button" action when set. */
-  submissionId?: string | null;
+  submissionId?: string | null | undefined;
   /** When provided, shows an "Attach plot cards" button (Texas buyer flow only). */
   buyerContext?: {
     id: string;
@@ -51,7 +51,7 @@ interface Props {
     email: string | null;
     cemetery: string | null;
     property_type?: string | null;
-  } | null;
+  } | null | undefined;
   /** When provided AND the "seller_listing_options" template is active, shows "Attach listing options". */
   sellerContext?: {
     id: string;
@@ -64,7 +64,7 @@ interface Props {
     space_numbers?: string | null;
     lawn?: string | null;
     transfer_fee_amount?: number | string | null;
-  } | null;
+  } | null | undefined;
 }
 
 import { properFirstName } from "@/lib/properCase";
@@ -298,7 +298,7 @@ const InlineEmailComposer = ({
     // tree are generated from.
     initialTemplateId && templates?.some((t) => t.id === initialTemplateId)
       ? initialTemplateId
-      : inReplyToGmailId ? null : (templates && templates.length ? templates[0].id : null),
+      : inReplyToGmailId ? null : (templates && templates.length ? templates[0]!.id : null),
   );
 
   const editorRef = useRef<RichTextEditorHandle | null>(null);
@@ -942,7 +942,7 @@ const InlineEmailComposer = ({
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
         placeholder="Subject"
-        className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+        className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-primary"
       />
       {sellerContext && activeTemplateId === "seller_listing_options" && (
         <ListingOptionsInlinePanel
@@ -1051,7 +1051,7 @@ const InlineEmailComposer = ({
                 ? `Tell the AI what to change. Example:\n"Make it shorter."\n"Add a line offering a phone call this week."\n"Drop the paragraph about pricing."`
                 : `Tell the AI how to reply. Example:\n"Reply in 2 short paragraphs. Say we have 2 spaces at Bluebonnet for $4,200 each, transfer fee $595. Ask if they want to schedule a call."\n\nLeave blank to just reply naturally to their last message.`
             }
-            className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-none focus:ring-1 focus:ring-violet-500 resize-y"
+            className="w-full text-xs px-2 py-1.5 rounded border border-border bg-background focus:outline-hidden focus:ring-1 focus:ring-violet-500 resize-y"
           />
           <div className="flex items-center justify-end gap-2">
             <button

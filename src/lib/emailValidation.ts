@@ -53,10 +53,10 @@ export function validateEmail(raw: string): EmailCheck {
   }
 
   const [local, domainRaw] = value.split("@");
-  const domain = domainRaw.toLowerCase();
+  const domain = domainRaw!.toLowerCase();
 
-  if (local.length > 64) return { ok: false, error: "The part before @ is too long." };
-  if (local.startsWith(".") || local.endsWith(".") || local.includes(".."))
+  if (local!.length > 64) return { ok: false, error: "The part before @ is too long." };
+  if (local!.startsWith(".") || local!.endsWith(".") || local!.includes(".."))
     return { ok: false, error: "Please check the dots in your email address." };
 
   // TLD must be at least 2 letters and not be all digits.

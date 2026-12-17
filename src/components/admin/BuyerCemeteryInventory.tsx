@@ -112,8 +112,8 @@ const BuyerCemeteryInventory = ({ cemetery, listings, sellers, manualIds, onRemo
     for (const s of sellers) m[s.id] = progressOf(s, docs[s.id]);
     return m;
   }, [sellers, docs]);
-  const sorted = [...sellers].sort((a, b) => STEP[prog[b.id].key].i - STEP[prog[a.id].key].i);
-  const stagesPresent = STEPS.filter((st) => sellers.some((s) => prog[s.id].key === st.key));
+  const sorted = [...sellers].sort((a, b) => STEP[prog[b.id]!.key].i - STEP[prog[a.id]!.key].i);
+  const stagesPresent = STEPS.filter((st) => sellers.some((s) => prog[s.id]!.key === st.key));
 
   return (
     <div className="space-y-5">
@@ -183,7 +183,7 @@ const BuyerCemeteryInventory = ({ cemetery, listings, sellers, manualIds, onRemo
         {stagesPresent.length > 0 && (
           <div className="rounded-xl border border-border/60 bg-card px-3.5 py-2.5 mb-2 flex flex-wrap gap-x-4 gap-y-1.5">
             {stagesPresent.map((m) => {
-              const n = sellers.filter((s) => prog[s.id].key === m.key).length;
+              const n = sellers.filter((s) => prog[s.id]!.key === m.key).length;
               return (
                 <span key={m.key} className="inline-flex items-center gap-1.5 text-[11px] text-foreground">
                   <span className={`w-2 h-2 rounded-full ${m.dot}`} />
@@ -202,7 +202,7 @@ const BuyerCemeteryInventory = ({ cemetery, listings, sellers, manualIds, onRemo
             {sorted.map((s) => {
               const x = s as any;
               const p = prog[s.id];
-              const m = STEP[p.key];
+              const m = STEP[p!.key];
               const d = docs[s.id];
               const a = x.ownership_answers || {};
               const paidTier = x.listing_option && !["free", "starter_waived"].includes(x.listing_option);
@@ -244,7 +244,7 @@ const BuyerCemeteryInventory = ({ cemetery, listings, sellers, manualIds, onRemo
                         </span>
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground shrink-0">
-                        <span className={`w-2 h-2 rounded-full ${m.dot}`} /> {p.text}
+                        <span className={`w-2 h-2 rounded-full ${m.dot}`} /> {p!.text}
                       </span>
                       <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
                     </Button>
@@ -285,7 +285,7 @@ const BuyerCemeteryInventory = ({ cemetery, listings, sellers, manualIds, onRemo
                       {/* Where they are now */}
                       <p className="text-xs text-foreground inline-flex items-center gap-1.5">
                         <span className={`w-2 h-2 rounded-full ${m.dot}`} />
-                        Now: <span className="font-semibold">{p.text}</span>
+                        Now: <span className="font-semibold">{p!.text}</span>
                       </p>
 
                       {/* Progress timeline — one vertical line, done steps filled */}

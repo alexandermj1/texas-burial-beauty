@@ -78,7 +78,7 @@ export default function DeedSpacesPanel({ agreementId, editable, onSpaces }: { a
   };
   const toggle = (i: number) => {
     const n = new Set(picked); n.has(i) ? n.delete(i) : n.add(i); setPicked(n);
-    if (scan) onSpaces([...n].sort((a, b) => a - b).map((k) => scan.spaces[k].label));
+    if (scan) onSpaces([...n].sort((a, b) => a - b).map((k) => scan.spaces[k]!.label));
   };
   const all = () => { if (!scan) return; const n = new Set(scan.spaces.map((_, i) => i)); setPicked(n); onSpaces(scan.spaces.map((s) => s.label)); };
 

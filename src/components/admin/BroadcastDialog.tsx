@@ -60,7 +60,7 @@ const BroadcastDialog = ({ open, onClose, prefillTo, initialView = "message" }: 
     })();
   }, [open, user?.id, prefillTo, initialView]);
 
-  const myName = cleanDisplayName(user?.user_metadata?.full_name) || user?.email?.split("@")[0] || "Someone";
+  const myName = cleanDisplayName(user?.user_metadata?.["full_name"]) || user?.email?.split("@")[0] || "Someone";
 
   const recipients = useMemo(() => (everyone ? team.map((t) => t.id) : Array.from(selected)), [everyone, selected, team]);
 
@@ -167,14 +167,14 @@ const BroadcastDialog = ({ open, onClose, prefillTo, initialView = "message" }: 
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Subject (optional)"
-          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
         />
         <textarea
           value={body}
           onChange={(e) => setBody(e.target.value)}
           rows={5}
           placeholder="Write your message…"
-          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+          className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none"
         />
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Cancel</button>

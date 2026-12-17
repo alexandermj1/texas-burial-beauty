@@ -1,7 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { ArrowRight, TrendingDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 function useCountUp(target: number, duration = 2000, inView: boolean) {
   const [count, setCount] = useState(0);
@@ -100,7 +100,7 @@ const PriceComparison = () => {
   return (
     <section className="py-20 bg-gradient-sage" ref={ref}>
       <div className="container mx-auto px-6 max-w-6xl">
-        <div className="grid lg:grid-cols-[1fr,1.2fr] gap-12 items-center">
+        <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
           {/* Left — Headline */}
           <div>
             <motion.div

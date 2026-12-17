@@ -4,13 +4,14 @@ import type { MetroTrial } from "./buyer/metroTrial";
 import { assignOpening, measure, type Opening } from "./buyer/opening";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
 import cryptImg from "@/assets/property-types/mausoleum.png";
 import familyEstateImg from "@/assets/property-types/family-estate.png";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { useCemeteryRegistry, REGISTRY_REGIONS, type RegistryCemetery } from "@/hooks/useCemeteryRegistry";
 import { supabase } from "@/integrations/supabase/client";
@@ -75,23 +76,30 @@ const BuyerWizard = ({
   source = "buy_property_wizard",
   inquiryChannel = "texas_buy_wizard",
 }: {
-  metroTrial?: MetroTrial;
-  variant?: "page" | "embedded";
-  alternateOpening?: boolean;
-  source?: string;
-  inquiryChannel?: string;
+  metroTrial?: MetroTrial | undefined;
+  variant?: "page" | "embedded" | undefined;
+  alternateOpening?: boolean | undefined;
+  source?: string | undefined;
+  inquiryChannel?: string | undefined;
 }) => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
   const [step, setStep] = useState<Step>(1);
-  const [opening] = useState<Opening>(() => {
+  // The server always sends the classic opening; a visitor's own version is
+  // read from their browser once the page is live, so both renders agree.
+  const hydrated = useHydrated();
+  const openingPreview = searchParams.get("opening");
+  const opening = useMemo<Opening>(() => {
     if (metroTrial) return { version: metroTrial.arm === "C" ? "3d" : "classic" };
-    const assigned = assignOpening(variant === "page" || alternateOpening, searchParams.get("opening"));
+    if (!hydrated) return { version: "classic" };
+    const assigned = assignOpening(variant === "page" || alternateOpening, openingPreview);
     // Embedded placements share the buyer's opening, but never inflate the /buy experiment.
     return variant === "page" ? assigned : { version: assigned.version };
-  });
+    // Assigned once per mounted form, as before.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
   const interactive = opening.version === "3d";
   const [choice, setChoice] = useState<Choice | null>(null);
   const reached = useRef(new Set<number>());
@@ -281,7 +289,7 @@ const BuyerWizard = ({
   const canSubmit = selections.name.trim() && (selections.phone.trim() || selections.email.trim());
 
   const typeLabel = propertyTypes.find(t => t.id === selections.propertyType)?.label
-    || (choice ? properties[choice.index].name : selections.propertyType);
+    || (choice ? properties[choice.index]!.name : selections.propertyType);
   const specifics = choice ? describeChoice(choice) : "";
   const submit = async () => {
     setSubmitting(true);
@@ -373,7 +381,7 @@ const BuyerWizard = ({
             <motion.div key="model" exit={{opacity:0}} transition={{duration:0.18}}>
               <PropertyPicker saved={choice} onChoose={next => {
                 setChoice(next);
-                setSelections(prev => ({...prev, propertyType: next ? properties[next.index].type : "unsure", quantity: String(next?.count ?? 1)}));
+                setSelections(prev => ({...prev, propertyType: next ? properties[next.index]!.type : "unsure", quantity: String(next?.count ?? 1)}));
                 setStep(2);
               }} />
             </motion.div>
@@ -446,7 +454,7 @@ const BuyerWizard = ({
             >
               {/* How many plots — stylised quantity selector */}
               {choice ? <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3 text-sm">
-                <span>{choice.count} × {properties[choice.index].name}{specifics && ` · ${specifics}`}</span>
+                <span>{choice.count} × {properties[choice.index]!.name}{specifics && ` · ${specifics}`}</span>
                 <Button variant="link" onClick={() => setStep(1)}>Change</Button>
               </div> : <div className="mb-4 rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -482,7 +490,7 @@ const BuyerWizard = ({
                     min={5}
                     placeholder="How many exactly?"
                     onChange={(e) => update("quantity", e.target.value ? `${e.target.value}` : "5+")}
-                    className="mt-3 w-full sm:w-56 px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="mt-3 w-full sm:w-56 px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                   />
                 )}
               </div>}
@@ -553,7 +561,7 @@ const BuyerWizard = ({
                         value={cemeteryQuery}
                         onChange={(e) => setCemeteryQuery(e.target.value)}
                         placeholder={`Search ${selections.region} cemeteries or towns…`}
-                        className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25"
+                        className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/25"
                       />
                     </div>
                     <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
@@ -700,7 +708,7 @@ const BuyerWizard = ({
                   value={selections.name}
                   onChange={e => update("name", e.target.value)}
                   placeholder="Full name *"
-                  className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                  className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                 />
                 <div className="grid sm:grid-cols-2 gap-3">
                   <input
@@ -710,7 +718,7 @@ const BuyerWizard = ({
                     value={selections.phone}
                     onChange={e => update("phone", e.target.value)}
                     placeholder="Phone number"
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                   />
                   <input
                     type="email"
@@ -719,7 +727,7 @@ const BuyerWizard = ({
                     value={selections.email}
                     onChange={e => update("email", e.target.value)}
                     placeholder="Email"
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                   />
                 </div>
 
@@ -731,7 +739,7 @@ const BuyerWizard = ({
                     placeholder="Share any details, questions, or specific requests…"
                     rows={3}
                     maxLength={1000}
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40 resize-none"
                   />
                 </div>
 
@@ -760,7 +768,7 @@ const BuyerWizard = ({
       {variant === "page" ? (
         /* Sticky footer — /buy page shell */
         <footer className="sticky bottom-0 border-t border-border bg-background/95 backdrop-blur z-20">
-          <div className="w-full max-w-screen-2xl mx-auto px-6 lg:px-10 py-3 flex items-center justify-between gap-3">
+          <div className="w-full max-w-(--breakpoint-2xl) mx-auto px-6 lg:px-10 py-3 flex items-center justify-between gap-3">
             <button
               onClick={back}
               disabled={step === 1}

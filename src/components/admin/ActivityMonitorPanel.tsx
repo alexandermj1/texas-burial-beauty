@@ -53,14 +53,14 @@ interface FeedEvent {
   id: string;
   kind: EventKind;
   actorName: string;
-  actorId?: string | null;
+  actorId?: string | null | undefined;
   timestamp: string;
   summary: string;
-  detail?: string;
-  submissionId?: string | null;
-  customerName?: string | null;
-  meta?: Record<string, any>;
-  children?: FeedEvent[];
+  detail?: string | undefined;
+  submissionId?: string | null | undefined;
+  customerName?: string | null | undefined;
+  meta?: Record<string, any> | undefined;
+  children?: FeedEvent[] | undefined;
 }
 
 
@@ -231,7 +231,7 @@ export default function ActivityMonitorPanel() {
   const load = async () => {
     setRefreshing(true);
     const range = RANGE_OPTIONS.find((r) => r.key === rangeKey) || RANGE_OPTIONS[1];
-    const since = new Date(Date.now() - range.hours * 3600 * 1000).toISOString();
+    const since = new Date(Date.now() - range!.hours * 3600 * 1000).toISOString();
 
     const [logs, notes, aiEdits, views, subs, payments, contracts, emails] = await Promise.all([
       supabase
@@ -838,7 +838,7 @@ export default function ActivityMonitorPanel() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search actor, action, note text, subject..."
-                className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50"
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-900/80 border border-slate-700 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-hidden focus:border-emerald-500/50"
               />
             </div>
           </div>
@@ -1020,7 +1020,7 @@ export default function ActivityMonitorPanel() {
   if (!fullscreen) return body;
   return (
     <>
-      <div className="fixed inset-0 z-[99] bg-slate-950/70 backdrop-blur-sm" onClick={() => setFullscreen(false)} />
+      <div className="fixed inset-0 z-[99] bg-slate-950/70 backdrop-blur-xs" onClick={() => setFullscreen(false)} />
       {body}
       <button
         onClick={() => setFullscreen(false)}

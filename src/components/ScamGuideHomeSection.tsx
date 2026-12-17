@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { SCAM_GUIDE_PATH } from "@/data/scamGuide";
 import { Button } from "@/components/ui/button";
 import { ScamGuideBody } from "@/pages/GuideCemeteryPlotScams";
@@ -27,7 +27,7 @@ const ScamGuideHomeSection = () => {
   useEffect(() => {
     const el = fullRef.current;
     if (!open || !el) { setReading(false); return; }
-    const observer = new IntersectionObserver(([entry]) => setReading(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) => setReading(entry!.isIntersecting));
     observer.observe(el);
     return () => observer.disconnect();
   }, [open]);

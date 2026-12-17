@@ -62,8 +62,8 @@ export const Moderation = ({ kind, id, status, onChange }: { kind: "question" | 
 };
 
 const LABEL = "block text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/60";
-const LINE = "w-full border-0 border-b border-foreground/25 bg-transparent px-0 py-2 text-base text-foreground placeholder:text-foreground/35 transition-colors focus:border-primary focus:outline-none focus:ring-0 focus:shadow-[0_1px_0_0_hsl(var(--primary))]";
-const BOX = "mt-2 w-full resize-y rounded-xl border border-foreground/15 bg-background px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-foreground/35 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15";
+const LINE = "w-full border-0 border-b border-foreground/25 bg-transparent px-0 py-2 text-base text-foreground placeholder:text-foreground/35 transition-colors focus:border-primary focus:outline-hidden focus:ring-0 focus:shadow-[0_1px_0_0_hsl(var(--primary))]";
+const BOX = "mt-2 w-full resize-y rounded-xl border border-foreground/15 bg-background px-4 py-3 text-base leading-relaxed text-foreground placeholder:text-foreground/35 transition-colors focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/15";
 const STAFF_MARK_KEY = "forum-staff-mark";
 
 /** The form for starting a thread or replying in one. Visitors need no account; staff choose whether their post carries the staff mark. */
@@ -189,7 +189,7 @@ export const PostForm = ({ mode, questionId, parentId, staff, onPosted, onCancel
       <label htmlFor="forum-title" className="sr-only">Your question</label>
       <div className="flex items-center gap-3">
         <input id="forum-title" value={title} onChange={(e) => setTitle(e.target.value)} onFocus={() => setOpened(true)} maxLength={FORUM_LIMITS.titleMax} required
-          placeholder="Ask a question…" className="min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-xl text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-0 sm:text-2xl" />
+          placeholder="Ask a question…" className="min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-xl text-foreground placeholder:text-foreground/40 focus:outline-hidden focus:ring-0 sm:text-2xl" />
         {!open && <Button type="button" onClick={() => document.getElementById("forum-title")?.focus()} className="h-11 shrink-0 rounded-full px-6">Ask</Button>}
       </div>
       {open && (

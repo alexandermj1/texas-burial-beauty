@@ -26,7 +26,7 @@ function Row({ a, status, muted, onChanged }: { a: AiAction; status: string; mut
   const [stopping, setStopping] = useState(false);
   const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
-  const meta = AI_TYPE_META[a.action_type] ?? AI_TYPE_META.add_note;
+  const meta = (AI_TYPE_META[a.action_type] ?? AI_TYPE_META["add_note"])!;
   const stop = async () => {
     setBusy(true);
     try { await callSellerAgent({ action: "reject", action_id: a.id, reason: why.trim() }); onChanged(); }
@@ -36,7 +36,7 @@ function Row({ a, status, muted, onChanged }: { a: AiAction; status: string; mut
   return <details className="group">
     <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 hover:bg-muted/40">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><meta.Icon className="h-4 w-4" /></span>
-      <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{meta.label}</span>{a.reason && <span className="block truncate text-xs text-muted-foreground">{a.reason}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-foreground">{meta!.label}</span>{a.reason && <span className="block truncate text-xs text-muted-foreground">{a.reason}</span>}</span>
       <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${muted ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>{status}</span>
     </summary>
     <div className="space-y-3 px-4 pb-4 pl-[60px] text-sm">

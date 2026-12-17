@@ -17,7 +17,7 @@ describe("mortuary price sheet", () => {
     expect(sheet.cemeteries[0]).toMatchObject({ name: "Restland Memorial Park", city: "Dallas", region: "DFW", transferFee: 350 });
   });
   it("shows no all-spaces price for a single space", () => {
-    expect(buildPartnerSheet([row({ plot_count: 1 })], new Map([["a", "DFW-01"]])).listings[0].allSpaces).toBeNull();
+    expect(buildPartnerSheet([row({ plot_count: 1 })], new Map([["a", "DFW-01"]])).listings[0]!.allSpaces).toBeNull();
   });
   it("never prints lot, space, tier or crypt numbers, or the seller's name", () => {
     expect(gardenAndSection("Garden of Faith", "Garden of Faith · Lot 12, Spaces 3 & 4")).toEqual({ garden: "Garden of Faith", section: "" });
@@ -56,7 +56,7 @@ describe("mortuary price sheet", () => {
     expect(availabilityOf("pending")).toBe("7+ days");
     expect(availabilityOf("review")).toBe("7+ days");
     expect(availabilityOf("not_requested")).toBe("14+ days");
-    expect(buildPartnerSheet([row({ documents_completed_at: "2026-12-01" })], new Map([["a", "DFW-01"]])).listings[0].availability).toBe("Ready now");
+    expect(buildPartnerSheet([row({ documents_completed_at: "2026-12-01" })], new Map([["a", "DFW-01"]])).listings[0]!.availability).toBe("Ready now");
   });
   it("leaves off sold, reserved, unpriced and unmatched records with a reason", () => {
     expect(buildPartnerSheet([row({ sold_at: "2026-12-01" })], new Map()).listings).toHaveLength(0);
@@ -64,7 +64,7 @@ describe("mortuary price sheet", () => {
     expect(leftOffReason(row({ reserved_until: new Date(Date.now() + 86_400_000).toISOString() }))).toMatch(/Reserved/);
     expect(leftOffReason(row({ accepted_quote_amount: null }))).toMatch(/price/);
     expect(leftOffReason(row({ cemetery: "Nowhere Cemetery" }))).toMatch(/directory/);
-    expect(leftOffReason(buildSheetRow({ ...seller, transfer_fee_amount: null } as any, [], [{ ...directory[0], transfer_fee: null }]))).toMatch(/Transfer fee/);
+    expect(leftOffReason(buildSheetRow({ ...seller, transfer_fee_amount: null } as any, [], [{ ...directory[0]!, transfer_fee: null }]))).toMatch(/Transfer fee/);
     expect(leftOffReason(row({ name: "Alexander James (AI TEST)" }))).toMatch(/test record/);
     expect(leftOffReason(row({ email: "owner+aitest2@gmail.com" }))).toMatch(/test record/);
     expect(leftOffReason(row())).toBeNull();

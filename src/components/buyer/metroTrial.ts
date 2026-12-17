@@ -11,7 +11,7 @@ function valid(value: string | null): value is Arm {
 export function metroArm(preview: string | null): Pick<MetroTrial, 'arm' | 'measured'> {
   if (valid(preview)) return { arm: preview, measured: false };
   if (typeof window === 'undefined') return { arm: 'A', measured: false };
-  const draw = (): Arm => (['A', 'B', 'C'] as const)[Math.floor(Math.random() * 3)];
+  const draw = (): Arm => (['A', 'B', 'C'] as const)[Math.floor(Math.random() * 3)]!;
   try {
     const saved = localStorage.getItem(key);
     if (valid(saved)) return { arm: saved, measured: true };

@@ -135,7 +135,7 @@ export async function runTool(ctx: ToolCtx, name: string, args: any): Promise<un
     const { data: r } = await db.from("contact_submissions").select("deed_owner_names,ownership_roster,ownership_answers,documents_requested_at,documents_completed_at").eq("id", id).maybeSingle();
     if (!r) return { error: "Record not found." };
     const { autopilot: _a, requestExplanation, ...answers } = (r.ownership_answers ?? {}) as Record<string, any>;
-    return { deed_owner_names: r.deed_owner_names, roster_from_deed: r.ownership_roster ?? [], sent_at: answers.questionsSentAt ?? null, seller_confirmed_at: answers.sellerConfirmedAt ?? null,
+    return { deed_owner_names: r.deed_owner_names, roster_from_deed: r.ownership_roster ?? [], sent_at: answers["questionsSentAt"] ?? null, seller_confirmed_at: answers["sellerConfirmedAt"] ?? null,
       answers: clip(JSON.stringify(answers), 14000), why_these_documents: requestExplanation?.text ?? null, explanation_written_at: requestExplanation?.at ?? null,
       documents_requested_at: r.documents_requested_at, documents_completed_at: r.documents_completed_at };
   }
@@ -181,7 +181,7 @@ export async function runTool(ctx: ToolCtx, name: string, args: any): Promise<un
       const { data: c } = await db.from("contracts").select("filled_pdf_path,signed_pdf_path,notarized_pdf_path,countersigned_pdf_path,kind").eq("id", String(args.contract_id)).eq("submission_id", id).is("deleted_at", null).maybeSingle();
       if (!c?.filled_pdf_path) return { error: "Contract PDF missing on this record" };
       path = c.notarized_pdf_path ?? c.countersigned_pdf_path ?? c.signed_pdf_path ?? c.filled_pdf_path; bucket = "contracts"; fileName = `${c.kind}.pdf`; mime = "application/pdf";
-      if (BLANK_BY_DESIGN[c.kind]) design = { blank_on_purpose: BLANK_BY_DESIGN[c.kind] };
+      if (BLANK_BY_DESIGN[c.kind]) design = { blank_on_purpose: BLANK_BY_DESIGN[c.kind]! };
     } else if (!path || !path.startsWith(`${id}/`)) return { error: "Give a file_id from get_files or a checklist path from get_documents for this record." };
     if (!mime) mime = /\.pdf$/i.test(fileName) ? "application/pdf" : /\.png$/i.test(fileName) ? "image/png" : /\.webp$/i.test(fileName) ? "image/webp" : "image/jpeg";
     if (!/^(image\/(jpe?g|png|webp)|application\/pdf)$/i.test(mime)) return { error: `Can't read ${mime} files.` };
@@ -228,7 +228,7 @@ export async function runTool(ctx: ToolCtx, name: string, args: any): Promise<un
   return { error: `Unknown tool ${name}` };
 }
 
-export async function chat(apiKey: string, messages: any[], opts: { tools?: any[]; json?: boolean; model?: string; label?: string; onUsage?: (model: string, usage: unknown) => void } = {}) {
+export async function chat(apiKey: string, messages: any[], opts: { tools?: any[] | undefined; json?: boolean | undefined; model?: string | undefined; label?: string | undefined; onUsage?: ((model: string, usage: unknown) => void) | undefined } = {}) {
   const r = await aiFetch(opts.label ?? "AI researching a record", "https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST", headers: { "Content-Type": "application/json", "Lovable-API-Key": apiKey },
     body: JSON.stringify({ model: opts.model ?? AGENT_MODEL, messages, ...(opts.tools ? { tools: opts.tools.map(t => ({ type: "function", function: t })) } : {}), ...(opts.json ? { response_format: { type: "json_object" } } : {}) }),

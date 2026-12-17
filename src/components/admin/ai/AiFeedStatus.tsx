@@ -6,7 +6,7 @@ export type AiTracking = { lastReply?: string; nextAt?: string; doing?: string; 
 const when = (at: string) => new Date(at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const dateOnly = (at: string) => new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 export default function AiFeedStatus({ track, paused, archived, canControl, onToggle, staffNeeded, pending, needsReplyAt }: {
-  track?: AiTracking; paused: boolean; archived: boolean; canControl: boolean; onToggle: () => void; staffNeeded: boolean; pending?: string; needsReplyAt?: string;
+  track?: AiTracking | undefined; paused: boolean; archived: boolean; canControl: boolean; onToggle: () => void; staffNeeded: boolean; pending?: string | undefined; needsReplyAt?: string | undefined;
 }) {
   if (!track && !pending && !canControl) return null;
   const t = track ?? {};

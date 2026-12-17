@@ -460,7 +460,7 @@ const GuidedTour = ({ onGoToSubmissions, onOpenMenu, onSelectFirstSubmission }: 
     const step = steps[i];
     let cancelled = false;
     (async () => {
-      try { await step.before?.(ctx); } catch {}
+      try { await step!.before?.(ctx); } catch {}
       // Wait for DOM to settle (panel open / tab change)
       await new Promise(r => setTimeout(r, 80));
       if (cancelled) return;
@@ -546,7 +546,7 @@ const GuidedTour = ({ onGoToSubmissions, onOpenMenu, onSelectFirstSubmission }: 
       if (space[s] >= need) { side = s; break; }
     }
     if (space[side] < ((side === "top" || side === "bottom") ? h : w)) {
-      side = (Object.keys(space) as (keyof typeof space)[]).sort((a, b) => space[b] - space[a])[0];
+      side = (Object.keys(space) as (keyof typeof space)[]).sort((a, b) => space[b] - space[a])[0]!;
     }
     let top = 0, left = 0;
     if (side === "bottom") {
@@ -620,7 +620,7 @@ const GuidedTour = ({ onGoToSubmissions, onOpenMenu, onSelectFirstSubmission }: 
               <motion.div
                 key="dim"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm"
+                className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs"
                 onClick={close}
               />
             )}
@@ -640,7 +640,7 @@ const GuidedTour = ({ onGoToSubmissions, onOpenMenu, onSelectFirstSubmission }: 
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="fixed z-[60] pointer-events-auto"
-              style={popoverStyle}
+              style={popoverStyle as never}
               onClick={(e) => e.stopPropagation()}
             >
               <div className="w-full max-w-[460px] bg-background rounded-2xl shadow-2xl border border-border overflow-hidden flex flex-col max-h-[85vh]">
@@ -661,11 +661,11 @@ const GuidedTour = ({ onGoToSubmissions, onOpenMenu, onSelectFirstSubmission }: 
                       <Icon className="w-4.5 h-4.5" />
                     </div>
                     <div className="min-w-0">
-                      {step.tag && (
-                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-0.5">{step.tag} · Step {i + 1} of {steps.length}</div>
+                      {step!.tag && (
+                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium mb-0.5">{step!.tag} · Step {i + 1} of {steps.length}</div>
                       )}
-                      <h2 className="font-display text-lg text-foreground leading-tight">{step.title}</h2>
-                      {step.subtitle && <p className="text-xs text-muted-foreground mt-0.5">{step.subtitle}</p>}
+                      <h2 className="font-display text-lg text-foreground leading-tight">{step!.title}</h2>
+                      {step!.subtitle && <p className="text-xs text-muted-foreground mt-0.5">{step!.subtitle}</p>}
                     </div>
                   </div>
                   <button onClick={close} aria-label="Close tour" className="text-muted-foreground hover:text-foreground transition-colors p-1 shrink-0">
@@ -684,7 +684,7 @@ const GuidedTour = ({ onGoToSubmissions, onOpenMenu, onSelectFirstSubmission }: 
                       transition={{ duration: 0.2 }}
                       className="space-y-3 text-sm text-foreground leading-relaxed"
                     >
-                      {step.body}
+                      {step!.body}
                     </motion.div>
                   </AnimatePresence>
                 </div>

@@ -1,8 +1,8 @@
 import { BUYER_PRICING_VERSION } from "../_shared/buyerQuotePricing.ts";
 
-type Offer = { pricing_version?: string; our_total?: string | null; retail_total?: string | null; our_price_per_space?: string | null; retail_per_space?: string | null; transfer_fee?: string | null; add_on_fees?: string[]; partial_offer?: { our_total: string; retail_total?: string; add_on_fees?: string[] } | null };
+type Offer = { pricing_version?: string | undefined; our_total?: string | null | undefined; retail_total?: string | null | undefined; our_price_per_space?: string | null | undefined; retail_per_space?: string | null | undefined; transfer_fee?: string | null | undefined; add_on_fees?: string[] | undefined; partial_offer?: { our_total: string; retail_total?: string; add_on_fees?: string[] } | null | undefined };
 type InventoryOffer = Offer & { listing_id?: string; spaces?: number; readiness?: string; partial_offer?: (NonNullable<Offer["partial_offer"]> & { spaces?: number }) | null };
-const amounts = (text: string) => [...text.matchAll(/\$\s*(\d[\d,]*(?:\.\d{1,2})?)/g)].map(m => Math.round(Number(m[1].replace(/,/g, "")) * 100));
+const amounts = (text: string) => [...text.matchAll(/\$\s*(\d[\d,]*(?:\.\d{1,2})?)/g)].map(m => Math.round(Number(m[1]!.replace(/,/g, "")) * 100));
 
 /** JSONB reorders object keys, so compare every partial-offer field explicitly. */
 export function inventoryOfferKey(x: InventoryOffer): string {

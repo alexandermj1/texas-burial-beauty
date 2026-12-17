@@ -1,5 +1,5 @@
 import { classifiedContentEnabled } from "@/config/classifiedContent";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Plus, Phone, ExternalLink, MapPin, Receipt, Landmark, TrendingUp, Lightbulb, CircleHelp } from "lucide-react";
 import Navbar from "@/components/Navbar";

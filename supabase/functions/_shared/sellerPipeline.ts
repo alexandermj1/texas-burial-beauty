@@ -12,19 +12,19 @@ export const STAGE_LABEL: Record<StageKey, string> = {
 
 /** Same order of checks as the panel's stage badge. */
 export function sellerStage(sub: Record<string, any>, hasAttachments: boolean): StageKey {
-  const a = (sub.ownership_answers ?? {}) as Record<string, any>;
-  if (sub.sold_at || sub.closed_outcome === "sold") return "sold";
-  if (sub.documents_completed_at) return "complete";
-  if (sub.documents_requested_at) return a.docsReturnedAt ? "docs_returned" : "docs_out";
-  if (a.sellerConfirmedAt) return "tree_done";
-  if (a.questionsSentAt) return "tree_sent";
-  if (sub.quote_response === "accepted") return "accepted";
-  if (sub.quote_sent_at) return "quoted";
+  const a = (sub["ownership_answers"] ?? {}) as Record<string, any>;
+  if (sub["sold_at"] || sub["closed_outcome"] === "sold") return "sold";
+  if (sub["documents_completed_at"]) return "complete";
+  if (sub["documents_requested_at"]) return a["docsReturnedAt"] ? "docs_returned" : "docs_out";
+  if (a["sellerConfirmedAt"]) return "tree_done";
+  if (a["questionsSentAt"]) return "tree_sent";
+  if (sub["quote_response"] === "accepted") return "accepted";
+  if (sub["quote_sent_at"]) return "quoted";
   return hasAttachments ? "attachments" : "no_attachments";
 }
 
 export function hasSellerAttachments(sub: Record<string, any>, fileCount: number) {
-  return fileCount > 0 || (Array.isArray(sub.seller_attachments) && sub.seller_attachments.length > 0);
+  return fileCount > 0 || (Array.isArray(sub["seller_attachments"]) && sub["seller_attachments"].length > 0);
 }
 
 export const PIPELINE_GUIDE = `HOW TO THINK — JUDGMENT FIRST, RULES SECOND

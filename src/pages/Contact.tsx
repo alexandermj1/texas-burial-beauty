@@ -2,7 +2,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, ArrowRight, Check, Building2, DollarSign, Calendar, Search, MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
@@ -85,7 +85,7 @@ const LeafScatter = ({ items }: { items: Scatter[] }) => (
 const inputCls =
   "w-full h-12 px-4 rounded-xl bg-background border border-border/60 text-foreground text-[15px] " +
   "placeholder:text-muted-foreground transition-all " +
-  "focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40";
+  "focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40";
 
 const labelCls = "block text-[11px] font-medium tracking-[0.12em] uppercase text-muted-foreground mb-2";
 

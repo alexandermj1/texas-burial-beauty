@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import heroVideo from "@/assets/home-buy-sell-landscape-hd.mp4.asset.json";
 import heroPoster from "@/assets/home-buy-sell-poster-hd.jpg.asset.json";
 import { Button } from "@/components/ui/button";

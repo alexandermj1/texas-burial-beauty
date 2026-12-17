@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { FileText, Paperclip, X } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -82,7 +82,7 @@ const DocsRail = ({ files }: { files: Attachment[] }) => {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-foreground/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-foreground/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
           onClick={() => setOpen(null)}
         >
           <div
@@ -157,8 +157,8 @@ const splitSpaces = (raw?: string | null, lawn?: string | null): string[] => {
     const source = `${text} ${String(lawn ?? "")}`;
     const m = source.match(/\b(lot|block|section|garden|unit|tier|plot)\s*#?\s*([A-Za-z0-9-]+)/i);
     if (!m) return "";
-    const word = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
-    return `${word} ${m[2].toUpperCase()}`;
+    const word = m[1]![0]!.toUpperCase() + m[1]!.slice(1).toLowerCase();
+    return `${word} ${m[2]!.toUpperCase()}`;
   })();
 
   // Only the space portion — drop a leading "Lot 77" style prefix.

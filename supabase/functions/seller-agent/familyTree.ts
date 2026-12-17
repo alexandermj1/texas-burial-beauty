@@ -12,9 +12,9 @@ const clean = (s: unknown) => String(s ?? "").trim();
 /** True when the tree has deed holders who all have a name and a living/deceased answer. */
 export function isUsableTree(v2: unknown): v2 is Json {
   const s = v2 as Json | undefined;
-  if (!s || typeof s !== "object" || !Array.isArray(s.deed)) return false;
-  const named = s.deed.filter((d: Json) => clean(d?.n));
-  return named.length > 0 && named.every((d: Json) => ST.has(d.st));
+  if (!s || typeof s !== "object" || !Array.isArray(s["deed"])) return false;
+  const named = s["deed"].filter((d: Json) => clean(d?.["n"]));
+  return named.length > 0 && named.every((d: Json) => ST.has(d["st"]));
 }
 
 /**
@@ -41,7 +41,7 @@ export function validateTreeEdit(current: unknown, proposed: unknown): { tree: J
   }
   if (!isUsableTree(next)) return { error: "Every deed holder needs a name and living/deceased" };
   const ids = new Set<string>();
-  const deedIds = new Set<string>((next.deed ?? []).map((p: Json) => clean(p.id)));
+  const deedIds = new Set<string>((next["deed"] ?? []).map((p: Json) => clean(p["id"])));
   for (const list of PEOPLE_LISTS) for (const p of next[list] ?? []) {
     if (ids.has(p.id)) return { error: `Duplicate person id ${p.id}` };
     ids.add(p.id);
@@ -89,9 +89,9 @@ function namesIn(v: unknown, out = new Set<string>()): Set<string> {
  * contains the corrected name (e.g. with a middle name) is kept.
  */
 export function syncLegalNames(current: Json, next: Json, contactsSentByEditor = false): Json {
-  if (contactsSentByEditor || !next.contacts || typeof next.contacts !== "object") return next;
+  if (contactsSentByEditor || !next["contacts"] || typeof next["contacts"] !== "object") return next;
   const before = namesIn(current);
-  const contacts: Json = { ...next.contacts };
+  const contacts: Json = { ...next["contacts"] };
   let changed = false;
   for (const name of namesIn(next)) {
     if (before.has(name) || tokens(name).length < 2) continue;
@@ -123,9 +123,9 @@ function nameIndex(t: Json) {
 }
 
 function describePerson(p: Json, names: Map<string, string>) {
-  const bits = [p.st === "deceased" ? "deceased" : p.st === "living" ? "living" : ""];
-  if (Array.isArray(p.of) && p.of.length) bits.push(`of ${p.of.map((id: string) => names.get(id) ?? id).join(" & ")}`);
-  if (Array.isArray(p.kids) && p.kids.length) bits.push(`children: ${p.kids.map((g: Json) => clean(g.n)).join(", ")}`);
+  const bits = [p["st"] === "deceased" ? "deceased" : p["st"] === "living" ? "living" : ""];
+  if (Array.isArray(p["of"]) && p["of"].length) bits.push(`of ${p["of"].map((id: string) => names.get(id) ?? id).join(" & ")}`);
+  if (Array.isArray(p["kids"]) && p["kids"].length) bits.push(`children: ${p["kids"].map((g: Json) => clean(g["n"])).join(", ")}`);
   return bits.filter(Boolean).join(", ");
 }
 
@@ -135,16 +135,16 @@ export function treeDiff(before: unknown, after: unknown): { label: string; befo
   const na = nameIndex(a), nb = nameIndex(b);
   const out: { label: string; before: string; after: string }[] = [];
   for (const list of PEOPLE_LISTS) {
-    const old = new Map<string, Json>((a[list] ?? []).map((p: Json) => [p.id, p]));
-    const neu = new Map<string, Json>((b[list] ?? []).map((p: Json) => [p.id, p]));
+    const old = new Map<string, Json>((a[list] ?? []).map((p: Json) => [p["id"], p]));
+    const neu = new Map<string, Json>((b[list] ?? []).map((p: Json) => [p["id"], p]));
     for (const [id, p] of neu) {
       const o = old.get(id);
-      if (!o) { out.push({ label: `${LIST_LABEL[list]} — added`, before: "(not in tree)", after: `${clean(p.n)}${describePerson(p, nb) ? ` (${describePerson(p, nb)})` : ""}` }); continue; }
-      if (clean(o.n) !== clean(p.n)) out.push({ label: `${LIST_LABEL[list]} — name`, before: clean(o.n), after: clean(p.n) });
+      if (!o) { out.push({ label: `${LIST_LABEL[list]} — added`, before: "(not in tree)", after: `${clean(p["n"])}${describePerson(p, nb) ? ` (${describePerson(p, nb)})` : ""}` }); continue; }
+      if (clean(o["n"]) !== clean(p["n"])) out.push({ label: `${LIST_LABEL[list]} — name`, before: clean(o["n"]), after: clean(p["n"]) });
       const d0 = describePerson(o, na), d1 = describePerson(p, nb);
-      if (d0 !== d1) out.push({ label: `${LIST_LABEL[list]} — ${clean(p.n)}`, before: d0 || "(blank)", after: d1 || "(blank)" });
+      if (d0 !== d1) out.push({ label: `${LIST_LABEL[list]} — ${clean(p["n"])}`, before: d0 || "(blank)", after: d1 || "(blank)" });
     }
-    for (const [id, o] of old) if (!neu.has(id)) out.push({ label: `${LIST_LABEL[list]} — removed`, before: clean(o.n), after: "(removed)" });
+    for (const [id, o] of old) if (!neu.has(id)) out.push({ label: `${LIST_LABEL[list]} — removed`, before: clean(o["n"]), after: "(removed)" });
   }
   for (const k of Object.keys(MAP_LABEL)) {
     const ma = (a[k] ?? {}) as Json, mb = (b[k] ?? {}) as Json;

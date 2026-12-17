@@ -43,13 +43,13 @@ type Contract = {
 
 type Props = {
   submissionId: string;
-  sellerEmail?: string | null;
-  sellerName?: string | null;
+  sellerEmail?: string | null | undefined;
+  sellerName?: string | null | undefined;
   /** Which contract kinds this instance owns. Lets the ownership panel show the
    *  Listing Agreement on its own, and fold the POA in with the documents. */
-  kinds?: Contract["kind"][];
+  kinds?: Contract["kind"][] | undefined;
   /** Hide the little "Contracts" eyebrow when embedded inside another section. */
-  hideHeader?: boolean;
+  hideHeader?: boolean | undefined;
 };
 
 const KIND_LABEL: Record<Contract["kind"], string> = {
@@ -287,7 +287,8 @@ export default function ContractsPanel({ submissionId, sellerEmail, sellerName, 
     } finally {
       setBusy(null);
     }
-  };
+  return undefined;
+};
 
 
 
@@ -379,7 +380,7 @@ export default function ContractsPanel({ submissionId, sellerEmail, sellerName, 
   const PriorVersions = ({ items, urls }: { items: Contract[]; urls: Record<string, string> }) => (
     <details className="border border-dashed rounded-lg px-3 py-2 bg-muted/20 text-xs">
       <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
-        {items.length} previous {KIND_LABEL[items[0].kind].toLowerCase()} version{items.length === 1 ? "" : "s"}
+        {items.length} previous {KIND_LABEL[items[0]!.kind].toLowerCase()} version{items.length === 1 ? "" : "s"}
       </summary>
       <ul className="mt-2 space-y-1">
         {items.map((c) => {
@@ -406,7 +407,7 @@ export default function ContractsPanel({ submissionId, sellerEmail, sellerName, 
     </details>
   );
 
-  const Row = ({ contract, kind }: { contract?: Contract; kind: Contract["kind"] }) => {
+  const Row = ({ contract, kind }: { contract?: Contract | undefined; kind: Contract["kind"] }) => {
 
     const Icon = KIND_ICON[kind];
     const pending = busy === kind || busy === contract?.id;

@@ -1,6 +1,6 @@
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
-import { useParams, useLocation, Link, Navigate } from "react-router-dom";
+import { useParams, useLocation, Link, Navigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import {
   MapPin,
@@ -70,6 +70,7 @@ const HillsScene = ({ className = "" }: { className?: string }) => (
     <motion.circle
       cx="120" cy="70" r="28"
       fill="hsl(var(--terracotta))" fillOpacity="0.35"
+      initial={{ cy: 70 }}
       animate={{ cy: [70, 60, 70] }}
       transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
     />

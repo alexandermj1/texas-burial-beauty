@@ -53,7 +53,7 @@ export const staffForumName = (saved?: string | null, fullName?: string | null) 
   if (s) return s;
   const parts = cleanText(fullName, 80).split(/\s+/).filter(Boolean);
   if (!parts.length) return "Texas Cemetery Brokers";
-  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}` : parts[0];
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1]![0]!.toUpperCase()}` : parts[0];
 };
 export const DEFAULT_STAFF_TITLE = "Texas Cemetery Brokers";
 

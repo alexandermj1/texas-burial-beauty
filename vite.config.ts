@@ -1,31 +1,25 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
-import prerenderRoutes from "./scripts/prerender-plugin";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
+import { tailwindV3Parity } from "./vite-plugins/tailwindV3Parity";
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: "::",
-    port: 8080,
-    hmr: {
-      overlay: false,
-    },
+export default defineConfig({
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
   },
-  plugins: [
-    react(),
-    mcpPlugin(),
-    mode === "development" && componentTagger(),
-    // Production-only: emit per-route index.html files with route-specific
-    // <title>, description, canonical and Open Graph tags. Lets social
-    // unfurl crawlers and non-JS bots see the right meta without SSR.
-    mode !== "development" && prerenderRoutes(),
-  ].filter(Boolean),
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+  vite: {
+    // mcpPlugin regenerates the backend MCP function (supabase/functions/mcp) from src/lib/mcp.
+    // tailwindV3Parity keeps spacing, divider and gradient behaviour as the site was designed.
+    plugins: [mcpPlugin(), tailwindV3Parity()],
   },
-}));
+});

@@ -21,8 +21,8 @@ export interface GuidedRecord {
 interface Props {
   records: GuidedRecord[];
   initialIds: string[];
-  noteRecord?: GuidedRecord | null;
-  attention?: AttentionEntry;
+  noteRecord?: GuidedRecord | null | undefined;
+  attention?: AttentionEntry | undefined;
   staffTasks: AiAction[];
   onTasksChanged: () => void;
   needsReply: boolean;
@@ -88,7 +88,7 @@ export default function GuidedCrmMode({ records, initialIds, noteRecord, attenti
         submission_id: target.id,
         customer_profile_id: target.customer_profile_id || null,
         author_user_id: user.id,
-        author_name: cleanDisplayName(user.user_metadata?.full_name) || user.email?.split("@")[0] || "Staff",
+        author_name: cleanDisplayName(user.user_metadata?.["full_name"]) || user.email?.split("@")[0] || "Staff",
         body,
       }).select("id, body, submission_id").single();
       if (saveError) throw saveError;

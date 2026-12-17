@@ -28,7 +28,7 @@ const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dall
 
   return (
     <section id="dallas-film" aria-labelledby="dallas-film-title" className={cn("border-y border-border bg-secondary/25 py-7 md:py-12 scroll-mt-24", embedded && "bg-transparent")}>
-      <div className={cn("mx-auto w-full max-w-screen-2xl px-6 lg:px-10", embedded && "max-w-none px-0 lg:px-0")}>
+      <div className={cn("mx-auto w-full max-w-(--breakpoint-2xl) px-6 lg:px-10", embedded && "max-w-none px-0 lg:px-0")}>
         <div className="mx-auto max-w-5xl">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="font-medium uppercase text-accent">The Dallas–Fort Worth film</span>

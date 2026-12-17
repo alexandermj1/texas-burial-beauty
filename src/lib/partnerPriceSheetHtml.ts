@@ -37,7 +37,7 @@ const AVAILABILITY: Record<string, { cls: string; say: string }> = {
   "14+ days": { cls: "d14", say: "Allow at least two weeks." },
 };
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ESCAPES[c]);
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c => ESCAPES[c]!);
 const SEP = '<span class="sep">|</span>';
 const DASH = '<span class="dash">—</span>';
 const refNum = (ref: string) => parseInt(String(ref).split("-").pop() || "", 10) || 0;
@@ -51,9 +51,9 @@ function money(v: number | null | undefined) {
 }
 function pill(av: string) {
   const a = AVAILABILITY[av] || AVAILABILITY["7+ days"];
-  if (a.cls === "ready") return `<span class="pill ready"><span class="dot"></span>${esc(av)}</span>`;
-  const ink = a.cls === "d7" ? "var(--terra)" : "var(--sand-ink)";
-  return `<span class="pill ${a.cls}"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">` +
+  if (a!.cls === "ready") return `<span class="pill ready"><span class="dot"></span>${esc(av)}</span>`;
+  const ink = a!.cls === "d7" ? "var(--terra)" : "var(--sand-ink)";
+  return `<span class="pill ${a!.cls}"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">` +
     `<circle cx="6" cy="6" r="4.9" fill="none" stroke="${ink}" stroke-width="1.4"/>` +
     `<path d="M6 3.4V6l1.8 1.2" fill="none" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/></svg>${esc(av)}</span>`;
 }
@@ -120,7 +120,7 @@ export function layoutPartnerSheet(sheet: Pick<PartnerSheet, "listings" | "cemet
       while (i < n) {
         const left = n - i;
         const take = used + ROW_H * left <= AREA_H ? left : Math.max(1, Math.min(Math.floor((SPLIT_H - used) / ROW_H), left - MIN_SPLIT));
-        for (let k = 0; k < take; k++, i++) put({ t: "row", l: cem.rows[i], last: i === n - 1 || k === take - 1 }, ROW_H);
+        for (let k = 0; k < take; k++, i++) put({ t: "row", l: cem.rows[i]!, last: i === n - 1 || k === take - 1 }, ROW_H);
         if (i < n) { newPage(region, true); put({ t: "cem", cem, continued: true }, CEM_H); }
       }
     });
@@ -241,6 +241,6 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, opt
   // Shrinks the index or cover summary slightly when a long list would overflow, once the fonts have loaded.
   const fit = `(function(){function fit(){var i=document.querySelector('.index');if(i){i.style.setProperty('--ix-row','20px');for(var h=20;h>14&&i.scrollHeight>i.clientHeight;h--)i.style.setProperty('--ix-row',h-1+'px');}var s=document.querySelector('.summary');if(s){s.style.setProperty('--sum-row','30px');for(var k=30;k>20&&s.scrollHeight>256;k--)s.style.setProperty('--sum-row',k-1+'px');}}window.addEventListener('load',function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);});})();`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(S.company)} — ${esc(S.title)}${shown.length === 1 && sheet.regions.length === 1 ? " · " + esc(shown[0].name) : ""} · ${esc(sheet.edition)}</title><base href="${esc(assets.base)}/partner-price-sheet/">
+<title>${esc(S.company)} — ${esc(S.title)}${shown.length === 1 && sheet.regions.length === 1 ? " · " + esc(shown[0]!.name) : ""} · ${esc(sheet.edition)}</title><base href="${esc(assets.base)}/partner-price-sheet/">
 <link rel="stylesheet" href="sheet.css"></head><body${options.blackAndWhite ? ' class="bw"' : ""}><main id="sheet">${coverPage()}${guidePage()}${pages.map(listingPage).join("")}${backPage()}</main><script>${fit}</script></body></html>`;
 }

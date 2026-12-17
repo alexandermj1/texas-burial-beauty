@@ -207,7 +207,7 @@ export default function DeedNameChecker({ submissionId, onUseNames }: Props) {
         canvas.height = Math.floor(viewport.height * ratio);
         canvas.style.width = `${Math.floor(viewport.width)}px`;
         canvas.style.height = `${Math.floor(viewport.height)}px`;
-        canvas.className = "block bg-background shadow-sm";
+        canvas.className = "block bg-background shadow-xs";
         wrap.appendChild(canvas);
         staging.appendChild(wrap);
         await page.render({

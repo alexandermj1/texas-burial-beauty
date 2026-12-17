@@ -38,6 +38,6 @@ describe("Seller AI can pause automated document reminders", () => {
   });
   it("a confirming reply waits for the pause", () => {
     const actions = [{id:"p",run_id:"r",action_type:"pause_document_reminders",status:"proposed"},{id:"e",run_id:"r",action_type:"reply_email",status:"proposed"}];
-    expect(pendingBefore(actions, actions[1])).toBe(true);
+    expect(pendingBefore(actions, actions[1]!)).toBe(true);
   });
 });

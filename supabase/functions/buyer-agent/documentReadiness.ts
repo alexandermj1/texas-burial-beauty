@@ -8,7 +8,7 @@ type SellerMilestones = {
 export type BuyerDocumentCount = { total: number; received: number; paperwork: number };
 
 /** An intake deed is not a completed ownership/transfer paperwork packet. */
-export function countBuyerDocuments(rows: { status?: string | null; doc_code?: string | null; document_type?: string | null }[]): BuyerDocumentCount {
+export function countBuyerDocuments(rows: { status?: string | null | undefined; doc_code?: string | null | undefined; document_type?: string | null | undefined }[]): BuyerDocumentCount {
   return rows.reduce((count, row) => {
     count.total++;
     if (["received", "completed"].includes(String(row.status))) count.received++;

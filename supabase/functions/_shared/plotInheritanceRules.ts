@@ -87,7 +87,7 @@ export type MasterSigner = {
   /** True when they are the surviving spouse of a deed holder who has died. */
   survivingSpouse?: boolean;
   /** Name of the attorney-in-fact signing in their place, if any. */
-  agentName?: string;
+  agentName?: string | undefined;
 };
 
 const clean = (s: unknown) => String(s ?? "").trim();
@@ -166,7 +166,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
   const add = (r: Requirement) => ctx.reqs.push(r);
 
   const named = (v2.deed ?? []).filter((d) => clean(d?.n));
-  const deedKeys = new Set(named.map((d) => key(clean(d.n))));
+  const deedKeys = new Set<string>(named.map((d) => key(clean(d.n))!));
   const living = named.filter((d) => d.st === "living");
   const gone = named.filter((d) => d.st === "deceased");
   const marriedToEachOther = named.length === 2 && v2.couple === "yes";
@@ -226,7 +226,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
   for (const d of living) {
     const name = clean(d.n);
     const owner = addSigner(ctx, {
-      key: key(name), name, role: "owner",
+      key: key(name)!, name, role: "owner",
       why: "Named on the deed and living — must sign.",
     });
 
@@ -234,16 +234,16 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
     let spouseKey = "";
     if (marriedToEachOther) {
       const other = named.find((x) => x.id !== d.id);
-      if (other && other.st === "living" && key(clean(other.n)) !== owner.key) spouseKey = key(clean(other.n));
+      if (other && other.st === "living" && key(clean(other.n)) !== owner.key) spouseKey = key(clean(other.n))!;
     } else {
       const sp = spouseOf(d.id);
       if (isLivingSpouse(sp)) {
         const sName = clean(sp!.n);
         const s = addSigner(ctx, {
-          key: key(sName), name: sName, role: "spouse",
+          key: key(sName)!, name: sName, role: "spouse",
           why: `Currently married to ${name} — signs alongside them.`,
           spouseKey: owner.key,
-          spouseNotOnDeed: !deedKeys.has(key(sName)),
+          spouseNotOnDeed: !deedKeys.has(key(sName)!),
         });
         if (s.key !== owner.key) { spouseKey = s.key; s.spouseKey = owner.key; }
       }
@@ -265,7 +265,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
       });
       if (agent) {
         addSigner(ctx, {
-          key: key(agent), name: agent, role: "agent",
+          key: key(agent)!, name: agent, role: "agent",
           why: `Signs in ${name}'s name under their power of attorney.`,
         });
       }
@@ -304,7 +304,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
       add({ code: "D7", label: `The will of ${name}`, why: "A certified copy of the probated will and the order admitting it to probate.", personName: name });
       for (const t of takers) {
         addSigner(ctx, {
-          key: key(t), name: t, role: "heir",
+          key: key(t)!, name: t, role: "heir",
           why: `Named in the will of ${name} as taking this property — signs subject to a broker's check of the will.`,
         });
       }
@@ -317,9 +317,9 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
     if (isLivingSpouse(sp)) {
       const sName = clean(sp!.n);
       addSigner(ctx, {
-        key: key(sName), name: sName, role: "spouse",
+        key: key(sName)!, name: sName, role: "spouse",
         why: `Surviving spouse of ${name} at the time of death — signs in their own right.`,
-        spouseNotOnDeed: !deedKeys.has(key(sName)),
+        spouseNotOnDeed: !deedKeys.has(key(sName)!),
         survivingSpouse: true,
       });
     } else if (isDeadSpouse(sp)) {
@@ -370,7 +370,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
               const gName = clean(g.n);
               if (!gName) continue;
               const heir = addSigner(ctx, {
-                key: key(gName), name: gName, role: "heir",
+                key: key(gName)!, name: gName, role: "heir",
                 why: `Niece or nephew of ${name} — steps into ${xName || "their parent"}'s share.`,
               });
               linkHeirSpouse(ctx, heir, heirSpouseOf(g.id), deedKeys);
@@ -379,7 +379,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
           }
           if (!xName) continue;
           const heir = addSigner(ctx, {
-            key: key(xName), name: xName, role: "heir",
+            key: key(xName)!, name: xName, role: "heir",
             why: `Brother or sister of ${name} — inherits under the Texas heirs-at-law rules, there being no descendants.`,
           });
           linkHeirSpouse(ctx, heir, heirSpouseOf(x.id), deedKeys);
@@ -388,7 +388,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
         for (const x of folks) {
           const xName = clean(x.n);
           const heir = addSigner(ctx, {
-            key: key(xName), name: xName, role: "heir",
+            key: key(xName)!, name: xName, role: "heir",
             why: `Surviving parent of ${name} — inherits under the Texas heirs-at-law rules, there being no descendants or siblings.`,
           });
           linkHeirSpouse(ctx, heir, heirSpouseOf(x.id), deedKeys);
@@ -420,7 +420,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
           const gName = clean(g.n);
           if (!gName) continue;
           const heir = addSigner(ctx, {
-            key: key(gName), name: gName, role: "heir",
+            key: key(gName)!, name: gName, role: "heir",
             why: `Grandchild of ${name} — steps into ${kName || "their parent"}'s share.`,
           });
           linkHeirSpouse(ctx, heir, heirSpouseOf(g.id), deedKeys);
@@ -429,7 +429,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
       }
       if (!kName) continue;
       const heir = addSigner(ctx, {
-        key: key(kName), name: kName, role: "heir",
+        key: key(kName)!, name: kName, role: "heir",
         why: `Child of ${name} — inherits a share under the Texas heirs-at-law rules.`,
       });
       linkHeirSpouse(ctx, heir, heirSpouseOf(k.id), deedKeys);
@@ -458,10 +458,10 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
         if (isLivingSpouse(sa)) {
           const sName = clean(sa!.n);
           const s = addSigner(ctx, {
-            key: key(sName), name: sName, role: "spouse",
+            key: key(sName)!, name: sName, role: "spouse",
             why: `Currently married to ${p.name}, who signs — signs alongside them.`,
             spouseKey: p.key,
-            spouseNotOnDeed: !deedKeys.has(key(sName)),
+            spouseNotOnDeed: !deedKeys.has(key(sName)!),
           });
           if (s.key !== p.key) { s.spouseKey = p.key; p.spouseKey = s.key; }
         } else if (isDeadSpouse(sa)) {
@@ -490,7 +490,7 @@ export function masterRequirements(v2: V2State, cem?: CemeteryDocRules | null, d
           });
           if (agent) {
             addSigner(ctx, {
-              key: key(agent), name: agent, role: "agent",
+              key: key(agent)!, name: agent, role: "agent",
               why: `Signs in ${p.name}'s name under their durable power of attorney.`,
             });
           }
@@ -632,7 +632,7 @@ function linkHeirSpouse(ctx: Ctx, heir: MasterSigner, sp: V2SpouseAnswer | undef
   void deedKeys;
   const sName = clean(sp!.n);
   const s = addSigner(ctx, {
-    key: key(sName), name: sName, role: "spouse",
+    key: key(sName)!, name: sName, role: "spouse",
     why: `Currently married to ${heir.name}, who inherits — signs alongside them.`,
     spouseKey: heir.key,
   });
@@ -648,7 +648,7 @@ export function masterRoster(v2: V2State): MasterSigner[] {
   for (const r of reqs) {
     if (r.code !== "D2P" || !r.personName) continue;
     seen.set(r.personName, {
-      key: key(r.personName), name: r.personName,
+      key: key(r.personName)!, name: r.personName,
       role: (r.personRole ?? "owner") as PersonRole,
       why: r.why,
     });
@@ -662,7 +662,7 @@ export function masterRoster(v2: V2State): MasterSigner[] {
  * every file — it confuses sellers who were never divorced.
  */
 function hasDivorce(v2: V2State): boolean {
-  const flag = (v2 as unknown as Record<string, unknown>).divorced;
+  const flag = (v2 as unknown as Record<string, unknown>)["divorced"];
   if (flag === true || flag === "yes") return true;
   const groups = [v2.spouse, v2.heirSpouse, v2.signerSpouse];
   for (const g of groups) {

@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { GLENDALE_BUCKET } from './glendaleDocuments';
 
 // Deliberately separate from staff auth: the QR page uses only its upload capability.
-const uploadClient = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
+const uploadClient = createClient(import.meta.env["VITE_SUPABASE_URL"], import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"], {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
 });
 export async function scanRequest(body: Record<string, unknown>) {
@@ -25,7 +25,7 @@ export async function uploadScanPages(token: string, documentId: string, name: s
     const page = pages[i];
     const target = prepared.uploads[i];
     if (uploaded.has(target.path)) continue;
-    const { error } = await uploadClient.storage.from(GLENDALE_BUCKET).uploadToSignedUrl(target.path, target.token, page.blob, { contentType: 'image/jpeg', upsert: false });
+    const { error } = await uploadClient.storage.from(GLENDALE_BUCKET).uploadToSignedUrl(target.path, target.token, page!.blob, { contentType: 'image/jpeg', upsert: false });
     if (error && !/already exists|duplicate/i.test(error.message)) throw new Error('A page did not finish uploading. Keep this page open and try again.');
     uploaded.add(target.path);
   }

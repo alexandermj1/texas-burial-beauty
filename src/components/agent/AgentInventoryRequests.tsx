@@ -81,7 +81,8 @@ const AgentInventoryRequests = () => {
     setForm({ cemetery: "", property_type: "", spaces: 1, section: "", target_price: "", buyer_context: "", notes: "", priority: "normal" });
     setShowForm(false);
     load();
-  };
+  return undefined;
+};
 
   return (
     <div className="space-y-4">
@@ -98,15 +99,15 @@ const AgentInventoryRequests = () => {
       {showForm && (
         <div className="bg-card rounded-2xl border border-border p-5 space-y-3">
           <div className="grid md:grid-cols-2 gap-3">
-            <Field label="Cemetery *" value={form.cemetery} onChange={v => setForm(f => ({ ...f, cemetery: v }))} placeholder="e.g. Forest Lawn Hollywood Hills" />
-            <SelectField label="Property type" value={form.property_type} onChange={v => setForm(f => ({ ...f, property_type: v }))} options={["", ...PROPERTY_TYPES]} />
-            <Field label="Spaces" type="number" value={String(form.spaces)} onChange={v => setForm(f => ({ ...f, spaces: parseInt(v) || 1 }))} />
-            <Field label="Section / lawn (optional)" value={form.section} onChange={v => setForm(f => ({ ...f, section: v }))} />
-            <Field label="Target price ($)" type="number" value={form.target_price} onChange={v => setForm(f => ({ ...f, target_price: v }))} />
-            <SelectField label="Priority" value={form.priority} onChange={v => setForm(f => ({ ...f, priority: v }))} options={["normal", "high"]} />
+            <Field label="Cemetery *" value={form.cemetery} onChange={(v: any) => setForm(f => ({ ...f, cemetery: v }))} placeholder="e.g. Forest Lawn Hollywood Hills" />
+            <SelectField label="Property type" value={form.property_type} onChange={(v: any) => setForm(f => ({ ...f, property_type: v }))} options={["", ...PROPERTY_TYPES]} />
+            <Field label="Spaces" type="number" value={String(form.spaces)} onChange={(v: any) => setForm(f => ({ ...f, spaces: parseInt(v) || 1 }))} />
+            <Field label="Section / lawn (optional)" value={form.section} onChange={(v: any) => setForm(f => ({ ...f, section: v }))} />
+            <Field label="Target price ($)" type="number" value={form.target_price} onChange={(v: any) => setForm(f => ({ ...f, target_price: v }))} />
+            <SelectField label="Priority" value={form.priority} onChange={(v: any) => setForm(f => ({ ...f, priority: v }))} options={["normal", "high"]} />
           </div>
-          <Textarea label="Buyer context" value={form.buyer_context} onChange={v => setForm(f => ({ ...f, buyer_context: v }))} placeholder="Who's the buyer? What's their timeline / budget?" />
-          <Textarea label="Notes" value={form.notes} onChange={v => setForm(f => ({ ...f, notes: v }))} placeholder="Anything else admin should know" />
+          <Textarea label="Buyer context" value={form.buyer_context} onChange={(v: any) => setForm(f => ({ ...f, buyer_context: v }))} placeholder="Who's the buyer? What's their timeline / budget?" />
+          <Textarea label="Notes" value={form.notes} onChange={(v: any) => setForm(f => ({ ...f, notes: v }))} placeholder="Anything else admin should know" />
           <button onClick={submit} disabled={submitting} className="px-5 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium disabled:opacity-50">
             {submitting ? <><Loader2 className="w-4 h-4 inline animate-spin mr-2" />Submitting…</> : "Submit request"}
           </button>
@@ -150,7 +151,7 @@ const AgentInventoryRequests = () => {
   );
 };
 
-const inputCls = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30";
+const inputCls = "w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30";
 const Field = ({ label, value, onChange, type = "text", placeholder }: any) => (
   <label className="block text-xs">
     <span className="text-muted-foreground mb-1 block">{label}</span>

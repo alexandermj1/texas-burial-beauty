@@ -180,7 +180,7 @@ const SendDeclineDialog = ({ submission, open, onClose }: Props) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-foreground/40 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
@@ -275,7 +275,7 @@ const SendDeclineDialog = ({ submission, open, onClose }: Props) => {
                         onChange={(e) => setCustomBody(e.target.value)}
                         rows={10}
                         placeholder={`Dear ${submission.name || "there"},\n\n…\n\nSincerely,\nThe Team at Texas Cemetery Brokers`}
-                        className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none font-mono"
+                        className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none font-mono"
                       />
                     </div>
                   ) : (
@@ -288,7 +288,7 @@ const SendDeclineDialog = ({ submission, open, onClose }: Props) => {
                         onChange={(e) => setAlternative(e.target.value)}
                         rows={3}
                         placeholder="e.g. We do have something similar at a nearby cemetery — would you like us to send those over?"
-                        className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+                        className="w-full px-3 py-2 rounded-lg bg-background border border-border/60 text-foreground text-xs focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none"
                       />
                     </div>
                   )}
