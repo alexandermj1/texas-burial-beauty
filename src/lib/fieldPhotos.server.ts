@@ -31,11 +31,20 @@ const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: s
   { match: /bluebonnet\s*hills/i, photos: set("Bluebonnet Hills", BLUEBONNET_HERO, BLUEBONNET_STRIP, BLUEBONNET_PHOTOS), map: CEMETERY_PLAN_MAPS["bluebonnet-hills-memorial-park"]?.src },
 ];
 
+// One reference photograph per cemetery, named by its website slug. These are third-party images cleared for the staff
+// phone app only: never import this folder from a public page.
+const reference = import.meta.glob<{ url: string }>("../assets/field-cemeteries/*.jpg.asset.json", { eager: true, import: "default" });
+const slugOf = (name: string) => name.toLowerCase().replace(/[\u2013\u2014]/g, "-").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const referencePhoto = (name: string) => reference[`../assets/field-cemeteries/${slugOf(name)}.jpg.asset.json`]?.url;
+
 /** Photographs and plan for a cemetery, as absolute links a phone can load; empty when we have none. */
 export function cemeteryMedia(name: string, origin: string, city?: string | null) {
   const found = SETS.find(s => s.match.test(name));
   const abs = (url: string) => (url.startsWith("http") ? url : origin + url);
   // A map verified for this exact site wins over the set's own plan (Laurel Land – Rose Hill is not Laurel Land Dallas).
   const map = cemeteryMapFor(name, city) ?? found?.map;
-  return { photos: (found?.photos ?? []).map(p => ({ url: abs(p.url), caption: p.caption })), mapUrl: map ? abs(map) : null };
+  // A cemetery with photographs of our own keeps them; the reference photograph only fills an empty place.
+  const spare = found ? undefined : referencePhoto(name);
+  const photos = found?.photos ?? (spare ? [{ url: spare, caption: name }] : []);
+  return { photos: photos.map(p => ({ url: abs(p.url), caption: p.caption })), mapUrl: map ? abs(map) : null };
 }
