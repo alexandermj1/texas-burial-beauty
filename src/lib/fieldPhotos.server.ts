@@ -49,6 +49,14 @@ const referencePhoto = (name: string) => {
   return url ? { url, caption: CREDITS[slug] ? `${name}. ${CREDITS[slug]}` : name } : undefined;
 };
 
+// A saved street map of each cemetery's location, named by its directory id, for cemeteries with no section map.
+// Drawn once from OpenStreetMap data (credit "© OpenStreetMap contributors" wherever one is shown), so the app never loads live map tiles.
+const streetMaps = import.meta.glob<{ url: string }>("../assets/field-street-maps/*.jpg.asset.json", { eager: true, import: "default" });
+export function streetMapFor(cemeteryId: string, origin: string): string | null {
+  const url = streetMaps[`../assets/field-street-maps/${cemeteryId}.jpg.asset.json`]?.url;
+  return url ? (url.startsWith("http") ? url : origin + url) : null;
+}
+
 /** Photographs and plan for a cemetery, as absolute links a phone can load; empty when we have none. */
 export function cemeteryMedia(name: string, origin: string, city?: string | null) {
   const found = SETS.find(s => s.match.test(name));

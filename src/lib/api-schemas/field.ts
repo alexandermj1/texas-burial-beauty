@@ -55,6 +55,7 @@ export const FieldCemetery = z.object({
   transferFee: z.number().nullable(),
   photos: z.array(FieldPhoto),
   mapUrl: z.string().nullable(),
+  streetMapUrl: z.string().nullable(),
   listingCount: z.number().int(),
   fromPrice: z.number().nullable(),
 });

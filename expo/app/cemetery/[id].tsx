@@ -49,11 +49,11 @@ export default function CemeteryScreen() {
             </Pressable>
             <Label className="mt-stack">Section map. Tap to open it full size.</Label>
           </View>
-        ) : cem.latitude != null && cem.longitude != null ? (
+        ) : cem.streetMapUrl ? (
           <View className="mt-margin px-margin">
             <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Open directions to ${cem.name}`} onPress={() => void Linking.openURL(directions)}
               className="overflow-hidden rounded-card active:opacity-80" style={{ borderWidth: hairline, borderColor: c.border }}>
-              <PlaceMap latitude={cem.latitude} longitude={cem.longitude} height={220} label={`Street map showing ${cem.name}`} />
+              <PlaceMap uri={cem.streetMapUrl} height={220} label={`Street map showing ${cem.name}`} />
             </Pressable>
             <Label className="mt-stack">Where it is. We have no section map for this cemetery yet.</Label>
           </View>

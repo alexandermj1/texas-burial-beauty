@@ -179,11 +179,11 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
             <Image source={{ uri: cem.mapUrl }} style={{ width: "100%", aspectRatio: 1.4 }} contentFit="contain" transition={150} />
           </Pressable>
         </View>
-      ) : cem && cem.latitude != null && cem.longitude != null ? (
+      ) : cem?.streetMapUrl ? (
         <View className="mx-margin mt-margin">
           <Text className="pb-stack text-[12px] font-semibold tracking-[1.3px]" style={soft}>WHERE THE CEMETERY IS</Text>
           <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Open ${l.cemetery}, its address and directions`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} className="overflow-hidden rounded-card active:opacity-85">
-            <PlaceMap latitude={cem.latitude} longitude={cem.longitude} height={200} label={`Street map showing ${l.cemetery}`} />
+            <PlaceMap uri={cem.streetMapUrl} height={200} label={`Street map showing ${l.cemetery}`} />
           </Pressable>
         </View>
       ) : null}

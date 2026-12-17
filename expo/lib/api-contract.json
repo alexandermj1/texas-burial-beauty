@@ -1144,6 +1144,12 @@
                     "null"
                   ]
                 },
+                "streetMapUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "listingCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -1170,6 +1176,7 @@
                 "transferFee",
                 "photos",
                 "mapUrl",
+                "streetMapUrl",
                 "listingCount",
                 "fromPrice"
               ],
@@ -1647,13 +1654,13 @@
     "src/data/sparkmanPhotos.ts": "sha256:4bceeaf143067a867c9a8693cb7ab1ed8c7afe8c6e1ee93588e11e5c6db37390",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/field.ts": "sha256:e9f08442c6e9204cec8dda97e976a9924866100452fc2bc5a150bf773d4acca3",
+    "src/lib/api-schemas/field.ts": "sha256:a2febf7a1c37b30d7b87dc2fb04dd859666039987a4c452dac54f596c0ed2a69",
     "src/lib/buyerInventoryPricing.ts": "sha256:d468ab7bf7d27932943945874ce2cd357f7fd9bd54ca941a748f344b8a711e2e",
-    "src/lib/fieldApp.server.ts": "sha256:abdf16250669e9c3313df9c8e7a1da1f6997086258a0de31adbca2374c718030",
-    "src/lib/fieldAssistant.server.ts": "sha256:a19268adb848b6727fb9d4d922b81f99ac0bf366901326cc9a20f3b26d556425",
+    "src/lib/fieldApp.server.ts": "sha256:e717f9d79f3378846d8e6bc91664a55950fff49d0c62e4311b0790958d20e926",
+    "src/lib/fieldAssistant.server.ts": "sha256:56920f24470dc778dcf8ce47863c65830e421c1fa823df6c9268baf0727824e7",
     "src/lib/fieldDeals.ts": "sha256:e9d14b577fc33b31577a7e570aa40d777a2c418394859ac7d3462ae08a6557cf",
     "src/lib/fieldMaps.server.ts": "sha256:ed7a02db8f5bede6f3d37a4b00f5039ab69ba569ee2d6b22f5f4bba09a24e23a",
-    "src/lib/fieldPhotos.server.ts": "sha256:7cf7f0979fd8b5de7d433236e2c3e7f28f4ed6745564053f03e275b77f996594",
+    "src/lib/fieldPhotos.server.ts": "sha256:0c6cf2590b26c180da8dac003c4532437ada9c7bdc6b58780eeb9c7856583047",
     "src/lib/fieldSpaces.ts": "sha256:59a58017d9e474ae94874159fd28eba885c059dea585b34e537b98bced27e939",
     "src/lib/partnerPriceSheet.ts": "sha256:9fa1a37948c9d69578fe2bdc593d5262024471c36aac685a3eeae35bfe4b735a",
     "src/lib/priceSheet.ts": "sha256:198400fb402447db1a42453bfc0198fab6c88d592028b1f5d27d5b3a169f642f",

@@ -7,7 +7,7 @@ import { buildSheetRow, sheetEligible, type SheetContract, type SheetDocument, t
 import { assignRefs, availabilityOf, gardenAndSection, leftOffReason, printName, propertyLabel, regionCode, REGIONS } from "@/lib/partnerPriceSheet";
 import { normalizeBuyerFees } from "@/lib/quoteFigures";
 import { buyerQuotePricing } from "../../supabase/functions/_shared/buyerQuotePricing";
-import { cemeteryMedia } from "@/lib/fieldPhotos.server";
+import { cemeteryMedia, streetMapFor } from "@/lib/fieldPhotos.server";
 import { describeProperty, plotLocation, spaceLabels } from "@/lib/fieldSpaces";
 import { openAgreementFor, agreementIsCurrent, holdBuyerFor } from "@/lib/fieldDeals";
 
@@ -135,7 +135,7 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
       id: d.id, name: printName(d.name), city: d.city || "", regionCode: code, regionName: REGIONS.find(r => r.code === code)?.name || "Other Texas",
       address: d.address || "", phone: d.contact_phone || "", website: d.website || "",
       latitude: d.latitude == null ? null : Number(d.latitude), longitude: d.longitude == null ? null : Number(d.longitude),
-      transferFee: d.transfer_fee == null ? null : Number(d.transfer_fee), photos: media.photos, mapUrl: media.mapUrl,
+      transferFee: d.transfer_fee == null ? null : Number(d.transfer_fee), photos: media.photos, mapUrl: media.mapUrl, streetMapUrl: media.mapUrl ? null : streetMapFor(d.id, origin),
       listingCount: stat?.n ?? 0, fromPrice: stat?.from ?? null,
     };
   }).sort((a, b) => b.listingCount - a.listingCount || a.name.localeCompare(b.name));

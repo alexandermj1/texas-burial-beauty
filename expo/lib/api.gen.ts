@@ -243,6 +243,7 @@ export interface GetFieldSheetOutput {
       caption: string;
     }[];
     mapUrl: string | null;
+    streetMapUrl: string | null;
     listingCount: number;
     fromPrice: number | null;
   }[];

@@ -22,3 +22,11 @@ describe("cemetery photographs in the staff phone app", () => {
     expect(cemeteryMedia("No Such Cemetery", "https://x.test", "Nowhere").photos).toEqual([]);
   });
 });
+
+import { streetMapFor } from "@/lib/fieldPhotos.server";
+describe("saved street maps", () => {
+  it("Laurel Land Dallas has a saved street map; an unknown cemetery has none", () => {
+    expect(streetMapFor("77ec1378-2615-4ddc-a9b5-0e4ca7112ceb", "https://x.test")).toMatch(/^https:\/\/x\.test\/.+\.jpg$/);
+    expect(streetMapFor("no-such-id", "https://x.test")).toBeNull();
+  });
+});

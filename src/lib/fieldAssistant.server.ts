@@ -282,7 +282,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     if (name === "show_cemetery_map") {
       const c = matchCemeteries(sheet, String(a["cemetery"] || ""))[0];
       if (!c) return { error: "Cemetery not found in the directory." };
-      if (!c.mapUrl && (c.latitude == null || c.longitude == null)) return { error: `No map on file for ${c.name}.` };
+      if (!c.mapUrl && !c.streetMapUrl) return { error: `No map on file for ${c.name}.` };
       blocks.push({ kind: "map", cemeteryIds: [c.id] });
       // Without a section plan the card draws a street map of where the cemetery is; say which one was shown.
       return { shown: c.mapUrl ? "section map" : "street map of the cemetery's location (we hold no section map for it)", cemetery: c.name, address: c.address };
