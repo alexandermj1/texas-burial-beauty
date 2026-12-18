@@ -1,3 +1,4 @@
+import { emailMatchClause } from "../_shared/safeOutput.ts";
 import { parseExecutionPlan, workBlocker, relatedRecordEvidence } from "../_shared/sellerWorkPlan.ts";
 import { reminderPausePatch, reminderPauseVerified } from "./reminderPause.ts";
 import { paidListingOption, requestedLowerQuote } from "./quoteCorrectionPolicy.ts";
@@ -86,7 +87,7 @@ async function buildContext(db: SupabaseClient, sub: Sub, summarizeKey: string |
   const email = String(sub.email ?? "").toLowerCase();
   const [siblings, emails, notes, files, contracts, docs, reminders, feedback] = await Promise.all([
     db.from("contact_submissions").select("id,email,customer_profile_id,created_at,cemetery,plot_description,property_type,spaces,quote_sent_at,quote_response,la_signed_at,archived_at").eq("email", sub.email).neq("id", sub.id).is("deleted_at", null).limit(10),
-    db.from("email_messages").select("id,from_email,subject,body_text,snippet,received_at,gmail_thread_id,gmail_message_id").or(`matched_submission_id.eq.${sub.id},from_email.ilike.%${email}%,to_email.ilike.%${email}%`).is("deleted_at", null).order("received_at", { ascending: false }).limit(16),
+    db.from("email_messages").select("id,from_email,subject,body_text,snippet,received_at,gmail_thread_id,gmail_message_id").or(`matched_submission_id.eq.${sub.id}${emailMatchClause(email)}`).is("deleted_at", null).order("received_at", { ascending: false }).limit(16),
     db.from("customer_notes").select("body,author_name,created_at").or(`submission_id.eq.${sub.id}${sub.customer_profile_id ? `,customer_profile_id.eq.${sub.customer_profile_id}` : ""}`).is("deleted_at", null).order("created_at", { ascending: false }).limit(20),
     sub.customer_profile_id
       ? db.from("customer_files").select("id,file_name,document_type,extracted_summary,extracted_data,created_at").eq("customer_profile_id", sub.customer_profile_id).is("deleted_at", null).limit(30)

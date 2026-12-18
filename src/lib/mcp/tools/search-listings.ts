@@ -24,7 +24,7 @@ export default defineTool({
       .eq("status", "active")
       .limit(limit ?? 20);
     if (query && query.trim()) {
-      const term = `%${query.trim()}%`;
+      const term = `%${query.trim().replace(/[,()"\\*%]/g, " ")}%`;
       q = q.or(`cemetery.ilike.${term},city.ilike.${term},plot_type.ilike.${term}`);
     }
     const { data, error } = await q;

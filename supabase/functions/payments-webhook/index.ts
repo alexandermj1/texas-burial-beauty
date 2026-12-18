@@ -179,7 +179,7 @@ async function runAutopilot(submissionId: string, step: string) {
       },
       body: JSON.stringify({ submission_id: submissionId, step }),
     });
-    console.log("autopilot", step, res.status, await res.text());
+    await res.text(); console.log("autopilot", step, res.status);
   } catch (e) {
     console.error("autopilot call failed", step, e);
   }
