@@ -135,7 +135,10 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
 
       <View className="px-margin" style={{ marginTop: photo ? -56 : 12 }}>
         <View className="flex-row flex-wrap items-center gap-stack">
-          <View className="rounded-full px-[9px] py-[4px]" style={card}><Text className="text-[13px] font-semibold" style={ink}>{l.ref}</Text></View>
+          <View accessible accessibilityLabel={kindName(l)} className="flex-row items-center gap-[6px] rounded-full py-[3px] pl-[4px] pr-[11px]" style={card}>
+            <View className="h-[26px] w-[26px] items-center justify-center rounded-full" style={{ backgroundColor: brand.nightInk }}><KindIcon listing={l} size={20} /></View>
+            <Text className="text-[13px] font-semibold" style={ink}>{kindName(l)}</Text>
+          </View>
           {l.hold || l.underAgreement ? <Ready listing={l} night full /> : null}
           <Ready listing={{ availability: l.availability, hold: null, underAgreement: false }} night full />
         </View>
@@ -147,7 +150,7 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
         <View className="flex-row items-center gap-inline"><Icon sf="mappin.and.ellipse" md="location_on" size={13} color={brand.sageOnNight} /><Text className="text-[12px] font-semibold tracking-[1.3px]" style={{ color: brand.sageOnNight }}>EXACT LOCATION</Text></View>
         <Text selectable className="mt-stack text-[18px] font-semibold leading-[25px]" style={ink}>{l.location || [l.garden, l.section].filter(Boolean).join(" · ") || "Not on the record yet. Call the office before quoting it."}</Text>
         <View className="mt-item flex-row" style={line}>
-          <View className="flex-1 flex-row items-center gap-stack py-item pr-stack"><KindIcon listing={l} size={34} /><View className="flex-1"><Text className="text-[12px]" style={soft}>Type</Text><Text className="mt-[2px] text-[15px] font-semibold leading-[20px]" style={ink}>{kindName(l)}</Text></View></View>
+          <Fact label="Reference" value={l.ref} />
           <Fact label="On the record" value={spacesLine(l)} />
           <Fact label="Paperwork" value={l.availability === "Ready now" ? "Complete" : l.availability} />
         </View>
@@ -160,7 +163,13 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
           {retailTotal ? <View className="items-end pb-[6px]"><Text className="text-[13px]" style={soft}>From the cemetery</Text>
             <Text className="text-[19px] font-semibold" style={[soft, { textDecorationLine: "line-through", fontVariant: ["tabular-nums"] }]}>{money(retailTotal)}</Text></View> : null}
         </View>
-        <Text className="mt-inline text-[14px] leading-[20px]" style={{ color: brand.sageOnNight }}>{saves ? `${money(saves)} below the cemetery's own price. ` : ""}The cemetery's {money(l.transferFee)} transfer fee is included once.</Text>
+        <Text className="mt-inline text-[14px] leading-[20px]" style={{ color: brand.sageOnNight }}>{saves ? `${money(saves)} below the cemetery's own price.` : "The cemetery's transfer fee is included once."}</Text>
+        {n && total != null && l.transferFee ? (
+          <View className="mt-item" style={line}>
+            <View className="flex-row items-center justify-between py-[10px]"><Text className="text-[15px]" style={soft}>{n > 1 ? `${n} spaces` : "The space"}</Text><Text className="text-[16px] font-semibold" style={[ink, { fontVariant: ["tabular-nums"] }]}>{money(total - l.transferFee)}</Text></View>
+            <View className="flex-row items-center justify-between py-[10px]" style={line}><Text className="text-[15px]" style={soft}>Cemetery transfer fee, once</Text><Text className="text-[16px] font-semibold" style={[ink, { fontVariant: ["tabular-nums"] }]}>{money(l.transferFee)}</Text></View>
+          </View>
+        ) : null}
         {l.spaces > 1 && l.allSpaces ? <Text className="mt-inline text-[14px]" style={soft}>{money(l.perSpace)} for one space · {money(l.allSpaces)} for all {l.spaces} together</Text> : null}
         {l.spaces > 1 ? <View className="mt-margin pt-margin" style={line}><SpacePicker listing={l} choice={choice} night /></View> : null}
       </View>

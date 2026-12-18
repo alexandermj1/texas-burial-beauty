@@ -47,7 +47,6 @@ export default function CemeteryScreen() {
               className="overflow-hidden rounded-card bg-card active:opacity-80" style={{ borderWidth: hairline, borderColor: c.border }}>
               <Image source={{ uri: cem.mapUrl }} style={{ width: "100%", aspectRatio: 1.35 }} contentFit="contain" />
             </Pressable>
-            <Label className="mt-stack">Section map. Tap to open it full size.</Label>
           </View>
         ) : cem.streetMapUrl ? (
           <View className="mt-margin px-margin">
@@ -55,7 +54,6 @@ export default function CemeteryScreen() {
               className="overflow-hidden rounded-card active:opacity-80" style={{ borderWidth: hairline, borderColor: c.border }}>
               <PlaceMap uri={cem.streetMapUrl} height={220} label={`Street map showing ${cem.name}`} />
             </Pressable>
-            <Label className="mt-stack">Where it is. We have no section map for this cemetery yet.</Label>
           </View>
         ) : null}
         <View className="mx-margin mt-margin flex-row" style={{ borderTopWidth: hairline, borderBottomWidth: hairline, borderColor: c.border }}>

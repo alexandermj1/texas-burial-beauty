@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store";
 import { brand, hairline, serif, useThemeColors } from "@/lib/theme";
 
 import { Icon } from "./Icon";
-import { KindTile } from "./KindIcon";
+import { KindTile, PlaceTile } from "./KindIcon";
 import { Action, Label } from "./parts";
 import { Plaque } from "./Plaque";
 import { readyLabel } from "./Ready";
@@ -68,12 +68,13 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
   );
 }
 
-/** The same plot as one line of the sheet: its picture, the garden's name in full, and the price before and with the transfer fee. */
-export function PlotRow({ listing, showCemetery = true, onPress }: { listing: Listing; showCemetery?: boolean; onPress?: () => void }) {
+/** The same plot as one line of the sheet: the cemetery's photograph when the list runs across cemeteries, the kind picture inside one cemetery, the garden's name in full, and one price with the transfer fee already in it (the plot's own page breaks it out). */
+export function PlotRow({ listing, showCemetery = true, lead = showCemetery ? "cemetery" : "kind", onPress }: { listing: Listing; showCemetery?: boolean; lead?: "cemetery" | "kind"; onPress?: () => void }) {
+  const { cemetery } = useStore();
   const several = listing.spaces > 1;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${gardenName(listing)}, ${kindLine(listing)}${showCemetery ? `, ${listing.cemetery}` : ""}. ${money(beforeFee(listing))}${several ? " for one space" : ""}, ${money(listing.perSpace)} with the transfer fee. ${readyLabel(listing)}`} onPress={onPress ?? (() => router.push({ pathname: "/plot/[id]", params: { id: listing.id } }))} className="min-h-[76px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
-      <KindTile listing={listing} />
+    <Pressable accessibilityRole="button" accessibilityLabel={`${gardenName(listing)}, ${kindLine(listing)}${showCemetery ? `, ${listing.cemetery}` : ""}. ${money(listing.perSpace)}${several ? " for one space" : ""}, transfer fee included. ${readyLabel(listing)}`} onPress={onPress ?? (() => router.push({ pathname: "/plot/[id]", params: { id: listing.id } }))} className="min-h-[76px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
+      {lead === "kind" ? <KindTile listing={listing} /> : <PlaceTile listing={listing} photo={cemetery(listing.cemeteryId)?.photos[0]?.url ?? listing.photo} />}
       <View className="flex-1 gap-[2px]">
         <Text numberOfLines={1} className="text-[12px] font-semibold uppercase text-primary" style={{ letterSpacing: 0.8 }}>{kindLine(listing)}</Text>
         <Text numberOfLines={2} className="text-foreground" style={{ fontFamily: serif, fontSize: 18, lineHeight: 22 }}>{gardenName(listing)}</Text>
@@ -81,8 +82,7 @@ export function PlotRow({ listing, showCemetery = true, onPress }: { listing: Li
         {listing.hold && !listing.hold.mine ? <Label>Held by {listing.hold.by}</Label> : null}
       </View>
       <View className="items-end gap-[2px]">
-        <Text className="text-[18px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"] }}>{money(beforeFee(listing))}</Text>
-        <Text className="text-[13px] text-muted-foreground" style={{ fontVariant: ["tabular-nums"] }}>{money(listing.perSpace)} with fee</Text>
+        <Text className="text-[19px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -0.2 }}>{money(listing.perSpace)}</Text>
         {several ? <Label>for one space</Label> : null}
       </View>
     </Pressable>

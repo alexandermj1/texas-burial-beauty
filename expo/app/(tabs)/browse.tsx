@@ -2,16 +2,17 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, SectionList, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Icon } from "@/components/app/Icon";
 import { Action, Chip, Failed, Label, Serif, Skeleton } from "@/components/app/parts";
 import { PlotRow } from "@/components/app/PlotCard";
 import { MicButton, NO_RING, useDictation } from "@/components/app/Voice";
+import { KindArt } from "@/components/app/KindIcon";
 import { money } from "@/lib/format";
+import { type Kind, KIND_NAMES, kindOf } from "@/lib/kinds";
 import { readable } from "@/lib/layout";
 import { useTabEdges } from "@/lib/screen";
-import { Plaque } from "@/components/app/Plaque";
 import { type Cemetery, type Listing, useStore } from "@/lib/store";
 import { brand, hairline, serif, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
@@ -52,6 +53,12 @@ export default function Browse() {
     return [...groups].map(([title, data]) => ({ title, data }));
   }, [view, stocked, plots]);
 
+  // What kinds of property each cemetery has on the sheet, so its card can show them at a glance.
+  const kindsAt = useMemo(() => {
+    const at = new Map<string, Kind[]>();
+    for (const l of sheet?.listings ?? []) { const k = kindOf(l.property, l.propertyType), had = at.get(l.cemeteryId) ?? []; if (!had.includes(k)) at.set(l.cemeteryId, [...had, k]); }
+    return at;
+  }, [sheet]);
   const toggle = (id: string) => setWanted(wanted.includes(id) ? wanted.filter(x => x !== id) : [...wanted, id]);
   const open = (l: Listing) => intent === "hold" || intent === "showing" ? router.push({ pathname: "/hold/[id]", params: { id: l.id } })
     : intent === "agreement" ? router.push({ pathname: "/agreement/[id]", params: { id: l.id } }) : router.push({ pathname: "/plot/[id]", params: { id: l.id } });
@@ -65,7 +72,7 @@ export default function Browse() {
           <Text className="flex-1 text-[15px] font-medium text-primary">{INTENT[intent]}</Text>
           <Text accessibilityRole="button" onPress={() => router.setParams({ intent: "" })} className="py-stack text-[15px] font-semibold text-primary">Cancel</Text>
         </View>
-      ) : sheet ? <Label>Prices as of {sheet.pricesAsOf}. Each price is shown before and with the transfer fee.</Label> : null}
+      ) : null}
       <View className="min-h-[50px] flex-row items-center gap-stack rounded-full bg-card pl-inset pr-[3px]" style={{ borderWidth: focused || voice.listening ? 1.5 : hairline, borderColor: focused || voice.listening ? c.primary : c.border, boxShadow: brand.softShadow }}>
         <Icon sf="magnifyingglass" md="search" size={18} color={focused ? c.primary : c.mutedForeground} />
         <TextInput value={query} onChangeText={setQuery} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={voice.listening ? "Listening…" : "Cemetery, garden, city or code"} placeholderTextColor={c.mutedForeground}
@@ -105,10 +112,10 @@ export default function Browse() {
         contentContainerStyle={{ paddingTop: 16, paddingBottom: edges.bottom + (wanted.length && view === "cemeteries" ? 96 : 24) }}
         ListHeaderComponent={header}
         renderSectionHeader={({ section }) => section.title ? <View className="bg-background px-margin pb-stack pt-inset"><View style={readable}><Serif size={20}>{section.title}</Serif></View></View> : null}
-        ItemSeparatorComponent={() => <View style={[readable, { paddingLeft: view === "plots" ? 88 : 96, paddingRight: 20 }]}><View style={{ height: hairline, backgroundColor: c.border }} /></View>}
+        ItemSeparatorComponent={() => view === "plots" ? <View style={[readable, { paddingLeft: 84, paddingRight: 20 }]}><View style={{ height: hairline, backgroundColor: c.border }} /></View> : <View style={{ height: 14 }} />}
         renderItem={({ item }) => <View style={readable}>{item.listing
-          ? <PlotRow listing={item.listing} showCemetery={false} onPress={() => open(item.listing!)} />
-          : item.cemetery ? <CemeteryRow cemetery={item.cemetery} /> : null}</View>}
+          ? <PlotRow listing={item.listing} showCemetery={false} lead={wanted.length === 1 ? "kind" : "cemetery"} onPress={() => open(item.listing!)} />
+          : item.cemetery ? <CemeteryRow cemetery={item.cemetery} kinds={kindsAt.get(item.cemetery.id) ?? []} /> : null}</View>}
         ListEmptyComponent={loading && !sheet ? <View className="gap-item px-margin">{[0, 1, 2, 3, 4].map(i => <Skeleton key={i} className="h-[64px]" />)}</View>
           : failed && !sheet ? <Failed what="Today's sheet did not load." onRetry={() => void refresh()} />
           : <View className="items-center gap-item px-margin py-pause"><Text className="text-center text-[17px] text-foreground">Nothing on today's sheet matches that.</Text>
@@ -124,18 +131,32 @@ export default function Browse() {
   );
 }
 
-function CemeteryRow({ cemetery }: { cemetery: Cemetery }) {
-  const c = useThemeColors();
+/** A cemetery as its own grounds: the photograph edge to edge with its name on it, how many plots we have and from what price, and the kinds of property there. */
+function CemeteryRow({ cemetery, kinds }: { cemetery: Cemetery; kinds: Kind[] }) {
   const photo = cemetery.photos[0]?.url;
+  const count = `${cemetery.listingCount} ${cemetery.listingCount === 1 ? "plot" : "plots"}`;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${cemetery.name}, ${cemetery.listingCount} plots`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cemetery.id } })} className="min-h-[80px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
-      {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
-        : <Plaque name={cemetery.name} height={64} width={64} />}
-      <View className="flex-1 gap-[2px]">
-        <Serif size={19}>{cemetery.name}</Serif>
-        <Label>{cemetery.city} · {cemetery.listingCount} {cemetery.listingCount === 1 ? "plot" : "plots"} from {money(cemetery.fromPrice)}</Label>
-      </View>
-      <Icon sf="chevron.right" md="chevron_right" size={15} color={c.mutedForeground} />
-    </Pressable>
+    <View className="px-margin">
+      <Pressable accessibilityRole="button" accessibilityLabel={`${cemetery.name}, ${cemetery.city}. ${count} from ${money(cemetery.fromPrice)}. ${kinds.map(k => KIND_NAMES[k]).join(", ")}`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cemetery.id } })}
+        className="overflow-hidden rounded-card active:opacity-85" style={{ height: 196, backgroundColor: brand.night, boxShadow: brand.softShadow }}>
+        {photo ? <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+          : <LinearGradient colors={brand.plaque} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}><View pointerEvents="none" style={{ position: "absolute", top: 8, left: 8, right: 8, bottom: 8, borderWidth: 1, borderColor: brand.plaqueLine, borderRadius: 14 }} /></LinearGradient>}
+        <LinearGradient pointerEvents="none" colors={["rgba(23,19,16,0)", "rgba(23,19,16,0.78)"]} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
+        <View className="absolute right-item top-item rounded-full px-[11px] py-[5px]" style={{ backgroundColor: brand.scrim }}>
+          <Text className="text-[13px] font-semibold" style={{ color: brand.nightInk, fontVariant: ["tabular-nums"] }}>from {money(cemetery.fromPrice)}</Text>
+        </View>
+        <View className="absolute inset-x-0 bottom-0 flex-row items-end gap-item p-inset">
+          <View className="flex-1 gap-[2px]">
+            <Text numberOfLines={2} style={{ fontFamily: serif, fontSize: 24, lineHeight: 28, color: brand.nightInk }}>{cemetery.name}</Text>
+            <Text numberOfLines={1} className="text-[14px]" style={{ color: brand.nightInk, opacity: 0.86 }}>{cemetery.city} · {count}</Text>
+          </View>
+          {kinds.length ? (
+            <View className="flex-row items-center gap-[6px] rounded-full px-[8px] py-[5px]" style={{ backgroundColor: brand.nightInk }}>
+              {kinds.map(k => <KindArt key={k} kind={k} size={24} />)}
+            </View>
+          ) : null}
+        </View>
+      </Pressable>
+    </View>
   );
 }
