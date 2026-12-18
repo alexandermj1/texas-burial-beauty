@@ -11,6 +11,7 @@ import { Icon } from "@/components/app/Icon";
 import { Action } from "@/components/app/parts";
 import { PlaceMap } from "@/components/app/PlaceMap";
 import { Plaque } from "@/components/app/Plaque";
+import { KindIcon } from "@/components/app/KindIcon";
 import { gardenName, kindName, spacesLine } from "@/components/app/PlotCard";
 import { Ready } from "@/components/app/Ready";
 import { SpacePicker } from "@/components/app/SpacePicker";
@@ -146,7 +147,7 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
         <View className="flex-row items-center gap-inline"><Icon sf="mappin.and.ellipse" md="location_on" size={13} color={brand.sageOnNight} /><Text className="text-[12px] font-semibold tracking-[1.3px]" style={{ color: brand.sageOnNight }}>EXACT LOCATION</Text></View>
         <Text selectable className="mt-stack text-[18px] font-semibold leading-[25px]" style={ink}>{l.location || [l.garden, l.section].filter(Boolean).join(" · ") || "Not on the record yet. Call the office before quoting it."}</Text>
         <View className="mt-item flex-row" style={line}>
-          <Fact label="Type" value={kindName(l)} />
+          <View className="flex-1 flex-row items-center gap-stack py-item pr-stack"><KindIcon listing={l} size={34} /><View className="flex-1"><Text className="text-[12px]" style={soft}>Type</Text><Text className="mt-[2px] text-[15px] font-semibold leading-[20px]" style={ink}>{kindName(l)}</Text></View></View>
           <Fact label="On the record" value={spacesLine(l)} />
           <Fact label="Paperwork" value={l.availability === "Ready now" ? "Complete" : l.availability} />
         </View>

@@ -35,6 +35,13 @@
         {
           "locationWhenInUsePermission": "TCB Field uses your location to list the cemeteries nearest you and how many plots we have at each."
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "TCB Field uses the microphone so you can speak a search or a question instead of typing it.",
+          "speechRecognitionPermission": "TCB Field turns what you say into the words of your search or question."
+        }
       ]
     ],
     "android": {

@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { brand, hairline, useThemeColors } from "@/lib/theme";
 
 import { Icon } from "./Icon";
+import { KindIcon } from "./KindIcon";
 import { Action, Label, Serif } from "./parts";
 import { Plaque } from "./Plaque";
 import { Ready, readyLabel } from "./Ready";
@@ -41,7 +42,7 @@ export function PlotCard({ listing, width }: { listing: Listing; width: number }
             <View className="flex-1"><Serif size={21}>{gardenName(listing)}</Serif></View>
             {saved.includes(listing.id) ? <Icon sf="bookmark.fill" md="bookmark" size={16} color={c.primary} /> : null}
           </View>
-          <Label>{plotLine(listing)}</Label>
+          <View className="flex-row items-center gap-stack"><KindIcon listing={listing} size={34} /><View className="flex-1"><Label>{plotLine(listing)}</Label></View></View>
           <View className="mt-inline flex-row flex-wrap items-baseline gap-stack">
             <Text className="text-[22px] font-bold text-foreground" style={{ fontVariant: ["tabular-nums"], letterSpacing: -0.3 }}>{money(listing.perSpace)}</Text>
             {listing.spaces > 1 ? <Label>for one space</Label> : null}
@@ -73,7 +74,7 @@ export function PlotRow({ listing, showCemetery = true, onPress }: { listing: Li
       </View>
       <View className="flex-1 gap-[2px]">
         <Serif size={18}>{gardenName(listing)}</Serif>
-        <Label>{showCemetery ? `${listing.cemetery} · ` : ""}{listing.property} · {listing.ref}</Label>
+        <View className="flex-row items-center gap-[6px]"><KindIcon listing={listing} size={26} /><View className="flex-1"><Label>{showCemetery ? `${listing.cemetery} · ` : ""}{listing.property} · {listing.ref}</Label></View></View>
         {listing.hold && !listing.hold.mine ? <Label>Held by {listing.hold.by}</Label> : null}
       </View>
       <View className="items-end">

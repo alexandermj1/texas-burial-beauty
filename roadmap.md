@@ -405,3 +405,6 @@
 ## Staff phone app (owner request 17 Dec 2026)
 - [x] Move the project onto the foundation phone apps need, with the website unchanged
 - [ ] Build the staff/agent app (price sheet, showings, AI chat with property cards, holds, purchase agreements, transfer requests) — starts on the owner's next message
+
+## Staff phone app round (18 Dec 2026)
+- [ ] Search bar: voice, no blue focus ring, modern feel. Property-type pictures from the buyer form on plots. Tapping a cemetery in Browse opens it instead of ticking it.

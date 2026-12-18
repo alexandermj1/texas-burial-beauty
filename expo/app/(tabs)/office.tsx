@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } fro
 
 import { CallButtons } from "@/components/app/CallButtons";
 import { Icon } from "@/components/app/Icon";
+import { NO_RING } from "@/lib/focusRing";
 import { Action, Chip, Label, StatusShade } from "@/components/app/parts";
 import { useToast } from "@/components/ui/Toast";
 import { askFieldOffice } from "@/lib/api.gen";
@@ -46,7 +47,7 @@ export default function Office() {
 
         <View className="flex-row flex-wrap gap-stack">{KINDS.map(k => <Chip key={k} label={k} selected={kind === k} onPress={() => setKind(k)} />)}</View>
         <TextInput value={detail} onChangeText={setDetail} multiline placeholder="Which plot or family, and what you need. For example: DFW-56 for Maria Delgado, family wants to transfer next week." placeholderTextColor={c.mutedForeground}
-          accessibilityLabel="Your request" textAlignVertical="top" className="mt-item min-h-[120px] rounded-control bg-card p-inset text-[17px] leading-[23px] text-foreground" style={{ borderWidth: hairline, borderColor: c.border }} />
+          accessibilityLabel="Your request" textAlignVertical="top" className="mt-item min-h-[120px] rounded-control bg-card p-inset text-[17px] leading-[23px] text-foreground" selectionColor={c.primary} style={{ borderWidth: hairline, borderColor: c.border, ...NO_RING }} />
         <Action kind="primary" sf="paperplane" md="send" label="Send to the office" busy={busy} onPress={() => void send()} className="mt-item" />
 
         <Text className="pb-item pt-group text-[20px] font-bold text-foreground">Your requests</Text>

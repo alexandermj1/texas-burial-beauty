@@ -7,6 +7,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, SectionList, Tex
 import { Icon } from "@/components/app/Icon";
 import { Action, Chip, Failed, Label, Serif, Skeleton } from "@/components/app/parts";
 import { PlotRow } from "@/components/app/PlotCard";
+import { MicButton, NO_RING, useDictation } from "@/components/app/Voice";
 import { money } from "@/lib/format";
 import { readable } from "@/lib/layout";
 import { useTabEdges } from "@/lib/screen";
@@ -27,6 +28,9 @@ export default function Browse() {
   const [view, setView] = useState<"cemeteries" | "plots">("cemeteries");
   const [area, setArea] = useState("");
   const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  // Spoken searches drop the full stop the phone adds, so "Restland." still finds Restland.
+  const voice = useDictation(said => setQuery(said.replace(/[.?!]+$/, "")));
   const [ready, setReady] = useState(false);
   const [size, setSize] = useState<"" | "one" | "more">("");
   const [onlySaved, setOnlySaved] = useState(false);
@@ -62,9 +66,16 @@ export default function Browse() {
           <Text accessibilityRole="button" onPress={() => router.setParams({ intent: "" })} className="py-stack text-[15px] font-semibold text-primary">Cancel</Text>
         </View>
       ) : sheet ? <Label>Prices as of {sheet.pricesAsOf}. Transfer fee included once in every price.</Label> : null}
-      <View className="min-h-[48px] flex-row items-center gap-stack rounded-control bg-input px-inset">
-        <Icon sf="magnifyingglass" md="search" size={18} color={c.mutedForeground} />
-        <TextInput value={query} onChangeText={setQuery} placeholder="Cemetery, garden, city or code" placeholderTextColor={c.mutedForeground} autoCorrect={false} returnKeyType="search" accessibilityLabel="Search the sheet" className="min-h-[44px] flex-1 text-[17px] text-foreground" />
+      <View className="min-h-[50px] flex-row items-center gap-stack rounded-full bg-card pl-inset pr-[3px]" style={{ borderWidth: focused || voice.listening ? 1.5 : hairline, borderColor: focused || voice.listening ? c.primary : c.border, boxShadow: brand.softShadow }}>
+        <Icon sf="magnifyingglass" md="search" size={18} color={focused ? c.primary : c.mutedForeground} />
+        <TextInput value={query} onChangeText={setQuery} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={voice.listening ? "Listening…" : "Cemetery, garden, city or code"} placeholderTextColor={c.mutedForeground}
+          autoCorrect={false} autoComplete="off" spellCheck={false} autoCapitalize="none" returnKeyType="search" selectionColor={c.primary} cursorColor={c.primary} accessibilityLabel="Search the sheet" className="min-h-[44px] flex-1 text-[17px] text-foreground" style={NO_RING} />
+        {query ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Clear the search" onPress={() => setQuery("")} className="h-[44px] w-[36px] items-center justify-center active:opacity-60">
+            <Icon sf="xmark.circle.fill" md="cancel" size={18} color={c.mutedForeground} />
+          </Pressable>
+        ) : null}
+        <MicButton listening={voice.listening} onPress={voice.toggle} />
       </View>
       <View className="flex-row rounded-control bg-secondary p-[3px]">
         {(["cemeteries", "plots"] as const).map(v => (
@@ -83,7 +94,6 @@ export default function Browse() {
         </> : null}
         {!(view === "plots" && chosen.length) ? AREAS.map(a => <Chip key={a.code} label={a.label} selected={area === a.code} onPress={() => setArea(a.code)} />) : null}
       </ScrollView>
-      {view === "cemeteries" && sheet ? <Label>Tap the cemeteries the customer asked for, then see what we have at them.</Label> : null}
     </View>
   );
 
@@ -98,7 +108,7 @@ export default function Browse() {
         ItemSeparatorComponent={() => <View style={[readable, { paddingLeft: view === "plots" ? 88 : 96, paddingRight: 20 }]}><View style={{ height: hairline, backgroundColor: c.border }} /></View>}
         renderItem={({ item }) => <View style={readable}>{item.listing
           ? <PlotRow listing={item.listing} showCemetery={false} onPress={() => open(item.listing!)} />
-          : item.cemetery ? <CemeteryRow cemetery={item.cemetery} chosen={wanted.includes(item.cemetery.id)} onToggle={() => toggle(item.cemetery!.id)} /> : null}</View>}
+          : item.cemetery ? <CemeteryRow cemetery={item.cemetery} /> : null}</View>}
         ListEmptyComponent={loading && !sheet ? <View className="gap-item px-margin">{[0, 1, 2, 3, 4].map(i => <Skeleton key={i} className="h-[64px]" />)}</View>
           : failed && !sheet ? <Failed what="Today's sheet did not load." onRetry={() => void refresh()} />
           : <View className="items-center gap-item px-margin py-pause"><Text className="text-center text-[17px] text-foreground">Nothing on today's sheet matches that.</Text>
@@ -114,25 +124,18 @@ export default function Browse() {
   );
 }
 
-function CemeteryRow({ cemetery, chosen, onToggle }: { cemetery: Cemetery; chosen: boolean; onToggle: () => void }) {
+function CemeteryRow({ cemetery }: { cemetery: Cemetery }) {
   const c = useThemeColors();
   const photo = cemetery.photos[0]?.url;
   return (
-    <View className="min-h-[80px] flex-row items-center gap-item px-margin py-item">
-      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: chosen }} accessibilityLabel={`${cemetery.name}, ${cemetery.listingCount} plots`} onPress={onToggle} className="flex-1 flex-row items-center gap-item active:opacity-70">
-        {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
-          : <Plaque name={cemetery.name} height={64} width={64} />}
-        <View className="flex-1 gap-[2px]">
-          <Serif size={19}>{cemetery.name}</Serif>
-          <Label>{cemetery.city} · {cemetery.listingCount} {cemetery.listingCount === 1 ? "plot" : "plots"} from {money(cemetery.fromPrice)}</Label>
-        </View>
-        <View className={`h-[28px] w-[28px] items-center justify-center rounded-full ${chosen ? "bg-primary" : ""}`} style={chosen ? undefined : { borderWidth: 1.5, borderColor: c.border }}>
-          {chosen ? <Icon sf="checkmark" md="check" size={15} color={c.primaryForeground} /> : null}
-        </View>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={`About ${cemetery.name}`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cemetery.id } })} className="h-[44px] w-[36px] items-center justify-center active:opacity-60">
-        <Icon sf="chevron.right" md="chevron_right" size={15} color={c.mutedForeground} />
-      </Pressable>
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${cemetery.name}, ${cemetery.listingCount} plots`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cemetery.id } })} className="min-h-[80px] flex-row items-center gap-item px-margin py-item active:bg-secondary">
+      {photo ? <Image source={{ uri: photo }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
+        : <Plaque name={cemetery.name} height={64} width={64} />}
+      <View className="flex-1 gap-[2px]">
+        <Serif size={19}>{cemetery.name}</Serif>
+        <Label>{cemetery.city} · {cemetery.listingCount} {cemetery.listingCount === 1 ? "plot" : "plots"} from {money(cemetery.fromPrice)}</Label>
+      </View>
+      <Icon sf="chevron.right" md="chevron_right" size={15} color={c.mutedForeground} />
+    </Pressable>
   );
 }
