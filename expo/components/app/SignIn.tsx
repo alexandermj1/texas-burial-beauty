@@ -9,10 +9,13 @@ import { SvgXml } from "react-native-svg";
 
 import { Input } from "@/components/ui/Input";
 import { lovable, NativeSignInError } from "@/integrations/lovable";
-import { ApiError, getFieldSheet } from "@/lib/api.gen";
+import { ApiError, fieldTestLogin, getFieldSheet } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { useReduceMotion } from "@/lib/motion";
-import { signIn, signOut } from "@/lib/supabase-auth";
+import { signIn, signOut, signInWithTestSession } from "@/lib/supabase-auth";
+
+// The test button exists only in the unpublished preview; store and device builds never show it.
+const TEST_LOGIN = process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND === "preview";
 import { brand, serif, serifItalic, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 // Google's own mark and light button colours, as its branding rules require.
@@ -36,7 +39,7 @@ export function SignIn() {
   const [byEmail, setByEmail] = useState(false);
   const [who, setWho] = useState("");
   const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState<"" | "google" | "email">("");
+  const [busy, setBusy] = useState<"" | "google" | "email" | "test">("");
   const [problem, setProblem] = useState(carried);
 
   // The photograph drifts very slowly, like standing there.
@@ -72,6 +75,13 @@ export function SignIn() {
     setBusy("email"); setProblem(""); carried = "";
     try { await signIn(who.trim().toLowerCase(), password); await admit(); }
     catch { setProblem("That email and password didn't match."); }
+    finally { setBusy(""); }
+  };
+
+  const asTester = async () => {
+    setBusy("test"); setProblem(""); carried = "";
+    try { const s = await fieldTestLogin(); await signInWithTestSession(s.accessToken, s.refreshToken); await admit(); }
+    catch { setProblem("Test sign-in isn't available here."); }
     finally { setBusy(""); }
   };
 
@@ -117,6 +127,13 @@ export function SignIn() {
               <Text className="text-[16px] font-medium" style={{ color: google.ink }}>Sign in with Google</Text>
             </Pressable>
           )}
+
+          {TEST_LOGIN && !byEmail ? (
+            <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!busy }} disabled={!!busy} onPress={asTester}
+              className="min-h-[52px] items-center justify-center rounded-[16px] bg-primary active:opacity-80">
+              {busy === "test" ? <ActivityIndicator color={c.primaryForeground} /> : <Text className="text-[16px] font-semibold text-primary-foreground">Test sign-in</Text>}
+            </Pressable>
+          ) : null}
 
           {problem ? <Text accessibilityLiveRegion="polite" className="text-center text-[15px] text-destructive">{problem}</Text> : null}
 

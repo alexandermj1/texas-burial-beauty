@@ -81,6 +81,7 @@ import { Route as ApiPublicFieldDealsRouteImport } from './routes/api/public/fie
 import { Route as ApiPublicFieldHoldRouteImport } from './routes/api/public/field.hold'
 import { Route as ApiPublicFieldOfficeRouteImport } from './routes/api/public/field.office'
 import { Route as ApiPublicFieldSheetRouteImport } from './routes/api/public/field.sheet'
+import { Route as ApiPublicFieldTestLoginRouteImport } from './routes/api/public/field.test-login'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -459,6 +460,11 @@ const ApiPublicFieldSheetRoute = ApiPublicFieldSheetRouteImport.update({
   path: '/api/public/field/sheet',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFieldTestLoginRoute = ApiPublicFieldTestLoginRouteImport.update({
+  id: '/api/public/field/test-login',
+  path: '/api/public/field/test-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -533,6 +539,7 @@ export interface FileRoutesByFullPath {
   '/api/public/field/hold': typeof ApiPublicFieldHoldRoute
   '/api/public/field/office': typeof ApiPublicFieldOfficeRoute
   '/api/public/field/sheet': typeof ApiPublicFieldSheetRoute
+  '/api/public/field/test-login': typeof ApiPublicFieldTestLoginRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -607,6 +614,7 @@ export interface FileRoutesByTo {
   '/api/public/field/hold': typeof ApiPublicFieldHoldRoute
   '/api/public/field/office': typeof ApiPublicFieldOfficeRoute
   '/api/public/field/sheet': typeof ApiPublicFieldSheetRoute
+  '/api/public/field/test-login': typeof ApiPublicFieldTestLoginRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -682,6 +690,7 @@ export interface FileRoutesById {
   '/api/public/field/hold': typeof ApiPublicFieldHoldRoute
   '/api/public/field/office': typeof ApiPublicFieldOfficeRoute
   '/api/public/field/sheet': typeof ApiPublicFieldSheetRoute
+  '/api/public/field/test-login': typeof ApiPublicFieldTestLoginRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -758,6 +767,7 @@ export interface FileRouteTypes {
     | '/api/public/field/hold'
     | '/api/public/field/office'
     | '/api/public/field/sheet'
+    | '/api/public/field/test-login'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/api/public/field/hold'
     | '/api/public/field/office'
     | '/api/public/field/sheet'
+    | '/api/public/field/test-login'
   id:
     | '__root__'
     | '/'
@@ -906,6 +917,7 @@ export interface FileRouteTypes {
     | '/api/public/field/hold'
     | '/api/public/field/office'
     | '/api/public/field/sheet'
+    | '/api/public/field/test-login'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -981,6 +993,7 @@ export interface RootRouteChildren {
   ApiPublicFieldHoldRoute: typeof ApiPublicFieldHoldRoute
   ApiPublicFieldOfficeRoute: typeof ApiPublicFieldOfficeRoute
   ApiPublicFieldSheetRoute: typeof ApiPublicFieldSheetRoute
+  ApiPublicFieldTestLoginRoute: typeof ApiPublicFieldTestLoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1489,6 +1502,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFieldSheetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/field/test-login': {
+      id: '/api/public/field/test-login'
+      path: '/api/public/field/test-login'
+      fullPath: '/api/public/field/test-login'
+      preLoaderRoute: typeof ApiPublicFieldTestLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1566,6 +1586,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFieldHoldRoute: ApiPublicFieldHoldRoute,
   ApiPublicFieldOfficeRoute: ApiPublicFieldOfficeRoute,
   ApiPublicFieldSheetRoute: ApiPublicFieldSheetRoute,
+  ApiPublicFieldTestLoginRoute: ApiPublicFieldTestLoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -145,6 +145,15 @@ export function draftFieldAgreement(input: DraftFieldAgreementInput): Promise<Dr
   return api.post<DraftFieldAgreementOutput>(`/api/public/field/agreements`, input);
 }
 
+export interface FieldTestLoginOutput {
+  accessToken: string;
+  refreshToken: string;
+}
+/** Preview-only test sign-in for the unpublished phone app; never answers on the published site. */
+export function fieldTestLogin(): Promise<FieldTestLoginOutput> {
+  return api.post<FieldTestLoginOutput>(`/api/public/field/test-login`);
+}
+
 export interface GetFieldDealsOutput {
   agreements: {
     id: string;

@@ -35,6 +35,12 @@ export async function signUp(email: string, password: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Preview-only test sign-in: the server hands back a session for the owner's account. */
+export async function signInWithTestSession(accessToken: string, refreshToken: string): Promise<void> {
+  const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error) throw error;
+}
+
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
 }
