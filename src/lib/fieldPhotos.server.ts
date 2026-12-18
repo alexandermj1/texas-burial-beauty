@@ -8,6 +8,7 @@ import sparkmanPond from "@/assets/sparkman/sparkman-pond-autumn.jpg.asset.json"
 import sparkmanEvening from "@/assets/sparkman/sparkman-evening-lawn.jpg.asset.json";
 import sparkmanChapelEntrance from "@/assets/sparkman/sparkman-chapel-entrance.jpg.asset.json";
 import sparkmanAngel from "@/assets/sparkman/sparkman-angel-statue.jpg.asset.json";
+import restlandGazebo from "@/assets/restland/restland-gazebo-pond.png.asset.json";
 import { CEMETERY_PLAN_MAPS } from "@/components/cemetery/cemeteryPlanMaps";
 import { cemeteryMapFor } from "@/lib/fieldMaps.server";
 
@@ -25,7 +26,8 @@ const SPARKMAN_FIELD = [
 
 const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: string | undefined }[] = [
   { match: /sparkman/i, photos: (([h, ...rest]) => [h!, ...SPARKMAN_FIELD, ...rest])(set("Sparkman-Hillcrest", SPARKMAN_HERO, SPARKMAN_STRIP, SPARKMAN_PHOTOS)), map: CEMETERY_PLAN_MAPS["sparkman-hillcrest-memorial-park"]?.src },
-  { match: /restland/i, photos: set("Restland", RESTLAND_HERO, RESTLAND_STRIP, RESTLAND_PHOTOS) },
+  // The owner's chosen lead photograph for Restland, for the phone app only.
+  { match: /restland/i, photos: [{ url: restlandGazebo.url, caption: "The stone gazebo over the pond at Restland" }, ...set("Restland", RESTLAND_HERO, RESTLAND_STRIP, RESTLAND_PHOTOS)] },
   { match: /rest\s*haven/i, photos: set("Rest Haven", RESTHAVEN_HERO, RESTHAVEN_STRIP, RESTHAVEN_PHOTOS), map: CEMETERY_PLAN_MAPS["rest-haven-memorial-park"]?.src },
   { match: /laurel\s*land/i, photos: set("Laurel Land", LAUREL_LAND_HERO, LAUREL_LAND_STRIP, LAUREL_LAND_PHOTOS) },
   { match: /bluebonnet\s*hills/i, photos: set("Bluebonnet Hills", BLUEBONNET_HERO, BLUEBONNET_STRIP, BLUEBONNET_PHOTOS), map: CEMETERY_PLAN_MAPS["bluebonnet-hills-memorial-park"]?.src },
