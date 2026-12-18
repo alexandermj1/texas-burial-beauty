@@ -86,6 +86,8 @@ Finally, after the HTML, on a new line write "===CARRY===" followed by 5-12 shor
 function render(day: string, body: string, practice: boolean) {
   const nice = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
   const styled = body.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/ on\w+="[^"]*"/gi, "")
+    // Email text from outside the company reaches the model, so only plain structural tags survive, with no attributes.
+    .replace(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g, (m, tag) => ["h2", "h3", "p", "ul", "ol", "li", "strong", "b", "em", "i", "br"].includes(String(tag).toLowerCase()) ? (m.startsWith("</") ? `</${tag}>` : `<${tag}>`) : "")
     .replace(/<h2>/g, '<h2 style="font-family:Georgia,serif;color:#457358;font-size:19px;margin:26px 0 8px;border-bottom:1px solid #E4DBCD;padding-bottom:6px;">')
     .replace(/<h3>/g, '<h3 style="color:#C97B5E;font-size:15px;margin:14px 0 4px;">').replace(/<li>/g, '<li style="margin:4px 0;line-height:1.5;">').replace(/<p>/g, '<p style="line-height:1.55;">');
   return `<div style="background:#ffffff;padding:16px;"><div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;color:#2E251F;">

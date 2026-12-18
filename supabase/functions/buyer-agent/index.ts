@@ -1,3 +1,4 @@
+import { emailMatchClause, filterEmail } from "../_shared/safeOutput.ts";
 import { scheduledCaller, staffCaller } from "../_shared/callerAccess.ts";
 import { aiFetch, labelRun } from "../_shared/aiRunLabel.ts";
 import { generateResponse } from "npm:@lovable.dev/ai-gateway@0.1.11";
@@ -251,7 +252,7 @@ async function sharedContext(db: any, buyer: any) {
   const email = String(buyer.email ?? "").toLowerCase();
   const [pb, emails, notes] = await Promise.all([
     db.from("ai_playbook").select("content").is("deleted_at", null).order("version", { ascending: false }).limit(1).maybeSingle(),
-    email ? db.from("email_messages").select("from_email,subject,body_text,snippet,received_at").or(`matched_submission_id.eq.${buyer.id},from_email.ilike.%${email}%,to_email.ilike.%${email}%`).is("deleted_at", null).order("received_at", { ascending: false }).limit(8) : Promise.resolve({ data: [] }),
+    email ? db.from("email_messages").select("from_email,subject,body_text,snippet,received_at").or(`matched_submission_id.eq.${buyer.id}${emailMatchClause(email)}`).is("deleted_at", null).order("received_at", { ascending: false }).limit(8) : Promise.resolve({ data: [] }),
     db.from("customer_notes").select("body,author_name,created_at").eq("submission_id", buyer.id).is("deleted_at", null).order("created_at", { ascending: false }).limit(10),
   ]);
   return {
@@ -272,7 +273,7 @@ async function recordContext(db: any, items: any[]) {
     const [files, notes, mails] = await Promise.all([
       s.customer_profile_id ? db.from("customer_files").select("document_type,extracted_summary").eq("customer_profile_id", s.customer_profile_id).is("deleted_at", null).not("extracted_summary", "is", null).limit(8) : Promise.resolve({ data: [] }),
       db.from("customer_notes").select("body").eq("submission_id", it.listing_id).is("deleted_at", null).order("created_at", { ascending: false }).limit(6),
-      db.from("email_messages").select("subject,body_text,snippet").or(`matched_submission_id.eq.${it.listing_id}${em ? `,from_email.ilike.%${em}%` : ""}`).is("deleted_at", null).order("received_at", { ascending: false }).limit(4),
+      db.from("email_messages").select("subject,body_text,snippet").or(`matched_submission_id.eq.${it.listing_id}${filterEmail(em) ? `,from_email.ilike.%${filterEmail(em)}%` : ""}`).is("deleted_at", null).order("received_at", { ascending: false }).limit(4),
     ]);
     out[it.listing_id] = {
       record_fields: { plot_description: s.plot_description, section: s.section, lawn: s.lawn, property_type: s.property_type, seller_message: String(s.message ?? "").slice(0, 600), details: s.details },
@@ -338,7 +339,7 @@ async function draft(db: any, apiKey: string, id: string, force: boolean) {
   // Check the file first, like the seller AI: any earlier email from us or staff note means they have been contacted.
   const em = String(buyer.email).toLowerCase();
   const [{ data: ours }, { data: staffNotes }] = await Promise.all([
-    db.from("email_messages").select("received_at").or(`matched_submission_id.eq.${id},to_email.ilike.%${em}%`).or("from_email.ilike.%texascemeterybrokers%,from_email.ilike.%bayercemeterybrokers%").is("deleted_at", null).order("received_at", { ascending: false }).limit(1),
+    db.from("email_messages").select("received_at").or(`matched_submission_id.eq.${id}${filterEmail(em) ? `,to_email.ilike.%${filterEmail(em)}%` : ""}`).or("from_email.ilike.%texascemeterybrokers%,from_email.ilike.%bayercemeterybrokers%").is("deleted_at", null).order("received_at", { ascending: false }).limit(1),
     db.from("customer_notes").select("created_at,author_name").eq("submission_id", id).is("deleted_at", null).not("author_name", "ilike", "%AI%").order("created_at", { ascending: false }).limit(1),
   ]);
   const lastContact = [ours?.[0]?.received_at, staffNotes?.[0]?.created_at].filter(Boolean).sort().pop() ?? null;

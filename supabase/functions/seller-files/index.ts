@@ -20,6 +20,18 @@ export function sellerFolder(bucket: string, folder: string): string | null {
   return null;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when the folder belongs to a record staff have removed, so its link no longer opens files. */
+// deno-lint-ignore no-explicit-any
+async function removedRecord(db: any, bucket: string, dir: string): Promise<boolean> {
+  if (bucket !== "portal-uploads") return false;
+  const id = dir.split("/")[0];
+  if (!UUID.test(id)) return false;
+  const { data } = await db.from("contact_submissions").select("deleted_at").eq("id", id).maybeSingle();
+  return !!data?.deleted_at;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -29,13 +41,13 @@ Deno.serve(async (req) => {
     if (path) {
       const p = String(path);
       const dir = sellerFolder(bucket, p.slice(0, p.lastIndexOf("/")));
-      if (!dir || p.includes("..")) return json({ error: "Not allowed" }, 403);
+      if (!dir || p.includes("..") || await removedRecord(db, bucket, dir)) return json({ error: "Not allowed" }, 403);
       const { data, error } = await db.storage.from(bucket).createSignedUrl(p, 3600);
       if (error) return json({ error: error.message }, 404);
       return json({ url: data.signedUrl });
     }
     const dir = sellerFolder(bucket, folder);
-    if (!dir) return json({ error: "Not allowed" }, 403);
+    if (!dir || await removedRecord(db, bucket, dir)) return json({ error: "Not allowed" }, 403);
     const { data, error } = await db.storage.from(bucket).list(dir, { limit: 100, sortBy: { column: "created_at", order: "desc" } });
     if (error) return json({ error: error.message }, 500);
     const files = (data ?? []).filter((o) => o.name && o.id && (!prefix || o.name.startsWith(String(prefix))));

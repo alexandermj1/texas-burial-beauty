@@ -302,7 +302,9 @@ export default function MortuaryDetail({ m, visits, contacts, photos, onBack, on
         {people.length > 0 && (
           <ul className={`${group} m-0 list-none p-0 ${contacts.length ? "mt-3" : ""}`}>
             {people.map((p) => {
-              const [, name, role] = p.match(/^(.*?)\s*(?:\((.*)\))?$/) ?? [];
+              const open = p.endsWith(")") ? p.indexOf("(") : -1;
+              const name = (open >= 0 ? p.slice(0, open) : p).trim();
+              const role = open >= 0 ? p.slice(open + 1, -1) : "";
               return <li key={p} className="flex items-baseline justify-between gap-3 px-4 py-3 text-sm"><span className="text-foreground">{name || p}</span>{role && <span className="shrink-0 text-[13px] text-muted-foreground">{role}</span>}</li>;
             })}
           </ul>

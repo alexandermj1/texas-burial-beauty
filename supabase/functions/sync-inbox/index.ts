@@ -807,6 +807,8 @@ Deno.serve(async (req) => {
               .eq("file_path", expectedPath)
               .maybeSingle();
             if (existingFile) continue;
+            // Mail providers cap attachments well below this; anything larger is not stored.
+            if (att.size > 40 * 1024 * 1024) { console.warn("attachment skipped: too large"); continue; }
 
             const r = await fetch(
               `${GMAIL_GATEWAY}/users/me/messages/${em.gmail_message_id}/attachments/${att.attachmentId}`,
@@ -818,7 +820,7 @@ Deno.serve(async (req) => {
             }
             const ad = await r.json();
             const data: string = ad.data ?? "";
-            if (!data) continue;
+            if (!data || data.length > 56 * 1024 * 1024) continue;
             const padded = data.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(data.length / 4) * 4, "=");
             const bin = atob(padded);
             const bytes = new Uint8Array(bin.length);

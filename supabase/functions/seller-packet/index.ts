@@ -1,4 +1,4 @@
-import { safeUploadType } from "../_shared/safeOutput.ts";
+import { MAX_UPLOAD_BYTES, safeUploadType } from "../_shared/safeOutput.ts";
 import { requiresPhysicalOriginal, physicalOriginalLogged, documentSatisfied } from "../_shared/originalDocumentReceipt.ts";
 // Public, token-free (submission-uuid keyed) document packet for sellers.
 // Powers /documents?s=<submission id>: one branded page that lists every
@@ -336,6 +336,7 @@ Deno.serve(async (req) => {
       const path = String(body?.path ?? "");
       const name = String(body?.name ?? "upload");
       if (!UUID.test(docId) || !path) return json({ error: "missing file" }, 400);
+      if (path.includes("..")) return json({ error: "invalid file" }, 400);
 
       const { data: docRow } = await supabase
         .from("submission_documents")
@@ -370,7 +371,7 @@ Deno.serve(async (req) => {
         try {
           const rel = path.startsWith("portal-uploads/") ? path.slice("portal-uploads/".length) : path;
           const { data: blob } = await supabase.storage.from("portal-uploads").download(rel);
-          if (blob) {
+          if (blob && blob.size <= MAX_UPLOAD_BYTES) {
             const bytes = new Uint8Array(await blob.arrayBuffer());
             const safeName = name.replace(/[^\w.\-]+/g, "_");
             const destPath = `${sub.customer_profile_id}/${Date.now()}-${safeName}`;
@@ -537,10 +538,13 @@ Deno.serve(async (req) => {
       // Copy the uploaded file from portal-uploads to the contracts bucket for
       // permanent storage alongside the other contract documents.
       const filePath = path.startsWith("portal-uploads/") ? path.slice("portal-uploads/".length) : path;
+      // Only a file inside this seller's own upload folder can become their notarized POA.
+      if (!filePath.toLowerCase().startsWith(`${submissionId.toLowerCase()}/`) || filePath.includes("..")) return json({ error: "invalid file" }, 400);
       const { data: fileData, error: dlErr } = await supabase.storage
         .from("portal-uploads")
         .download(filePath);
       if (dlErr || !fileData) throw new Error(`download failed: ${dlErr?.message ?? "not found"}`);
+      if (fileData.size > MAX_UPLOAD_BYTES) return json({ error: "That file is too large. Please upload a file under 50 MB." }, 413);
       const bytes = new Uint8Array(await fileData.arrayBuffer());
       const safeName = name.replace(/[^a-zA-Z0-9._-]+/g, "_") || "notarized-poa.pdf";
       const newPath = `${submissionId}/poa-notarized-${Date.now()}-${safeName}`;

@@ -244,6 +244,11 @@ Deno.serve(async (req) => {
     const internal = isInternalCall(req);
     const { data: userData } = internal ? { data: { user: null } } : await asUser.auth.getUser();
     if (!internal && !userData.user) return json({ error: "unauthorized" }, 401);
+    if (!internal) {
+      // Signing in alone is not enough: only the team may email sellers.
+      const { data: teamRoles } = await asUser.from("user_roles").select("role").eq("user_id", userData.user!.id).in("role", ["admin", "staff", "agent"]);
+      if (!teamRoles?.length) return json({ error: "forbidden" }, 403);
+    }
 
     const link = `${PUBLIC_SITE_URL}/confirm?s=${submissionId}`;
     const firstName = (sub.name ?? "").trim().split(/\s+/)[0] || "there";

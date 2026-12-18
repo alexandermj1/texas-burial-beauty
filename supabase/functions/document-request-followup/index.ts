@@ -1,3 +1,4 @@
+import { emailMatchClause } from "../_shared/safeOutput.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { documentWalkthroughEmail, documentWalkthroughLink } from "../_shared/documentWalkthrough.ts";
 
@@ -121,7 +122,7 @@ Deno.serve(async (req) => {
       const since = [sub.documents_requested_at, lastReminder, cutoff].filter(Boolean).sort().at(-1) as string;
       const [{ data: notes }, { data: messages }, { data: activity }] = await Promise.all([
         db.from("customer_notes").select("id").eq("submission_id", sub.id).is("deleted_at", null).gt("created_at", since).limit(1),
-        db.from("email_messages").select("gmail_thread_id,gmail_message_id,received_at").or(`matched_submission_id.eq.${sub.id},from_email.ilike.%${email}%,to_email.ilike.%${email}%`).is("deleted_at", null).order("received_at", { ascending: false }).limit(20),
+        db.from("email_messages").select("gmail_thread_id,gmail_message_id,received_at").or(`matched_submission_id.eq.${sub.id}${emailMatchClause(email)}`).is("deleted_at", null).order("received_at", { ascending: false }).limit(20),
         db.from("customer_activity_log").select("id").eq("submission_id", sub.id).in("action_type", ["phone_call", "call_logged", "customer_contacted"]).gt("created_at", since).limit(1),
       ]);
       const recentEmail = (messages ?? []).some((message) => message.received_at > since);

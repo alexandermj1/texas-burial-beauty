@@ -1,4 +1,4 @@
-import { escHtml, safeUploadType } from "../_shared/safeOutput.ts";
+import { escHtml, MAX_UPLOAD_BYTES, safeUploadType } from "../_shared/safeOutput.ts";
 import { staffCaller } from '../_shared/callerAccess.ts';
 // Public endpoint for the seller signing flow + admin countersign.
 // GET   ?token=...                              → contract metadata + signed PDF URL
@@ -577,8 +577,14 @@ Deno.serve(async (req) => {
       let storedPath: string | null = null;
       if (path) {
         const rel = String(path).startsWith('portal-uploads/') ? String(path).slice('portal-uploads/'.length) : String(path);
+        // Only a file inside this seller's own upload folder is accepted.
+        if (!rel.toLowerCase().startsWith(`${String(submissionId).toLowerCase()}/`) || rel.includes('..')) {
+          return new Response(JSON.stringify({ error: 'invalid_file' }), {
+            status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
         const { data: blob } = await svc.storage.from('portal-uploads').download(rel);
-        if (blob) {
+        if (blob && blob.size <= MAX_UPLOAD_BYTES) {
           const bytes = new Uint8Array(await blob.arrayBuffer());
           const safeName = String(name ?? 'signed-documents').replace(/[^\w.\-]+/g, '_');
           if (sub?.customer_profile_id) {

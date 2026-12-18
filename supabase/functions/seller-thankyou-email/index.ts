@@ -125,9 +125,12 @@ Deno.serve(async (req) => {
       if (!submissionId) return respond({ error: "submission_id required" }, 400);
       const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const { data, error } = await db.from("contact_submissions")
-        .select("id,name,email,cemetery,seller_attachments").eq("id", submissionId).maybeSingle();
+        .select("id,name,email,cemetery,seller_attachments,created_at").eq("id", submissionId).maybeSingle();
       if (error) return respond({ error: error.message }, 500);
       if (!data) return respond({ error: "Submission not found" }, 404);
+      // The form asks for this once, straight after the enquiry is saved. An
+      // older record is never thanked again, so the link cannot be replayed.
+      if (Date.now() - new Date(data.created_at).getTime() > 60 * 60 * 1000) return respond({ ok: false, skipped: "not-recent" });
       toEmail = String(data.email ?? "").trim();
       name = data.name;
       cemetery = data.cemetery;

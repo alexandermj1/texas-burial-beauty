@@ -227,7 +227,7 @@ Deno.serve(async (req) => {
       <td>${escHtml(s.name ?? "—")}</td>
       <td>${sourceLabel(s.source)}</td>
       <td>${escHtml(s.cemetery ?? "—")}</td>
-      <td>${plotDescriptor(s)}</td>
+      <td>${escHtml(plotDescriptor(s))}</td>
       <td>${quoteCell}</td>
       <td>${escHtml(s.email ?? "")}${s.email && s.phone ? "<br>" : ""}${escHtml(s.phone ?? "")}</td>
     </tr>`;
@@ -239,11 +239,11 @@ Deno.serve(async (req) => {
     <tr style="background:#f0ede4;"><th>Time</th><th>Name</th><th>Cemetery</th><th>Plot type</th><th>Quote amount</th><th>Contact</th></tr>
     ${quotesSent.map((q: any) => `<tr>
       <td>${fmtShortDateTime(q._at)}</td>
-      <td>${q.name ?? "—"}</td>
-      <td>${q.cemetery ?? "—"}</td>
-      <td>${plotDescriptor(q)}</td>
+      <td>${escHtml(q.name ?? "—")}</td>
+      <td>${escHtml(q.cemetery ?? "—")}</td>
+      <td>${escHtml(plotDescriptor(q))}</td>
       <td>${fmtMoney(q.quote_net_amount ?? q.quote_amount)}</td>
-      <td>${q.email ?? ""}${q.email && q.phone ? "<br>" : ""}${q.phone ?? ""}</td>
+      <td>${escHtml(q.email ?? "")}${q.email && q.phone ? "<br>" : ""}${escHtml(q.phone ?? "")}</td>
     </tr>`).join("")}
   </table>` : "<p><em>No quotes were sent today.</em></p>"}
 
@@ -256,11 +256,11 @@ Deno.serve(async (req) => {
     ].sort((a: any, b: any) => new Date(b._at).getTime() - new Date(a._at).getTime()).map((l: any) => `<tr>
       <td>${fmtShortDateTime(l._at)}</td>
       <td>${l.summary_status}</td>
-      <td>${l.name ?? "—"}</td>
-      <td>${l.cemetery ?? "—"}</td>
-      <td>${plotDescriptor(l)}</td>
-      <td>${l.listing_url ? `<a href="${l.listing_url}">${l.listing_number || "Open listing"}</a>` : (l.listing_number ?? "—")}</td>
-      <td>${l.email ?? ""}${l.email && l.phone ? "<br>" : ""}${l.phone ?? ""}</td>
+      <td>${escHtml(l.name ?? "—")}</td>
+      <td>${escHtml(l.cemetery ?? "—")}</td>
+      <td>${escHtml(plotDescriptor(l))}</td>
+      <td>${l.listing_url ? `<a href="${escHtml(l.listing_url)}">${escHtml(l.listing_number || "Open listing")}</a>` : escHtml(l.listing_number ?? "—")}</td>
+      <td>${escHtml(l.email ?? "")}${l.email && l.phone ? "<br>" : ""}${escHtml(l.phone ?? "")}</td>
     </tr>`).join("")}
   </table>` : "<p><em>No listings went live or completed today.</em></p>"}
 
@@ -271,12 +271,12 @@ Deno.serve(async (req) => {
       const outcome = (q._to === "quote_accepted" || q._to === "accepted") ? "Accepted" : "Rejected";
       return `<tr>
       <td>${fmtShortDateTime(q._at)}</td>
-      <td>${q.name ?? "—"}</td>
+      <td>${escHtml(q.name ?? "—")}</td>
       <td>${outcome}</td>
-      <td>${q.cemetery ?? "—"}</td>
-      <td>${plotDescriptor(q)}</td>
+      <td>${escHtml(q.cemetery ?? "—")}</td>
+      <td>${escHtml(plotDescriptor(q))}</td>
       <td>${fmtMoney(q.quote_net_amount ?? q.quote_amount)}</td>
-      <td>${q.email ?? ""}${q.email && q.phone ? "<br>" : ""}${q.phone ?? ""}</td>
+      <td>${escHtml(q.email ?? "")}${q.email && q.phone ? "<br>" : ""}${escHtml(q.phone ?? "")}</td>
     </tr>`;
     }).join("")}
   </table>` : "<p><em>No quotes were accepted or rejected today.</em></p>"}

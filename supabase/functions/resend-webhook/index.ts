@@ -7,17 +7,34 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+const b64 = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+
+/**
+ * Checks the provider's signature (Svix scheme) when RESEND_WEBHOOK_SECRET is
+ * set. Returns false for a missing, stale or wrong signature.
+ */
+export async function signedByProvider(req: Request, raw: string, secret: string): Promise<boolean> {
+  const id = req.headers.get("svix-id"), stamp = req.headers.get("svix-timestamp"), sent = req.headers.get("svix-signature");
+  if (!id || !stamp || !sent) return false;
+  if (Math.abs(Date.now() / 1000 - Number(stamp)) > 300) return false;
+  const keyBytes = Uint8Array.from(atob(secret.replace(/^whsec_/, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const expected = b64(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${stamp}.${raw}`)));
+  return sent.split(" ").some((part) => part.split(",")[1] === expected);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
   try {
-    const payload = await req.json();
+    const raw = await req.text();
+    const secret = Deno.env.get("RESEND_WEBHOOK_SECRET");
+    if (secret && !(await signedByProvider(req, raw, secret))) return new Response("Not authorised", { status: 401 });
+    const payload = JSON.parse(raw);
     const type: string = payload?.type || "";
     const data = payload?.data || {};
     const emailId: string | undefined = data?.email_id || data?.id;
-    const toArr: string[] = Array.isArray(data?.to) ? data.to : [];
-    const email = toArr[0]?.toLowerCase();
     const ts = new Date().toISOString();
 
     const patch: Record<string, unknown> = {};
@@ -53,32 +70,9 @@ Deno.serve(async (req) => {
         }
       }
     }
-    if (!campaignId && email) {
-      // Fallback: match by tag on the payload if Resend sent tags.
-      const tags = data?.tags || [];
-      for (const t of tags) if (t?.name === "campaign_id") campaignId = t.value;
-      if (campaignId) {
-        await admin
-          .from("marketing_sends")
-          .update(patch)
-          .eq("campaign_id", campaignId)
-          .ilike("email", email);
-        if (Object.keys(contactPatch).length) {
-          const { data: send2 } = await admin
-            .from("marketing_sends")
-            .select("brand")
-            .eq("campaign_id", campaignId)
-            .maybeSingle();
-          if (send2) {
-            await admin
-              .from("marketing_contacts")
-              .update(contactPatch)
-              .eq("brand", send2.brand)
-              .ilike("email", email);
-          }
-        }
-      }
-    }
+    // An event counts only when it names a message we actually sent (its
+    // provider id is long and private). Events are never matched by an email
+    // address or campaign label supplied in the request.
     if (campaignId && campaignField) {
       // Increment the aggregate counter atomically-ish.
       const { data: camp } = await admin

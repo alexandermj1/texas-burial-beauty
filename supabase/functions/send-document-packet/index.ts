@@ -72,6 +72,14 @@ Deno.serve(async (req) => {
     if (!submissionId || !packetUrl) {
       return new Response(JSON.stringify({ error: 'missing submission_id or packet_url' }), { status: 400, headers: corsHeaders });
     }
+    // The link in the email must lead to our own website, never to an address chosen in the request.
+    const ownSite = (() => {
+      try {
+        const u = new URL(packetUrl);
+        return u.protocol === 'https:' && /(^|\.)texascemeterybrokers\.com$|\.lovable\.app$/.test(u.hostname);
+      } catch { return false; }
+    })();
+    if (!ownSite) return new Response(JSON.stringify({ error: 'packet_url must be a page on our website' }), { status: 400, headers: corsHeaders });
 
     const { data: sub } = await svc.from('contact_submissions')
       .select('email, name, cemetery, plot_description').eq('id', submissionId).maybeSingle();

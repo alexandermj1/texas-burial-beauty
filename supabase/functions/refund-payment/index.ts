@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
 
     const email = (user.email ?? "").toLowerCase();
     if (!OWNER_EMAILS.includes(email)) {
-      console.warn("refund-payment: blocked non-owner", email);
+      console.warn("refund-payment: blocked non-owner");
       return json({ error: "Refunds are restricted to the owner account." }, 403);
     }
 

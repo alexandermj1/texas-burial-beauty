@@ -1,3 +1,4 @@
+import { emailMatchClause } from "../_shared/safeOutput.ts";
 // Weekday-morning automation: three business days after a seller sent us
 // their paperwork, if we
 // have not sent their sales price yet and nobody has spoken with them since,
@@ -143,7 +144,7 @@ Deno.serve(async (req) => {
       const since = String(sub.created_at);
       const [{ data: notes }, { data: messages }, { data: activity }] = await Promise.all([
         db.from("customer_notes").select("id").eq("submission_id", sub.id).is("deleted_at", null).gt("created_at", since).limit(1),
-        db.from("email_messages").select("gmail_thread_id,gmail_message_id,received_at,from_email,body_html").or(`matched_submission_id.eq.${sub.id},from_email.ilike.%${email}%,to_email.ilike.%${email}%`).is("deleted_at", null).order("received_at", { ascending: false }).limit(20),
+        db.from("email_messages").select("gmail_thread_id,gmail_message_id,received_at,from_email,body_html").or(`matched_submission_id.eq.${sub.id}${emailMatchClause(email)}`).is("deleted_at", null).order("received_at", { ascending: false }).limit(20),
         db.from("customer_activity_log").select("id").eq("submission_id", sub.id).in("action_type", ["phone_call", "call_logged", "customer_contacted"]).gt("created_at", since).limit(1),
       ]);
       const recentHuman = (messages ?? []).some((m) => m.received_at > since && isHumanContact(m as ThreadMessage, email));

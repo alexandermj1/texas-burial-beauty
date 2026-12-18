@@ -288,6 +288,13 @@
       "when": 1797309038216,
       "tag": "0040_document_copy_checked",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797610901727,
+      "tag": "0041_commission_paid_admin_only",
+      "breakpoints": true
     }
   ]
 }

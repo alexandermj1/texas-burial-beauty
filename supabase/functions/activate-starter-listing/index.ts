@@ -1,3 +1,4 @@
+import { escHtml } from "../_shared/safeOutput.ts";
 // Public endpoint hit when a seller clicks the "Select Starter" button in
 // their quote email. Flips the pending free transaction to paid, marks the
 // submission as an accepted Starter listing, and sends a branded confirmation
@@ -26,7 +27,7 @@ async function runAutopilot(submissionId: string, step: string): Promise<Record<
       body: JSON.stringify({ submission_id: submissionId, step }),
     });
     const text = await res.text();
-    console.log("autopilot", step, res.status, text);
+    console.log("autopilot", step, res.status);
     try { return JSON.parse(text); } catch { return {}; }
   } catch (e) {
     console.error("autopilot call failed", step, e);
@@ -130,8 +131,8 @@ Deno.serve(async (req) => {
 <div style="font-size:11px;letter-spacing:.28em;color:#a08a76;margin-top:6px;text-transform:uppercase;">Serving all of Texas</div>
 </td></tr>
 <tr><td style="padding:32px 40px;font-size:15px;line-height:1.7;">
-<p>Dear ${firstName},</p>
-<p>Thank you for selecting our <strong>${asPro ? "Pro listing" : "Starter listing"}</strong> for your property at ${cemLabel}. Your listing is now active — there is no upfront cost for this tier.</p>
+<p>Dear ${escHtml(firstName)},</p>
+<p>Thank you for selecting our <strong>${asPro ? "Pro listing" : "Starter listing"}</strong> for your property at ${escHtml(cemLabel)}. Your listing is now active — there is no upfront cost for this tier.</p>
 <p>Our next step is to send you the Exclusive Sales Agreement to sign, which formally lists your property with us. You will receive that in a separate email shortly.</p>
 <p>If you have additional documentation (deed, photos, cemetery letters), simply reply and attach them.</p>
 <p>Warm regards,<br><strong>Alexander James</strong><br>Cemetery Salesperson<br>Texas Cemetery Brokers</p>
