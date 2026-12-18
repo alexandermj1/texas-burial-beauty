@@ -2,11 +2,11 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
+import Animated, { type AnimatedStyle, Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useReducedMotion, useScrollOffset } from "react-native-reanimated";
 
 import { AgreementCard } from "@/components/app/AgreementCard";
 import { CallButtons } from "@/components/app/CallButtons";
-import { Composer, COMPOSER_HEIGHT } from "@/components/app/Composer";
 import { HoldCard } from "@/components/app/HoldCard";
 import { Icon } from "@/components/app/Icon";
 import { Failed, Label, Skeleton, StatusShade } from "@/components/app/parts";
@@ -42,11 +42,21 @@ export default function AskDesk() {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const edges = useTabEdges();
-  const { width: screen, height: tall } = useWindowDimensions();
+  const { width: screen, height: windowTall } = useWindowDimensions();
   const page = Math.min(screen, READABLE_WIDTH), column = page - 40;
-  // The cemeteries fill most of the first view; the rest of the desk starts just beneath.
-  const hero = Math.round(Math.max(440, Math.min(tall * 0.66, 640)));
-  const [past, setPast] = useState(false);
+  // The cemetery fills the whole first view; the desk waits beneath and rises over the photograph as you scroll.
+  const [measured, setMeasured] = useState(0);
+  const hero = Math.round(measured || windowTall);
+  const scroller = useAnimatedRef<Animated.ScrollView>();
+  const y = useScrollOffset(scroller);
+  const still = useReducedMotion();
+  const docked = hero - edges.top;
+  // The photograph trails the scroll and dims; pulled down, it grows instead of showing a gap.
+  const lift = useAnimatedStyle(() => ({ transform: [{ translateY: y.value < 0 ? y.value / 2 : still ? 0 : y.value * 0.38 }, { scale: interpolate(y.value, [-hero, 0], [2, 1], Extrapolation.CLAMP) }] }));
+  const fade = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, hero * 0.45], [1, 0], Extrapolation.CLAMP) }));
+  const dim = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, docked], [0, 0.6], Extrapolation.CLAMP) }));
+  const sheetTop = useAnimatedStyle(() => { const r = interpolate(y.value, [docked - 90, docked], [28, 0], Extrapolation.CLAMP); return { borderTopLeftRadius: r, borderTopRightRadius: r }; });
+  const shade = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [docked - 60, docked], [0, 0.96], Extrapolation.CLAMP) }));
   const { sheet, loading, failed, refresh, chat, deals } = useStore();
   const first = sheet?.me.name.split(/\s+/)[0] ?? "";
   const stocked = [...(sheet?.cemeteries.filter(x => x.listingCount > 0) ?? [])].sort((a, b) => Number(LEAD_CEMETERY.test(b.name)) - Number(LEAD_CEMETERY.test(a.name)) || b.listingCount - a.listingCount);
@@ -59,11 +69,10 @@ export default function AskDesk() {
   const examples = lead ? [`Single plots at ${short(lead.name)} ready now`, "Which plots are cheapest in Dallas?", `What does the cemetery charge at ${short(lead.name)}?`] : [];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={32}
-        onScroll={e => { const now = e.nativeEvent.contentOffset.y > hero - edges.top - 8; if (now !== past) setPast(now); }}
-        contentContainerStyle={[readable, { paddingBottom: edges.pinned + COMPOSER_HEIGHT + 40 }]}>
-        {stocked.length ? <Cemeteries cemeteries={stocked.slice(0, 12)} width={page} height={hero} top={edges.top} first={first} />
+    <View style={{ flex: 1 }} className="bg-background" onLayout={e => setMeasured(e.nativeEvent.layout.height)}>
+      <Animated.ScrollView ref={scroller} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} scrollEventThrottle={16}
+        snapToOffsets={stocked.length ? [0, docked] : undefined} snapToEnd={false} contentContainerStyle={readable}>
+        {stocked.length ? <Cemeteries cemeteries={stocked.slice(0, 12)} width={page} height={hero} top={edges.top} bottom={edges.pinned} first={first} lift={lift} fade={fade} dim={dim} />
           : (
             <View className="px-margin" style={{ paddingTop: edges.top + 12 }}>
               <Text className="text-foreground" style={{ fontFamily: serif, fontSize: 34, lineHeight: 40 }}>Good {dayPart()},{" "}
@@ -74,6 +83,7 @@ export default function AskDesk() {
             </View>
           )}
 
+        <Animated.View style={[{ zIndex: 1, backgroundColor: c.background, paddingBottom: edges.pinned + 28 }, stocked.length ? { minHeight: docked } : null, stocked.length ? sheetTop : null]}>
         {holds.length || loose.length ? (
           <View className="mt-group gap-item px-margin">
             <Heading title="In progress" action="See all" onPress={() => router.navigate("/deals")} />
@@ -120,13 +130,10 @@ export default function AskDesk() {
           <Heading title="Need a hand?" />
           <View className="mt-item"><CallButtons /></View>
         </View>
-      </ScrollView>
-      {past || !stocked.length ? <StatusShade /> : null}
-
-      <LinearGradient pointerEvents="box-none" colors={[dark ? "rgba(23,19,16,0)" : "rgba(250,247,241,0)", c.background]} locations={[0, 0.45]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 36, paddingBottom: edges.pinned + 8 }}>
-        <View style={readable}><Composer placeholder="Ask about any plot or cemetery" onSend={ask} /></View>
-      </LinearGradient>
-    </KeyboardAvoidingView>
+        </Animated.View>
+      </Animated.ScrollView>
+      {!stocked.length ? <StatusShade /> : edges.top ? <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: edges.top, backgroundColor: c.background }, shade]} /> : null}
+    </View>
   );
 }
 
@@ -134,11 +141,12 @@ export default function AskDesk() {
  * The cemeteries we have plots at, one to a page: a swipe turns the whole page to the next cemetery and settles there,
  * never half on one and half on the next. Each page carries its own name, count and way in, so they travel with the photograph.
  */
-function Cemeteries({ cemeteries, width, height, top, first }: { cemeteries: Cemetery[]; width: number; height: number; top: number; first: string }) {
+type Moving = AnimatedStyle<ViewStyle>;
+function Cemeteries({ cemeteries, width, height, top, bottom, first, lift, fade, dim }: { cemeteries: Cemetery[]; width: number; height: number; top: number; bottom: number; first: string; lift: Moving; fade: Moving; dim: Moving }) {
   const [at, setAt] = useState(0);
   const several = cemeteries.length > 1;
   return (
-    <View style={{ height }}>
+    <Animated.View style={[{ height }, lift]}>
       <FlatList horizontal pagingEnabled data={cemeteries} keyExtractor={x => x.id} showsHorizontalScrollIndicator={false} bounces={false} decelerationRate="fast" disableIntervalMomentum scrollEventThrottle={32}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} initialNumToRender={2} windowSize={3}
         onScroll={e => { const i = Math.max(0, Math.min(cemeteries.length - 1, Math.round(e.nativeEvent.contentOffset.x / width))); if (i !== at) { setAt(i); tick(); } }}
@@ -152,7 +160,7 @@ function Cemeteries({ cemeteries, width, height, top, first }: { cemeteries: Cem
                 <LinearGradient colors={HERO_TOP} style={{ position: "absolute", left: 0, right: 0, top: 0, height: top + 110 }} />
                 <LinearGradient colors={HERO_FADE} locations={[0, 0.45, 1]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(height * 0.72) }} />
               </Pressable>
-              <View pointerEvents="box-none" className="absolute inset-x-0 bottom-0 px-margin" style={{ paddingBottom: several ? 36 : 20 }}>
+              <Animated.View pointerEvents="box-none" style={[EDGE, { bottom: 0 }, fade]}><View pointerEvents="box-none" className="px-margin" style={{ paddingBottom: bottom + (several ? 40 : 24) }}>
                 <View pointerEvents="none">
                   <View className="flex-row items-center gap-[6px]">
                     <Icon sf="mappin.and.ellipse" md="location_on" size={14} color={brand.nightInk} />
@@ -175,26 +183,29 @@ function Cemeteries({ cemeteries, width, height, top, first }: { cemeteries: Cem
                     <Icon sf="map" md="map" size={20} color={brand.nightInk} />
                   </Pressable>
                 </View>
-              </View>
+              </View></Animated.View>
             </View>
           );
         }} />
-      <View pointerEvents="box-none" className="absolute inset-x-0 flex-row items-center gap-stack px-margin" style={{ top: top + 8 }}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: brand.night }, dim]} />
+      <Animated.View pointerEvents="box-none" style={[EDGE, { top: top + 8 }, fade]}><View pointerEvents="box-none" className="flex-row items-center gap-stack px-margin">
         <Image source={require("../../assets/hibiscus.png")} style={{ width: 30, height: 30 }} contentFit="contain" />
         <Text numberOfLines={1} className="flex-1" style={{ fontFamily: serif, fontSize: 20, lineHeight: 26, color: brand.nightInk }}>Good {dayPart()}, <Text style={{ fontFamily: serifItalic }}>{first || "there"}</Text></Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Your account and the office" onPress={() => router.navigate("/office")} className="h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70" style={{ backgroundColor: brand.scrim, borderWidth: hairline, borderColor: brand.nightMuted }}>
           <Text className="text-[15px] font-semibold" style={{ color: brand.nightInk }}>{first.slice(0, 1).toUpperCase() || "·"}</Text>
         </Pressable>
-      </View>
+      </View></Animated.View>
       {several ? (
-        <View pointerEvents="none" accessible accessibilityLabel={`Cemetery ${at + 1} of ${cemeteries.length}`} className="absolute inset-x-0 flex-row items-center justify-center gap-[6px]" style={{ bottom: 14 }}>
+        <Animated.View pointerEvents="none" style={[EDGE, { bottom: bottom + 16 }, fade]}><View accessible accessibilityLabel={`Cemetery ${at + 1} of ${cemeteries.length}`} className="flex-row items-center justify-center gap-[6px]">
           {cemeteries.map((x, i) => <View key={x.id} className="rounded-full" style={{ width: i === at ? 18 : 6, height: 6, backgroundColor: i === at ? brand.nightInk : brand.nightMuted, opacity: i === at ? 1 : 0.6 }} />)}
-        </View>
+        </View></Animated.View>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 
+// Moving views take plain styles: class names do not reach a Reanimated view, so a plain view inside carries those.
+const EDGE = { position: "absolute", left: 0, right: 0 } as const;
 const HERO_TOP = ["rgba(23,19,16,0.55)", "rgba(23,19,16,0)"] as const;
 const HERO_FADE = ["rgba(23,19,16,0)", "rgba(23,19,16,0.62)", "rgba(23,19,16,0.94)"] as const;
 
