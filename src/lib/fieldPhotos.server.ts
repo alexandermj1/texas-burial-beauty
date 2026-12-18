@@ -9,6 +9,9 @@ import sparkmanEvening from "@/assets/sparkman/sparkman-evening-lawn.jpg.asset.j
 import sparkmanChapelEntrance from "@/assets/sparkman/sparkman-chapel-entrance.jpg.asset.json";
 import sparkmanAngel from "@/assets/sparkman/sparkman-angel-statue.jpg.asset.json";
 import restlandGazebo from "@/assets/restland/restland-gazebo-pond.png.asset.json";
+import mistyLawn from "@/assets/field-owner/misty-lawn-and-spire.jpg.asset.json";
+import valleyLawn from "@/assets/field-owner/lawn-with-valley-view.jpg.asset.json";
+import hillsLawn from "@/assets/field-owner/lawn-below-the-hills.jpg.asset.json";
 import { CEMETERY_PLAN_MAPS } from "@/components/cemetery/cemeteryPlanMaps";
 import { cemeteryMapFor } from "@/lib/fieldMaps.server";
 
@@ -24,13 +27,29 @@ const SPARKMAN_FIELD = [
   { url: sparkmanChapelEntrance.url, caption: "The covered entrance to the funeral home at Sparkman-Hillcrest" },
 ];
 
+// The owner's own lawn photographs (18 Dec 2026), which he chose to lead these cemeteries in the phone app. They were taken at
+// other grounds, so their captions describe the scene and never name the cemetery they stand in for.
+const MISTY = { url: mistyLawn.url, caption: "Morning light across the lawns" };
+const VALLEY = { url: valleyLawn.url, caption: "Flat markers on an open lawn under the trees" };
+const HILLS = { url: hillsLawn.url, caption: "Lawn sections with shade trees" };
+const OWNER_LEADS: { match: RegExp; photo: { url: string; caption: string } }[] = [
+  { match: /forest park westheimer/i, photo: VALLEY },
+  { match: /forest park lawndale/i, photo: HILLS },
+  { match: /^sunset memorial park/i, photo: VALLEY },
+];
+const leadWith = (caption: RegExp, photos: { url: string; caption: string }[]) => {
+  const lead = photos.find(p => caption.test(p.caption));
+  return lead ? [lead, ...photos.filter(p => p !== lead)] : photos;
+};
+
 const SETS: { match: RegExp; photos: { url: string; caption: string }[]; map?: string | undefined }[] = [
   { match: /sparkman/i, photos: (([h, ...rest]) => [h!, ...SPARKMAN_FIELD, ...rest])(set("Sparkman-Hillcrest", SPARKMAN_HERO, SPARKMAN_STRIP, SPARKMAN_PHOTOS)), map: CEMETERY_PLAN_MAPS["sparkman-hillcrest-memorial-park"]?.src },
   // The owner's chosen lead photograph for Restland, for the phone app only.
-  { match: /restland/i, photos: [{ url: restlandGazebo.url, caption: "The stone gazebo over the pond at Restland" }, ...set("Restland", RESTLAND_HERO, RESTLAND_STRIP, RESTLAND_PHOTOS)] },
+  { match: /restland/i, photos: [MISTY, { url: restlandGazebo.url, caption: "The stone gazebo over the pond at Restland" }, ...set("Restland", RESTLAND_HERO, RESTLAND_STRIP, RESTLAND_PHOTOS)] },
   { match: /rest\s*haven/i, photos: set("Rest Haven", RESTHAVEN_HERO, RESTHAVEN_STRIP, RESTHAVEN_PHOTOS), map: CEMETERY_PLAN_MAPS["rest-haven-memorial-park"]?.src },
   { match: /laurel\s*land/i, photos: set("Laurel Land", LAUREL_LAND_HERO, LAUREL_LAND_STRIP, LAUREL_LAND_PHOTOS) },
-  { match: /bluebonnet\s*hills/i, photos: set("Bluebonnet Hills", BLUEBONNET_HERO, BLUEBONNET_STRIP, BLUEBONNET_PHOTOS), map: CEMETERY_PLAN_MAPS["bluebonnet-hills-memorial-park"]?.src },
+  // The lake photograph is mostly sky on a tall phone screen, so the pergola walk leads in the phone app.
+  { match: /bluebonnet\s*hills/i, photos: leadWith(/pergola/i, set("Bluebonnet Hills", BLUEBONNET_HERO, BLUEBONNET_STRIP, BLUEBONNET_PHOTOS)), map: CEMETERY_PLAN_MAPS["bluebonnet-hills-memorial-park"]?.src },
 ];
 
 // One reference photograph per cemetery, named by its website slug. These are third-party images cleared for the staff
@@ -67,6 +86,7 @@ export function cemeteryMedia(name: string, origin: string, city?: string | null
   const map = cemeteryMapFor(name, city) ?? found?.map;
   // A cemetery with photographs of our own keeps them; the reference photograph only fills an empty place.
   const spare = found ? undefined : referencePhoto(name);
-  const photos = found?.photos ?? (spare ? [spare] : []);
+  const lead = OWNER_LEADS.find(l => l.match.test(name))?.photo;
+  const photos = [...(lead ? [lead] : []), ...(found?.photos ?? (spare ? [spare] : []))];
   return { photos: photos.map(p => ({ url: abs(p.url), caption: p.caption })), mapUrl: map ? abs(map) : null };
 }

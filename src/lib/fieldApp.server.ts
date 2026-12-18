@@ -125,7 +125,10 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
       photo: media.photos[0]?.url ?? null,
       location: plotLocation(record as Record<string, any>), underAgreement: signed.has(r.id),
     }];
-  }).sort((a, b) => a.cemetery.localeCompare(b.cemetery) || a.perSpace - b.perSpace);
+  });
+  // Cemeteries run from the one with the most plots down, never A to Z; within one cemetery the cheapest plot leads.
+  const stockAt = (id: string) => counts.get(id)?.n ?? 0;
+  listings.sort((a, b) => stockAt(b.cemeteryId) - stockAt(a.cemeteryId) || a.cemetery.localeCompare(b.cemetery) || a.perSpace - b.perSpace);
 
   const cemeteries = directory.map(d => {
     const code = regionCode(d.region) || "OTX";
