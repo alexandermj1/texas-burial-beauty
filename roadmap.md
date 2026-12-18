@@ -2,10 +2,9 @@
 
 ## Staff phone app (17 Dec 2026)
 - [x] Polish round: Sparkman fountain sign-in photo; home leads with Sparkman-Hillcrest, hold cards with time left; green name plaques where no photo; agreement outline card in chat; swipe between plots at a cemetery; hold/showing/family screen as one flow; exact named spaces through plot, family screen, chat and agreement (charges split as the office does); "for one space / all N together" pricing; assistant gained plot details, sheet overview, my work, company knowledge, typo-tolerant names, and refuses guessed spaces or buyer details. 30 questions run; Quick view walk-through passes.
-- [ ] Not yet run: drafting, emailing and signing a real agreement from the phone (test files are no longer on the sheet). Buyer ID photo, voice input and app icon still to build.
+- [ ] Not yet run: drafting, emailing and signing a real agreement from the phone (test files are no longer on the sheet). Buyer ID photo and app icon still to build.
 - [x] App created beside the website: sign-in with office accounts, Ask desk + assistant (low-cost model, plot/cemetery cards, hold, draft agreement, map, ask office), Browse (pick cemeteries, all plots, filters), plot page, Show the buyer, cemetery page, hold/showing up to 3 days, purchase agreement draft/email/sign-on-phone, Deals, Office requests. Sheet matches the office sheet (137 listings); hold and release verified on the AI TEST 2 file; screens walked in Quick view.
 - [ ] Photo of the buyer's ID captured in the app and attached to the agreement.
-- [ ] Voice input for the assistant.
 - [ ] Check on a real iPhone/Android (only Quick view checked so far); app icon; store listing. Needs Apple and Google developer accounts to publish.
 - [x] Reference photographs added for 113 cemeteries (staff app only).
 - [x] Maps round: map replaces the cemetery call button; street map where there is no section map (cemetery page, plot page, chat); owner's Forest Park Lawndale and Westheimer photos; photos found for Woodlawn, Parkdale, Oakwood Austin, Azleland; Cook-Walden Forest Oaks shares Forest Oaks'. Walked in Quick view.
@@ -407,4 +406,5 @@
 - [ ] Build the staff/agent app (price sheet, showings, AI chat with property cards, holds, purchase agreements, transfer requests) — starts on the owner's next message
 
 ## Staff phone app round (18 Dec 2026)
-- [ ] Search bar: voice, no blue focus ring, modern feel. Property-type pictures from the buyer form on plots. Tapping a cemetery in Browse opens it instead of ticking it.
+- [x] Search bar: voice, no blue focus ring, clear button. Property-type pictures from the buyer form on plot rows, cards and the plot page. Tapping a cemetery in Browse opens it. Walked in Quick view.
+- [ ] Voice needs trying on a real phone after the next app build (it adds a microphone permission).
