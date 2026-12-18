@@ -1,4 +1,3 @@
-import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -10,40 +9,44 @@ import { CallButtons } from "@/components/app/CallButtons";
 import { Composer, COMPOSER_HEIGHT } from "@/components/app/Composer";
 import { HoldCard } from "@/components/app/HoldCard";
 import { Icon } from "@/components/app/Icon";
-import { Action, Failed, Label, Skeleton, StatusShade } from "@/components/app/parts";
-import { Plaque } from "@/components/app/Plaque";
+import { Failed, Label, Skeleton, StatusShade } from "@/components/app/parts";
 import { askAssistant } from "@/lib/assistant";
-import { dayPart } from "@/lib/format";
+import { dayPart, money } from "@/lib/format";
 import { tick } from "@/lib/haptics";
 import { READABLE_WIDTH, readable } from "@/lib/layout";
 import { useTabEdges } from "@/lib/screen";
 import { type Cemetery, useStore } from "@/lib/store";
 import { brand, hairline, serif, serifItalic, useAppColorScheme, useThemeColors } from "@/lib/theme";
 
-type Shortcut = { label: string; sf: SFSymbol; md: AndroidSymbol; go: () => void };
+type Shortcut = { label: string; art: number; go: () => void };
 const ask = (q: string) => askAssistant(q);
 const browse = (intent?: string) => router.push({ pathname: "/browse", params: intent ? { intent } : {} });
 const openCemetery = (id: string) => router.push({ pathname: "/cemetery/[id]", params: { id } });
 
 // The cemetery families ask for most comes first; the rest follow by how much we have at each.
-const LEAD_CEMETERY = /sparkman/i;
+const LEAD_CEMETERY = /restland/i;
 const short = (name: string) => name.replace(/ (Memorial Park|Cemetery|Memorial Gardens|Funeral Home.*)$/i, "");
 
+const allPlots = () => router.navigate({ pathname: "/browse", params: { at: "all", n: String(Date.now()) } });
+// Drawn for us in the same hand as the headstone, crypt and niche pictures on the plots.
 const shortcuts: Shortcut[] = [
-  { label: "Price sheet", sf: "list.bullet", md: "list", go: () => browse() },
-  { label: "How to sell", sf: "questionmark.circle", md: "help", go: () => ask("How do I sell a plot?") },
-  { label: "Hold a plot", sf: "lock", md: "lock", go: () => browse("hold") },
-  { label: "Agreement", sf: "doc.text", md: "description", go: () => browse("agreement") },
-  { label: "My work", sf: "tray.full", md: "inbox", go: () => router.navigate("/deals") },
-  { label: "Near me", sf: "location", md: "near_me", go: () => ask("What do we have near me?") },
+  { label: "Price sheet", art: require("../../assets/shortcuts/sheet.png"), go: allPlots },
+  { label: "How to sell", art: require("../../assets/shortcuts/sell.png"), go: () => ask("How do I sell a plot?") },
+  { label: "Hold a plot", art: require("../../assets/shortcuts/hold.png"), go: () => browse("hold") },
+  { label: "Agreement", art: require("../../assets/shortcuts/agreement.png"), go: () => browse("agreement") },
+  { label: "My work", art: require("../../assets/shortcuts/work.png"), go: () => router.navigate("/deals") },
+  { label: "Near me", art: require("../../assets/shortcuts/near.png"), go: () => ask("What do we have near me?") },
 ];
 
 export default function AskDesk() {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const edges = useTabEdges();
-  const { width: screen } = useWindowDimensions();
-  const column = Math.min(screen, READABLE_WIDTH) - 40;
+  const { width: screen, height: tall } = useWindowDimensions();
+  const page = Math.min(screen, READABLE_WIDTH), column = page - 40;
+  // The cemeteries fill most of the first view; the rest of the desk starts just beneath.
+  const hero = Math.round(Math.max(440, Math.min(tall * 0.66, 640)));
+  const [past, setPast] = useState(false);
   const { sheet, loading, failed, refresh, chat, deals } = useStore();
   const first = sheet?.me.name.split(/\s+/)[0] ?? "";
   const stocked = [...(sheet?.cemeteries.filter(x => x.listingCount > 0) ?? [])].sort((a, b) => Number(LEAD_CEMETERY.test(b.name)) - Number(LEAD_CEMETERY.test(a.name)) || b.listingCount - a.listingCount);
@@ -57,25 +60,19 @@ export default function AskDesk() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-        contentContainerStyle={[readable, { paddingTop: edges.top + 12, paddingBottom: edges.pinned + COMPOSER_HEIGHT + 40 }]}>
-        <View className="px-margin">
-          <View className="flex-row items-center gap-stack">
-            <Image source={require("../../assets/hibiscus.png")} style={{ width: 28, height: 28 }} contentFit="contain" />
-            <Text className="flex-1 text-[12px] font-semibold tracking-[1.8px] text-muted-foreground">TEXAS CEMETERY BROKERS</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="Your account and the office" onPress={() => router.navigate("/office")} className="h-[44px] w-[44px] items-center justify-center rounded-full bg-card active:opacity-70" style={{ borderWidth: hairline, borderColor: c.border }}>
-              <Text className="text-[15px] font-semibold text-foreground">{first.slice(0, 1).toUpperCase() || "·"}</Text>
-            </Pressable>
-          </View>
-          <Text className="mt-margin text-foreground" style={{ fontFamily: serif, fontSize: 34, lineHeight: 38 }}>Good {dayPart()},{" "}
-            <Text style={{ fontFamily: serifItalic, color: dark ? brand.hibiscusDark : brand.hibiscus }}>{first || "there"}.</Text>
-          </Text>
-        </View>
-
-        {loading && !sheet ? <View className="mt-margin gap-item px-margin"><Skeleton className="h-[260px] rounded-[24px]" /><Skeleton className="h-[48px]" /></View>
-          : failed && !sheet ? <Failed what="Today's sheet did not load." onRetry={() => void refresh()} /> : null}
-
-        {stocked.length ? <Cemeteries cemeteries={stocked.slice(0, 12)} column={column} /> : null}
+      <ScrollView contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={32}
+        onScroll={e => { const now = e.nativeEvent.contentOffset.y > hero - edges.top - 8; if (now !== past) setPast(now); }}
+        contentContainerStyle={[readable, { paddingBottom: edges.pinned + COMPOSER_HEIGHT + 40 }]}>
+        {stocked.length ? <Cemeteries cemeteries={stocked.slice(0, 12)} width={page} height={hero} top={edges.top} first={first} />
+          : (
+            <View className="px-margin" style={{ paddingTop: edges.top + 12 }}>
+              <Text className="text-foreground" style={{ fontFamily: serif, fontSize: 34, lineHeight: 40 }}>Good {dayPart()},{" "}
+                <Text style={{ fontFamily: serifItalic, color: dark ? brand.hibiscusDark : brand.hibiscus }}>{first || "there"}.</Text>
+              </Text>
+              {loading && !sheet ? <View className="mt-margin gap-item"><Skeleton className="h-[260px] rounded-[24px]" /><Skeleton className="h-[48px]" /></View>
+                : failed && !sheet ? <Failed what="Today's sheet did not load." onRetry={() => void refresh()} /> : null}
+            </View>
+          )}
 
         {holds.length || loose.length ? (
           <View className="mt-group gap-item px-margin">
@@ -89,10 +86,10 @@ export default function AskDesk() {
           <Heading title="Shortcuts" />
           <View className="mt-item flex-row flex-wrap gap-stack">
             {shortcuts.map(s => (
-              <Pressable key={s.label} accessibilityRole="button" onPress={s.go} className="min-h-[56px] flex-row items-center gap-stack rounded-control bg-card px-item active:opacity-70"
-                style={{ width: (column - 8) / 2, borderWidth: hairline, borderColor: c.border }}>
-                <View className="h-[32px] w-[32px] items-center justify-center rounded-full bg-primary/15"><Icon sf={s.sf} md={s.md} size={16} color={c.primary} /></View>
-                <Text numberOfLines={1} className="flex-1 text-[15px] font-semibold text-foreground">{s.label}</Text>
+              <Pressable key={s.label} accessibilityRole="button" accessibilityLabel={s.label} onPress={s.go} className="min-h-[112px] items-center justify-center gap-stack rounded-card bg-card px-stack py-item active:opacity-70"
+                style={{ width: (column - 16) / 3, borderWidth: hairline, borderColor: c.border }}>
+                <Image source={s.art} style={{ width: 58, height: 58 }} contentFit="contain" />
+                <Text numberOfLines={1} className="text-[14px] font-semibold text-foreground">{s.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -124,7 +121,7 @@ export default function AskDesk() {
           <View className="mt-item"><CallButtons /></View>
         </View>
       </ScrollView>
-      <StatusShade />
+      {past || !stocked.length ? <StatusShade /> : null}
 
       <LinearGradient pointerEvents="box-none" colors={[dark ? "rgba(23,19,16,0)" : "rgba(250,247,241,0)", c.background]} locations={[0, 0.45]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 36, paddingBottom: edges.pinned + 8 }}>
         <View style={readable}><Composer placeholder="Ask about any plot or cemetery" onSend={ask} /></View>
@@ -133,50 +130,73 @@ export default function AskDesk() {
   );
 }
 
-/** The cemeteries we have plots at, one photograph each, to swipe through. The buttons beneath act on the one in view. */
-function Cemeteries({ cemeteries, column }: { cemeteries: Cemetery[]; column: number }) {
-  const c = useThemeColors();
+/**
+ * The cemeteries we have plots at, one to a page: a swipe turns the whole page to the next cemetery and settles there,
+ * never half on one and half on the next. Each page carries its own name, count and way in, so they travel with the photograph.
+ */
+function Cemeteries({ cemeteries, width, height, top, first }: { cemeteries: Cemetery[]; width: number; height: number; top: number; first: string }) {
   const [at, setAt] = useState(0);
   const several = cemeteries.length > 1;
-  // The next cemetery shows at the edge, so it is plain there is more to swipe to.
-  const width = several ? column - 28 : column, gap = 12, height = Math.round(Math.min(width * 0.86, 330));
-  const current = cemeteries[Math.min(at, cemeteries.length - 1)]!;
   return (
-    <View className="mt-margin">
-      <FlatList horizontal data={cemeteries} keyExtractor={x => x.id} showsHorizontalScrollIndicator={false} snapToInterval={width + gap} decelerationRate="fast" scrollEventThrottle={32}
-        contentContainerStyle={{ paddingHorizontal: 20, gap }} getItemLayout={(_, i) => ({ length: width + gap, offset: (width + gap) * i, index: i })}
-        onScroll={e => { const i = Math.max(0, Math.min(cemeteries.length - 1, Math.round(e.nativeEvent.contentOffset.x / (width + gap)))); if (i !== at) { setAt(i); tick(); } }}
+    <View style={{ height }}>
+      <FlatList horizontal pagingEnabled data={cemeteries} keyExtractor={x => x.id} showsHorizontalScrollIndicator={false} bounces={false} decelerationRate="fast" disableIntervalMomentum scrollEventThrottle={32}
+        getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })} initialNumToRender={2} windowSize={3}
+        onScroll={e => { const i = Math.max(0, Math.min(cemeteries.length - 1, Math.round(e.nativeEvent.contentOffset.x / width))); if (i !== at) { setAt(i); tick(); } }}
         renderItem={({ item }) => {
           const photo = item.photos[0];
+          const plots = `${item.listingCount} ${item.listingCount === 1 ? "plot" : "plots"}`;
           return (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${item.city}. ${item.listingCount} ${item.listingCount === 1 ? "plot" : "plots"}`} onPress={() => openCemetery(item.id)}
-              className="overflow-hidden rounded-[24px] active:opacity-90" style={{ width, height, boxShadow: brand.softShadow }}>
-              {photo ? <Image source={{ uri: photo.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : <View style={StyleSheet.absoluteFill}><Plaque name={item.name} city={item.city} height={height} /></View>}
-              {photo ? <LinearGradient colors={brand.photoFade} locations={[0.35, 1]} style={StyleSheet.absoluteFill} /> : null}
-              <View className="absolute right-inset top-inset rounded-full px-item py-[5px]" style={{ backgroundColor: brand.scrim }}>
-                <Text className="text-[13px] font-semibold" style={{ color: brand.nightInk }}>{item.listingCount} {item.listingCount === 1 ? "plot" : "plots"}</Text>
-              </View>
-              {photo ? (
-                <View className="absolute inset-x-0 bottom-0 p-inset">
-                  <Text numberOfLines={2} style={{ fontFamily: serif, fontSize: 28, lineHeight: 32, color: brand.nightInk }}>{short(item.name)}</Text>
-                  <Text numberOfLines={1} className="mt-[2px] text-[14px]" style={{ color: brand.nightMuted }}>{item.city}, Texas</Text>
+            <View style={{ width, height }}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`${item.name}, ${item.city}. ${plots}. Open the cemetery`} onPress={() => openCemetery(item.id)} style={StyleSheet.absoluteFill}>
+                {photo ? <Image source={{ uri: photo.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={200} /> : <LinearGradient colors={brand.plaque} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />}
+                <LinearGradient colors={HERO_TOP} style={{ position: "absolute", left: 0, right: 0, top: 0, height: top + 110 }} />
+                <LinearGradient colors={HERO_FADE} locations={[0, 0.45, 1]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Math.round(height * 0.72) }} />
+              </Pressable>
+              <View pointerEvents="box-none" className="absolute inset-x-0 bottom-0 px-margin" style={{ paddingBottom: several ? 36 : 20 }}>
+                <View pointerEvents="none">
+                  <View className="flex-row items-center gap-[6px]">
+                    <Icon sf="mappin.and.ellipse" md="location_on" size={14} color={brand.nightInk} />
+                    <Text numberOfLines={1} className="flex-1 text-[12px] font-semibold uppercase" style={{ color: brand.nightInk, letterSpacing: 1.8 }}>{item.city}, TX</Text>
+                  </View>
+                  <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7} className="mt-stack" style={{ fontFamily: serif, fontSize: 42, lineHeight: 48, letterSpacing: -0.5, color: brand.nightInk }}>{short(item.name)}</Text>
+                  <View className="mt-item flex-row items-baseline justify-between gap-item pt-item" style={{ borderTopWidth: hairline, borderTopColor: brand.nightMuted }}>
+                    <Text className="text-[16px]" style={{ color: brand.nightInk }}>{plots}</Text>
+                    {item.fromPrice != null ? <Text className="text-[16px]" style={{ color: brand.nightInk, fontVariant: ["tabular-nums"] }}>From <Text className="font-bold">{money(item.fromPrice)}</Text> a space</Text> : null}
+                  </View>
                 </View>
-              ) : null}
-            </Pressable>
+                <View className="mt-inset flex-row items-center gap-item">
+                  <Pressable accessibilityRole="button" accessibilityLabel={`See the plots at ${short(item.name)}`} onPress={() => router.navigate({ pathname: "/browse", params: { at: item.id, n: String(Date.now()) } })}
+                    className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-full active:opacity-80" style={{ backgroundColor: brand.nightInk }}>
+                    <Icon sf="arrow.right" md="arrow_forward" size={16} color={brand.night} />
+                    <Text className="text-[17px] font-semibold" style={{ color: brand.night }}>See the plots</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Map and directions for ${short(item.name)}`} onPress={() => openCemetery(item.id)}
+                    className="h-[52px] w-[52px] items-center justify-center rounded-full active:opacity-70" style={{ backgroundColor: brand.scrim, borderWidth: hairline, borderColor: brand.nightMuted }}>
+                    <Icon sf="map" md="map" size={20} color={brand.nightInk} />
+                  </Pressable>
+                </View>
+              </View>
+            </View>
           );
         }} />
+      <View pointerEvents="box-none" className="absolute inset-x-0 flex-row items-center gap-stack px-margin" style={{ top: top + 8 }}>
+        <Image source={require("../../assets/hibiscus.png")} style={{ width: 30, height: 30 }} contentFit="contain" />
+        <Text numberOfLines={1} className="flex-1" style={{ fontFamily: serif, fontSize: 20, lineHeight: 26, color: brand.nightInk }}>Good {dayPart()}, <Text style={{ fontFamily: serifItalic }}>{first || "there"}</Text></Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Your account and the office" onPress={() => router.navigate("/office")} className="h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70" style={{ backgroundColor: brand.scrim, borderWidth: hairline, borderColor: brand.nightMuted }}>
+          <Text className="text-[15px] font-semibold" style={{ color: brand.nightInk }}>{first.slice(0, 1).toUpperCase() || "·"}</Text>
+        </Pressable>
+      </View>
       {several ? (
-        <View accessible accessibilityLabel={`Cemetery ${at + 1} of ${cemeteries.length}`} className="mt-item flex-row items-center justify-center gap-[6px]">
-          {cemeteries.map((x, i) => <View key={x.id} className="rounded-full" style={{ width: i === at ? 18 : 6, height: 6, backgroundColor: i === at ? c.primary : c.border }} />)}
+        <View pointerEvents="none" accessible accessibilityLabel={`Cemetery ${at + 1} of ${cemeteries.length}`} className="absolute inset-x-0 flex-row items-center justify-center gap-[6px]" style={{ bottom: 14 }}>
+          {cemeteries.map((x, i) => <View key={x.id} className="rounded-full" style={{ width: i === at ? 18 : 6, height: 6, backgroundColor: i === at ? brand.nightInk : brand.nightMuted, opacity: i === at ? 1 : 0.6 }} />)}
         </View>
       ) : null}
-      <View className="mt-item gap-stack px-margin">
-        <Action kind="primary" label={`See the plots at ${short(current.name)}`} onPress={() => router.navigate({ pathname: "/browse", params: { at: current.id, n: String(Date.now()) } })} />
-        <Action sf="list.bullet" md="list" label="See all plots" onPress={() => router.navigate({ pathname: "/browse", params: { at: "all", n: String(Date.now()) } })} />
-      </View>
     </View>
   );
 }
+
+const HERO_TOP = ["rgba(23,19,16,0.55)", "rgba(23,19,16,0)"] as const;
+const HERO_FADE = ["rgba(23,19,16,0)", "rgba(23,19,16,0.62)", "rgba(23,19,16,0.94)"] as const;
 
 function Heading({ title, action, onPress }: { title: string; action?: string | undefined; onPress?: () => void }) {
   return (

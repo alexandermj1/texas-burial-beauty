@@ -66,7 +66,7 @@ export default function CemeteryScreen() {
 
 
         <View className="flex-row items-baseline justify-between px-margin pb-stack pt-group"><Text className="text-[20px] font-bold text-foreground">What we have here</Text></View>
-        {plots.length ? plots.map((l, i) => <View key={l.id} style={i ? { borderTopWidth: hairline, borderTopColor: c.border, marginLeft: 88 } : undefined}><View style={i ? { marginLeft: -88 } : undefined}><PlotRow listing={l} showCemetery={false} /></View></View>)
+        {plots.length ? plots.map((l, i) => <View key={l.id} style={i ? { borderTopWidth: hairline, borderTopColor: c.border, marginLeft: 84 } : undefined}><View style={i ? { marginLeft: -84 } : undefined}><PlotRow listing={l} showCemetery={false} /></View></View>)
           : <View className="gap-item px-margin"><Text className="text-[15px] leading-[21px] text-muted-foreground">Nothing at {cem.name} on today's sheet. The assistant can find the closest cemeteries that do have plots.</Text>
               <Action className="self-start" sf="bubble.left" md="chat" label="Find the closest alternatives" onPress={() => askAssistant(`We have nothing at ${cem.name} in ${cem.city}. What is closest?`)} /></View>}
         <View className="mt-margin px-margin">

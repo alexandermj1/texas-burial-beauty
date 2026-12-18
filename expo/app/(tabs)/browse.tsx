@@ -65,7 +65,7 @@ export default function Browse() {
           <Text className="flex-1 text-[15px] font-medium text-primary">{INTENT[intent]}</Text>
           <Text accessibilityRole="button" onPress={() => router.setParams({ intent: "" })} className="py-stack text-[15px] font-semibold text-primary">Cancel</Text>
         </View>
-      ) : sheet ? <Label>Prices as of {sheet.pricesAsOf}. Transfer fee included once in every price.</Label> : null}
+      ) : sheet ? <Label>Prices as of {sheet.pricesAsOf}. Each price is shown before and with the transfer fee.</Label> : null}
       <View className="min-h-[50px] flex-row items-center gap-stack rounded-full bg-card pl-inset pr-[3px]" style={{ borderWidth: focused || voice.listening ? 1.5 : hairline, borderColor: focused || voice.listening ? c.primary : c.border, boxShadow: brand.softShadow }}>
         <Icon sf="magnifyingglass" md="search" size={18} color={focused ? c.primary : c.mutedForeground} />
         <TextInput value={query} onChangeText={setQuery} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} placeholder={voice.listening ? "Listening…" : "Cemetery, garden, city or code"} placeholderTextColor={c.mutedForeground}

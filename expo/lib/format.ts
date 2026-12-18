@@ -37,3 +37,6 @@ export const phoneLabel = (phone: string) => { const d = phone.replace(/\D/g, ""
 
 /** The reason the office gave for refusing something, when it gave one in words. */
 export const serverMessage = (e: unknown) => { const b = (e as { body?: unknown } | null)?.body as { error?: unknown; message?: unknown } | string | undefined; const m = typeof b === "string" ? b : b?.error ?? b?.message; return typeof m === "string" ? m : ""; };
+
+/** A plot's price before the cemetery's own transfer fee. Our buyer price carries that fee once, so it comes off once. */
+export const priceBeforeFee = (withFee: number, transferFee: number | null | undefined) => withFee - Math.max(0, transferFee ?? 0);
