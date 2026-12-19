@@ -5,6 +5,8 @@ import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View, type ViewStyle } from "react-native";
 import Animated, { type AnimatedStyle, Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useReducedMotion, useScrollOffset } from "react-native-reanimated";
 
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 import { AgreementCard } from "@/components/app/AgreementCard";
 import { CallButtons } from "@/components/app/CallButtons";
 import { HoldCard } from "@/components/app/HoldCard";
@@ -42,6 +44,8 @@ export default function AskDesk() {
   const c = useThemeColors();
   const dark = useAppColorScheme() === "dark";
   const edges = useTabEdges();
+  // This tab turns off the tab bar's own top spacing so the photograph reaches the very top of the screen.
+  const { top } = useSafeAreaInsets();
   const { width: screen, height: windowTall } = useWindowDimensions();
   const page = Math.min(screen, READABLE_WIDTH), column = page - 40;
   // The cemetery fills the whole first view; the desk waits beneath and rises over the photograph as you scroll.
@@ -50,7 +54,7 @@ export default function AskDesk() {
   const scroller = useAnimatedRef<Animated.ScrollView>();
   const y = useScrollOffset(scroller);
   const still = useReducedMotion();
-  const docked = hero - edges.top;
+  const docked = hero - top;
   // The photograph trails the scroll and dims; pulled down, it grows instead of showing a gap.
   const lift = useAnimatedStyle(() => ({ transform: [{ translateY: y.value < 0 ? y.value / 2 : still ? 0 : y.value * 0.38 }, { scale: interpolate(y.value, [-hero, 0], [2, 1], Extrapolation.CLAMP) }] }));
   const fade = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, hero * 0.45], [1, 0], Extrapolation.CLAMP) }));
@@ -72,9 +76,9 @@ export default function AskDesk() {
     <View style={{ flex: 1 }} className="bg-background" onLayout={e => setMeasured(e.nativeEvent.layout.height)}>
       <Animated.ScrollView ref={scroller} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false} scrollEventThrottle={16}
         snapToOffsets={stocked.length ? [0, docked] : undefined} snapToEnd={false} contentContainerStyle={readable}>
-        {stocked.length ? <Cemeteries cemeteries={stocked.slice(0, 12)} width={page} height={hero} top={edges.top} bottom={edges.pinned} first={first} lift={lift} fade={fade} dim={dim} />
+        {stocked.length ? <Cemeteries cemeteries={stocked.slice(0, 12)} width={page} height={hero} top={top} bottom={edges.pinned} first={first} lift={lift} fade={fade} dim={dim} />
           : (
-            <View className="px-margin" style={{ paddingTop: edges.top + 12 }}>
+            <View className="px-margin" style={{ paddingTop: top + 12 }}>
               <Text className="text-foreground" style={{ fontFamily: serif, fontSize: 34, lineHeight: 40 }}>Good {dayPart()},{" "}
                 <Text style={{ fontFamily: serifItalic, color: dark ? brand.hibiscusDark : brand.hibiscus }}>{first || "there"}.</Text>
               </Text>
@@ -132,7 +136,7 @@ export default function AskDesk() {
         </View>
         </Animated.View>
       </Animated.ScrollView>
-      {!stocked.length ? <StatusShade /> : edges.top ? <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: edges.top, backgroundColor: c.background }, shade]} /> : null}
+      {!stocked.length ? <StatusShade /> : top ? <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, right: 0, height: top, backgroundColor: c.background }, shade]} /> : null}
     </View>
   );
 }
