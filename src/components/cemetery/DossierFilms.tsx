@@ -3,6 +3,7 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { sellerFilmsEnabled } from "@/config/classifiedContent";
 import { useFilmTracking } from "@/hooks/useFilmTracking";
 import { pauseOtherFilms } from "@/lib/films";
+import { Link } from "@/lib/router-compat";
 import { buyerVsl } from "@/data/buyerVsl";
 import sellerVideo from "@/assets/sell/tcb-seller-vsl-v5.mp4.asset.json";
 import sellerCover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.json";
@@ -50,7 +51,29 @@ const BUYER: Film = {
   href: "#buy",
 };
 
-const FilmTile = ({ film }: { film: Film }) => {
+type Tone = "dark" | "light";
+
+/** Dark is the cemetery dossier palette; light follows the site's own colours. */
+const TONES: Record<Tone, { card: string; eyebrow: string; title: string; text: string; link: string }> = {
+  dark: {
+    card: "border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.6)]",
+    eyebrow: "text-[hsl(var(--gold))]",
+    title: "text-[hsl(var(--parchment))]",
+    text: "text-[hsl(var(--parchment)/0.78)]",
+    link: "text-[hsl(var(--gold))]",
+  },
+  light: {
+    card: "border-border bg-card shadow-soft",
+    eyebrow: "text-accent",
+    title: "text-foreground",
+    text: "text-muted-foreground",
+    link: "text-primary",
+  },
+};
+
+const FilmTile = ({ film, tone, href }: { film: Film; tone: Tone; href: string }) => {
+  const t = TONES[tone];
+  const cta = `mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium underline-offset-4 hover:underline ${t.link}`;
   const videoRef = useRef<HTMLVideoElement>(null);
   useFilmTracking(videoRef, film.key);
   const [started, setStarted] = useState(false);
@@ -69,7 +92,7 @@ const FilmTile = ({ film }: { film: Film }) => {
   };
 
   return (
-    <figure className="m-0 flex flex-col overflow-hidden rounded-[14px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.6)]">
+    <figure className={`m-0 flex flex-col overflow-hidden rounded-[14px] border ${t.card}`}>
       <div className="relative aspect-video bg-[hsl(var(--ink-deep))]">
         <video ref={videoRef} src={film.video} poster={film.cover} controls={started} playsInline preload="none"
           title={film.title} aria-label={`${film.title}, ${film.spoken}`} aria-describedby={blurbId}
@@ -89,30 +112,42 @@ const FilmTile = ({ film }: { film: Film }) => {
         )}
       </div>
       <figcaption className="flex flex-1 flex-col p-6">
-        <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[hsl(var(--gold))]">{film.label} · {film.length}</p>
-        <h3 id={titleId} className="mt-2 font-display text-2xl leading-tight text-[hsl(var(--parchment))]">{film.title}</h3>
-        <p id={blurbId} className="mt-3 text-[15px] font-light leading-relaxed text-[hsl(var(--parchment)/0.78)]">{film.blurb}</p>
-        {failed && <p role="status" className="mt-3 text-sm text-[hsl(var(--parchment)/0.78)]">The film could not start. <a href={film.video} className="text-[hsl(var(--gold))] underline">Open the video</a>.</p>}
-        <a href={film.href} className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-[hsl(var(--gold))] underline-offset-4 hover:underline">
-          {film.cta} <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </a>
+        <p className={`text-[11px] font-medium uppercase tracking-[0.3em] ${t.eyebrow}`}>{film.label} · {film.length}</p>
+        <h3 id={titleId} className={`mt-2 font-display text-2xl leading-tight ${t.title}`}>{film.title}</h3>
+        <p id={blurbId} className={`mt-3 text-[15px] font-light leading-relaxed ${t.text}`}>{film.blurb}</p>
+        {failed && <p role="status" className={`mt-3 text-sm ${t.text}`}>The film could not start. <a href={film.video} className={`underline ${t.link}`}>Open the video</a>.</p>}
+        {href.startsWith("/")
+          ? <Link to={href} className={cta}>{film.cta} <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
+          : <a href={href} className={cta}>{film.cta} <ArrowUpRight className="h-4 w-4" aria-hidden /></a>}
       </figcaption>
     </figure>
   );
 };
 
-/** The selling and buying films side by side, as small labelled players on the dark cemetery page. */
-const DossierFilms = () => {
+interface DossierFilmsProps {
+  tone?: Tone;
+  /** Where each film's link leads; defaults suit the cemetery pages. */
+  sellerHref?: string;
+  buyerHref?: string;
+  heading?: string;
+  className?: string;
+  /** Width of the row, so it lines up with the page's other sections. */
+  widthClass?: string;
+}
+
+/** The selling and buying films side by side, as small labelled players. */
+const DossierFilms = ({ tone = "dark", sellerHref = SELLER.href, buyerHref = BUYER.href, heading, className = "px-6 md:px-10 pt-12", widthClass = "max-w-none" }: DossierFilmsProps) => {
   const films = sellerFilmsEnabled() ? [SELLER, BUYER] : [BUYER];
+  const t = TONES[tone];
   return (
-    <section id="films" aria-labelledby="films-title" className="scroll-mt-28 px-6 md:px-10 pt-12">
-      <div className="mx-auto max-w-5xl">
-        <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[hsl(var(--gold))]">Short films</p>
-        <h2 id="films-title" className="mt-3 font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight text-[hsl(var(--parchment))]">
-          {films.length > 1 ? "Selling a space, or buying one." : "Buying a space."}
+    <section id="films" aria-labelledby="films-title" className={`scroll-mt-28 ${className}`}>
+      <div className={`mx-auto ${widthClass}`}>
+        <p className={`text-[11px] font-medium uppercase tracking-[0.3em] ${t.eyebrow}`}>Short films</p>
+        <h2 id="films-title" className={`mt-3 font-display text-[clamp(1.6rem,2.4vw,2.1rem)] leading-tight ${t.title}`}>
+          {heading ?? (films.length > 1 ? "Selling a space, or buying one." : "Buying a space.")}
         </h2>
         <div className={films.length > 1 ? "mt-6 grid gap-6 sm:grid-cols-2" : "mt-6 max-w-xl"}>
-          {films.map((f) => <FilmTile key={f.key} film={f} />)}
+          {films.map((f) => <FilmTile key={f.key} film={f} tone={tone} href={f.key === "seller" ? sellerHref : buyerHref} />)}
         </div>
       </div>
     </section>

@@ -14,8 +14,7 @@ import DossierFilms from "@/components/cemetery/DossierFilms";
 import { buyerVslJsonLd } from "@/data/buyerVsl";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import { sellerFilmsEnabled } from "@/config/classifiedContent";
-import sellerVslVideo from "@/assets/sell/tcb-seller-vsl-v5.mp4.asset.json";
-import sellerVslCover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.json";
+import { sellerFilmJsonLd } from "@/data/sellerFilm";
 import CemeteryLocationMap from "@/components/cemetery/CemeteryLocationMap";
 import CemeteryPlanMap from "@/components/cemetery/CemeteryPlanMap";
 import DossierBuyerForm from "@/components/cemetery/DossierBuyerForm";
@@ -308,17 +307,6 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
   // The Dallas tour leads on Dallas–Fort Worth cemeteries; every page then shows the selling and buying films side by side.
   const isDfw = cemetery.region === "Dallas–Fort Worth";
   const showSellerFilm = sellerFilmsEnabled();
-  const sellerFilmJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name: "How Texas Cemetery Brokers sells your cemetery property",
-    description: "An overview of our mortuary and cemetery coordination, advance paperwork, buyer inquiries and closing support for Texas cemetery property sellers.",
-    thumbnailUrl: `${SITE}${sellerVslCover.url}`,
-    contentUrl: `${SITE}${sellerVslVideo.url}`,
-    uploadDate: "2026-11-10",
-    duration: "PT2M39S",
-    inLanguage: "en-US",
-  };
 
   const leadPrice = cemetery.pricing[0];
   const buyerFacts = [
@@ -351,7 +339,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
       {/* Editorial ground: warm radial light, engraved hairline grid, paper grain, vignette */}
       <div aria-hidden className="dossier-ground" />
       <div aria-hidden className="dossier-vignette" />
-      <Seo title={cemetery.seo.title} description={cemetery.seo.description} path={path} jsonLd={[...jsonLd, ...(isDfw ? [dallasFilmJsonLd(path)] : []), ...(showSellerFilm ? [sellerFilmJsonLd] : []), buyerVslJsonLd(path)]} />
+      <Seo title={cemetery.seo.title} description={cemetery.seo.description} path={path} jsonLd={[...jsonLd, ...(isDfw ? [dallasFilmJsonLd(path)] : []), ...(showSellerFilm ? [sellerFilmJsonLd(path)] : []), buyerVslJsonLd(path)]} />
       <Navbar forceScrolled dark />
 
 
@@ -608,7 +596,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
           </section>
 
           {/* ---------- Film ---------- */}
-          {isDfw && <div className="dossier-tone px-6 md:px-10 pt-16"><DallasFilm embedded /></div>}
+          {isDfw && <div className="dossier-tone px-6 md:px-10 pt-16"><DallasFilm embedded widthClass="max-w-none" /></div>}
           <DossierFilms />
 
           {/* ---------- 0% financing ---------- */}

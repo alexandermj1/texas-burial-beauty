@@ -9,9 +9,11 @@ import { pauseOtherFilms } from "@/lib/films";
 interface DallasFilmProps {
   embedded?: boolean;
   ctaHref?: string;
+  /** Width of the player column, so it lines up with the page's other sections. */
+  widthClass?: string;
 }
 
-const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dallas#cemeteries" }: DallasFilmProps) => {
+const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dallas#cemeteries", widthClass = "max-w-5xl" }: DallasFilmProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   useFilmTracking(videoRef, "dallas-cemeteries");
   const [started, setStarted] = useState(false);
@@ -30,7 +32,7 @@ const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dall
   return (
     <section id="dallas-film" aria-labelledby="dallas-film-title" className={cn("border-y border-border bg-secondary/25 py-7 md:py-12 scroll-mt-24", embedded && "bg-transparent")}>
       <div className={cn("mx-auto w-full max-w-(--breakpoint-2xl) px-6 lg:px-10", embedded && "max-w-none px-0 lg:px-0")}>
-        <div className="mx-auto max-w-5xl">
+        <div className={cn("mx-auto", widthClass)}>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="font-medium uppercase text-accent">The Dallas–Fort Worth film</span>
             <span className="inline-flex items-center gap-2"><Clock3 className="h-3.5 w-3.5" aria-hidden="true" />2 min 55 sec</span>

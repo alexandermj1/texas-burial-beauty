@@ -14,7 +14,9 @@ import MetroCemeteryMap from "@/components/MetroCemeteryMap";
 import FeaturedDallasCemeteries from "@/components/FeaturedDallasCemeteries";
 import CemeteryTransferDirectory from "@/components/guides/CemeteryTransferDirectory";
 import GuideBuyerForm from "@/components/guides/GuideBuyerForm";
-import BuyerVsl from "@/components/BuyerVsl";
+import DossierFilms from "@/components/cemetery/DossierFilms";
+import { sellerFilmJsonLd } from "@/data/sellerFilm";
+import { sellerFilmsEnabled } from "@/config/classifiedContent";
 import BuyPriceGuide from "@/components/buy/BuyPriceGuide";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
@@ -153,7 +155,7 @@ const CityPlotsPage = () => {
         window.__lovableEvents?.track?.("project.metro_trial", { arm: trial.arm, metro: trial.metro, stage: "phone" });
       }
     }}>
-      <Seo title={data.title} description={data.description} path={path} type="article" jsonLd={[...jsonLd, buyerVslJsonLd(path), ...(data.slug === "dallas" ? [dallasFilmJsonLd(path)] : [])]} />
+      <Seo title={data.title} description={data.description} path={path} type="article" jsonLd={[...jsonLd, ...(data.slug === "dallas" ? [dallasFilmJsonLd(path)] : []), ...(sellerFilmsEnabled() ? [sellerFilmJsonLd(path)] : []), buyerVslJsonLd(path)]} />
       <Navbar forceScrolled />
 
       {/* HERO */}
@@ -310,7 +312,11 @@ const CityPlotsPage = () => {
       )}
 
       {trial.arm !== "A" && <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">{enquiry}</div>}
-      <BuyerVsl key={data.slug} />
+      {/* Films: the area tour where one exists, then the selling and buying films side by side. */}
+      {data.slug === "dallas" && <DallasFilm ctaHref="#cemeteries" widthClass="max-w-[1200px]" />}
+      <DossierFilms key={data.slug} tone="light" widthClass="max-w-[1200px]" sellerHref="/sell#quote-form" buyerHref="#buyer-inquiry"
+        heading={`Selling or buying a space in ${data.city}.`}
+        className={`bg-secondary/25 px-6 lg:px-10 py-8 md:py-12 border-b border-border ${data.slug === "dallas" ? "" : "border-t"}`} />
       <BuyPriceGuide area={data} />
 
       {/* Coverage map */}
@@ -360,7 +366,6 @@ const CityPlotsPage = () => {
 
         {/* Pricing */}
         {data.slug === "dallas" && <FeaturedDallasCemeteries />}
-        {data.slug === "dallas" && <div className="my-6 [&_#dallas-film>div>div]:max-w-none"><DallasFilm embedded ctaHref="#cemeteries" /></div>}
 
         <Section id="pricing" eyebrow="What it costs" title={`Cemetery plot prices in ${data.city}`}>
           <p>
