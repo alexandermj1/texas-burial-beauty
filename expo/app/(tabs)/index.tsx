@@ -172,15 +172,15 @@ function Cemeteries({ cemeteries, width, height, top, bottom, first, lift, fade,
                     {item.fromPrice != null ? <Text className="text-[16px]" style={{ color: brand.nightInk, fontVariant: ["tabular-nums"] }}>From <Text className="font-bold">{money(item.fromPrice)}</Text> a space</Text> : null}
                   </View>
                 </View>
-                <View className="mt-inset flex-row items-center gap-item">
+                <View className="mt-inset">
                   <Pressable accessibilityRole="button" accessibilityLabel={`See the plots at ${short(item.name)}`} onPress={() => router.navigate({ pathname: "/browse", params: { at: item.id, n: String(Date.now()) } })}
-                    className="min-h-[52px] flex-1 flex-row items-center justify-center gap-stack rounded-full active:opacity-80" style={{ backgroundColor: brand.nightInk }}>
+                    className="min-h-[52px] flex-row items-center justify-center gap-stack rounded-full px-[56px] active:opacity-80" style={{ backgroundColor: brand.nightInk }}>
                     <Icon sf="arrow.right" md="arrow_forward" size={16} color={brand.night} />
                     <Text className="text-[17px] font-semibold" style={{ color: brand.night }}>See the plots</Text>
                   </Pressable>
                   <Pressable accessibilityRole="button" accessibilityLabel={`Map and directions for ${short(item.name)}`} onPress={() => openCemetery(item.id)}
-                    className="h-[52px] w-[52px] items-center justify-center rounded-full active:opacity-70" style={{ backgroundColor: brand.scrim, borderWidth: hairline, borderColor: brand.nightMuted }}>
-                    <Icon sf="map" md="map" size={20} color={brand.nightInk} />
+                    className="absolute right-[4px] top-[4px] h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70" style={{ backgroundColor: brand.night }}>
+                    <Icon sf="map" md="map" size={19} color={brand.nightInk} />
                   </Pressable>
                 </View>
               </View></Animated.View>
