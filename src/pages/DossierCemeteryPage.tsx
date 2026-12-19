@@ -10,6 +10,11 @@ import Footer from "@/components/Footer";
 import { CemeteryEditorialNote } from "@/components/guides/EmmaEditorialPassage";
 import Seo from "@/components/Seo";
 import SellerQuoteForm from "@/components/SellerQuoteForm";
+import SellerVsl from "@/components/SellerVsl";
+import BayerTeamCard from "@/components/BayerTeamCard";
+import { sellerFilmsEnabled } from "@/config/classifiedContent";
+import sellerVslVideo from "@/assets/sell/tcb-seller-vsl-v5.mp4.asset.json";
+import sellerVslCover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.json";
 import CemeteryLocationMap from "@/components/cemetery/CemeteryLocationMap";
 import CemeteryPlanMap from "@/components/cemetery/CemeteryPlanMap";
 import DossierBuyerForm from "@/components/cemetery/DossierBuyerForm";
@@ -299,7 +304,42 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
     },
   ];
 
+  // One film a page: the Dallas tour on Dallas–Fort Worth cemeteries, the seller film everywhere else.
+  const isDfw = cemetery.region === "Dallas–Fort Worth";
+  const showSellerFilm = !isDfw && sellerFilmsEnabled();
+  const sellerFilmJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: "How Texas Cemetery Brokers sells your cemetery property",
+    description: "An overview of our mortuary and cemetery coordination, advance paperwork, buyer inquiries and closing support for Texas cemetery property sellers.",
+    thumbnailUrl: `${SITE}${sellerVslCover.url}`,
+    contentUrl: `${SITE}${sellerVslVideo.url}`,
+    uploadDate: "2026-11-10",
+    duration: "PT2M39S",
+    inLanguage: "en-US",
+  };
+
+  const leadPrice = cemetery.pricing[0];
+  const buyerFacts = [
+    ...(leadPrice ? [{ label: `${leadPrice.type}, typical resale`, value: `${money(leadPrice.resale[0])} – ${money(leadPrice.resale[1])}` }] : []),
+    { label: "Typical saving on a burial space", value: `About ${typicalSaving}%` },
+    { label: "Cemetery transfer fee", value: `${money(cemetery.transferFee)} per space` },
+  ];
+
   const eyebrow = "text-[11px] tracking-[0.3em] uppercase text-[hsl(var(--gold))]";
+  const localNotes = (
+    <div className="rounded-[14px] border border-[hsl(var(--gold)/0.26)] p-7 md:p-9">
+      <p className={eyebrow}>Local notes</p>
+      <ul className="mt-5 grid md:grid-cols-2 gap-x-10 gap-y-5">
+        {cemetery.localNotes.map((n) => (
+          <li key={n} className="flex gap-4 text-[hsl(var(--parchment)/0.84)] leading-relaxed">
+            <span className="mt-2 h-px w-6 shrink-0 bg-[hsl(var(--gold))]" aria-hidden />
+            <span>{n}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
   const goldBtn =
     "inline-flex items-center justify-center gap-2 rounded-[10px] bg-[hsl(var(--gold))] px-7 py-4 text-[hsl(var(--ink))] font-medium hover:bg-[hsl(var(--parchment))] transition-colors";
   const ghostBtn =
@@ -310,7 +350,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
       {/* Editorial ground: warm radial light, engraved hairline grid, paper grain, vignette */}
       <div aria-hidden className="dossier-ground" />
       <div aria-hidden className="dossier-vignette" />
-      <Seo title={cemetery.seo.title} description={cemetery.seo.description} path={path} jsonLd={cemetery.region === "Dallas–Fort Worth" ? [...jsonLd, dallasFilmJsonLd(path)] : jsonLd} />
+      <Seo title={cemetery.seo.title} description={cemetery.seo.description} path={path} jsonLd={isDfw ? [...jsonLd, dallasFilmJsonLd(path)] : showSellerFilm ? [...jsonLd, sellerFilmJsonLd] : jsonLd} />
       <Navbar forceScrolled dark />
 
 
@@ -476,6 +516,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
                 <figcaption className="mt-3 text-sm text-[hsl(var(--parchment)/0.6)]">{strip.caption}</figcaption>
               </figure>
             )}
+            {!strip && <div className="mt-10">{localNotes}</div>}
           </article>
         </div>
       </div>
@@ -483,20 +524,8 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
       {/* ============ FULL WIDTH: everything below the rail ============ */}
       <div className="container mx-auto max-w-[1440px] px-0">
         <div>
-          {/* ---------- Local notes ---------- */}
-          <section className="px-6 md:px-10 pt-12">
-            <div className="rounded-[14px] border border-[hsl(var(--gold)/0.26)] p-7 md:p-9">
-              <p className={eyebrow}>Local notes</p>
-              <ul className="mt-5 grid md:grid-cols-2 gap-x-10 gap-y-5">
-                {cemetery.localNotes.map((n) => (
-                  <li key={n} className="flex gap-4 text-[hsl(var(--parchment)/0.84)] leading-relaxed">
-                    <span className="mt-2 h-px w-6 shrink-0 bg-[hsl(var(--gold))]" aria-hidden />
-                    <span>{n}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
+          {/* ---------- Local notes (beside the contents rail when there is no photograph to fill it) ---------- */}
+          {strip && <section className="px-6 md:px-10 pt-12">{localNotes}</section>}
 
           {/* ---------- Prices ---------- */}
           <section id="prices" className="scroll-mt-28 px-6 md:px-10 pt-16">
@@ -617,7 +646,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
 
           {/* ---------- Buyer enquiry ---------- */}
           <section id="buy" className="scroll-mt-28 px-6 md:px-10 pt-16">
-            <DossierBuyerForm cemeteryName={cemetery.name} region={cemetery.region} />
+            <DossierBuyerForm cemeteryName={cemetery.name} region={cemetery.region} facts={buyerFacts} />
           </section>
 
 
@@ -625,7 +654,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
           {/* ---------- Free valuation (dark, editorial) ---------- */}
           <section id="valuation" className="scroll-mt-28 px-6 md:px-10 pt-16">
             <div
-              className={`rounded-[20px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.72)] p-7 md:p-10 grid gap-10 items-start transition-all duration-500 ${
+              className={`rounded-[20px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.72)] p-7 md:p-10 grid gap-10 items-center transition-all duration-500 ${
                 formStarted ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]"
               }`}
             >
@@ -654,7 +683,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
             </div>
           </section>
 
-          {cemetery.region === "Dallas–Fort Worth" && <div className="px-6 md:px-10 pt-16"><DallasFilm embedded /></div>}
+          {isDfw && <div className="px-6 md:px-10 pt-16"><DallasFilm embedded /></div>}
 
           {/* ---------- Photographs ---------- */}
           {photos.length > 0 && (
@@ -829,6 +858,11 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
               </li>
             ))}
           </ol>
+
+          {showSellerFilm && <div className="mt-14"><SellerVsl embedded ctaHref="#valuation" title="How selling with us works" /></div>}
+
+          {/* The people behind the transfer */}
+          <BayerTeamCard className="mt-14" />
 
           {/* FAQ */}
           <div id="faq" className="scroll-mt-28 mt-16">

@@ -35,13 +35,15 @@ const BUDGETS = [
 interface Props {
   cemeteryName: string;
   region: string;
+  /** Short figures from the cemetery's own price table, shown beside the form. */
+  facts?: { label: string; value: string }[];
 }
 
 /**
  * Compact buyer enquiry form, styled for the dossier pages. Writes to the same
  * contact_submissions pipeline as the full /buy concierge.
  */
-const DossierBuyerForm = ({ cemeteryName, region }: Props) => {
+const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
@@ -139,6 +141,19 @@ const DossierBuyerForm = ({ cemeteryName, region }: Props) => {
             <Phone className="w-4 h-4 text-[hsl(var(--gold))]" />
             (214) 230-4740
           </a>
+          {facts.length > 0 && (
+            <div className="mt-8">
+            <dl className="border-t border-[hsl(var(--gold)/0.22)]">
+              {facts.map((f) => (
+                <div key={f.label} className="flex items-baseline justify-between gap-6 border-b border-[hsl(var(--gold)/0.22)] py-4">
+                  <dt className="text-[15px] text-[hsl(var(--parchment)/0.7)]">{f.label}</dt>
+                  <dd className="shrink-0 font-display text-xl text-[hsl(var(--parchment))]">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="pt-3 text-sm text-[hsl(var(--parchment)/0.55)]">Estimates from the price table above. We quote an exact figure once we know the section.</p>
+            </div>
+          )}
         </div>
 
         <form onSubmit={submit} className="space-y-5">

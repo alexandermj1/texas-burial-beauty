@@ -22,6 +22,7 @@ import Footer from "@/components/Footer";
 import { CemeteryEditorialNote } from "@/components/guides/EmmaEditorialPassage";
 import Seo from "@/components/Seo";
 import SellerQuoteForm from "@/components/SellerQuoteForm";
+import BayerTeamCard from "@/components/BayerTeamCard";
 import CemeteryLocationMap from "@/components/cemetery/CemeteryLocationMap";
 import RestlandGardenMap from "@/components/cemetery/RestlandGardenMap";
 import CemeteryPlanMap from "@/components/cemetery/CemeteryPlanMap";
@@ -701,6 +702,7 @@ const FlagshipCemeteryPage = ({ cemetery }: { cemetery: FlagshipCemetery }) => {
               <Phone className="w-4 h-4" /> (214) 230-4740
             </a>
           </div>
+          <BayerTeamCard className="mt-12" />
         </div>
       </section>
 
