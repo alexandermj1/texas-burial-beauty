@@ -57,8 +57,9 @@ export function FloatingTabBar({
   });
   return (
     <>
-      {/* The scroll edge under the bar: content fades into the ground, so a row never reads through the capsule. */}
-      <View
+      {/* The scroll edge under the bar: content fades into the ground, so a row never reads through the capsule.
+          Home runs its photograph to the bottom edge, so it goes without the fade. */}
+      {state.routes[state.index]?.name === "index" ? null : <View
         pointerEvents="none"
         style={
           {
@@ -70,7 +71,7 @@ export function FloatingTabBar({
             backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 62%)`,
           } as object
         }
-      />
+      />}
       <View
         pointerEvents="box-none"
         style={{
