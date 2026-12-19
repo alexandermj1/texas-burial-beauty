@@ -39,7 +39,7 @@
 - Seller stage logic lives in _shared/sellerPipeline, re-exported by seller-agent/pipeline; shared attachment metadata feeds staff and quote-backlog checks — why: acknowledgements cannot hide unfinished quotes.
 - Human attention preserves staff tasks; findings wake full reviews despite other tasks, with outcome/deferred-work fields — why: independent AI approvals must not erase human work.
 - AI doc requests verify plot wording first (autopilot.plotVerified) — why: only spaces sold.
-- Reuse SellerVsl with embedded mode, optional title/cover overrides and one player per page — why: shared playback, page-specific presentation.
+- Reuse SellerVsl with embedded mode and optional title/cover overrides; pages with several films (DossierFilms tiles) call pauseOtherFilms on play — why: shared playback, page-specific presentation, never two films at once.
 - Films track views/watch time via useFilmTracking — why: one queryable record.
 - Price sheet uses Buyer AI pricing; staff Complete stays green with separate checklist flags — why: stage parity without rewriting history or receipt counts.
 - Reuse MetroShortcuts for city thumbnails — why: pages match.

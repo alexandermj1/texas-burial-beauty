@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Clock3, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { dallasFilm } from "@/data/dallasFilm";
+import { pauseOtherFilms } from "@/lib/films";
 
 interface DallasFilmProps {
   embedded?: boolean;
@@ -42,7 +43,7 @@ const DallasFilm = ({ embedded = false, ctaHref = "/cemetery-plots-for-sale-dall
             <div className="relative aspect-video overflow-hidden border border-border bg-secondary shadow-soft">
               <video ref={videoRef} src={dallasFilm.video} poster={dallasFilm.cover} controls={started} playsInline preload="none"
                 title={dallasFilm.title} aria-label={`${dallasFilm.title}, 2 minutes 55 seconds`} aria-describedby="dallas-film-summary"
-                onPlay={() => { setStarted(true); setFailed(false); }} onEnded={() => setStarted(false)}
+                onPlay={(e) => { setStarted(true); setFailed(false); pauseOtherFilms(e.currentTarget); }} onEnded={() => setStarted(false)}
                 onError={() => setFailed(true)} className="h-full w-full object-contain">
                 Read the Dallas–Fort Worth film summary below or download the video.
               </video>

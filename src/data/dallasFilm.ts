@@ -1,5 +1,5 @@
 import video from "@/assets/dallas/tcb-dallas-cemeteries-v3.mp4.asset.json";
-import cover from "@/assets/dallas/memorial-lawn-film-cover.jpg.asset.json";
+import cover from "@/assets/dallas/memorial-lawn-film-cover-hd.jpg.asset.json";
 
 export const dallasFilm = {
   video: video.url,

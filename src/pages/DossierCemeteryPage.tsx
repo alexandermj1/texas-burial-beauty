@@ -10,7 +10,8 @@ import Footer from "@/components/Footer";
 import { CemeteryEditorialNote } from "@/components/guides/EmmaEditorialPassage";
 import Seo from "@/components/Seo";
 import SellerQuoteForm from "@/components/SellerQuoteForm";
-import SellerVsl from "@/components/SellerVsl";
+import DossierFilms from "@/components/cemetery/DossierFilms";
+import { buyerVslJsonLd } from "@/data/buyerVsl";
 import BayerTeamCard from "@/components/BayerTeamCard";
 import { sellerFilmsEnabled } from "@/config/classifiedContent";
 import sellerVslVideo from "@/assets/sell/tcb-seller-vsl-v5.mp4.asset.json";
@@ -304,9 +305,9 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
     },
   ];
 
-  // One film a page: the Dallas tour on Dallas–Fort Worth cemeteries, the seller film everywhere else.
+  // The Dallas tour leads on Dallas–Fort Worth cemeteries; every page then shows the selling and buying films side by side.
   const isDfw = cemetery.region === "Dallas–Fort Worth";
-  const showSellerFilm = !isDfw && sellerFilmsEnabled();
+  const showSellerFilm = sellerFilmsEnabled();
   const sellerFilmJsonLd = {
     "@context": "https://schema.org",
     "@type": "VideoObject",
@@ -350,7 +351,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
       {/* Editorial ground: warm radial light, engraved hairline grid, paper grain, vignette */}
       <div aria-hidden className="dossier-ground" />
       <div aria-hidden className="dossier-vignette" />
-      <Seo title={cemetery.seo.title} description={cemetery.seo.description} path={path} jsonLd={isDfw ? [...jsonLd, dallasFilmJsonLd(path)] : showSellerFilm ? [...jsonLd, sellerFilmJsonLd] : jsonLd} />
+      <Seo title={cemetery.seo.title} description={cemetery.seo.description} path={path} jsonLd={[...jsonLd, ...(isDfw ? [dallasFilmJsonLd(path)] : []), ...(showSellerFilm ? [sellerFilmJsonLd] : []), buyerVslJsonLd(path)]} />
       <Navbar forceScrolled dark />
 
 
@@ -608,7 +609,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
 
           {/* ---------- Film ---------- */}
           {isDfw && <div className="dossier-tone px-6 md:px-10 pt-16"><DallasFilm embedded /></div>}
-          {showSellerFilm && <div className="dossier-tone px-6 md:px-10 pt-10"><SellerVsl embedded ctaHref="#valuation" title="How selling with us works" /></div>}
+          <DossierFilms />
 
           {/* ---------- 0% financing ---------- */}
           <section id="financing" className="scroll-mt-28 px-6 md:px-10 pt-16">
