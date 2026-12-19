@@ -18,6 +18,8 @@ import sellerVslCover from "@/assets/buy/buyer-film-cover-tudor-lawn.png.asset.j
 import CemeteryLocationMap from "@/components/cemetery/CemeteryLocationMap";
 import CemeteryPlanMap from "@/components/cemetery/CemeteryPlanMap";
 import DossierBuyerForm from "@/components/cemetery/DossierBuyerForm";
+import DossierGardens from "@/components/cemetery/DossierGardens";
+import { cemeteryGardens, gardenNames } from "@/data/cemeteryGardens";
 import RestlandGardenMap from "@/components/cemetery/RestlandGardenMap";
 import { planMapFor } from "@/components/cemetery/cemeteryPlanMaps";
 import MetroCemeteryMap from "@/components/MetroCemeteryMap";
@@ -32,6 +34,7 @@ const SITE = "https://texascemeterybrokers.com";
 
 const NAV = [
   { href: "#market", label: "The market here" },
+  { href: "#gardens", label: "Gardens & sections" },
   { href: "#prices", label: "Prices" },
   { href: "#financing", label: "0% financing" },
   { href: "#buy", label: "Buy a space" },
@@ -166,6 +169,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
   const nav = NAV.filter((n) => {
     if (n.href === "#grounds") return photos.length > 0;
     if (n.href === "#sections") return hasSectionPlan;
+    if (n.href === "#gardens") return Boolean(cemeteryGardens[cemetery.slug]);
     return true;
   });
 
@@ -250,6 +254,9 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
       geo: { "@type": "GeoCoordinates", latitude: cemetery.lat, longitude: cemetery.lng },
       areaServed: cemetery.region,
       sameAs: [cemetery.website],
+      ...(gardenNames(cemetery.slug).length
+        ? { containsPlace: gardenNames(cemetery.slug).map((n) => ({ "@type": "Place", name: `${n}, ${cemetery.name}` })) }
+        : {}),
       makesOffer: cemetery.pricing.map((p) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Product", name: `${p.type} at ${cemetery.name}` },
@@ -519,6 +526,9 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
         <div>
           {/* ---------- Local notes (beside the contents rail when there is no photograph to fill it) ---------- */}
           {strip && <section className="px-6 md:px-10 pt-12">{localNotes}</section>}
+
+          {/* ---------- Gardens and sections we have worked in ---------- */}
+          <DossierGardens slug={cemetery.slug} cemeteryName={cemetery.name} />
 
           {/* ---------- Prices ---------- */}
           <section id="prices" className="scroll-mt-28 px-6 md:px-10 pt-16">
@@ -883,7 +893,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
       </div>
       <div className="lg:hidden h-[64px]" aria-hidden />
 
-      <CemeteryEditorialNote name={cemetery.name} />
+      <div className="dossier-tone"><CemeteryEditorialNote name={cemetery.name} /></div>
       <Footer />
 
       {/* Lightbox */}
