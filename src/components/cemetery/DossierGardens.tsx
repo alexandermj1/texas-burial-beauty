@@ -8,7 +8,7 @@ const GROUPS = [
   { key: "mausoleums", label: "Mausoleums, crypts and niches" },
 ] as const;
 
-/** The gardens and sections at a cemetery where we have valued or quoted property, on the dark dossier page. */
+/** The gardens and sections we see most often at a cemetery, on the dark dossier page. Never worded as a complete list. */
 const DossierGardens = ({ slug, cemeteryName }: { slug: string; cemeteryName: string }) => {
   const data = cemeteryGardens[slug];
   if (!data) return null;
@@ -23,16 +23,16 @@ const DossierGardens = ({ slug, cemeteryName }: { slug: string; cemeteryName: st
           <div className="border-b border-[hsl(var(--gold)/0.22)] p-7 md:p-10 lg:border-b-0 lg:border-r">
             <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[hsl(var(--gold))]">Gardens &amp; sections</p>
             <h2 id="gardens-title" className="mt-4 font-display text-[clamp(1.8rem,2.8vw,2.5rem)] leading-tight text-[hsl(var(--parchment))]">
-              Where we buy and sell at {cemeteryName}.
+              Gardens we see most often at {cemeteryName}.
             </h2>
             <p className="mt-4 font-light leading-relaxed text-[hsl(var(--parchment)/0.8)]">
-              These are the gardens, sections and mausoleums at {cemeteryName} where we have valued or quoted property
-              for owners. What is open changes from week to week, so tell us the garden you have in mind and we will
-              check what is available there now.
+              These are the gardens, sections and mausoleums that come up most often in our work at {cemeteryName}. It
+              is not the full list: we value and sell property throughout the grounds, and what is open changes from
+              week to week. Tell us the garden you have in mind and we will check it for you.
             </p>
             <p className="mt-7 flex items-baseline gap-3">
               <b className="font-display text-5xl font-normal text-[hsl(var(--gold))]">{total}</b>
-              <span className="text-[15px] text-[hsl(var(--parchment)/0.7)]">{total === 1 ? "area" : "areas"} of the grounds on our books to date</span>
+              <span className="text-[15px] text-[hsl(var(--parchment)/0.7)]">{total === 1 ? "area" : "areas"} we see often, among many more across the grounds</span>
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#buy" className="inline-flex items-center gap-2.5 rounded-[10px] bg-[hsl(var(--gold))] px-5 py-3 text-[15px] font-medium text-[hsl(var(--ink))] transition-colors hover:bg-[hsl(var(--parchment))]">
@@ -63,8 +63,8 @@ const DossierGardens = ({ slug, cemeteryName }: { slug: string; cemeteryName: st
               </div>
             ))}
             <p className="text-sm leading-relaxed text-[hsl(var(--parchment)/0.6)]">
-              Not on the list? We work across the whole of {cemeteryName}. A name here records where we have worked, not
-              a promise that a space is for sale there today.
+              Not on the list? We value and sell spaces in every part of {cemeteryName}, including gardens not named
+              here. A name on this list is not a promise that a space is for sale there today.
             </p>
           </div>
         </div>
