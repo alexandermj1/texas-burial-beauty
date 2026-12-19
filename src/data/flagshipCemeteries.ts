@@ -268,7 +268,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
       },
       {
         q: "Which parts of Bluebonnet Hills can I buy into?",
-        a: "Spaces come up across the named gardens — Tranquility, Devotion, Remembrance, Serenity, Rainbow and Columns — as well as the double-depth lawn crypts in the Court of Prayer and Court of Fidelity and niches in the cremation garden. Tell us the garden you have in mind and we will watch for it.",
+        a: "Spaces come up across the named gardens, as well as the double-depth lawn crypts and the niches in the cremation garden. Tell us the garden you have in mind and we will watch for it.",
 
       },
       {
@@ -530,7 +530,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "An established Greater Austin park on the I-35 corridor",
     intro: [
       "Cook-Walden Capital Parks sits on the frontage of Interstate 35 in Pflugerville, ten minutes north of the Austin city line and convenient to Round Rock, Wells Branch, Hutto and North Austin. It is the cemetery Austin-area families contact us about more than any other, largely because so many people bought here in the 1980s and 1990s and have since moved away from Central Texas.",
-      "Property is described by lettered section and named garden — Section Q Garden of Ascension, Section K, Section D, the Masonic Garden in Section L and the Garden of the Apostles are the ones we see most on deeds. The cemetery sells new property directly, and many families also buy from existing owners on the resale market — both routes are open, and we work alongside the cemetery office on the paperwork either way.",
+      "Property is described by lettered section and named garden. The cemetery sells new property directly, and many families also buy from existing owners on the resale market — both routes are open, and we work alongside the cemetery office on the paperwork either way.",
     ],
     facts: [
       { label: "City", value: "Pflugerville (I-35, north Austin)" },
@@ -542,7 +542,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
       { name: "Section Q — Garden of Ascension", kind: "Ground", tier: "premium", note: "Established feature garden; deeds here usually include the endowment care." },
       { name: "Garden of the Apostles", kind: "Ground", tier: "premium", note: "Sold as singles; a second interment right can normally be added for about half the space price." },
       { name: "Section L — Masonic Garden", kind: "Ground", tier: "standard", note: "Flat markers only in this section, per the cemetery office." },
-      { name: "Section K", kind: "Ground", tier: "standard", note: "Lettered lawn section; groups of four adjoining spaces come up here regularly." },
+      { name: "Section K", kind: "Ground", tier: "standard", note: "Lettered lawn section with groups of adjoining spaces." },
       { name: "Section D", kind: "Ground", tier: "standard", note: "Open lawn near the older part of the park; steady supply of singles." },
       { name: "Section J", kind: "Ground", tier: "value", note: "Quieter lawn section, generally the most accessible pricing on the property." },
     ],
@@ -605,7 +605,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "One of the largest cemeteries in Texas, east of downtown Houston",
     intro: [
       "Forest Park Lawndale on Lawndale Street is one of the largest cemeteries in Texas, with more than 125,000 interments across a park that has served east and southeast Houston for over a century. It is minutes from the East End, Gulfgate, Pasadena and the Loop, and it is one of the most asked-about parks in Houston on both sides of our book.",
-      "Deeds here read by numbered section or named garden — Section 29, Section 31, Oak Hill Section 22 and the Garden of Gethsemani are the ones we see most often. The cemetery continues to sell new property in the developing sections, including pre-need plans with interest-free financing on selected property, while the long-established gardens are largely served by families reselling space they no longer need.",
+      "Deeds here read by numbered section or named garden. The cemetery continues to sell new property in the developing sections, including pre-need plans with interest-free financing on selected property, while the long-established gardens are largely served by families reselling space they no longer need.",
     ],
     facts: [
       { label: "City", value: "Houston (East End, Lawndale St)" },
@@ -680,7 +680,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "West Houston's Energy Corridor memorial park",
     intro: [
       "Forest Park Westheimer sits on Westheimer Road in west Houston, serving the Energy Corridor, Memorial, Briargrove, Alief and the closer Katy suburbs. It is the west-side park families ask us for by name, and the mix of ground spaces and lawn crypts here makes it one of the more varied resale markets in Harris County.",
-      "Deeds read by numbered section — 304, 411 and 412-E come up constantly in our book. What is unusual here is the spread: a plot in one section can be a third of the price of a lawn crypt a few hundred yards away, so the section line on your deed matters more than at most Houston cemeteries.",
+      "Deeds read by numbered section. What is unusual here is the spread: a plot in one section can be a third of the price of a lawn crypt a few hundred yards away, so the section line on your deed matters more than at most Houston cemeteries.",
     ],
     facts: [
       { label: "City", value: "Houston (Energy Corridor)" },
@@ -754,7 +754,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "Northeast Houston's memorial park on the Eastex Freeway",
     intro: [
       "Brookside Memorial Park runs along the Eastex Freeway in northeast Houston, serving Aldine, Humble, Greenspoint, Kingwood and the north Beltway suburbs. It is one of the busiest parks in our Houston book on both sides of the market: plenty of families looking to buy near a relative, and plenty of owners who bought years ago and no longer live in Harris County.",
-      "Property here is described by named garden or numbered section — the Garden of the Courts, the Easter Garden, Oaklawn and the Garden of Faith are the names we see most on deeds. The cemetery sells new property directly, including pre-need plans with interest-free financing on selected spaces, and there is also an active resale market among families who no longer need the property they bought.",
+      "Property here is described by named garden or numbered section. The cemetery sells new property directly, including pre-need plans with interest-free financing on selected spaces, and there is also an active resale market among families who no longer need the property they bought.",
     ],
     facts: [
       { label: "City", value: "Houston (Eastex Fwy, northeast)" },
@@ -828,7 +828,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "The Katy Freeway memorial park in west Houston",
     intro: [
       "Memorial Oaks sits on the Katy Freeway at Eldridge, in the middle of the Memorial and Energy Corridor neighbourhoods. It is one of the best-kept parks on the west side, with mature oaks, wide lawns and an on-site funeral home, and its position on I-10 makes it easy for families across Memorial, Katy and the Energy Corridor to visit.",
-      "The cemetery sells new property directly, including pre-need plans with interest-free financing on selected spaces, and there is also a steady resale market from families who bought years ago and have since moved. Deeds read by numbered section, lot and space — Section 8 and the 500s come up most often in our transactions.",
+      "The cemetery sells new property directly, including pre-need plans with interest-free financing on selected spaces, and there is also a steady resale market from families who bought years ago and have since moved. Deeds read by numbered section, lot and space.",
     ],
     facts: [
       { label: "City", value: "Houston (Katy Fwy at Eldridge)" },
@@ -902,7 +902,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     intro: [
       "Mount Olivet Cemetery covers about 130 acres off North Sylvania Avenue, north-east of downtown Fort Worth, and holds more than 70,000 burials. It is one of the older large grounds in Tarrant County: broad lawns, mature trees and long-established family lots, with a chapel and office on site.",
       "The cemetery is run by Greenwood Mount Olivet, a non-profit that also operates Greenwood Cemetery about a thirteen-minute drive away. The two are separate grounds sharing staff and a website, so it is worth confirming which one a deed actually refers to before anything is bought or sold — we check that on every file.",
-      "Deeds here read by named garden, lot and space, with Everlasting Love among the names we see most often on submissions. The cemetery sells new property directly, and there is a steady resale market from families who have moved away from Fort Worth or whose plans have changed.",
+      "Deeds here read by named garden, lot and space. The cemetery sells new property directly, and there is a steady resale market from families who have moved away from Fort Worth or whose plans have changed.",
     ],
     facts: [
       { label: "City", value: "Fort Worth (N Sylvania Ave)" },
@@ -911,7 +911,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
       { label: "Transfer fee", value: "$595 per space" },
     ],
     sections: [
-      { name: "Everlasting Love", kind: "Ground", tier: "premium", note: "Named garden we see regularly on deeds; often sold as adjoining spaces in one lot." },
+      { name: "Everlasting Love", kind: "Ground", tier: "premium", note: "Named garden; often sold as adjoining spaces in one lot." },
       { name: "Established family lots", kind: "Ground", tier: "premium", note: "Older shaded lots of four or more spaces, usually only available through resale." },
       { name: "Lawn sections", kind: "Ground", tier: "standard", note: "Flat-marker lawn ground across the newer parts of the property." },
       { name: "Mausoleum crypts", kind: "Mausoleum", tier: "premium", note: "Level and location set the price — eye level costs the most." },
@@ -975,7 +975,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     intro: [
       "Grove Hill Memorial Park sits on Samuell Boulevard in east Dallas, a few minutes from I-30 and Tenison Park. It is one of the city's long-established grounds, with older monument sections, later flat-marker gardens and a funeral home on the property.",
       "Because it has been serving east Dallas, Casa View and Mesquite families for generations, a large share of the property here is already in private hands. That produces a steady flow of owners looking to sell alongside the sections the cemetery still offers new — currently the community garden areas.",
-      "Deeds read by named garden, lot and space. Highland Garden, Memory Land and the community gardens are the names that come up most often on the submissions we receive.",
+      "Deeds read by named garden, lot and space.",
     ],
     facts: [
       { label: "City", value: "Dallas (Samuell Blvd, east)" },
@@ -1044,7 +1044,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "Arlington's memorial gardens on North Davis Drive",
     intro: [
       "Moore Memorial Gardens sits on North Davis Drive in north Arlington, between downtown Arlington and the Lake Arlington side of the city, with a funeral home on the same property. It is the park most mid-cities families name first when they call us about Arlington, Pantego or Dalworthington Gardens.",
-      "The grounds are laid out as named gardens — the Garden of the Last Supper is the one we see most often on deeds — with flat markers, wide lawns and easy access from Highway 199 and I-30.",
+      "The grounds are laid out as named gardens, with flat markers, wide lawns and easy access from Highway 199 and I-30.",
       "The cemetery continues to sell new property directly. Alongside that there is an active resale market here, largely from families who bought several spaces years ago and now need only one or two.",
     ],
     facts: [
@@ -1054,7 +1054,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
       { label: "Deed", value: "Original required; lost-deed affidavit accepted" },
     ],
     sections: [
-      { name: "Garden of the Last Supper", kind: "Ground", tier: "premium", note: "Feature garden; the name we see most on Arlington deeds." },
+      { name: "Garden of the Last Supper", kind: "Ground", tier: "premium", note: "Feature garden." },
       { name: "Established lawn gardens", kind: "Ground", tier: "standard", note: "Flat-marker ground across the mature part of the property." },
       { name: "Newer sections", kind: "Ground", tier: "value", note: "The most accessible ground pricing at the park." },
       { name: "Mausoleum crypts", kind: "Mausoleum", tier: "premium", note: "Building and crypt level determine the price." },
@@ -1113,7 +1113,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     tagline: "The Gulf Freeway park serving Clear Lake and the Bay Area",
     intro: [
       "Forest Park East runs alongside the Gulf Freeway at Webster, the park most Clear Lake, League City, Friendswood, Pasadena and Bay Area families use. It is one of the busiest properties in our Houston book, with a funeral home, mausoleum buildings and lakeside grounds on the same site.",
-      "Property here is described by numbered section, lot and space, or by crypt number in the mausoleum — Section 213 and the Lakeview Mausoleum are names that come up regularly on the deeds we handle.",
+      "Property here is described by numbered section, lot and space, or by crypt number in the mausoleum.",
       "The cemetery sells new property directly. There is also a consistent resale market, much of it from families who bought while working in the Clear Lake area and have since moved elsewhere in Texas.",
     ],
     facts: [
@@ -1261,7 +1261,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
       { label: "Paperwork", value: "Cemetery quitclaim · remote OK" },
     ],
     sections: [
-      { name: "Pioneer Gardens", kind: "Ground", tier: "premium", note: "Established named garden; the one we see most on Golden Triangle deeds." },
+      { name: "Pioneer Gardens", kind: "Ground", tier: "premium", note: "Established named garden." },
       { name: "Established lawn gardens", kind: "Ground", tier: "standard", note: "Flat-marker ground across the mature part of the park." },
       { name: "Later sections", kind: "Ground", tier: "value", note: "The most accessible ground pricing on the property." },
       { name: "Cremation niches & urn gardens", kind: "Niche", tier: "value", note: "Niche space for cremated remains, well below ground burial." },

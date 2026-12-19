@@ -1009,6 +1009,31 @@
   opacity: 0.05;
   mix-blend-mode: overlay;
 }
+/* Shared light-themed sections (films, team card, FAQ) placed on a dossier page take its
+   ink, parchment and gold instead of the site's paper palette. Film posters keep the
+   site palette: their overlays and play button are designed against a photograph. */
+.dossier-tone {
+  --background: var(--ink-deep);
+  --foreground: var(--parchment);
+  --card: var(--ink);
+  --card-foreground: var(--parchment);
+  --muted: var(--ink);
+  --muted-foreground: 40 22% 76%;
+  --border: 39 24% 36%;
+  --primary: var(--gold);
+  --primary-foreground: var(--ink);
+  --accent: var(--gold);
+  --secondary: var(--ink);
+  --valuation-paper: var(--ink-deep);
+  color: hsl(var(--foreground));
+}
+.dossier-tone .aspect-video {
+  --background: 40 30% 97%;
+  --foreground: 25 20% 15%;
+  --primary: 145 25% 36%;
+  --primary-foreground: 40 30% 97%;
+  color: hsl(var(--foreground));
+}
 .dossier-vignette {
   position: fixed;
   inset: 0;

@@ -39,17 +39,10 @@ const NAV = [
   { href: "#grounds", label: "Photographs" },
   { href: "#sections", label: "Section plan" },
   { href: "#map", label: "Map" },
-  { href: "#transfer", label: "Transfer & fees" },
   { href: "#faq", label: "FAQ" },
 ];
 
 
-const STEPS = [
-  { n: "01", t: "Deed check", b: "We read your deed, confirm the section and space and verify who is legally able to sell." },
-  { n: "02", t: "Valuation & listing", b: "A realistic figure based on what property here actually trades for, a free valuation, then listing packages from $299 upfront." },
-  { n: "03", t: "Buyer & payment", b: "We screen the buyer and hold funds until the paperwork is right on both sides." },
-  { n: "04", t: "Cemetery transfer", b: "We file the transfer with the cemetery office, pay the recording fee from proceeds and send you the net." },
-];
 
 /** Collapsible map wrapper — maps stay folded away until a visitor asks for them. */
 function MapReveal({
@@ -598,6 +591,15 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
             </p>
           </section>
 
+          {/* ---------- Buyer enquiry ---------- */}
+          <section id="buy" className="scroll-mt-28 px-6 md:px-10 pt-16">
+            <DossierBuyerForm cemeteryName={cemetery.name} region={cemetery.region} facts={buyerFacts} />
+          </section>
+
+          {/* ---------- Film ---------- */}
+          {isDfw && <div className="dossier-tone px-6 md:px-10 pt-16"><DallasFilm embedded /></div>}
+          {showSellerFilm && <div className="dossier-tone px-6 md:px-10 pt-10"><SellerVsl embedded ctaHref="#valuation" title="How selling with us works" /></div>}
+
           {/* ---------- 0% financing ---------- */}
           <section id="financing" className="scroll-mt-28 px-6 md:px-10 pt-16">
             <div className="rounded-[20px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.6)] p-7 md:p-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] items-start">
@@ -644,13 +646,6 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
             </div>
           </section>
 
-          {/* ---------- Buyer enquiry ---------- */}
-          <section id="buy" className="scroll-mt-28 px-6 md:px-10 pt-16">
-            <DossierBuyerForm cemeteryName={cemetery.name} region={cemetery.region} facts={buyerFacts} />
-          </section>
-
-
-
           {/* ---------- Free valuation (dark, editorial) ---------- */}
           <section id="valuation" className="scroll-mt-28 px-6 md:px-10 pt-16">
             <div
@@ -683,7 +678,8 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
             </div>
           </section>
 
-          {isDfw && <div className="px-6 md:px-10 pt-16"><DallasFilm embedded /></div>}
+          {/* ---------- The people behind the transfer ---------- */}
+          <div className="dossier-tone px-6 md:px-10 pt-16"><BayerTeamCard /></div>
 
           {/* ---------- Photographs ---------- */}
           {photos.length > 0 && (
@@ -841,29 +837,9 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
         </div>
       </div>
 
-      {/* ================= LIGHT: TRANSFER, FAQ, VALUATION ================= */}
-      <section id="transfer" className="scroll-mt-28 bg-[hsl(var(--parchment))] mt-20 py-16 md:py-24">
+      {/* ================= FAQ ================= */}
+      <section className="dossier-tone pt-4 pb-16 md:pb-24">
         <div className="container mx-auto max-w-[1440px] px-6 md:px-10">
-          <p className="text-[11px] tracking-[0.3em] uppercase text-primary font-medium">Transfer &amp; paperwork</p>
-          <h2 className="mt-4 mb-10 font-display text-[clamp(2rem,3.4vw,2.9rem)] leading-[1.12] text-foreground max-w-3xl">
-            The part everyone worries about, handled for you.
-          </h2>
-
-          <ol className="grid md:grid-cols-2 xl:grid-cols-4 gap-5">
-            {STEPS.map((s) => (
-              <li key={s.n} className="rounded-[18px] border border-border bg-background p-6">
-                <b className="font-display text-3xl text-primary">{s.n}</b>
-                <strong className="block mt-3 font-display text-xl text-foreground">{s.t}</strong>
-                <p className="mt-2 text-muted-foreground leading-relaxed text-[15px]">{s.b}</p>
-              </li>
-            ))}
-          </ol>
-
-          {showSellerFilm && <div className="mt-14"><SellerVsl embedded ctaHref="#valuation" title="How selling with us works" /></div>}
-
-          {/* The people behind the transfer */}
-          <BayerTeamCard className="mt-14" />
-
           {/* FAQ */}
           <div id="faq" className="scroll-mt-28 mt-16">
             <p className="text-[11px] tracking-[0.3em] uppercase text-primary font-medium">Questions we get</p>
