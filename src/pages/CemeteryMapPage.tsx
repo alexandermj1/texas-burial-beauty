@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
 import { MapCard, MapFaqs, MapNotice, SearchIcon, mapFaqJsonLd, type MapFaq } from "@/components/maps/MapFinderParts";
-import { CEMETERY_MAPS, MAP_COUNT, MAPS_PATH, cemeteryMapBySlug, cemeteryMapMeta, mapTextHit, normMapText, type CemeteryMap } from "@/data/cemeteryMaps";
+import { CEMETERY_MAPS, MAP_COUNT, MAP_HERO, MAPS_PATH, cemeteryMapBySlug, cemeteryMapMeta, mapTextHit, normMapText, type CemeteryMap } from "@/data/cemeteryMaps";
 import { createMapView, type MapView } from "@/lib/sectionMapView";
 import "@/styles/map-finder.css";
 
@@ -56,7 +56,15 @@ const MapWorkspace = ({ c, section }: { c: CemeteryMap; section: string | undefi
     if (state !== "ready") return;
     api.current?.select(sel);
     if (sel && !window.matchMedia("(max-width: 900px)").matches) {
-      listRef.current?.querySelector(`button[data-id="${CSS.escape(sel)}"]`)?.scrollIntoView({ block: "nearest" });
+      // Scroll the list only, never the page: the lit section should not pull the heading off screen.
+      const list = listRef.current;
+      const row = list?.querySelector<HTMLElement>(`button[data-id="${CSS.escape(sel)}"]`);
+      if (list && row) {
+        const box = list.getBoundingClientRect();
+        const r = row.getBoundingClientRect();
+        if (r.top < box.top) list.scrollTop -= box.top - r.top;
+        else if (r.bottom > box.bottom) list.scrollTop += r.bottom - box.bottom;
+      }
     }
   }, [sel, state]);
 
@@ -209,7 +217,7 @@ const CemeteryMapPage = () => {
 
   const faq: MapFaq[] = [
     [`How do I find a section at ${c.name}?`, "Type the section name in the Find a section box beside the map, or pick it from the list. The section is highlighted on the map, and Zoom to it takes you closer."],
-    [`Can I download the ${c.name} map?`, `Yes. Download map (PDF) saves our redrawn map on one page. Official map opens the original published by ${c.credit}.`],
+    [`Can I download the ${c.name} map?`, `Yes. Download map as PDF saves our redrawn map with a list of all ${c.sections} sections on the second page. Official map opens the original published by ${c.credit}.`],
     [`Where is ${c.name}?`, `${c.name} is at ${c.address}. The Directions button opens the route to the cemetery.`],
     ["Is this the cemetery's official map?", `No. It is an independent guide redrawn from the map published by ${c.credit}, which owns the original. Texas Cemetery Brokers is not affiliated with the cemetery or its operator. The map is not to scale.`],
   ];
@@ -225,16 +233,29 @@ const CemeteryMapPage = () => {
         { "@type": "ListItem", position: 2, name: `${c.name} map`, item: SITE + meta.path },
       ],
     },
+    {
+      "@context": "https://schema.org",
+      "@type": "DigitalDocument",
+      name: `${c.name} section map (PDF)`,
+      description: `Printable section map of ${c.name}, ${c.address}, with a list of its ${c.sections} named sections.`,
+      encodingFormat: "application/pdf",
+      url: SITE + c.pdf,
+      inLanguage: "en-US",
+      isBasedOn: c.official,
+      mainEntityOfPage: SITE + meta.path,
+      publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: SITE },
+    },
     mapFaqJsonLd(faq),
   ];
 
   return (
-    <div className="mapfinder min-h-screen">
+    <div className="min-h-screen bg-background">
       <Seo title={meta.title} preserveTitle description={meta.description} path={meta.path} jsonLd={jsonLd} />
-      <Navbar forceScrolled />
-      <main className="wrap">
-        <div className="cem-top">
-          <div>
+      <Navbar />
+      <div className="mapfinder">
+      <div className="hero cem">
+        <img src={MAP_HERO} alt="" width={2200} height={1036} fetchPriority="high" decoding="async" />
+        <div className="wrap">
             <nav className="crumbs" aria-label="Breadcrumb">
               <Link to="/cemetery-maps">All cemeteries</Link>
               <span aria-hidden="true">›</span>
@@ -246,7 +267,6 @@ const CemeteryMapPage = () => {
             <p className="addr">
               {c.address} · {c.sections} sections
             </p>
-          </div>
           <div className="acts">
             <a className="btn primary" href={c.pdf} download={`${c.slug}.pdf`}>
               <span>
@@ -263,12 +283,18 @@ const CemeteryMapPage = () => {
             </a>
           </div>
         </div>
+      </div>
+      <main className="wrap">
         <MapWorkspace key={c.slug} c={c} section={section} />
         <p className="src">
           Map source: redrawn by Texas Cemetery Brokers from the cemetery map published by {c.credit}. The original map and the section names belong to
           their owner and may be protected by copyright. This is an independent guide. Texas Cemetery Brokers is not affiliated with {c.name} or{" "}
           {c.credit}, and this is not the official map. Use the Official map button to see the original, and confirm a location with the cemetery
           office before relying on it.
+        </p>
+        <p className="src">
+          Printable version: <a href={c.pdf}>{c.name} section map (PDF)</a>, with the map on the first page and a list of all {c.sections} sections
+          on the second.
         </p>
         <MapFaqs heading={`Questions about the ${c.name} map`} items={faq} />
         <section className="block" aria-labelledby="more-maps-h">
@@ -284,6 +310,7 @@ const CemeteryMapPage = () => {
         </section>
       </main>
       <MapNotice />
+      </div>
       <Footer />
     </div>
   );

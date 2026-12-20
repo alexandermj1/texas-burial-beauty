@@ -12,7 +12,7 @@ const SITE = "https://texascemeterybrokers.com";
 
 const FAQ: MapFaq[] = [
   ["How do I find a section in a cemetery?", "Choose the cemetery, then type the section name in the Find a section box beside the map, or pick it from the list. The section is highlighted on the map."],
-  ["Can I download a map?", "Yes. Every cemetery page has a Download map (PDF) button for our redrawn map, and a link to the official map from the cemetery's operator."],
+  ["Can I download a map?", "Yes. Every cemetery page has a Download map as PDF button for our redrawn map with a list of its sections, and a link to the official map from the cemetery's operator."],
   ["Which cemeteries are covered?", `There are ${MAP_COUNT} Texas cemeteries so far, with ${MAP_SECTION_COUNT} named sections between them.`],
   ["Who owns these maps?", "Each map is redrawn from the map published by the cemetery's operator, named under the map. The original maps and section names belong to those owners and may be protected by copyright. Texas Cemetery Brokers is independent and is not affiliated with the cemeteries or their operators."],
 ];
@@ -62,9 +62,10 @@ const CemeteryMapFinder = () => {
       : "Step 1: choose a cemetery";
 
   return (
-    <div className="mapfinder min-h-screen">
+    <div className="min-h-screen bg-background">
       <Seo title={meta?.title ?? "Texas Cemetery Section Maps"} description={meta?.description ?? ""} path={MAPS_PATH} jsonLd={JSON_LD} />
-      <Navbar forceScrolled />
+      <Navbar />
+      <div className="mapfinder">
       <div className="hero">
         <img src={MAP_HERO} alt="" width={2200} height={1036} fetchPriority="high" decoding="async" />
         <div className="wrap">
@@ -124,9 +125,26 @@ const CemeteryMapFinder = () => {
             {sections.length > 14 && <p className="nores">{sections.length - 14} more. Choose the cemetery first to narrow it down.</p>}
           </div>
         )}
+        <section className="block" aria-labelledby="map-pdf-h">
+          <div className="block-h">
+            <h2 id="map-pdf-h">Printable PDF maps</h2>
+          </div>
+          <p className="pdf-lead">Each PDF has the map on the first page and a list of every section on the second.</p>
+          <ul className="pdfs">
+            {CEMETERY_MAPS.map((c) => (
+              <li key={c.slug}>
+                <a href={c.pdf}>
+                  {c.name} section map (PDF)
+                  <span>{c.city}, TX</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
         <MapFaqs heading="Questions about these maps" items={FAQ} />
       </main>
       <MapNotice />
+      </div>
       <Footer />
     </div>
   );

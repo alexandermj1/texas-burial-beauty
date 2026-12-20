@@ -18,8 +18,8 @@
 /* Step 1: choose a cemetery */
 .mapfinder .hero { position: relative; color: #fff; background: #24392E; isolation: isolate; overflow: hidden; }
 .mapfinder .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 58%; z-index: -2; }
-.mapfinder .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,38,29,.72), rgba(20,38,29,.55)); }
-.mapfinder .hero .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: calc(72px + clamp(28px, 4.4vw, 56px)); padding-bottom: clamp(28px, 4.4vw, 56px); }
+.mapfinder .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20,38,29,.8), rgba(20,38,29,.52)); }
+.mapfinder .hero .wrap { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: calc(72px + clamp(36px, 5.4vw, 76px)); padding-bottom: clamp(36px, 5vw, 68px); }
 .mapfinder .hero h1 { font-size: clamp(30px, 4.2vw, 50px); line-height: 1.06; text-shadow: 0 2px 20px rgba(0,0,0,.35); }
 .mapfinder .hero p { font-size: clamp(15px, 1.4vw, 18px); max-width: 620px; color: rgba(255,255,255,.95); text-shadow: 0 1px 10px rgba(0,0,0,.4); }
 .mapfinder .cemsearch { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 480px; margin-top: 8px; background: #fff; border-radius: 14px; padding: 0 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
@@ -47,12 +47,15 @@
 .mapfinder .secmatch a span:last-child { color: var(--muted); font-size: 14px; text-align: right; }
 
 /* Step 2: one cemetery */
-.mapfinder .cem-top { padding: calc(72px + 22px) 0 16px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; }
-.mapfinder .crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-.mapfinder .crumbs a { color: var(--sage); font-weight: 500; }
-.mapfinder .cem-top h1 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.08; }
-.mapfinder .cem-top .addr { margin-top: 4px; color: var(--soft); font-size: 15px; }
-.mapfinder .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mapfinder .hero.cem { margin-bottom: 22px; }
+.mapfinder .hero.cem .wrap { gap: 6px; padding-top: calc(72px + clamp(24px, 3.4vw, 44px)); padding-bottom: clamp(24px, 3.4vw, 40px); }
+.mapfinder .crumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: 14px; color: rgba(255,255,255,.82); margin-bottom: 4px; }
+.mapfinder .crumbs a { color: #fff; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.mapfinder .hero.cem h1 { font-size: clamp(28px, 3.6vw, 44px); line-height: 1.08; }
+.mapfinder .hero.cem .addr { font-size: 15px; max-width: none; }
+.mapfinder .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.mapfinder .hero .btn { border-color: transparent; }
+.mapfinder .hero .btn:not(.primary):hover { background: var(--tint); }
 .mapfinder .work { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 0; border: 1px solid var(--sand); border-radius: 20px; overflow: hidden; background: #fff; height: clamp(540px, calc(100vh - 150px), 1000px); }
 .mapfinder .side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--sand); }
 .mapfinder .side-h { padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--sand); }
@@ -87,6 +90,12 @@
 .mapfinder .key { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 18px; border-top: 1px solid var(--sand); font-size: 13px; color: var(--soft); background: #fff; }
 .mapfinder .key span { display: flex; align-items: center; gap: 8px; }
 .mapfinder .key i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; }
+.mapfinder .src a { color: var(--sage); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.mapfinder .pdf-lead { color: var(--soft); font-size: 15px; margin: -10px 0 18px; }
+.mapfinder .pdfs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 32px; }
+.mapfinder .pdfs a { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 11px 2px; border-bottom: 1px solid var(--sand); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; }
+.mapfinder .pdfs a:hover { color: var(--sage); }
+.mapfinder .pdfs a span { flex: none; color: var(--muted); font-size: 13px; font-weight: 400; }
 .mapfinder .src { margin: 14px 2px 0; font-size: 13px; line-height: 1.55; color: var(--muted); max-width: 110ch; }
 
 .mapfinder .block { padding: clamp(40px, 5vw, 64px) 0 0; }
