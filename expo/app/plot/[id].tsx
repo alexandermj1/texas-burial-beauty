@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -33,7 +33,9 @@ export default function Plot() {
   const insets = useSafeAreaInsets();
   const { width: screen, height: windowHeight } = useWindowDimensions();
   // Each page scrolls on its own, so it needs the exact height of the screen it sits in.
-  const [frame, setFrame] = useState(0);
+  // The pages are as wide as the space the list really has, which is not always the window: it is measured before the list is drawn.
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const frame = box.h, page = box.w || screen;
   const { id } = useLocalSearchParams<{ id: string }>();
   const { listing, sheet, saved, toggleSaved, loading, deals } = useStore();
   const opened = listing(id);
@@ -47,8 +49,32 @@ export default function Plot() {
   const start = useRef(-1);
   if (start.current < 0 && siblings.length) start.current = Math.max(0, siblings.findIndex(l => l.id === id));
   const index = Math.max(0, siblings.findIndex(l => l.id === currentId));
+  // Until the list has really arrived on the plot that was tapped, where it happens to sit is not believed: it is sent there again.
+  const landed = useRef(false), nudges = useRef(0);
+  const ready = box.w > 0 && siblings.length > 0;
+  useEffect(() => {
+    if (!ready) return;
+    if (start.current <= 0) { landed.current = true; return; }
+    const timers = [150, 500].map(ms => setTimeout(() => { if (!landed.current) list.current?.scrollToIndex({ index: start.current, animated: false }); }, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [ready, page]);
+  const onScrolled = (x: number) => {
+    const at = Math.round(x / page);
+    if (!landed.current) {
+      if (at === start.current || nudges.current >= 6) landed.current = true;
+      else { nudges.current += 1; list.current?.scrollToIndex({ index: start.current, animated: false }); return; }
+    }
+    const plot = siblings[at];
+    if (plot && plot.id !== currentId) setCurrentId(plot.id);
+  };
+  const measure = (w: number, h: number) => setBox(b => {
+    if (b.w === w && b.h === h) return b;
+    // A new width redraws the list: it reopens on the plot in view.
+    if (b.w && b.w !== w) { start.current = index; landed.current = index === 0; nudges.current = 0; }
+    return { w, h };
+  });
   const current = siblings[index] ?? opened;
-  const go = useCallback((to: number) => { if (to >= 0 && to < siblings.length) { tick(); list.current?.scrollToIndex({ index: to, animated: true }); } }, [siblings.length]);
+  const go = useCallback((to: number) => { if (to >= 0 && to < siblings.length) { landed.current = true; tick(); list.current?.scrollToIndex({ index: to, animated: true }); } }, [siblings.length]);
   const onChoice = useCallback((plot: string, params: { spaces: string; picked: string }) => setPicks(p => (p[plot]?.spaces === params.spaces && p[plot]?.picked === params.picked ? p : { ...p, [plot]: params })), []);
 
   if (!opened || !current) return (
@@ -67,12 +93,14 @@ export default function Plot() {
   const mine = deals?.agreements.find(a => a.mine && a.listingId === current.id && a.status !== "paid" && a.status !== "void");
 
   return (
-    <View className="flex-1" style={{ backgroundColor: brand.night }} onLayout={e => setFrame(Math.round(e.nativeEvent.layout.height))}>
+    <View className="flex-1" style={{ backgroundColor: brand.night }} onLayout={e => measure(e.nativeEvent.layout.width, Math.round(e.nativeEvent.layout.height))}>
       <StatusBar style="light" />
-      <FlatList ref={list} style={{ flex: 1 }} horizontal pagingEnabled data={siblings} keyExtractor={l => l.id} showsHorizontalScrollIndicator={false} initialScrollIndex={start.current} initialNumToRender={1} windowSize={3} maxToRenderPerBatch={2}
-        getItemLayout={(_, i) => ({ length: screen, offset: screen * i, index: i })} scrollEventThrottle={32}
-        onScroll={e => { const at = siblings[Math.round(e.nativeEvent.contentOffset.x / screen)]; if (at && at.id !== currentId) setCurrentId(at.id); }}
-        renderItem={({ item }) => <PlotPage listing={item} width={screen} height={frame || windowHeight} onChoice={onChoice} />} />
+      {box.w > 0 ? <FlatList key={page} ref={list} style={{ flex: 1 }} horizontal pagingEnabled data={siblings} keyExtractor={l => l.id} showsHorizontalScrollIndicator={false} initialScrollIndex={start.current} initialNumToRender={1} windowSize={3} maxToRenderPerBatch={2}
+        getItemLayout={(_, i) => ({ length: page, offset: page * i, index: i })} scrollEventThrottle={32}
+        onScrollBeginDrag={() => { landed.current = true; }}
+        onScrollToIndexFailed={() => undefined}
+        onScroll={e => onScrolled(e.nativeEvent.contentOffset.x)}
+        renderItem={({ item }) => <PlotPage listing={item} width={page} height={frame || windowHeight} onChoice={onChoice} />} /> : null}
 
       <LinearGradient pointerEvents="none" colors={[brand.night, "rgba(23,19,16,0)"]} locations={[0.25, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 84, opacity: 0.9 }} />
       <View pointerEvents="box-none" className="absolute inset-x-0 flex-row items-center justify-between px-inset" style={{ top: insets.top + 8 }}>
