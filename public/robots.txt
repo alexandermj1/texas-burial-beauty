@@ -3,6 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /purchase-agreement/
+Disallow: /plot-map/
 Disallow: /agent
 Disallow: /dashboard
 Disallow: /auth

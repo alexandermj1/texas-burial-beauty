@@ -6,6 +6,7 @@ import { staffCaller } from '../_shared/callerAccess.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
 import { isInternalCall } from '../_shared/internal-auth.ts';
 import { missingFromPdf, pdfText, printedNames, sameWording } from '../_shared/preparedCheck.ts';
+import { plotMapFor } from '../_shared/plotMaps.ts';
 import { documentWalkthroughEmail, documentWalkthroughLink } from '../_shared/documentWalkthrough.ts';
 
 const corsHeaders = {
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
     if (!ownSite) return new Response(JSON.stringify({ error: 'packet_url must be a page on our website' }), { status: 400, headers: corsHeaders });
 
     const { data: sub } = await svc.from('contact_submissions')
-      .select('email, name, cemetery, plot_description').eq('id', submissionId).maybeSingle();
+      .select('email, name, cemetery, cemetery_city, lawn, section, plot_description').eq('id', submissionId).maybeSingle();
     const to = body?.to || sub?.email;
     if (!to) throw new Error('no recipient email');
 
@@ -93,6 +94,21 @@ Deno.serve(async (req) => {
     const firstName = greetingOverride || (sub?.name ?? '').trim().split(/\s+/)[0] || 'there';
     const cemLine = sub?.cemetery ? ` at ${esc(sub.cemetery)}` : '';
     const propertyLine = sub?.plot_description ? esc(sub.plot_description) : '';
+    // Where we hold a drawing of the cemetery and the record settles on one section, show the seller their
+    // section highlighted on it. A ready-made picture: nothing is drawn when the email is written.
+    const where = plotMapFor({ cemetery: sub?.cemetery, city: sub?.cemetery_city, lawn: sub?.lawn, section: sub?.section });
+    const mapBlock = where ? `
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+            <tr><td style="font-size:14px;line-height:1.6;color:#4a5568;padding:0 0 10px;">
+              <strong style="color:#1f2a37;">Where it is:</strong> <span style="display:inline-block;width:10px;height:10px;background:#E4572E;border-radius:2px;"></span> ${esc(where.sectionName)}, highlighted on our map of ${esc(where.cemetery)}.
+            </td></tr>
+            <tr><td>
+              <a href="${esc(where.pdfUrl)}" style="text-decoration:none;"><img src="${esc(where.imageUrl)}" width="536" alt="Map of ${esc(where.cemetery)} with ${esc(where.sectionName)} highlighted" style="display:block;width:100%;max-width:536px;height:auto;border:1px solid #e6dfd2;border-radius:8px;" /></a>
+            </td></tr>
+            <tr><td style="font-size:12px;line-height:1.6;color:#8a8170;padding:8px 0 0;">
+              Our own drawing of the cemetery's map, not to scale. If this is not where your property is, just reply and tell us. <a href="${esc(where.pdfUrl)}" style="color:#7c3a2e;">Open the map as a PDF</a>
+            </td></tr>
+          </table>` : '';
 
     // The email includes the walkthrough preview and document-page button. The list of
     // documents, how to get each one, notary steps and the mailing address all
@@ -126,6 +142,7 @@ Deno.serve(async (req) => {
             secure page for you, with simple instructions for each one.
           </p>
           ${propertyLine ? `<p style="margin:0 0 22px;padding:12px 16px;background:#faf7f1;border-radius:8px;font-size:14px;color:#4a5568;"><strong style="color:#1f2a37;">Property:</strong> ${propertyLine}</p>` : ''}
+          ${mapBlock}
           ${documentWalkthroughEmail(packetUrl)}
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 22px;">
             <tr><td align="center" style="background:#1f2a37;border-radius:8px;">

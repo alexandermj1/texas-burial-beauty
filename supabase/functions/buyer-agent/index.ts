@@ -17,6 +17,7 @@ import { buyerReplyAllowed } from "./autoReplyPreference.ts";
 import { buyerDocumentReadiness, countBuyerDocuments } from "./documentReadiness.ts";
 import { requestedSpaces } from "./requestedSpaces.ts";
 import { resolveBuyerCemetery, buyerCemeteryNames, pinBuyerCemetery } from "./cemeteryMatching.ts";
+import { plotMapFor, plotMapLinks, linkPlotMapsHtml } from "../_shared/plotMaps.ts";
 import { category, openToOtherCemeteries, missingOwnOptions, offersNoOwnStock, OFFER_OWN_STOCK_FEEDBACK } from "./inventoryPolicy.ts";
 
 const MODEL = "openai/gpt-6-astra";
@@ -28,6 +29,7 @@ const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("run"), submission_id: z.string().uuid() }),
   z.object({ action: z.literal("preview_matches"), submission_id: z.string().uuid() }),
   z.object({ action: z.literal("set_auto_reply"), submission_id: z.string().uuid(), enabled: z.boolean() }),
+  z.object({ action: z.literal("example"), submission_id: z.string().uuid() }),
   z.object({ action: z.literal("resume") }),
   z.object({ action: z.literal("sweep") }),
   z.object({ action: z.literal("exclude"), draft_id: z.string().uuid(), listing_id: z.string().uuid() }),
@@ -111,7 +113,7 @@ async function inventory(db: any, buyer: any, exclude: string[] = [], directory?
       : isPreneed(buyer) && s.la_signed_at ? "available within about a month, if that meets your timeframe" : "available";
     const rt = retail;
     const ot = ourTotal;
-    return { listing_id: s.id, seller_name: s.name ?? null, garden: lawn(s), spaces: count, retail_per_space: rt != null ? money(rt / count) : null, our_price_per_space: ot != null ? money(Math.ceil(ot / count * 100) / 100) : null, type: category(s.property_type), readiness, listed_at: String(s.la_signed_at ?? s.created_at ?? "").slice(0, 10), agreement_signed: !!s.la_signed_at, savings_percent: rt && ot ? Math.floor((1 - ot / rt) * 100) : null, retail_total: rt != null ? money(rt) : null, our_total: ot != null ? money(ot) : null, transfer_fee: fee != null && Number(fee) > 0 ? money(Number(fee)) : null, partial_offer: part?.hasQuote ? { spaces: want, our_total: money(part.buyerPriceTotal), retail_total: money(Number(s.cemetery_retail) * want), add_on_fees: part.buyerFees.map(f => `${f.label} ${money(f.amount)}`) } : null, add_on_fees: figures.buyerFees.map((f: any) => `${f.label} ${money(f.amount)}`), pricing_version: BUYER_PRICING_VERSION };
+    return { listing_id: s.id, map_link: plotMapFor({ cemetery: s.cemetery, city: s.cemetery_city, lawn: s.lawn, section: s.section })?.pdfUrl ?? null, seller_name: s.name ?? null, garden: lawn(s), spaces: count, retail_per_space: rt != null ? money(rt / count) : null, our_price_per_space: ot != null ? money(Math.ceil(ot / count * 100) / 100) : null, type: category(s.property_type), readiness, listed_at: String(s.la_signed_at ?? s.created_at ?? "").slice(0, 10), agreement_signed: !!s.la_signed_at, savings_percent: rt && ot ? Math.floor((1 - ot / rt) * 100) : null, retail_total: rt != null ? money(rt) : null, our_total: ot != null ? money(ot) : null, transfer_fee: fee != null && Number(fee) > 0 ? money(Number(fee)) : null, partial_offer: part?.hasQuote ? { spaces: want, our_total: money(part.buyerPriceTotal), retail_total: money(Number(s.cemetery_retail) * want), add_on_fees: part.buyerFees.map(f => `${f.label} ${money(f.amount)}`) } : null, add_on_fees: figures.buyerFees.map((f: any) => `${f.label} ${money(f.amount)}`), pricing_version: BUYER_PRICING_VERSION };
   }).filter((x: any) => x.our_total && x.retail_total);
   if (rows.length && !items.length) throw new Error("Matching spaces exist, but retail or buyer pricing needs staff confirmation. No waitlist reply has been drafted.");
   // No hard space-count filter: the form field is often wrong (e.g. "1 plot" while the
@@ -292,6 +294,7 @@ Rules: use only the supplied facts. Match ${kind === "any" ? "the requested prop
 Make what the price covers obvious: our price is the final price we charge for those spaces and already includes the cemetery's transfer_fee, which is charged once for the whole transfer rather than per space. Say this plainly in one short sentence after the options — naming the fee once when every option shares the same amount, or per option when they differ. The only fee an email ever names is the cemetery transfer fee: never mention a brokerage adjustment fee, an adjustment, add-on fees, our buyer's premium, commission, markup or how the price is built up; never present the transfer fee as something added on top of our price; never itemise or add figures up; and never state a total that differs from our price as supplied.
 NEW BUYER PRICING: supplied final totals already include an adjustment where required to reach at least 70% of actual cemetery retail for that exact number of spaces. Never round down, discount, recompute or substitute historical seller prices. Higher totals remain unchanged. When partial_offer is present, use its exact total and its retail_total for the requested subset. Do not invent a different subset price.
 Keep each option's readiness meaning exactly — never make a space sound sooner or more certain than supplied, and never imply we do not have the space — but word it naturally as described under COMPOSE THE EMAIL AS A WHOLE (owner rule, 16 Dec 2026). This section is about wording and layout ONLY: it never changes which options are offered (every suitable own-cemetery option is still presented, whatever its availability), the timing apology, the closing paragraph or the sign-off from Simon with his personal cell, all exactly as required above. The email must read as one clear letter a thoughtful person wrote — neither a stack of identical blocks nor a clever paragraph the buyer has to untangle. Clarity comes first. Structure: a short opening reflecting what they asked for; one sentence introducing what we have; then the options as a simple list, ONE short line each, so every option's own line carries the price for the number of spaces the buyer wants and the matching cemetery price, and the buyer never has to look elsewhere in the email to find an option's price. Never write "respectively", "noted below", "as above" or any other cross-reference. When an option is a larger group, add its whole-group cemetery and our totals briefly at the end of that same line, in brackets. Order the list with spaces available now first; put a short plain heading line above each availability group (for example "Available now:" and "Available within about a month:") instead of repeating the availability on every line, and say any qualifier about whether the timing suits them at most once in the whole email. Do not repeat the same sentence shape or the same caveat from line to line — once the first line has set the pattern, later lines can be briefer. If one fact is true of every option (for example the same cemetery price), you may say it once in the introducing sentence and leave it off the lines, but only when that makes the email simpler to read. Where the record genuinely supports it, add one short honest sentence on how the options differ. Write garden and section names in ordinary capitalisation, and never add remarks about what our records lack (such as a garden name not being recorded). Then the single transfer-fee sentence, anything about cemeteries without options, and the required close and Simon sign-off. Every required total must still appear exactly as supplied and no supplied fact may be changed, softened or dropped to achieve this.
+MAP LINKS (owner rule, 20 Dec 2026): when an option has a map_link, put one extra line directly under that option's line reading exactly "See where it is on the cemetery map: " followed by that option's map_link, copied character for character. It is a private link to our map of the cemetery with that garden or section highlighted. Never alter, shorten or invent a link, never give an option another option's link, and write no map line for an option whose map_link is null. The map line is not a second option line and carries no price.
 If staff_feedback_on_previous_draft is present, a staff member declined the last draft for that reason — correct that specific problem in the new draft while still following every rule above.`;
   const gateway = createLovableAiGatewayRunIdFetch();
   const tools = tool ? [{ type: "function", name: "search_inventory", description: "Search our live cemetery property inventory. Provide exactly one of cemetery, near_cemetery (with max_miles) or area (city/region/county text).", strict: false, parameters: { type: "object", properties: { cemetery: { type: "string" }, near_cemetery: { type: "string" }, max_miles: { type: "number" }, area: { type: "string" }, property_type: { type: "string", description: "burial, niche, crypt, etc. Omit to use the buyer's" } } } }] : undefined;
@@ -327,6 +330,15 @@ If staff_feedback_on_previous_draft is present, a staff member declined the last
   }
   throw new Error("AI searched too long without finishing a reply");
 }
+
+// The sign-off is fixed (owner rule): never leave it to the writer, which sometimes borrows the seller signature.
+// A map link is only ever one we issued for an option in this email; a line carrying any other is dropped.
+function finishedBody(body: unknown, chosen: any[]): string {
+  const signed = String(body ?? "").replace(/\n\s*(?:warm(?:est)? regards|kind regards|best regards|regards|sincerely|best wishes)[,.]?\s*\n[\s\S]*$/i, "").trimEnd() + "\n\nWarm regards,\nSimon\nTexas Cemetery Brokers\nMy personal cell: (310) 804-9586";
+  const issued = new Set(chosen.map((o: any) => o.map_link).filter(Boolean));
+  return signed.split("\n").filter(line => plotMapLinks(line).every(l => issued.has(l))).join("\n");
+}
+const replyHtml = (text: string) => `<div data-tcb-email="ai_agent" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#2d2a26;">${linkPlotMapsHtml(text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")).replace(/\n/g, "<br>")}</div>`;
 
 async function draft(db: any, apiKey: string, id: string, force: boolean) {
   const { data: state } = await db.from("automation_job_state").select("status,pause_reason").eq("job_name", "buyer-ai-drafts").maybeSingle();
@@ -379,8 +391,7 @@ async function draft(db: any, apiKey: string, id: string, force: boolean) {
       await db.from("buyer_ai_drafts").update({ status: "held", reason: "Inventory review incomplete: requested-cemetery properties were not all accounted for. Staff must review before sending.", inventory_snapshot: items, updated_at: new Date().toISOString() }).eq("id", claimed.id);
       return { status: "held", reason: "Requested-cemetery inventory review incomplete" };
     }
-    // The sign-off is fixed (owner rule): never leave it to the writer, which sometimes borrows the seller signature.
-    r.body = String(r.body ?? "").replace(/\n\s*(?:warm(?:est)? regards|kind regards|best regards|regards|sincerely|best wishes)[,.]?\s*\n[\s\S]*$/i, "").trimEnd() + "\n\nWarm regards,\nSimon\nTexas Cemetery Brokers\nMy personal cell: (310) 804-9586";
+    r.body = finishedBody(r.body, chosen);
     const pricingError = buyerQuoteTextError(r.body, chosen);
     if (pricingError) {
       await db.from("buyer_ai_drafts").update({ status: "held", reason: pricingError, inventory_snapshot: chosen, updated_at: new Date().toISOString() }).eq("id", claimed.id);
@@ -510,7 +521,7 @@ async function sendDraft(db: any, url: string, auth: string, d: any, subject: st
     }
     const { data: sending } = await db.from("buyer_ai_drafts").update({ status: "sending" }).eq("id", d.id).eq("status", "proposed").select("id").maybeSingle();
     if (!sending) return fail("Reply already being sent" , 409);
-    const html = `<div data-tcb-email="ai_agent" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#2d2a26;">${text_.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</div>`;
+    const html = replyHtml(text_);
     const res = await fetch(`${url}/functions/v1/gmail-action`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: auth, apikey: auth === `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` ? (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "") : (Deno.env.get("SUPABASE_ANON_KEY") ?? "") }, body: JSON.stringify({ action: "send", to: s.email, subject: subject, body: text_, htmlBody: html, submissionId: s.id, actorName: actor }) });
     const text = await res.text();
     if (!res.ok || /"error"/.test(text)) { console.error("buyer send failed", d.id, res.status, text.slice(0, 1000)); await db.from("buyer_ai_drafts").update({ status: "send_failed", error: `Send failed (${res.status}): ${text.slice(0, 400)}` }).eq("id", d.id); return fail(`Email failed: ${text.slice(0, 300)}` , 502); }
@@ -578,6 +589,24 @@ Deno.serve(async (req) => {
     }
     if (b.action === "resume") { await db.from("automation_job_state").update({ status: "active", pause_reason: null }).eq("job_name", "buyer-ai-drafts"); return json({ ok: true }); }
     if (b.action === "preview_matches") { const { data: buyer } = await db.from("contact_submissions").select("*").eq("id", b.submission_id).maybeSingle(); if (!buyer) return json({ error: "Not found" }, 404); const m = await matches(db, buyer, []); return json({ ...m, items: m.items.map((x: any) => ({ cemetery: x.cemetery, garden: x.garden, spaces: x.spaces, type: x.type, our_total: x.our_total, retail_total: x.retail_total, partial_offer: x.partial_offer, add_on_fees: x.add_on_fees, readiness: x.readiness, pricing_version: x.pricing_version })) }); }
+    if (b.action === "example") {
+      // Shows a team member the reply this buyer would get. It goes only to the person asking, never to the buyer, and nothing is saved.
+      if (!apiKey) return json({ error: "AI is not configured" }, 500);
+      const { data: buyer } = await db.from("contact_submissions").select("*").eq("id", b.submission_id).maybeSingle();
+      if (!buyer || !isBuyer(buyer)) return json({ error: "Buyer inquiry not found" }, 404);
+      const m = await matches(db, buyer, []) as any;
+      const found = new Map<string, any>();
+      for (const item of m.items) found.set(item.listing_id, item);
+      const r = await model(apiKey, buyer, m.items, m.kind, null, await sharedContext(db, buyer), await recordContext(db, m.items), null, m.area, { nearest_miles_away: m.nearest_miles_away, area_widened: m.area_widened, requested_cemeteries: m.requested_cemeteries, requested_without_options: m.requested_without_options }, { db, exclude: [], found });
+      const chosen = (r.chosen_listing_ids ?? []).map((lid: string) => found.get(lid)).filter(Boolean);
+      const body = finishedBody(r.body, chosen);
+      const subject = `[Example only, not sent to the buyer] ${String(r.subject || "Your cemetery property inquiry")}`.slice(0, 200);
+      const auth = req.headers.get("authorization") ?? "";
+      const res = await fetch(`${url}/functions/v1/gmail-action`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: auth, apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "" }, body: JSON.stringify({ action: "send", to: user.name, subject, body, htmlBody: replyHtml(body), actorName: "Buyer AI (example)" }) });
+      const sent = await res.text();
+      if (!res.ok || /"error"/.test(sent)) return json({ error: `Example could not be emailed: ${sent.slice(0, 300)}` }, 502);
+      return json({ ok: true, to: user.name, subject, body, options: chosen.length, maps: chosen.filter((o: any) => o.map_link).length, price_check: buyerQuoteTextError(body, chosen) });
+    }
     if (b.action === "run") { if (!apiKey) return json({ error: "AI is not configured" }, 500); return json(await draft(db, apiKey, b.submission_id, true)); }
     const { data: d } = await db.from("buyer_ai_drafts").select("*").eq("id", b.draft_id).is("deleted_at", null).maybeSingle();
     if (!d || d.status !== "proposed") return json({ error: "Draft is no longer awaiting approval" }, 409);

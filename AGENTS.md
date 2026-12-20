@@ -44,3 +44,4 @@
 - Price sheet uses Buyer AI pricing; staff Complete stays green with separate checklist flags — why: stage parity without rewriting history or receipt counts.
 - Reuse MetroShortcuts for city thumbnails — why: pages match.
 - Phone section maps reuse the website map files via sectionMapFor; plots are placed server-side by mapSectionMatch, which returns null when doubtful — why: one set of maps, never a wrong highlight.
+- Plot maps in emails use supabase/functions/_shared/plotMaps (cemetery lookup, section matcher, pictures drawn in advance and listed in plotMapData via scripts/plot-map-pictures.py then plot-map-data.py); the /plot-map route only wraps that picture as a PDF behind a per-section key — why: nothing is drawn at send time, and the app, emails and website place a plot the same way.
