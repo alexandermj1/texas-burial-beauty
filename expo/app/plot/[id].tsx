@@ -30,13 +30,18 @@ const BAR = 88;
 
 /** The one screen for a plot: the grounds, exactly where it lies, the price and what to do next. Every other plot at the cemetery is a swipe away. */
 export default function Plot() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  // A screen handed a different plot starts afresh on it, never left on the one it showed before.
+  return <PlotScreen key={id} id={id} />;
+}
+
+function PlotScreen({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const { width: screen, height: windowHeight } = useWindowDimensions();
   // Each page scrolls on its own, so it needs the exact height of the screen it sits in.
   // The pages are as wide as the space the list really has, which is not always the window: it is measured before the list is drawn.
   const [box, setBox] = useState({ w: 0, h: 0 });
   const frame = box.h, page = box.w || screen;
-  const { id } = useLocalSearchParams<{ id: string }>();
   const { listing, sheet, saved, toggleSaved, loading, deals } = useStore();
   const opened = listing(id);
   const [currentId, setCurrentId] = useState(id);
