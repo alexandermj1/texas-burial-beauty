@@ -12,7 +12,7 @@ const SITE = "https://texascemeterybrokers.com";
 
 const FAQ: MapFaq[] = [
   ["How do I find a section in a cemetery?", "Choose the cemetery, then type the section name in the Find a section box beside the map, or pick it from the list. The section is highlighted on the map."],
-  ["Can I download a map?", "Yes. Every cemetery page has a Download map as PDF button for our redrawn map with a list of its sections, and a link to the official map from the cemetery's operator."],
+  ["Can I download a map?", "Yes. Every cemetery page has an Open map as PDF button that shows our redrawn map in your browser, where you can save or print it, with a list of its sections, and a link to the official map from the cemetery's operator."],
   ["Which cemeteries are covered?", `There are ${MAP_COUNT} Texas cemeteries so far, with ${MAP_SECTION_COUNT} named sections between them.`],
   ["Who owns these maps?", "Each map is redrawn from the map published by the cemetery's operator, named under the map. The original maps and section names belong to those owners and may be protected by copyright. Texas Cemetery Brokers is independent and is not affiliated with the cemeteries or their operators."],
 ];
@@ -133,7 +133,7 @@ const CemeteryMapFinder = () => {
           <ul className="pdfs">
             {CEMETERY_MAPS.map((c) => (
               <li key={c.slug}>
-                <a href={c.pdf}>
+                <a href={c.pdf} target="_blank" rel="noopener">
                   {c.name} section map (PDF)
                   <span>{c.city}, TX</span>
                 </a>

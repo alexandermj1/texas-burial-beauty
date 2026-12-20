@@ -217,7 +217,7 @@ const CemeteryMapPage = () => {
 
   const faq: MapFaq[] = [
     [`How do I find a section at ${c.name}?`, "Type the section name in the Find a section box beside the map, or pick it from the list. The section is highlighted on the map, and Zoom to it takes you closer."],
-    [`Can I download the ${c.name} map?`, `Yes. Download map as PDF saves our redrawn map with a list of all ${c.sections} sections on the second page. Official map opens the original published by ${c.credit}.`],
+    [`Can I download the ${c.name} map?`, `Yes. Open map as PDF shows our redrawn map in your browser, where you can save or print it, with a list of all ${c.sections} sections on the second page. Official map opens the original published by ${c.credit}.`],
     [`Where is ${c.name}?`, `${c.name} is at ${c.address}. The Directions button opens the route to the cemetery.`],
     ["Is this the cemetery's official map?", `No. It is an independent guide redrawn from the map published by ${c.credit}, which owns the original. Texas Cemetery Brokers is not affiliated with the cemetery or its operator. The map is not to scale.`],
   ];
@@ -268,9 +268,9 @@ const CemeteryMapPage = () => {
               {c.address} · {c.sections} sections
             </p>
           <div className="acts">
-            <a className="btn primary" href={c.pdf} download={`${c.slug}.pdf`}>
+            <a className="btn primary" href={c.pdf} target="_blank" rel="noopener">
               <span>
-                Download<span className="long"> map as</span> PDF
+                Open<span className="long"> map as</span> PDF ↗
               </span>
             </a>
             <a className="btn" href={c.official} target="_blank" rel="noopener noreferrer">
