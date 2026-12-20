@@ -54,6 +54,12 @@ export const STATIC_ROUTES: RouteMeta[] = [
     preserveTitle: true,
   },
   {
+    path: "/cemetery-maps",
+    title: "Texas Cemetery Section Maps | Find a Section by Name",
+    description:
+      "Section maps for Texas cemeteries. Choose a cemetery to see its map, download it as a PDF, open the official map, or find a section by name.",
+  },
+  {
     path: "/contact",
     title: "Contact Texas Cemetery Brokers",
     description:

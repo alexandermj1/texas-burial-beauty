@@ -61,6 +61,8 @@ import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
 import { Route as BlogSellCemeteryPlotTexasRouteImport } from './routes/blog/sell-cemetery-plot-texas'
 import { Route as CemeteriesIndexRouteImport } from './routes/cemeteries/index'
 import { Route as CemeteriesSlugRouteImport } from './routes/cemeteries/$slug'
+import { Route as CemeteryMapsIndexRouteImport } from './routes/cemetery-maps/index'
+import { Route as CemeteryMapsSlugRouteImport } from './routes/cemetery-maps/$slug'
 import { Route as CommunityIndexRouteImport } from './routes/community/index'
 import { Route as CommunitySlugRouteImport } from './routes/community/$slug'
 import { Route as EditListingIdRouteImport } from './routes/edit-listing/$id'
@@ -355,6 +357,16 @@ const CemeteriesSlugRoute = CemeteriesSlugRouteImport.update({
   path: '/cemeteries/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CemeteryMapsIndexRoute = CemeteryMapsIndexRouteImport.update({
+  id: '/cemetery-maps/',
+  path: '/cemetery-maps/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CemeteryMapsSlugRoute = CemeteryMapsSlugRouteImport.update({
+  id: '/cemetery-maps/$slug',
+  path: '/cemetery-maps/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommunityIndexRoute = CommunityIndexRouteImport.update({
   id: '/community/',
   path: '/community/',
@@ -516,6 +528,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/sell-cemetery-plot-texas': typeof BlogSellCemeteryPlotTexasRoute
   '/cemeteries/$slug': typeof CemeteriesSlugRoute
+  '/cemetery-maps/$slug': typeof CemeteryMapsSlugRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/edit-listing/$id': typeof EditListingIdRoute
   '/guides/planning-a-funeral-in-texas': typeof GuidesPlanningAFuneralInTexasRoute
@@ -527,6 +540,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/cemeteries/': typeof CemeteriesIndexRoute
+  '/cemetery-maps/': typeof CemeteryMapsIndexRoute
   '/community/': typeof CommunityIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/seller-portal/': typeof SellerPortalIndexRoute
@@ -591,6 +605,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/sell-cemetery-plot-texas': typeof BlogSellCemeteryPlotTexasRoute
   '/cemeteries/$slug': typeof CemeteriesSlugRoute
+  '/cemetery-maps/$slug': typeof CemeteryMapsSlugRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/edit-listing/$id': typeof EditListingIdRoute
   '/guides/planning-a-funeral-in-texas': typeof GuidesPlanningAFuneralInTexasRoute
@@ -602,6 +617,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/cemeteries': typeof CemeteriesIndexRoute
+  '/cemetery-maps': typeof CemeteryMapsIndexRoute
   '/community': typeof CommunityIndexRoute
   '/guides': typeof GuidesIndexRoute
   '/seller-portal': typeof SellerPortalIndexRoute
@@ -667,6 +683,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/blog/sell-cemetery-plot-texas': typeof BlogSellCemeteryPlotTexasRoute
   '/cemeteries/$slug': typeof CemeteriesSlugRoute
+  '/cemetery-maps/$slug': typeof CemeteryMapsSlugRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/edit-listing/$id': typeof EditListingIdRoute
   '/guides/planning-a-funeral-in-texas': typeof GuidesPlanningAFuneralInTexasRoute
@@ -678,6 +695,7 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/cemeteries/': typeof CemeteriesIndexRoute
+  '/cemetery-maps/': typeof CemeteryMapsIndexRoute
   '/community/': typeof CommunityIndexRoute
   '/guides/': typeof GuidesIndexRoute
   '/seller-portal/': typeof SellerPortalIndexRoute
@@ -744,6 +762,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/sell-cemetery-plot-texas'
     | '/cemeteries/$slug'
+    | '/cemetery-maps/$slug'
     | '/community/$slug'
     | '/edit-listing/$id'
     | '/guides/planning-a-funeral-in-texas'
@@ -755,6 +774,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/cemeteries/'
+    | '/cemetery-maps/'
     | '/community/'
     | '/guides/'
     | '/seller-portal/'
@@ -819,6 +839,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/sell-cemetery-plot-texas'
     | '/cemeteries/$slug'
+    | '/cemetery-maps/$slug'
     | '/community/$slug'
     | '/edit-listing/$id'
     | '/guides/planning-a-funeral-in-texas'
@@ -830,6 +851,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/blog'
     | '/cemeteries'
+    | '/cemetery-maps'
     | '/community'
     | '/guides'
     | '/seller-portal'
@@ -894,6 +916,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/blog/sell-cemetery-plot-texas'
     | '/cemeteries/$slug'
+    | '/cemetery-maps/$slug'
     | '/community/$slug'
     | '/edit-listing/$id'
     | '/guides/planning-a-funeral-in-texas'
@@ -905,6 +928,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/blog/'
     | '/cemeteries/'
+    | '/cemetery-maps/'
     | '/community/'
     | '/guides/'
     | '/seller-portal/'
@@ -970,6 +994,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   BlogSellCemeteryPlotTexasRoute: typeof BlogSellCemeteryPlotTexasRoute
   CemeteriesSlugRoute: typeof CemeteriesSlugRoute
+  CemeteryMapsSlugRoute: typeof CemeteryMapsSlugRoute
   CommunitySlugRoute: typeof CommunitySlugRoute
   EditListingIdRoute: typeof EditListingIdRoute
   GuidesPlanningAFuneralInTexasRoute: typeof GuidesPlanningAFuneralInTexasRoute
@@ -981,6 +1006,7 @@ export interface RootRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CemeteriesIndexRoute: typeof CemeteriesIndexRoute
+  CemeteryMapsIndexRoute: typeof CemeteryMapsIndexRoute
   CommunityIndexRoute: typeof CommunityIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
   SellerPortalIndexRoute: typeof SellerPortalIndexRoute
@@ -1362,6 +1388,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CemeteriesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cemetery-maps/': {
+      id: '/cemetery-maps/'
+      path: '/cemetery-maps'
+      fullPath: '/cemetery-maps/'
+      preLoaderRoute: typeof CemeteryMapsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cemetery-maps/$slug': {
+      id: '/cemetery-maps/$slug'
+      path: '/cemetery-maps/$slug'
+      fullPath: '/cemetery-maps/$slug'
+      preLoaderRoute: typeof CemeteryMapsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/community/': {
       id: '/community/'
       path: '/community'
@@ -1562,6 +1602,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   BlogSellCemeteryPlotTexasRoute: BlogSellCemeteryPlotTexasRoute,
   CemeteriesSlugRoute: CemeteriesSlugRoute,
+  CemeteryMapsSlugRoute: CemeteryMapsSlugRoute,
   CommunitySlugRoute: CommunitySlugRoute,
   EditListingIdRoute: EditListingIdRoute,
   GuidesPlanningAFuneralInTexasRoute: GuidesPlanningAFuneralInTexasRoute,
@@ -1574,6 +1615,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   CemeteriesIndexRoute: CemeteriesIndexRoute,
+  CemeteryMapsIndexRoute: CemeteryMapsIndexRoute,
   CommunityIndexRoute: CommunityIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
   SellerPortalIndexRoute: SellerPortalIndexRoute,

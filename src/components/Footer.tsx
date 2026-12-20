@@ -30,6 +30,7 @@ const Footer = () => {
             <h4 className="font-display text-sm text-foreground mb-3">Quick Links</h4>
             <div className="space-y-2 text-sm text-muted-foreground">
               <Link to="/cemeteries" className="block hover:text-foreground transition-colors">Cemeteries</Link>
+              <Link to="/cemetery-maps" className="block hover:text-foreground transition-colors">Cemetery Section Maps</Link>
               <Link to="/buy" className="block hover:text-foreground transition-colors">Buy Property</Link>
               <Link to="/sell" className="block hover:text-foreground transition-colors">Sell Property</Link>
               <Link to="/property-types" className="block hover:text-foreground transition-colors">Property Types</Link>

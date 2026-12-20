@@ -9,6 +9,7 @@
 
 ## Cemeteries
 - [Texas Cemetery Directory](/cemeteries): Cemeteries across Dallas, Houston, Austin, San Antonio, Fort Worth and El Paso.
+- [Texas Cemetery Section Maps](/cemetery-maps): Redrawn section maps for 22 Texas cemeteries. Find a section by name, see it highlighted, download the map as a PDF or open the cemetery operator's official map. Independent guide, not official maps.
 
 ## Films
 - [Dallas–Fort Worth cemeteries: a guided tour](/cemetery-plots-for-sale-dallas#dallas-film): 2 min 55 sec illustrated tour of Restland, Sparkman-Hillcrest and Laurel Land (Dallas and Fort Worth) showing where each memorial park sits, the gardens families ask about and what sets each apart. A written summary sits under the player, and the film also appears on each Dallas–Fort Worth cemetery page.
