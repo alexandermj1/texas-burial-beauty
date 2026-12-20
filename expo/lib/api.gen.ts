@@ -234,6 +234,7 @@ export interface GetFieldSheetOutput {
     photo: string | null;
     location: string;
     underAgreement: boolean;
+    mapSection: string | null;
   }[];
   cemeteries: {
     id: string;
@@ -253,6 +254,9 @@ export interface GetFieldSheetOutput {
     }[];
     mapUrl: string | null;
     streetMapUrl: string | null;
+    sectionMap: {
+      url: string;
+    } | null;
     listingCount: number;
     fromPrice: number | null;
   }[];

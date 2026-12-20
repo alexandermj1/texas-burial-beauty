@@ -1068,6 +1068,12 @@
                 },
                 "underAgreement": {
                   "type": "boolean"
+                },
+                "mapSection": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1093,7 +1099,8 @@
                 "hold",
                 "photo",
                 "location",
-                "underAgreement"
+                "underAgreement",
+                "mapSection"
               ],
               "additionalProperties": false
             }
@@ -1176,6 +1183,25 @@
                     "null"
                   ]
                 },
+                "sectionMap": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "listingCount": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -1203,6 +1229,7 @@
                 "photos",
                 "mapUrl",
                 "streetMapUrl",
+                "sectionMap",
                 "listingCount",
                 "fromPrice"
               ],
@@ -1492,6 +1519,73 @@
     "src/assets/bluebonnet/bluebonnet-lakeside-crypts.jpg.asset.json": "sha256:ccbbb5eb72e7b69f70f51bef9fbf57a636a81d0f731994f2ec497c879bbeb3c9",
     "src/assets/bluebonnet/bluebonnet-legacy-sign.jpg.asset.json": "sha256:0d693a152f9a5cfd45eb03c93a3f7d5546fbd751ea3018b8e4a1132e2d8aca07",
     "src/assets/bluebonnet/bluebonnet-memorial-benches.jpg.asset.json": "sha256:342abc344337038308021b907c74599d9c3f60539a8e7160414c5b263ad69374",
+    "src/assets/cemetery-maps/hero.jpg.asset.json": "sha256:dc4b0fefec15c4a94a8880e5028848c9b24e5c9b56444e06f1204bc12691eb74",
+    "src/assets/cemetery-maps/maps/austin-memorial-park-austin-map.json.asset.json": "sha256:55b592c21912bed07755c7b02614292078a4dc6809d4bf113efd279958c1c855",
+    "src/assets/cemetery-maps/maps/brookside-memorial-park-houston-map.json.asset.json": "sha256:2d4e1513ec9fba66d1a71aa58301ae5a55a2a1acd27d7820d7ff2df5d33d98f5",
+    "src/assets/cemetery-maps/maps/calvary-hill-cemetery-dallas-map.json.asset.json": "sha256:c0da766cccffcde0a1beb3fbcda27eb54b0d6a82d829ccdae74966d2704463fe",
+    "src/assets/cemetery-maps/maps/cook-walden-capital-parks-pflugerville-map.json.asset.json": "sha256:ea390c66639a3dbe0a8ebb188f0bd7f04d29cbd4328161367cecffc92392388b",
+    "src/assets/cemetery-maps/maps/cook-walden-forest-oaks-austin-map.json.asset.json": "sha256:61540e36e863d9c8337efc17fc6640f95695ab3a57cc2d0c14da53f033ec8160",
+    "src/assets/cemetery-maps/maps/crestview-memorial-park-wichita-falls-map.json.asset.json": "sha256:431ffe447ab172bf0140299042ce22c9c1b491f7758a86ccdc09f62c764b8851",
+    "src/assets/cemetery-maps/maps/forest-lawn-memorial-park-beaumont-map.json.asset.json": "sha256:ea4beadd5c843bf0e5ea1906acc2c905e0f4a9d61c808d4cd638c93c1d9a888b",
+    "src/assets/cemetery-maps/maps/forest-park-east-webster-map.json.asset.json": "sha256:95dd5e59cc2c678e44efa2c788236433c17c12d3abe625898fc929995a582af1",
+    "src/assets/cemetery-maps/maps/forest-park-lawndale-houston-map.json.asset.json": "sha256:1013de1c43a3c8ba9cbc9b6fddb92675c78e44d3319fa1cc47a84df9a382a575",
+    "src/assets/cemetery-maps/maps/forest-park-the-woodlands-map.json.asset.json": "sha256:c01800b6ed67790cb731115287ee02d23b87cd1ae6a58106b9beaa720e09c7e9",
+    "src/assets/cemetery-maps/maps/grand-view-memorial-park-pasadena-map.json.asset.json": "sha256:b89398281640d878381f8edc6a62ff0d574fbf9f2a99bc81f1891e2f60af8bae",
+    "src/assets/cemetery-maps/maps/greenlawn-memorial-park-groves-map.json.asset.json": "sha256:73f03b05d99e0c238f3d342b102fe7d6825453adce7db699f443eee6dd796844",
+    "src/assets/cemetery-maps/maps/laurel-land-rose-hill-fort-worth-map.json.asset.json": "sha256:e4dc07ea8f1e9982c1d83ee64dde8418cfe039fd78ddadd3f2441887eead32e2",
+    "src/assets/cemetery-maps/maps/lawnhaven-memorial-gardens-san-angelo-map.json.asset.json": "sha256:0341761427fc911747f4148e409f93ab4c4797d127860d0eb3270ef384f6b3d8",
+    "src/assets/cemetery-maps/maps/memorial-oaks-cemetery-houston-map.json.asset.json": "sha256:7122c79cbe5b97a58b2757badc0b7683670dc6c88a5b9b6a1b985c81c14889f3",
+    "src/assets/cemetery-maps/maps/memorial-park-cemetery-amarillo-map.json.asset.json": "sha256:c70407b0ffbbd90c2fca9031de8d595e8d375135e8b983105003b697b39f7068",
+    "src/assets/cemetery-maps/maps/memory-gardens-corpus-christi-map.json.asset.json": "sha256:b2e7319bb3558415ccb1ea26a348e6a283297456dc7e58ea2e547eb1122baa60",
+    "src/assets/cemetery-maps/maps/memory-park-cemetery-longview-map.json.asset.json": "sha256:40d7d722fa9636607bf307b6d4f87e3bdf6aaafef4789393b2a80cad6262b076",
+    "src/assets/cemetery-maps/maps/moore-memorial-gardens-arlington-map.json.asset.json": "sha256:e051101d8fd3cc5631f2543cef05b96af7f3a92211d605c44a85f41fe8210c1a",
+    "src/assets/cemetery-maps/maps/parkdale-cemetery-arlington-map.json.asset.json": "sha256:be7531030ccc25aaecf4b5b37f30e288205505cd66957cb830f339807db98bac",
+    "src/assets/cemetery-maps/maps/sacred-heart-cemetery-rowlett-map.json.asset.json": "sha256:eba7b13f08778c6b2fdde9768961fdecefd9fffdb55d33d39c8b55a5671f5992",
+    "src/assets/cemetery-maps/maps/sunset-memorial-park-san-antonio-map.json.asset.json": "sha256:e0f03d696604728efe6573cf704bd727c4f28faa65651a05c6f018a1f0138106",
+    "src/assets/cemetery-maps/pdf/austin-memorial-park-austin-map.pdf.asset.json": "sha256:6ef0e33c56729097f955acdfcb7e24d229278e4556490701c47ccca3a299207d",
+    "src/assets/cemetery-maps/pdf/brookside-memorial-park-houston-map.pdf.asset.json": "sha256:132276dc247494bc437b24e1501eb404523672397f01581bc67ac5423bfdfc54",
+    "src/assets/cemetery-maps/pdf/calvary-hill-cemetery-dallas-map.pdf.asset.json": "sha256:230796f6ce4b9dbfa2c314020c83e6f6f16dc9f098efa528ab684014a60bd586",
+    "src/assets/cemetery-maps/pdf/cook-walden-capital-parks-pflugerville-map.pdf.asset.json": "sha256:c20771d6c7a2b26274f2557adb7abfb24d6a26ef3b722ff59840a3c63448a0ef",
+    "src/assets/cemetery-maps/pdf/cook-walden-forest-oaks-austin-map.pdf.asset.json": "sha256:d5a5b7691a70356b82f77b729a5e479778e5e9dcd35dbbe4f8dc171d88145464",
+    "src/assets/cemetery-maps/pdf/crestview-memorial-park-wichita-falls-map.pdf.asset.json": "sha256:ce682f3bf271498f68c6f779b04c578ebce7053e6cbd32c68e76ff4c4b74f0a9",
+    "src/assets/cemetery-maps/pdf/forest-lawn-memorial-park-beaumont-map.pdf.asset.json": "sha256:9f3ce9f59ace60992148f77dad9e02da948b1562c99cc0c2cc7f4af6544a63cc",
+    "src/assets/cemetery-maps/pdf/forest-park-east-webster-map.pdf.asset.json": "sha256:e8c5dd3a50d367f1f794a2feb3083c03609b3e9834c6035454e547bd4f6248a8",
+    "src/assets/cemetery-maps/pdf/forest-park-lawndale-houston-map.pdf.asset.json": "sha256:c7514e465ae1e8f4d278e0da6297925616cf9f826874527fef0decee81802b78",
+    "src/assets/cemetery-maps/pdf/forest-park-the-woodlands-map.pdf.asset.json": "sha256:db32e6bb5a2182890e7f10de2330e1de962abc1ad3e367e9ed2257189623c1d6",
+    "src/assets/cemetery-maps/pdf/grand-view-memorial-park-pasadena-map.pdf.asset.json": "sha256:4b23ee22ccf52aa17dfe254a9f80424c2e560d5e8766ee13664225fb58af7bca",
+    "src/assets/cemetery-maps/pdf/greenlawn-memorial-park-groves-map.pdf.asset.json": "sha256:0ec9f9fc0c8effee509ae51e32714d528a7c842c26d84516b747ee6e06227242",
+    "src/assets/cemetery-maps/pdf/laurel-land-rose-hill-fort-worth-map.pdf.asset.json": "sha256:66b90166f01ef0240cb881d9d62edd97e52aa253f26aef3276d2cd06a44d8d72",
+    "src/assets/cemetery-maps/pdf/lawnhaven-memorial-gardens-san-angelo-map.pdf.asset.json": "sha256:8d8165923c499fcb1d79a1086b556c1c95c275666b7a7980252fdc99561aff11",
+    "src/assets/cemetery-maps/pdf/memorial-oaks-cemetery-houston-map.pdf.asset.json": "sha256:d5657b0f41bb55acb8931e45b40c88dafdb210cebf8234decd32c100cbe64cdd",
+    "src/assets/cemetery-maps/pdf/memorial-park-cemetery-amarillo-map.pdf.asset.json": "sha256:8f6921c01ac2e52608e8ba6eea3f9c31651c402b2324db028ad4a97fd290c16d",
+    "src/assets/cemetery-maps/pdf/memory-gardens-corpus-christi-map.pdf.asset.json": "sha256:d7bdc308b609e178e1cdbf90ee289fce8864bb8b24b6c6a2c53614b1e5173519",
+    "src/assets/cemetery-maps/pdf/memory-park-cemetery-longview-map.pdf.asset.json": "sha256:2ed871329f379ee811e46e54d4e64ae29e4575f0763668a540034bcf047995b2",
+    "src/assets/cemetery-maps/pdf/moore-memorial-gardens-arlington-map.pdf.asset.json": "sha256:f24f4f616b6dad73eec260ec160cbffd5242631960b6def6d65377d71ef896bd",
+    "src/assets/cemetery-maps/pdf/parkdale-cemetery-arlington-map.pdf.asset.json": "sha256:9c81016499fc3e6b84d0ca068fd20fba8c8c040fe617bea87bd1c887f8f12c96",
+    "src/assets/cemetery-maps/pdf/sacred-heart-cemetery-rowlett-map.pdf.asset.json": "sha256:208a49b38bcd7706a26048acd4e8b7094fbf503cd9b5be4f999af6300312a66d",
+    "src/assets/cemetery-maps/pdf/sunset-memorial-park-san-antonio-map.pdf.asset.json": "sha256:276e81598d3e4c8b019b370557adfa29068b1db2fc58a851279d49908c283dae",
+    "src/assets/cemetery-maps/thumbs/austin-memorial-park-austin-map.jpg.asset.json": "sha256:08e358850956c67c01e3b0d68079668710934d73b7741479b0562e5fadc3f5f0",
+    "src/assets/cemetery-maps/thumbs/brookside-memorial-park-houston-map.jpg.asset.json": "sha256:b66c10d07e859a7c4bba850b8bc023ba0bd30a5654fe708b5beeda6111138f83",
+    "src/assets/cemetery-maps/thumbs/calvary-hill-cemetery-dallas-map.jpg.asset.json": "sha256:5b709c5d0815a3fdd745a0748d5f4e49733b7b0141371a386279df303843ace1",
+    "src/assets/cemetery-maps/thumbs/cook-walden-capital-parks-pflugerville-map.jpg.asset.json": "sha256:919cf0b25529ee83dd09ed834e02a6dd8993b4163bf17283991aa8115a29c8a9",
+    "src/assets/cemetery-maps/thumbs/cook-walden-forest-oaks-austin-map.jpg.asset.json": "sha256:260dc4e0475f98b2cdd8f67f822504a9fd887ad6484f38b14c358a616c21ada4",
+    "src/assets/cemetery-maps/thumbs/crestview-memorial-park-wichita-falls-map.jpg.asset.json": "sha256:3439955f4dd8971e9d1747d42c743a61fb87a7068839e4c0776a8579f6457ed6",
+    "src/assets/cemetery-maps/thumbs/forest-lawn-memorial-park-beaumont-map.jpg.asset.json": "sha256:ec0fa79235a4fdaa3e8d1a46c876e5cba58b9873a47c22d1dd667609e20bfdf9",
+    "src/assets/cemetery-maps/thumbs/forest-park-east-webster-map.jpg.asset.json": "sha256:990f2325e849984ce6d2d3f760bb5c377916a488f712250e0718fe24643cc370",
+    "src/assets/cemetery-maps/thumbs/forest-park-lawndale-houston-map.jpg.asset.json": "sha256:a7470a76ad4c30d9986984512e386df50e71b28c65c560193a64f17e63fa4554",
+    "src/assets/cemetery-maps/thumbs/forest-park-the-woodlands-map.jpg.asset.json": "sha256:108a9d5ceb7339e93cdd3871618a77a4d592bdb3f5ca1f5e3073cedac0062f22",
+    "src/assets/cemetery-maps/thumbs/grand-view-memorial-park-pasadena-map.jpg.asset.json": "sha256:5f713eecffc2c44902bfd08dbf561a9118f7cb34cdf8fe5f79c1785fa9cd9004",
+    "src/assets/cemetery-maps/thumbs/greenlawn-memorial-park-groves-map.jpg.asset.json": "sha256:77bf06c27d57e27fe89750b55fe0b190fc8632fd966cdf940f33244947d020eb",
+    "src/assets/cemetery-maps/thumbs/laurel-land-rose-hill-fort-worth-map.jpg.asset.json": "sha256:7c952c1bf6d24ac108c086b2070df0005db58c9bb10c4199ac1903e5c89935f1",
+    "src/assets/cemetery-maps/thumbs/lawnhaven-memorial-gardens-san-angelo-map.jpg.asset.json": "sha256:eb68948e4984c0f599238f7eb2721474e05a67e0c58f7d306b15058b363a31b4",
+    "src/assets/cemetery-maps/thumbs/memorial-oaks-cemetery-houston-map.jpg.asset.json": "sha256:11ba79462931be9708477a9b4077c2f18d3db98e02517539ac2ba6fc421fd9b7",
+    "src/assets/cemetery-maps/thumbs/memorial-park-cemetery-amarillo-map.jpg.asset.json": "sha256:28e1f2626384e5f1fc974397199a18c279798041d2aeeca5281a69d857dd583f",
+    "src/assets/cemetery-maps/thumbs/memory-gardens-corpus-christi-map.jpg.asset.json": "sha256:9af8f7d4bc152dcc7fa2b7c1e4654bad35f214af1d20a5f2d8bac17d3b6b1de7",
+    "src/assets/cemetery-maps/thumbs/memory-park-cemetery-longview-map.jpg.asset.json": "sha256:f96509186a07fbca0773712aa2322bc9cf1998cd284f7df1a1ae9f66d8b5b2ff",
+    "src/assets/cemetery-maps/thumbs/moore-memorial-gardens-arlington-map.jpg.asset.json": "sha256:0be34b86f5d8786286e8b7fe7d202db8235fb80dadebf313bd6c6782aa0f2d0d",
+    "src/assets/cemetery-maps/thumbs/parkdale-cemetery-arlington-map.jpg.asset.json": "sha256:2668b3e9cc21522b1ed6a3f1ef3de08322e19314b14fc216ab9aea6dfe00a901",
+    "src/assets/cemetery-maps/thumbs/sacred-heart-cemetery-rowlett-map.jpg.asset.json": "sha256:61a4811a675dfe279a24021133ef599feb79b4897376c74ce2bfd2d51ee4347c",
+    "src/assets/cemetery-maps/thumbs/sunset-memorial-park-san-antonio-map.jpg.asset.json": "sha256:952f99bca1d2f95abc63e0c93d68a08b5fbb4cdf933c19ba2ec6bea535416002",
     "src/assets/field-cemeteries/algoma-cemetery.jpg.asset.json": "sha256:1f042468b8baae95f9dd21d497160aebd0c5e7f6e5aa38ecb4a623f7214a7266",
     "src/assets/field-cemeteries/arlington-cemetery.jpg.asset.json": "sha256:aec0169a72c97f124e2a4d4e6690bbbdc3343a138a57d7c83140b8ed17dc379c",
     "src/assets/field-cemeteries/assumption-cemetery.jpg.asset.json": "sha256:120614348b406215e985799527dcc29f34b80e2a76565b83361b75441fd14b69",
@@ -1840,6 +1934,8 @@
     "src/assets/sparkman/sparkman-temple-shalom.jpg.asset.json": "sha256:0529986179bfc8402b1e1db278a7b6075ac568b0499366b525789ffa6e6c6853",
     "src/components/cemetery/cemeteryPlanMaps.ts": "sha256:ea7ae0f0fa56f273db220ffe1c56889ac2f1347233018d3b575675adf1ff1eb0",
     "src/data/bluebonnetPhotos.ts": "sha256:c1be7b8848bdfd49a9735a0d6b796e8d48bde2b84c66b67782b437983d03f551",
+    "src/data/cemeteryMaps.json": "sha256:28d4e593068f2ff60ee14962ae6ef9362d4cf19871d3193d2d417d5167542dcc",
+    "src/data/cemeteryMaps.ts": "sha256:f93d35694daea1872e8beeaabb924b806a4bb7122133e7cf6cf11abdce26cf9e",
     "src/data/laurelLandPhotos.ts": "sha256:926d408d2f10dc200526b73feac0c3869695b3ac30db7ec4b63d6ad54252db4d",
     "src/data/resthavenPhotos.ts": "sha256:f5e484062211cc89267bc727eeebe3a8b170a060e188d92018e24f4e20cdbc44",
     "src/data/restlandDossierPhotos.ts": "sha256:f4d52f25d7f4919bb9347dae64b3fea347fa7cb11cc094da6f6c1cbc43fdbb72",
@@ -1847,15 +1943,16 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/field.ts": "sha256:a2febf7a1c37b30d7b87dc2fb04dd859666039987a4c452dac54f596c0ed2a69",
+    "src/lib/api-schemas/field.ts": "sha256:e6311e8acf9bc8ea4ca21ac1a336ebfb52eaef92e817185744ddd48234977d8c",
     "src/lib/buyerInventoryPricing.ts": "sha256:d468ab7bf7d27932943945874ce2cd357f7fd9bd54ca941a748f344b8a711e2e",
-    "src/lib/fieldApp.server.ts": "sha256:4f9c9f69c0f1657c6f1be6134e4d59df486da9d8bb0bf93b9c929414df4122b4",
+    "src/lib/fieldApp.server.ts": "sha256:8aef01627bdc168daeac6dcde240a94149adfc3272919859321485d9fb5672ff",
     "src/lib/fieldAssistant.server.ts": "sha256:56920f24470dc778dcf8ce47863c65830e421c1fa823df6c9268baf0727824e7",
     "src/lib/fieldDeals.ts": "sha256:e9d14b577fc33b31577a7e570aa40d777a2c418394859ac7d3462ae08a6557cf",
-    "src/lib/fieldMaps.server.ts": "sha256:ed7a02db8f5bede6f3d37a4b00f5039ab69ba569ee2d6b22f5f4bba09a24e23a",
+    "src/lib/fieldMaps.server.ts": "sha256:3967f1a47c5d9cf84db8697061f999b32636821c7b464e15ea49c0f8ab5d7267",
     "src/lib/fieldPhotos.server.ts": "sha256:b714de20671bbec9f1cc247b4ef6af9c3f22764971eebad7d33b356c0ca8b358",
     "src/lib/fieldSpaces.ts": "sha256:59a58017d9e474ae94874159fd28eba885c059dea585b34e537b98bced27e939",
     "src/lib/fieldTestLogin.server.ts": "sha256:be11286fb22f97e5c9d18b5ede36ef6994aa1159ca63e9078ac68b475d317499",
+    "src/lib/mapSectionMatch.ts": "sha256:c6cf850faf6c5520ed4fb4c0feb6d7501ad0198453dd1a96226681dce90841e1",
     "src/lib/partnerPriceSheet.ts": "sha256:9fa1a37948c9d69578fe2bdc593d5262024471c36aac685a3eeae35bfe4b735a",
     "src/lib/priceSheet.ts": "sha256:198400fb402447db1a42453bfc0198fab6c88d592028b1f5d27d5b3a169f642f",
     "src/lib/quoteFigures.ts": "sha256:1287461f189f73d67bb773f16c04231ea313e08b108c0669b7d7f8119a25fb56",

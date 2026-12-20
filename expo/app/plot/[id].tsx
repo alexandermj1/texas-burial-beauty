@@ -11,6 +11,7 @@ import { Icon } from "@/components/app/Icon";
 import { Action } from "@/components/app/parts";
 import { PlaceMap } from "@/components/app/PlaceMap";
 import { Plaque } from "@/components/app/Plaque";
+import { hasSectionMap, SectionMapCard } from "@/components/app/SectionMapCard";
 import { KindIcon } from "@/components/app/KindIcon";
 import { gardenName, kindName, spacesLine } from "@/components/app/PlotCard";
 import { Ready } from "@/components/app/Ready";
@@ -182,7 +183,12 @@ function PlotPage({ listing: l, width, height, onChoice }: { listing: Listing; w
         </View>
       ) : null}
 
-      {cem?.mapUrl ? (
+      {hasSectionMap(cem) ? (
+        <View className="mx-margin mt-margin">
+          <Text className="pb-stack text-[12px] font-semibold tracking-[1.3px]" style={soft}>WHERE IT IS IN THE GROUNDS</Text>
+          <SectionMapCard cemetery={cem} section={l.mapSection} night />
+        </View>
+      ) : cem?.mapUrl ? (
         <View className="mx-margin mt-margin">
           <Text className="pb-stack text-[12px] font-semibold tracking-[1.3px]" style={soft}>CEMETERY MAP</Text>
           <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Open the ${l.cemetery} map and photographs`} onPress={() => router.push({ pathname: "/cemetery/[id]", params: { id: cem.id } })} className="overflow-hidden rounded-card active:opacity-85" style={{ backgroundColor: brand.nightInk }}>

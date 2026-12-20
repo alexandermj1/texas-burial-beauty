@@ -34,6 +34,8 @@ export const FieldListing = z.object({
   location: z.string(),
   // True once a buyer has signed for it and payment is awaited: it cannot be held or sold again.
   underAgreement: z.boolean(),
+  // The section of the cemetery's drawn map this plot lies in, when the record settles on one; null shows the map unmarked.
+  mapSection: z.string().nullable(),
 });
 
 // A person the team can ring from the app.
@@ -56,6 +58,8 @@ export const FieldCemetery = z.object({
   photos: z.array(FieldPhoto),
   mapUrl: z.string().nullable(),
   streetMapUrl: z.string().nullable(),
+  // Our own drawing of the sections, as a file the app draws itself and can light one section on.
+  sectionMap: z.object({ url: z.string() }).nullable(),
   listingCount: z.number().int(),
   fromPrice: z.number().nullable(),
 });

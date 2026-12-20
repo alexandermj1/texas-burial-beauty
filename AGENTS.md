@@ -43,3 +43,4 @@
 - Films track views/watch time via useFilmTracking — why: one queryable record.
 - Price sheet uses Buyer AI pricing; staff Complete stays green with separate checklist flags — why: stage parity without rewriting history or receipt counts.
 - Reuse MetroShortcuts for city thumbnails — why: pages match.
+- Phone section maps reuse the website map files via sectionMapFor; plots are placed server-side by mapSectionMatch, which returns null when doubtful — why: one set of maps, never a wrong highlight.

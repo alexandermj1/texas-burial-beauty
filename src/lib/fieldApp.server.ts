@@ -8,6 +8,8 @@ import { assignRefs, availabilityOf, gardenAndSection, leftOffReason, printName,
 import { normalizeBuyerFees } from "@/lib/quoteFigures";
 import { buyerQuotePricing } from "../../supabase/functions/_shared/buyerQuotePricing";
 import { cemeteryMedia, streetMapFor } from "@/lib/fieldPhotos.server";
+import { sectionMapFor } from "@/lib/fieldMaps.server";
+import { matchMapSection } from "@/lib/mapSectionMatch";
 import { describeProperty, plotLocation, spaceLabels } from "@/lib/fieldSpaces";
 import { openAgreementFor, agreementIsCurrent, holdBuyerFor } from "@/lib/fieldDeals";
 
@@ -114,6 +116,7 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
     const stat = counts.get(entry.id) ?? { n: 0, from: null };
     counts.set(entry.id, { n: stat.n + 1, from: stat.from === null ? r.buyerPerSpace! : Math.min(stat.from, r.buyerPerSpace!) });
     const media = cemeteryMedia(entry.name, origin, entry.city);
+    const drawn = sectionMapFor(entry.name, entry.city);
     return [{
       id: r.id, ref, cemeteryId: entry.id, cemetery: printName(entry.name), city: entry.city || r.city || "", regionCode: regionCode(r.metro)!,
       garden: g.garden, section: g.section, property: propertyLabel(r.propertyType, spaces), propertyType: r.propertyType || "", spaces, spaceLabels: spaceLabels(record["space_numbers"], spaces),
@@ -124,6 +127,7 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
       hold: held ? (mine => ({ until: new Date(record["reserved_until"]).toISOString(), by: held.by || "The office", buyer: holdBuyerFor(held.buyer, { holder: mine, admin: me.admin }), mine }))(!!me.email && String(record["reserved_by_email"] || "").toLowerCase() === me.email.toLowerCase()) : null,
       photo: media.photos[0]?.url ?? null,
       location: plotLocation(record as Record<string, any>), underAgreement: signed.has(r.id),
+      mapSection: drawn ? matchMapSection(g.garden, g.section, drawn.sections)?.id ?? null : null,
     }];
   });
   // Cemeteries run from the one with the most plots down, never A to Z; within one cemetery the cheapest plot leads.
@@ -134,11 +138,13 @@ export async function loadSheet(supabase: Db, me: TeamMember) {
     const code = regionCode(d.region) || "OTX";
     const media = cemeteryMedia(d.name, origin, d.city);
     const stat = counts.get(d.id);
+    const drawn = sectionMapFor(d.name, d.city);
     return {
       id: d.id, name: printName(d.name), city: d.city || "", regionCode: code, regionName: REGIONS.find(r => r.code === code)?.name || "Other Texas",
       address: d.address || "", phone: d.contact_phone || "", website: d.website || "",
       latitude: d.latitude == null ? null : Number(d.latitude), longitude: d.longitude == null ? null : Number(d.longitude),
       transferFee: d.transfer_fee == null ? null : Number(d.transfer_fee), photos: media.photos, mapUrl: media.mapUrl, streetMapUrl: media.mapUrl ? null : streetMapFor(d.id, origin),
+      sectionMap: drawn ? { url: drawn.url.startsWith("http") ? drawn.url : origin + drawn.url } : null,
       listingCount: stat?.n ?? 0, fromPrice: stat?.from ?? null,
     };
   }).sort((a, b) => b.listingCount - a.listingCount || a.name.localeCompare(b.name));

@@ -9,6 +9,7 @@ import { Icon } from "@/components/app/Icon";
 import { Action, Label, Serif } from "@/components/app/parts";
 import { Photos } from "@/components/app/Photos";
 import { PlaceMap } from "@/components/app/PlaceMap";
+import { hasSectionMap, SectionMapCard } from "@/components/app/SectionMapCard";
 import { PlotRow } from "@/components/app/PlotCard";
 import { money } from "@/lib/format";
 import { readable } from "@/lib/layout";
@@ -41,7 +42,9 @@ export default function CemeteryScreen() {
         <View className="mt-margin flex-row gap-stack px-margin">
           <Action className="flex-1" kind="primary" sf="location" md="near_me" label="Directions" onPress={() => void Linking.openURL(directions)} />
         </View>
-        {cem.mapUrl ? (
+        {hasSectionMap(cem) ? (
+          <View className="mt-margin px-margin"><SectionMapCard cemetery={cem} /></View>
+        ) : cem.mapUrl ? (
           <View className="mt-margin px-margin">
             <Pressable accessibilityRole="imagebutton" accessibilityLabel={`Open the ${cem.name} section map full size`} onPress={() => void WebBrowser.openBrowserAsync(cem.mapUrl!)}
               className="overflow-hidden rounded-card bg-card active:opacity-80" style={{ borderWidth: hairline, borderColor: c.border }}>
