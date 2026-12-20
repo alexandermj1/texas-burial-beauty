@@ -13,6 +13,12 @@ type RawMap = {
   sections: number;
   places: number;
   official: string;
+  /** Short name of the source, for the button. */
+  by?: string;
+  /** What this drawing leaves out or approximates. */
+  note?: string;
+  /** Button wording when the source is not an official map. */
+  olabel?: string;
   items: [string, string, number][];
 };
 
@@ -69,6 +75,18 @@ export const MAP_SECTION_COUNT = CEMETERY_MAPS.reduce((n, c) => n + c.sections, 
 export const MAP_HERO = heroAsset.url;
 export const MAPS_PATH = "/cemetery-maps";
 
+/** "Official map", or "Source photo" where the cemetery publishes no map of its own. */
+export const officialLabel = (c: CemeteryMap): string => c.olabel ?? "Official map";
+
+/** The source and independence notice shown under each map; the PDFs carry the same wording. */
+export const mapSourceLine = (c: CemeteryMap): string => {
+  const photo = c.olabel !== undefined;
+  const from = photo ? "a photo of the cemetery's printed map that a volunteer posted on Find a Grave" : `the cemetery map published by ${c.credit}`;
+  const who = photo ? `${c.name}, its operator or Find a Grave` : c.credit === c.name || c.credit === "the cemetery's operator" ? `${c.name} or its operator` : `${c.name} or ${c.credit}`;
+  const extra = photo ? " No official map is published online for this cemetery, so shapes are approximate and it may be out of date." : c.note ? ` ${c.note}` : "";
+  return `Map source: redrawn by Texas Cemetery Brokers from ${from}. The original map and the section names belong to their owner and may be protected by copyright. This is an independent guide. Texas Cemetery Brokers is not affiliated with ${who}, and this is not the official map. Use the ${officialLabel(c)} button to see the original, and confirm a location with the cemetery office before relying on it.${extra}`;
+};
+
 export const cemeteryMapMeta = (slug: string) => {
   const c = cemeteryMapBySlug(slug);
   if (!c) return null;
@@ -76,7 +94,7 @@ export const cemeteryMapMeta = (slug: string) => {
     path: `${MAPS_PATH}/${c.slug}`,
     title: `${c.name} Section Map, ${c.city} TX`,
     preserveTitle: true,
-    description: `Section map of ${c.name} in ${c.city}, Texas. Find any of its ${c.sections} sections by name, open the map as a PDF or see the official map.`,
+    description: `Section map of ${c.name} in ${c.city}, Texas. Find any of its ${c.sections} sections by name, open the map as a PDF or see the ${officialLabel(c).toLowerCase()}.`,
     pdf: c.pdf,
     name: c.name,
   };

@@ -12,7 +12,7 @@ describe("cemetery map PDFs", () => {
     const listed = [...readFileSync("public/sitemap.xml", "utf8").matchAll(/<loc>https:\/\/texascemeterybrokers\.com(\/[^<]+\.pdf)<\/loc>/g)]
       .map((m) => m[1])
       .sort();
-    expect(current.length).toBe(22);
+    expect(current.length).toBe(39);
     expect(listed).toEqual(current);
   });
 });

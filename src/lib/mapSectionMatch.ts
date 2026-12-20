@@ -6,7 +6,7 @@ export type NamedSection = { id: string; name: string };
 // Words that say nothing about which section it is.
 const FILLER = new Set(["garden", "gardens", "of", "the", "section", "sec", "lawn", "and", "at", "block", "area"]);
 // Words that point to a different place than the plain name does ("Roses Extension" is not "Roses").
-const QUALIFIER = new Set(["extension", "annex", "north", "south", "east", "west", "i", "ii", "iii", "iv", "mausoleum", "columbarium", "niche", "niches", "crypt", "crypts", "estate", "estates"]);
+const QUALIFIER = new Set(["extension", "annex", "north", "south", "east", "west", "i", "ii", "iii", "iv", "mausoleum", "columbarium", "niche", "niches", "crypt", "crypts", "estate", "estates", "court", "courts", "patio", "terrace", "chapel"]);
 
 /** The telling words of a name: "Garden of Prayer 32A" gives prayer, 32, a. */
 export function sectionWords(text: string | null | undefined): string[] {
@@ -15,6 +15,11 @@ export function sectionWords(text: string | null | undefined): string[] {
     .replace(/&/g, " and ")
     .replace(/\bsaint\b/g, "st")
     .replace(/\bext\b\.?/g, "extension")
+    // "Veteran's II" on a map is "Veterans 2" on a record. A lone "I" stays a letter: it is also a section name.
+    .replace(/['’]s\b/g, "s")
+    .replace(/\biv\b/g, "4")
+    .replace(/\biii\b/g, "3")
+    .replace(/\bii\b/g, "2")
     .replace(/(\d)([a-z])/g, "$1 $2")
     .replace(/([a-z])(\d)/g, "$1 $2")
     .replace(/[^a-z0-9]+/g, " ")

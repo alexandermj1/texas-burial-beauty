@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
 import { MapCard, MapFaqs, MapNotice, SearchIcon, mapFaqJsonLd, type MapFaq } from "@/components/maps/MapFinderParts";
-import { CEMETERY_MAPS, MAP_COUNT, MAP_HERO, MAPS_PATH, cemeteryMapBySlug, cemeteryMapMeta, mapTextHit, normMapText, type CemeteryMap } from "@/data/cemeteryMaps";
+import { CEMETERY_MAPS, MAP_COUNT, MAP_HERO, MAPS_PATH, cemeteryMapBySlug, cemeteryMapMeta, mapSourceLine, mapTextHit, normMapText, officialLabel, type CemeteryMap } from "@/data/cemeteryMaps";
 import { createMapView, type MapView } from "@/lib/sectionMapView";
 import "@/styles/map-finder.css";
 
@@ -217,9 +217,9 @@ const CemeteryMapPage = () => {
 
   const faq: MapFaq[] = [
     [`How do I find a section at ${c.name}?`, "Type the section name in the Find a section box beside the map, or pick it from the list. The section is highlighted on the map, and Zoom to it takes you closer."],
-    [`Can I download the ${c.name} map?`, `Yes. Open map as PDF shows our redrawn map in your browser, where you can save or print it, with a list of all ${c.sections} sections on the second page. Official map opens the original published by ${c.credit}.`],
+    [`Can I download the ${c.name} map?`, `Yes. Open map as PDF shows our redrawn map in your browser, where you can save or print it, with a list of all ${c.sections} sections on the second page. ${c.olabel ? `${c.olabel} opens the photo our drawing was made from.` : `Official map opens the original published by ${c.credit}.`}`],
     [`Where is ${c.name}?`, `${c.name} is at ${c.address}. The Directions button opens the route to the cemetery.`],
-    ["Is this the cemetery's official map?", `No. It is an independent guide redrawn from the map published by ${c.credit}, which owns the original. Texas Cemetery Brokers is not affiliated with the cemetery or its operator. The map is not to scale.`],
+    ["Is this the cemetery's official map?", `No. It is an independent guide redrawn from ${c.olabel ? "a photo of the cemetery's printed map posted on Find a Grave" : `the map published by ${c.credit}, which owns the original`}. Texas Cemetery Brokers is not affiliated with the cemetery or its operator. The map is not to scale.${c.note ? ` ${c.note}` : ""}`],
   ];
   const near = CEMETERY_MAPS.filter((o) => o.slug !== c.slug)
     .sort((a, b) => Number(b.city === c.city) - Number(a.city === c.city) || a.name.localeCompare(b.name))
@@ -280,7 +280,7 @@ const CemeteryMapPage = () => {
             </a>
             <a className="btn" href={c.official} target="_blank" rel="noopener noreferrer">
               <span>
-                Official map<span className="long"> ({c.credit.replace(/^the /, "")})</span> ↗
+                {officialLabel(c)}<span className="long"> ({c.by ?? c.credit.replace(/^the /, "")})</span> ↗
               </span>
             </a>
             <a className="btn" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${c.name}, ${c.address}`)}`} target="_blank" rel="noopener noreferrer">
@@ -292,10 +292,7 @@ const CemeteryMapPage = () => {
       <main className="wrap">
         <MapWorkspace key={c.slug} c={c} section={section} />
         <p className="src">
-          Map source: redrawn by Texas Cemetery Brokers from the cemetery map published by {c.credit}. The original map and the section names belong to
-          their owner and may be protected by copyright. This is an independent guide. Texas Cemetery Brokers is not affiliated with {c.name} or{" "}
-          {c.credit}, and this is not the official map. Use the Official map button to see the original, and confirm a location with the cemetery
-          office before relying on it.
+          {mapSourceLine(c)}
         </p>
         <p className="src">
           Printable version: <a href={c.pdf} type="application/pdf" title={`${c.name} section map, ${c.city}, Texas (PDF)`}>{c.name} section map (PDF)</a>, with the map on the first page and a list of all {c.sections} sections

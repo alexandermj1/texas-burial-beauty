@@ -37,4 +37,16 @@ describe("which map section a plot is in", () => {
     expect(found(null, "Divine Mercy", ["Garden of Devine Mercy", "Sacred Heart"])).toBe("Garden of Devine Mercy");
     expect(found(null, "Pioneer gardens", ["Pioneer", "Pioneer (2)", "Pioneer Estate Lots"])).toBe("Pioneer");
   });
+  it("reads a numeral either way, and keeps the letter I a letter", () => {
+    const vets = ["Veteran's I", "Veteran's II", "Veteran's III"];
+    expect(found("Veterans 2 Garden", null, vets)).toBe("Veteran's II");
+    expect(found("Veterans Garden II", null, vets)).toBe("Veteran's II");
+    expect(found("Veterans Section", null, vets)).toBeNull();
+    expect(found("Section I", null, ["Section 1", "I", "H"])).toBe("I");
+  });
+
+  it("does not take a court, patio or chapel for the garden of the same name", () => {
+    expect(found("Court of Inspiration", null, ["Garden of Inspiration", "Court of Faith"])).toBeNull();
+    expect(found("Court of Prayer", null, ["Court of Prayer", "Garden of Prayer"])).toBe("Court of Prayer");
+  });
 });
