@@ -1,10 +1,11 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@/lib/router-compat";
 import { Loader2, Phone } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { onAsk } from "@/lib/dossierAsk";
 
 import singlePlotImg from "@/assets/property-types/single-plot.png";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
@@ -59,6 +60,20 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
   });
 
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
+
+  // A garden, section or kind of space picked elsewhere on the page lands in the form.
+  useEffect(
+    () =>
+      onAsk((ask) =>
+        setForm((p) => ({
+          ...p,
+          note: !ask.note || p.note.includes(ask.note) ? p.note : p.note.trim() ? `${p.note.trimEnd()}\n${ask.note}` : ask.note,
+          quantity: ask.quantity ?? p.quantity,
+          propertyType: ask.propertyType ?? p.propertyType,
+        })),
+      ),
+    [],
+  );
   const canSubmit = form.name.trim() && (form.phone.trim() || form.email.trim());
 
   const submit = async (e: React.FormEvent) => {

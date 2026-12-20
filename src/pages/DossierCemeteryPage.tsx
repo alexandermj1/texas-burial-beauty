@@ -19,7 +19,7 @@ import CemeteryLocationMap from "@/components/cemetery/CemeteryLocationMap";
 import CemeteryPlanMap from "@/components/cemetery/CemeteryPlanMap";
 import DossierBuyerForm from "@/components/cemetery/DossierBuyerForm";
 import DossierGardens from "@/components/cemetery/DossierGardens";
-import { cemeteryGardens, gardenNames } from "@/data/cemeteryGardens";
+import { cemeteryGardens, gardenDirectory, gardenNames } from "@/data/cemeteryGardens";
 import RestlandGardenMap from "@/components/cemetery/RestlandGardenMap";
 import { planMapFor } from "@/components/cemetery/cemeteryPlanMaps";
 import MetroCemeteryMap from "@/components/MetroCemeteryMap";
@@ -236,6 +236,29 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
     cemetery.pricing.reduce((acc, p) => acc + saving(p.retail, p.resale), 0) / cemetery.pricing.length,
   );
 
+  // Questions buyers type into search about this cemetery's gardens, answered from the list on the page.
+  const areas = gardenDirectory(cemetery.slug);
+  const topAreas = areas.filter((e) => e.tier === "high").slice(0, 6).map((e) => e.name);
+  const faqs = [
+    ...cemetery.faqs,
+    ...(areas.length
+      ? [
+          {
+            q: `Which gardens and sections at ${cemetery.name} do you sell plots in?`,
+            a: `We sell privately owned spaces throughout ${cemetery.name}. The areas owners ask us to sell most often include ${topAreas.join(", ")}.${areas.length > topAreas.length ? ` This page lists ${areas.length} gardens and sections in all, and we cover the rest of the grounds on request.` : ""} What is open changes from week to week, so tell us the garden you want and we will check it.`,
+          },
+        ]
+      : []),
+    {
+      q: `Can I buy two plots side by side at ${cemetery.name}?`,
+      a: `Often, yes. Many owners sell two or more spaces together. Tell us the garden and how many spaces you need, and we will tell you what we can find and the price for all of them.`,
+    },
+    {
+      q: `Are the plots at ${cemetery.name} for sale by owner?`,
+      a: `Each space belongs to a private owner rather than the cemetery, which is why it costs less than buying new. Texas Cemetery Brokers handles the sale, the payment and the transfer paperwork with ${cemetery.name}, so you do not have to deal with the owner yourself.`,
+    },
+  ];
+
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -281,7 +304,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: cemetery.faqs.map((f) => ({
+      mainEntity: faqs.map((f) => ({
         "@type": "Question",
         name: f.q,
         acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -517,7 +540,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
           {strip && <section className="px-6 md:px-10 pt-12">{localNotes}</section>}
 
           {/* ---------- Gardens and sections we have worked in ---------- */}
-          <DossierGardens slug={cemetery.slug} cemeteryName={cemetery.name} />
+          <DossierGardens slug={cemetery.slug} cemeteryName={cemetery.name} propertyTypes={cemetery.pricing.map((p) => p.type)} />
 
           {/* ---------- Prices ---------- */}
           <section id="prices" className="scroll-mt-28 px-6 md:px-10 pt-16">
@@ -846,7 +869,7 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
               {cemetery.name}, answered.
             </h2>
             <div className="grid md:grid-cols-2 gap-5">
-              {cemetery.faqs.map((f) => (
+              {faqs.map((f) => (
                 <div key={f.q} className="rounded-[18px] border border-border bg-background p-6 md:p-7">
                   <h3 className="font-display text-xl md:text-[22px] leading-snug text-foreground">{f.q}</h3>
                   <span className="block w-10 h-px bg-primary/40 my-4" />
