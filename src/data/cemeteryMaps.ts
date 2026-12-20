@@ -76,6 +76,8 @@ export const cemeteryMapMeta = (slug: string) => {
     path: `${MAPS_PATH}/${c.slug}`,
     title: `${c.name} Section Map, ${c.city} TX`,
     preserveTitle: true,
-    description: `Section map of ${c.name} in ${c.city}, Texas. Find any of its ${c.sections} sections by name, download the map as a PDF or open the official map.`,
+    description: `Section map of ${c.name} in ${c.city}, Texas. Find any of its ${c.sections} sections by name, open the map as a PDF or see the official map.`,
+    pdf: c.pdf,
+    name: c.name,
   };
 };

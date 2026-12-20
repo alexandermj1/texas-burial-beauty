@@ -13,7 +13,12 @@ export const Route = createFileRoute("/cemetery-maps/$slug")({
     const meta = cemeteryMapMeta(params.slug);
     // Unknown cemetery: back to the list of maps.
     if (!meta) throw redirect({ to: "/cemetery-maps", replace: true });
-    return routeHead(meta);
+    const head = routeHead(meta);
+    // Points search engines from the page to its printable PDF.
+    return {
+      ...head,
+      links: [...head.links, { rel: "alternate", type: "application/pdf", href: meta.pdf, title: `${meta.name} section map (PDF)` }],
+    };
   },
   head: ({ loaderData }) => loaderData ?? {},
   component: CemeteryMapPage,

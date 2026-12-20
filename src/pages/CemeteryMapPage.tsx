@@ -243,6 +243,11 @@ const CemeteryMapPage = () => {
       inLanguage: "en-US",
       isBasedOn: c.official,
       mainEntityOfPage: SITE + meta.path,
+      author: { "@type": "Organization", name: "Texas Cemetery Brokers", url: SITE },
+      keywords: `${c.name} map, ${c.name} section map, ${c.city} cemetery map`,
+      numberOfPages: 2,
+      isAccessibleForFree: true,
+      about: { "@type": "Cemetery", name: c.name, address: c.address },
       publisher: { "@type": "Organization", name: "Texas Cemetery Brokers", url: SITE },
     },
     mapFaqJsonLd(faq),
@@ -293,7 +298,7 @@ const CemeteryMapPage = () => {
           office before relying on it.
         </p>
         <p className="src">
-          Printable version: <a href={c.pdf}>{c.name} section map (PDF)</a>, with the map on the first page and a list of all {c.sections} sections
+          Printable version: <a href={c.pdf} type="application/pdf" title={`${c.name} section map, ${c.city}, Texas (PDF)`}>{c.name} section map (PDF)</a>, with the map on the first page and a list of all {c.sections} sections
           on the second.
         </p>
         <MapFaqs heading={`Questions about the ${c.name} map`} items={faq} />
