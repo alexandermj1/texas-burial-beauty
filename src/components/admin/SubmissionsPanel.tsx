@@ -182,6 +182,20 @@ const cemeterySearchUrl = (cemetery: string) =>
   `https://www.google.com/search?q=${encodeURIComponent(cemetery + " Texas phone number")}`;
 
 type StatusFilter = "all" | "new" | "awaiting_reply" | "needs_quote" | "needs_followup";
+/** When a buyer was last active: their latest email either way, else the form date. */
+const buyerActivityAt = (s: { id: string; created_at: string }, last: Record<string, string>) =>
+  Math.max(new Date(last[s.id] || 0).getTime() || 0, new Date(s.created_at).getTime() || 0);
+
+/** Recency heading for the buyer list. */
+const buyerRecencyLabel = (at: number, startOfToday: number) => {
+  const day = 86_400_000;
+  if (at >= startOfToday) return "Today";
+  if (at >= startOfToday - day) return "Yesterday";
+  if (at >= startOfToday - 7 * day) return "Last 7 days";
+  if (at >= startOfToday - 30 * day) return "Last 30 days";
+  return "Older";
+};
+
 type KindFilter = "all" | "seller" | "buyer" | "contact";
 type RegionFilter = "all" | "texas" | "bayer";
 type DocsFilter = "all" | "with" | "without";
@@ -1110,8 +1124,8 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
 
   // Buyer view: either the "Buyers" toolbar toggle is on, or the admin typed
   // "buyer"/"buyers" into the search bar. In this view the list is filtered to
-  // buyers only, sorted by cemetery (so it's easy to see which cemeteries
-  // buyers are coming from), and the seller pipeline stage tabs are hidden.
+  // buyers only, ordered by recency with unanswered buyers on top, and the
+  // seller pipeline stage tabs are hidden.
   const buyerSearch = /^buyers?$/.test(searchQuery.trim().toLowerCase());
   const buyerView = kindFilter === "buyer" || buyerSearch;
 
@@ -1229,16 +1243,15 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
     const rest = matches.filter(s => !awaitingAll[s.id] && !isNew(s));
     const taggedRows = rest.filter(s => !!((s as any).custom_tag || "").trim()).sort(byNewest);
     const otherRows = rest.filter(s => !((s as any).custom_tag || "").trim()).sort(byNewest);
-    // Buyer view groups by cemetery A→Z (blanks last), newest first within each
-    // cemetery — so the left list reads as a per-cemetery buyer breakdown.
-    const byCemetery = (a: Submission, b: Submission) => {
-      const ca = _canon(a.cemetery || "") || "￿";
-      const cb = _canon(b.cemetery || "") || "￿";
-      if (ca !== cb) return ca < cb ? -1 : 1;
-      return byNewest(a, b);
-    };
+    // Buyer view reads like the seller list: unanswered buyers first (latest
+    // inbound email on top), then everyone else by their most recent activity.
+    const byLastActivity = (a: Submission, b: Submission) =>
+      buyerActivityAt(b, lastInteractionMap) - buyerActivityAt(a, lastInteractionMap);
     const baseline = buyerView
-      ? [...matches].sort(byCemetery)
+      ? [
+          ...matches.filter(s => awaitingAll[s.id]).sort(byLatestInbound),
+          ...matches.filter(s => !awaitingAll[s.id]).sort(byLastActivity),
+        ]
       : [...awaitingRows, ...freshRows, ...taggedRows, ...otherRows];
     const ordered = prioritizeHumanAttention(baseline, humanTasks, humanQueueOn && !buyerView && !archivedView, s => !!awaitingAll[s.id]);
     // Merge duplicate submissions by (lowercased) email: keep only the highest-priority
@@ -1248,7 +1261,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
     const deduped: Submission[] = [];
     for (const s of ordered) {
       // Buyers often enquire about several cemeteries from one address — keep those
-      // separate so every cemetery group shows its true buyers.
+      // separate so each enquiry keeps its own row.
       const key = (s.email || "").trim().toLowerCase()
         + (buyerView ? `|${_canon(s.cemetery || "")}` : "");
       // Rows explicitly un-merged by staff always stand on their own.
@@ -1263,7 +1276,7 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
       return [...withAi, ...deduped.filter(x => !aiPending.has(aiKey(x)))];
     }
     return deduped;
-  }, [humanTasks, humanQueueOn, aiOn, aiFirst, aiPending, submissions, archivedView, hideBuyers, regionFilter, cemeteryCanon, cemeteriesOpen, docsFilter, awaitingQuoteFilter, quotedFilter, acceptedFilter, docsOutFilter, docsReturnedFilter, completeFilter, ftSentFilter, ftDoneFilter, docsEmails, docsIds, returnedDocsEmails, eFilter, eKind, eStage, eSellerView, searchQuery, buyerSearch, buyerView, startOfToday, awaitingAll, followupMap, paidMap]);
+  }, [humanTasks, humanQueueOn, aiOn, aiFirst, aiPending, submissions, archivedView, hideBuyers, regionFilter, cemeteryCanon, cemeteriesOpen, docsFilter, awaitingQuoteFilter, quotedFilter, acceptedFilter, docsOutFilter, docsReturnedFilter, completeFilter, ftSentFilter, ftDoneFilter, docsEmails, docsIds, returnedDocsEmails, eFilter, eKind, eStage, eSellerView, searchQuery, buyerSearch, buyerView, startOfToday, awaitingAll, lastInteractionMap, followupMap, paidMap]);
 
   const archivedCount = useMemo(() => submissions.filter(s => !!s.archived_at).length, [submissions]);
 
@@ -4000,30 +4013,26 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
             );
           }
 
-          // Buyer view: interleave sticky cemetery headers so the list reads as
-          // a per-cemetery breakdown of where buyers are coming from.
+          // Buyer view: sticky headers split the list into Needs reply and then
+          // how recently each buyer was last active.
           if (buyerView) {
+            const bucketOf = (s: Submission) =>
+              awaitingAll[s.id] ? "Needs reply" : buyerRecencyLabel(buyerActivityAt(s, lastInteractionMap), startOfToday);
+            const counts: Record<string, number> = {};
+            for (const s of filtered) { const k = bucketOf(s); counts[k] = (counts[k] ?? 0) + 1; }
             return (
               <>
                 {filtered.map((s, i) => {
                   const prev = filtered[i - 1];
-                  const cem = (s.cemetery || "").trim();
-                  const cemKey = _canon(cem);
-                  const prevKey = _canon(((prev?.cemetery) || "").trim());
-                  const showHeader = !prev || cemKey !== prevKey;
-                  const cemCount = cemKey
-                    ? filtered.filter(x => _canon(x.cemetery || "") === cemKey).length
-                    : 0;
+                  const bucket = bucketOf(s);
+                  const showHeader = !prev || bucketOf(prev) !== bucket;
+                  const urgent = bucket === "Needs reply";
                   return (
                     <Fragment key={s.id}>
                       {showHeader && (
-                        <div className="sticky top-0 z-10 px-4 py-1.5 bg-emerald-600/95 backdrop-blur border-b border-emerald-700/40 flex items-center justify-between">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide text-white">
-                            {cem || "No cemetery listed"}
-                          </span>
-                          {cemCount > 0 && (
-                            <span className="text-[10px] font-bold text-emerald-100 tabular-nums">{cemCount} buyer{cemCount === 1 ? "" : "s"}</span>
-                          )}
+                        <div className={`sticky top-0 z-10 px-4 py-1.5 backdrop-blur border-b flex items-center justify-between ${urgent ? "bg-[hsl(var(--status-buyer))] border-black/10" : "bg-emerald-600/95 border-emerald-700/40"}`}>
+                          <span className="text-[11px] font-semibold uppercase tracking-wide text-white">{bucket}</span>
+                          <span className="text-[10px] font-bold text-white/85 tabular-nums">{counts[bucket]} buyer{counts[bucket] === 1 ? "" : "s"}</span>
                         </div>
                       )}
                       {renderRow(s, i)}
