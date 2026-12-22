@@ -16,7 +16,6 @@ import { toast as sonnerToast } from "sonner";
 import { useAdminDisplayName } from "@/hooks/useAdminDisplayName";
 import { cleanDisplayName } from "@/lib/displayName";
 import RichTextEditor, { type RichTextEditorHandle } from "./RichTextEditor";
-import SendBuyerPlotCardsDialog from "./SendBuyerPlotCardsDialog";
 import ListingOptionsInlinePanel from "./ListingOptionsInlinePanel";
 import ListingAgreementInlinePanel from "./ListingAgreementInlinePanel";
 import FamilyTreeInlinePanel from "./FamilyTreeInlinePanel";
@@ -278,7 +277,6 @@ const InlineEmailComposer = ({
   const [bodyTouched, setBodyTouched] = useState(false);
   const [checking, setChecking] = useState(false);
   const [preCheckHtml, setPreCheckHtml] = useState<string | null>(null);
-  const [plotPickerOpen, setPlotPickerOpen] = useState(false);
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [listingBlockInserted, setListingBlockInserted] = useState(false);
   const [laBlockInserted, setLaBlockInserted] = useState(false);
@@ -1137,17 +1135,6 @@ const InlineEmailComposer = ({
           Draft with AI
         </button>
 
-        {buyerContext && (
-          <button
-            type="button"
-            onClick={() => setPlotPickerOpen(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-[hsl(var(--accent-gold-fg))]/40 text-[hsl(var(--accent-gold-fg))] bg-[hsl(var(--accent-gold-bg))]/60 hover:bg-[hsl(var(--accent-gold-bg))]"
-            title="Pick Texas plots and insert branded cards into this email"
-          >
-            <LayoutGrid className="w-3 h-3" />
-            Attach plot cards
-          </button>
-        )}
         {(buyerContext?.id || submissionId) && (
           <button
             type="button"
@@ -1225,20 +1212,6 @@ const InlineEmailComposer = ({
           {sending ? "Sending…" : sendLabel}
         </button>
       </div>
-      {buyerContext && (
-        <SendBuyerPlotCardsDialog
-          open={plotPickerOpen}
-          onClose={() => setPlotPickerOpen(false)}
-          buyer={buyerContext}
-          adminName={adminName}
-          mode="attach"
-          onAttach={(cardsHtml) => {
-            editorRef.current?.insertHtmlBeforeSignature(cardsHtml);
-            setHtml(editorRef.current?.getHtml() ?? html);
-            setBodyTouched(true);
-          }}
-        />
-      )}
       {submissionId && (
         <AttachPaymentButtonDialog
           open={paymentDialogOpen}

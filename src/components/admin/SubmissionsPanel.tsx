@@ -11,13 +11,13 @@ import { mergeEmailRows, needsFullRescan, type LightEmailRow } from "@/lib/email
 import { buildAttachmentIndex, readAttachmentPages } from "@/lib/submissionAttachments";
 import SendQuoteDialog from "./SendQuoteDialog";
 import SendBuyerQuoteDialog from "./SendBuyerQuoteDialog";
-import SendBuyerPlotCardsDialog from "./SendBuyerPlotCardsDialog";
 import CustomerKindBadge, { resolveKind } from "./CustomerKindBadge";
 import BayerBadge from "./BayerBadge";
 import CustomerJourney from "./CustomerJourney";
 import BuyerJourneyPanel from "./BuyerJourneyPanel";
 import BuyerAiDraftCard from "./BuyerAiDraftCard";
-import BuyerCemeteryInventory from "./BuyerCemeteryInventory";
+import BuyerPlots from "./buyer/BuyerPlots";
+import BuyerDesk, { type DeskTab } from "./buyer/BuyerDesk";
 import BayerPipelinePanel, { deriveBayerStage, BAYER_STAGE_META, BAYER_STAGE_ORDER, type BayerStage } from "./BayerPipelinePanel";
 import { buildSellerIntakeTemplate, buildBuyerHaveItTemplate, buildBuyerNoInventoryTemplate, buildSellerListingOptionsTemplate, buildSellerListingAgreementTemplate, buildSellerFamilyTreeTemplate } from "@/lib/emailTemplates";
 import { useAdminDisplayName } from "@/hooks/useAdminDisplayName";
@@ -299,9 +299,9 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [autoCompose, setAutoCompose] = useState<{ templateId: string; nonce: number } | null>(null);
   const [buyerOpen, setBuyerOpen] = useState(false);
-  const [plotCardsOpen, setPlotCardsOpen] = useState(false);
+  const [deskOpen, setDeskOpen] = useState(false);
+  const [deskTab, setDeskTab] = useState<DeskTab>("sheet");
   // Manual buyer→seller matching search box (buyer workspace).
-  const [matchQuery, setMatchQuery] = useState("");
   const [matchOpen, setMatchOpen] = useState(false);
   const [views, setViews] = useState<ViewRow[]>([]);
   // Map of submission_id -> latest incoming email received_at (ISO) when the latest
@@ -2311,43 +2311,9 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
 
             }
 
-            {/* ---- Buyer workspace -------------------------------------------------
-                Buyers don't need any of the seller machinery. Instead they get what
-                they're looking for, the plots we can actually offer them right now,
-                and quick toggles the team can flick as they work the buyer. */}
+            {/* ---- Buyer: what they asked for, then the plots we can offer them -------
+                The plots are the phone app's price-sheet cards; the Buyer AI's picks are marked. */}
             {kind === "buyer" && (() => {
-              const canon = _canon(selected.cemetery || "");
-              const liveListings = listingsAt(selected.cemetery);
-              const sellerPlots = submissions.filter(s =>
-                resolveKind(s.customer_kind, s.source) === "buyer" ? false :
-                resolveKind(s.customer_kind, s.source) === "seller" &&
-                !s.archived_at && !(s as any).deleted_at &&
-                !(s as any).sold_at &&
-                !!canon && _canon(s.cemetery || "") === canon
-              );
-              // Manually matched sellers — hand-picked by the team, stored on the
-              // buyer's record so they persist and sync for everyone.
-              const manualIds: string[] = Array.isArray((selected as any).matched_seller_ids)
-                ? (selected as any).matched_seller_ids : [];
-              const autoIds = new Set(sellerPlots.map(s => s.id));
-              const manualMatches = submissions.filter(s => manualIds.includes(s.id) && !autoIds.has(s.id));
-              const allSellerPlots = [...sellerPlots, ...manualMatches];
-              const matchCount = liveListings.length + allSellerPlots.length;
-              const setManualIds = (ids: string[]) =>
-                onUpdate(selected.id, { matched_seller_ids: ids } as any);
-              // Candidate sellers for the search box: any seller submission, not
-              // archived/trashed, not already matched, matching the typed text.
-              const mq = matchQuery.trim().toLowerCase();
-              const matchCandidates = mq.length < 2 ? [] : submissions
-                .filter(s =>
-                  resolveKind(s.customer_kind, s.source) === "seller" &&
-                  !s.archived_at && !(s as any).deleted_at &&
-                  s.id !== selected.id &&
-                  !manualIds.includes(s.id) &&
-                  [s.name, s.email, s.cemetery, s.property_type, (s as any).section]
-                    .filter(Boolean).some(v => String(v).toLowerCase().includes(mq))
-                )
-                .slice(0, 6);
               const wants = [
                 selected.cemetery ? { k: "Cemetery", v: selected.cemetery } : null,
                 selected.property_type ? { k: "Property", v: selected.property_type } : null,
@@ -2368,147 +2334,55 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                   else if (line.trim()) wroteNote.push(line.trim());
                 });
               }
-
               const tags = ["Ready to buy", "Pre-need", "Just browsing", "Plots sent", "Waiting on inventory"];
               const currentTag = ((selected as any).custom_tag || "").trim();
-              const toggleCls = (on: boolean) =>
-                `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                  on
-                    ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-700 dark:text-emerald-300"
-                    : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              const chip = (on: boolean) =>
+                `inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                  on ? "bg-primary/10 border-primary/50 text-primary" : "bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted/60"
                 }`;
-
               return (
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04] p-4 space-y-4">
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <p className="text-[11px] uppercase tracking-wide text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5 font-semibold">
-                      <ArrowUpFromLine className="w-3.5 h-3.5" /> Buyer workspace
-                    </p>
-                    <span className="text-[11px] text-muted-foreground">
-                      {matchCount} possible {matchCount === 1 ? "match" : "matches"}
-                    </span>
-                  </div>
-
-                  {/* What they asked for — one clean strip, label: value pairs */}
-                  {wants.length > 0 && (
-                    <div aria-label="Buyer requirements" className="border-y border-primary/20 bg-primary/5 px-3.5 py-3">
-                      <p className="text-[10px] uppercase tracking-wide font-semibold text-primary mb-2">Looking for</p>
-                      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-                      {wants.map(w => (
-                        <span key={w.k} className="text-xs">
-                          <span className="text-muted-foreground">{w.k}: </span>
-                          <span className="text-foreground font-medium">{w.v}</span>
-                        </span>
-                      ))}
-                      </div>
-                      {wroteNote.length > 0 && (
-                        <p className="mt-2 text-xs whitespace-pre-wrap leading-relaxed text-foreground/90">{wroteNote.join("\n")}</p>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Plot matches we can offer today */}
-                  <div>
-                    <div role="region" aria-label="Available plots and seller progress" tabIndex={0} className="max-h-[65vh] overflow-y-auto overscroll-contain pr-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
-                      <BuyerCemeteryInventory
-                      cemetery={selected.cemetery}
-                      listings={liveListings}
-                      sellers={allSellerPlots}
-                      manualIds={manualIds}
-                      onRemoveManual={(id) => setManualIds(manualIds.filter(m => m !== id))}
-                    />
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <button
-                        onClick={() => setPlotCardsOpen(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-                      >
-                        <Send className="w-3.5 h-3.5" /> Send plot cards
-                      </button>
-                      <button
-                        onClick={() => setBuyerOpen(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-border bg-card text-foreground hover:bg-muted/60 transition-colors"
-                      >
-                        <DollarSign className="w-3.5 h-3.5" /> Send buyer quote
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Manually match a seller to this buyer */}
-                  <div className="relative">
-                    <p className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1.5 inline-flex items-center gap-1.5">
-                      <UserPlus className="w-3 h-3" /> Match a seller manually
-                    </p>
-                    <div className="relative">
-                      <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-                      <input
-                        value={matchQuery}
-                        onChange={e => setMatchQuery(e.target.value)}
-                        placeholder="Search sellers by name, cemetery or email…"
-                        className="w-full pl-8 pr-3 py-2 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-emerald-500/50"
-                      />
-                    </div>
-                    {matchCandidates.length > 0 && (
-                      <ul className="mt-1 rounded-lg border border-border bg-card shadow-lg divide-y divide-border/50 overflow-hidden">
-                        {matchCandidates.map(s => (
-                          <li key={s.id}>
-                            <button
-                              onClick={() => { setManualIds([...manualIds, s.id]); setMatchQuery(""); }}
-                              className="w-full flex items-center justify-between gap-3 px-3 py-2 text-left hover:bg-emerald-500/10 transition-colors"
-                            >
-                              <span className="text-xs text-foreground truncate">
-                                <span className="font-medium">{s.name || s.email}</span>
-                                <span className="text-muted-foreground"> — {[s.cemetery, s.property_type, (s as any).section].filter(Boolean).join(" · ")}</span>
-                              </span>
-                              <span className="text-[10px] uppercase tracking-wide text-emerald-700 dark:text-emerald-300 shrink-0">+ Match</span>
-                            </button>
-                          </li>
+                <div className="space-y-3">
+                  <div aria-label="Buyer requirements" className="rounded-2xl border border-border bg-card px-4 py-3 space-y-2">
+                    {wants.length > 0 && (
+                      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1.5">
+                        <span className="text-[10px] uppercase tracking-wide font-semibold text-primary">Looking for</span>
+                        {wants.map(w => (
+                          <span key={w.k} className="text-xs">
+                            <span className="text-muted-foreground">{w.k}: </span>
+                            <span className="text-foreground font-medium">{w.v}</span>
+                          </span>
                         ))}
-                      </ul>
+                      </div>
                     )}
-                    {mq.length >= 2 && matchCandidates.length === 0 && (
-                      <p className="mt-1 text-[11px] text-muted-foreground italic">No sellers match that search.</p>
+                    {wroteNote.length > 0 && (
+                      <p className="text-xs whitespace-pre-wrap leading-relaxed text-foreground/90">{wroteNote.join("\n")}</p>
                     )}
-                  </div>
-
-                  {/* Quick toggles — grouped so it's clear what each row controls */}
-                  <div className="pt-3 border-t border-emerald-500/20 space-y-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground w-20 shrink-0">Status</span>
-                      <button
-                        className={toggleCls(!!selected.handled)}
-                        onClick={() => onUpdate(selected.id, { handled: !selected.handled } as any)}
-                      >
-                        <CheckCircle className="w-3.5 h-3.5" /> Handled
+                      <button className={chip(!!selected.handled)} onClick={() => onUpdate(selected.id, { handled: !selected.handled } as any)}>
+                        <CheckCircle className="w-3 h-3" /> Handled
                       </button>
-                      <button
-                        className={toggleCls(!!(selected as any).manual_followup)}
-                        onClick={() => onUpdate(selected.id, { manual_followup: !(selected as any).manual_followup } as any)}
-                      >
-                        <Clock className="w-3.5 h-3.5" /> Follow up
+                      <button className={chip(!!(selected as any).manual_followup)} onClick={() => onUpdate(selected.id, { manual_followup: !(selected as any).manual_followup } as any)}>
+                        <Clock className="w-3 h-3" /> Follow up
                       </button>
-                      <button
-                        className={toggleCls(!!(selected as any).reply_dismissed_at)}
-                        onClick={() => setReplyState(selected, (selected as any).reply_dismissed_at ? null : new Date().toISOString())}
-                      >
-                        <MessageCircleX className="w-3.5 h-3.5" /> No reply needed
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground w-20 shrink-0">Buyer stage</span>
+                      <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
                       {tags.map(t => (
                         <button
                           key={t}
-                          className={toggleCls(currentTag.toLowerCase() === t.toLowerCase())}
-                          onClick={() => onUpdate(selected.id, {
-                            custom_tag: currentTag.toLowerCase() === t.toLowerCase() ? null : t,
-                          } as any)}
+                          className={chip(currentTag.toLowerCase() === t.toLowerCase())}
+                          onClick={() => onUpdate(selected.id, { custom_tag: currentTag.toLowerCase() === t.toLowerCase() ? null : t } as any)}
                         >
                           {t}
                         </button>
                       ))}
                     </div>
                   </div>
+                  <BuyerPlots
+                    submissionId={selected.id}
+                    cemetery={selected.cemetery}
+                    onOpenDesk={(tab) => { setDeskTab(tab); setDeskOpen(true); }}
+                    onOpenRecord={(id) => setSelectedId(id)}
+                    onSendQuote={() => setBuyerOpen(true)}
+                  />
                 </div>
               );
             })()}
@@ -2719,14 +2593,6 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
                 >
                   <Phone className="w-3.5 h-3.5" /> {selected.phone}
                 </a>
-              )}
-              {kind === "buyer" && (
-                <button
-                  onClick={() => setPlotCardsOpen(true)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-                >
-                  <Send className="w-3.5 h-3.5" /> Send plot cards
-                </button>
               )}
             </div>}
 
@@ -3198,22 +3064,13 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
 
                 {/* Actions — sellers: only show quote before/at the quote stages.
                     Once they've accepted (or moved into L.A. flow), the pipeline owns those buttons. */}
-                {(kind === "buyer" || sellerWorkspaceTab === "paperwork") && (() => {
+                {kind !== "buyer" && sellerWorkspaceTab === "paperwork" && (() => {
                   const sellerEarlyStages: BayerStage[] = ["initial_inquiry", "quote_issued", "quote_morgued"];
                   const sellerCanQuote = kind === "seller" && (!bayerStage || sellerEarlyStages.includes(bayerStage));
                   const showQuoteBtn = kind !== "seller" || sellerCanQuote;
                   return (
                     <div data-tour="actions-bar" className="flex items-center justify-between pt-2 border-t border-border/50 flex-wrap gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        {showQuoteBtn && (kind === "seller" ? null : (
-                          <button
-                            onClick={guard("Send available plots", () => setPlotCardsOpen(true))}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
-                          >
-                            <Send className="w-3.5 h-3.5" />
-                            Send available plots
-                          </button>
-                        ))}
 
                         {kind === "seller" && !sellerCanQuote && (
                           <span className="text-[11px] text-muted-foreground italic">
@@ -4217,18 +4074,25 @@ const SubmissionsPanel = ({ submissions, searchQuery, onUpdate, onDelete, focusS
             open={buyerOpen}
             onClose={() => setBuyerOpen(false)}
           />
-          <SendBuyerPlotCardsDialog
-            open={plotCardsOpen}
-            onClose={() => setPlotCardsOpen(false)}
-            buyer={{
-              id: selected.id,
-              name: selected.name,
-              email: selected.email,
-              cemetery: selected.cemetery,
-              property_type: selected.property_type,
-            }}
-            adminName={adminName}
-          />
+          {!isMobile && resolveKind(selected.customer_kind, selected.source) === "buyer" && (deskOpen ? (
+            <BuyerDesk
+              tab={deskTab}
+              onTab={setDeskTab}
+              onClose={() => setDeskOpen(false)}
+              submissionId={selected.id}
+              buyerName={selected.name}
+              cemetery={selected.cemetery}
+              onOpenRecord={(id) => setSelectedId(id)}
+            />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setDeskOpen(true)}
+              className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground shadow-xl hover:bg-muted/60"
+            >
+              <Search className="w-4 h-4 text-primary" /> Price sheet & Ask
+            </button>
+          ))}
           {selected.cemetery && (
             <CemeteryMatchDialog
               open={matchOpen}
