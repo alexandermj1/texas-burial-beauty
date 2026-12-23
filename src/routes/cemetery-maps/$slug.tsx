@@ -1,6 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { routeHead } from "@/lib/routeHead";
 import { cemeteryMapMeta } from "@/data/cemeteryMaps";
+import { MAP_PAGES_LIVE } from "@/data/mapPagesLive";
 import CemeteryMapPage from "@/pages/CemeteryMapPage";
 
 export const Route = createFileRoute("/cemetery-maps/$slug")({
@@ -10,6 +11,8 @@ export const Route = createFileRoute("/cemetery-maps/$slug")({
     return typeof s === "string" && s ? { section: s } : {};
   },
   loader: ({ params }) => {
+    // Map pages are switched off for now (MAP_PAGES_LIVE).
+    if (!MAP_PAGES_LIVE) throw notFound();
     const meta = cemeteryMapMeta(params.slug);
     // Unknown cemetery: back to the list of maps.
     if (!meta) throw redirect({ to: "/cemetery-maps", replace: true });
@@ -20,6 +23,6 @@ export const Route = createFileRoute("/cemetery-maps/$slug")({
       links: [...head.links, { rel: "alternate", type: "application/pdf", href: meta.pdf, title: `${meta.name} section map (PDF)` }],
     };
   },
-  head: ({ loaderData }) => loaderData ?? {},
+  head: ({ loaderData }) => loaderData ?? { meta: [{ title: "Page not found" }, { name: "robots", content: "noindex,nofollow" }] },
   component: CemeteryMapPage,
 });

@@ -1277,144 +1277,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/austin-memorial-park-austin-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/brookside-memorial-park-houston-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/calvary-hill-cemetery-dallas-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/cook-walden-capital-parks-pflugerville-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/cook-walden-forest-oaks-austin-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/forest-lawn-memorial-park-beaumont-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/forest-park-east-webster-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/forest-park-lawndale-houston-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/forest-park-the-woodlands-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/grand-view-memorial-park-pasadena-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/greenlawn-memorial-park-groves-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/crestview-memorial-park-wichita-falls-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/lawnhaven-memorial-gardens-san-angelo-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/laurel-land-rose-hill-fort-worth-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/memorial-oaks-cemetery-houston-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/memorial-park-cemetery-amarillo-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/memory-gardens-corpus-christi-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/memory-park-cemetery-longview-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/moore-memorial-gardens-arlington-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/parkdale-cemetery-arlington-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/sacred-heart-cemetery-rowlett-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/sunset-memorial-park-san-antonio-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/c71e9615-b47e-4209-aa04-ffc089ab1cd7/austin-memorial-park-austin-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
@@ -1547,22 +1409,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/bluebonnet-hills-memorial-park-colleyville-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/c1c7e227-14e6-48d5-a278-7afb8ebacf64/bluebonnet-hills-memorial-park-colleyville-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/broadway-cemetery-historic-district-galveston-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/eed7b9eb-d8e0-4605-9d59-c555cda40574/broadway-cemetery-historic-district-galveston-map.pdf</loc>
@@ -1571,22 +1421,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/dallas-fort-worth-national-cemetery-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/e2b54c07-47d3-4c95-8bef-ace999d0d0dd/dallas-fort-worth-national-cemetery-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/glenwood-cemetery-houston-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/92cc3349-594b-4807-a205-f7821cf11fa4/glenwood-cemetery-houston-map.pdf</loc>
@@ -1595,22 +1433,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/grove-hill-memorial-park-dallas-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/e05eb5d1-ecc8-45d4-9178-9a035dc10677/grove-hill-memorial-park-dallas-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/killeen-memorial-park-killeen-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/6871718c-e57c-45e9-b6ce-4a2d5697a28e/killeen-memorial-park-killeen-map.pdf</loc>
@@ -1619,22 +1445,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/laurel-land-memorial-park-dallas-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/7be53e29-0c57-4b5c-8451-f8a355a51810/laurel-land-memorial-park-dallas-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/laurel-oaks-memorial-park-mesquite-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/00b10979-d205-4dd9-a6ab-6daa1de08102/laurel-oaks-memorial-park-mesquite-map.pdf</loc>
@@ -1643,22 +1457,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/memory-gardens-amarillo-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/ac83eed8-eccf-4b00-8087-340fb9cd289c/memory-gardens-amarillo-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/oakwood-cemetery-austin-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/98349d30-1154-4235-a030-d84431225f96/oakwood-cemetery-austin-map.pdf</loc>
@@ -1667,22 +1469,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/rest-lawn-memorial-park-la-feria-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/ce9f9966-e38a-46c7-a22e-18cf7d036d28/rest-lawn-memorial-park-la-feria-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/restland-memorial-park-dallas-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/79e7ff5f-e6c1-42d5-83ca-c9fd17d06497/restland-memorial-park-dallas-map.pdf</loc>
@@ -1691,22 +1481,10 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/restlawn-memorial-park-sulphur-springs-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/4a6a2a30-1136-4245-98f7-04f896925537/restlawn-memorial-park-sulphur-springs-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/ridgeview-memorial-park-allen-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/efbf9d66-ceb9-4a47-aeb7-b1cfd4dc1d7d/ridgeview-memorial-park-allen-map.pdf</loc>
@@ -1715,34 +1493,16 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/south-park-cemetery-pearland-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/68f2d3b6-3542-4762-b25b-e2cb00f02bad/south-park-cemetery-pearland-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/sparkman-hillcrest-memorial-park-dallas-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/78e1c6d4-3e0d-4e46-89cb-53d27e6351bb/sparkman-hillcrest-memorial-park-dallas-map.pdf</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://texascemeterybrokers.com/cemetery-maps/tyler-memorial-park-tyler-map</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://texascemeterybrokers.com/__l5e/assets-v1/cc407799-c541-4eb6-b0e4-8b5b6620610b/tyler-memorial-park-tyler-map.pdf</loc>

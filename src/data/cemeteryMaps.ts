@@ -75,6 +75,7 @@ export const MAP_SECTION_COUNT = CEMETERY_MAPS.reduce((n, c) => n + c.sections, 
 export const MAP_HERO = heroAsset.url;
 export const MAPS_PATH = "/cemetery-maps";
 
+
 /** "Official map", or "Source photo" where the cemetery publishes no map of its own. */
 export const officialLabel = (c: CemeteryMap): string => c.olabel ?? "Official map";
 
