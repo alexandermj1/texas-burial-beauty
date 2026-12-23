@@ -1,0 +1,2 @@
+ALTER TABLE public.email_messages ADD COLUMN IF NOT EXISTS buyer_forwarded_at timestamptz;
+CREATE INDEX IF NOT EXISTS idx_email_messages_buyer_forward_due ON public.email_messages (received_at) WHERE buyer_forwarded_at IS NULL AND matched_submission_id IS NOT NULL;

@@ -2119,6 +2119,7 @@ export type Database = {
           ai_summary: string | null
           body_html: string | null
           body_text: string | null
+          buyer_forwarded_at: string | null
           created_at: string
           customer_profile_id: string | null
           deleted_at: string | null
@@ -2146,6 +2147,7 @@ export type Database = {
           ai_summary?: string | null
           body_html?: string | null
           body_text?: string | null
+          buyer_forwarded_at?: string | null
           created_at?: string
           customer_profile_id?: string | null
           deleted_at?: string | null
@@ -2172,6 +2174,7 @@ export type Database = {
           ai_summary?: string | null
           body_html?: string | null
           body_text?: string | null
+          buyer_forwarded_at?: string | null
           created_at?: string
           customer_profile_id?: string | null
           deleted_at?: string | null

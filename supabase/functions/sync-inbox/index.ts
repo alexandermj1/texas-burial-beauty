@@ -1,4 +1,5 @@
 import { safeUploadType } from "../_shared/safeOutput.ts";
+import { BUYER_FORWARD_FROM, BUYER_FORWARD_TO, BUYER_SOURCES, buyerForwardHtml, buyerForwardSubject, isBuyerRecord } from "../_shared/buyerForward.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
 import { CAMPAIGN_EXCLUDED, EMAIL_RECORDS_FROM, emailCreatesRecord, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
@@ -1048,8 +1049,68 @@ Deno.serve(async (req) => {
     aggregateResultSize += listData.resultSizeEstimate ?? 0;
     } // end for each gmailKey
 
+    // ===== Copy each new buyer email to Simon =====
+    // Each email is claimed (buyer_forwarded_at) before it is sent, so it goes once.
+    let buyerEmailsForwarded = 0;
+    try {
+      const sendKey = Deno.env.get("GOOGLE_MAIL_API_KEY");
+      const since = new Date(Math.max(Date.parse(BUYER_FORWARD_FROM), Date.now() - 3 * 86400000)).toISOString();
+      const { data: due, error: dueErr } = sendKey ? await admin
+        .from("email_messages")
+        .select("id, from_email, from_name, subject, body_text, snippet, received_at, contact_submissions!email_messages_matched_submission_id_fkey!inner(id, name, phone, cemetery, customer_kind, source, deleted_at)")
+        .is("buyer_forwarded_at", null)
+        .not("matched_submission_id", "is", null)
+        .gte("received_at", since)
+        .not("from_email", "ilike", "%@texascemeterybrokers.com")
+        .not("from_email", "ilike", "%@bayercemeterybrokers.com")
+        .not("from_email", "ilike", "%@bayerbrokers.com")
+        .neq("from_email", "texascemeterybrokers@gmail.com")
+        .is("contact_submissions.deleted_at", null)
+        .or(`customer_kind.eq.buyer,source.in.(${BUYER_SOURCES.join(",")})`, { referencedTable: "contact_submissions" })
+        .order("received_at", { ascending: true })
+        .limit(40) : { data: [], error: null };
+      if (dueErr) console.warn("buyer forward lookup failed", dueErr.message);
+      for (const em of (due ?? []) as any[]) {
+        if (buyerEmailsForwarded >= 10) break;
+        const buyer = Array.isArray(em.contact_submissions) ? em.contact_submissions[0] : em.contact_submissions;
+        if (!isBuyerRecord(buyer) || isOurAddress(em.from_email ?? "")) continue;
+        const { data: claimed } = await admin.from("email_messages")
+          .update({ buyer_forwarded_at: new Date().toISOString() })
+          .eq("id", em.id).is("buyer_forwarded_at", null).select("id");
+        if (!claimed?.length) continue;
+        const rawSubject = buyerForwardSubject(em, buyer);
+        const subject = /^[\x20-\x7E]*$/.test(rawSubject) ? rawSubject : `=?UTF-8?B?${btoa(unescape(encodeURIComponent(rawSubject)))}?=`;
+        const mime = [
+          `From: Texas Cemetery Brokers <texascemeterybrokers@gmail.com>`,
+          `To: ${BUYER_FORWARD_TO}`,
+          `Subject: ${subject}`,
+          `MIME-Version: 1.0`,
+          `Content-Type: text/html; charset="UTF-8"`,
+          `Content-Transfer-Encoding: base64`,
+          ``,
+          btoa(unescape(encodeURIComponent(buyerForwardHtml(em, buyer)))).match(/.{1,76}/g)?.join("\r\n") ?? "",
+        ].join("\r\n");
+        const raw = btoa(mime).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        const res = await fetch(`${GMAIL_GATEWAY}/users/me/messages/send`, {
+          method: "POST",
+          headers: { ...gmailHeaders(lovableKey, sendKey!), "Content-Type": "application/json" },
+          body: JSON.stringify({ raw }),
+        });
+        if (res.ok) buyerEmailsForwarded++;
+        else {
+          // A clear refusal means nothing went out: release it for the next sync.
+          console.warn("buyer forward failed", res.status, (await res.text()).slice(0, 300));
+          await admin.from("email_messages").update({ buyer_forwarded_at: null }).eq("id", em.id);
+          break;
+        }
+      }
+    } catch (e) {
+      console.warn("buyer forward error", e);
+    }
+
     return json({
       success: true,
+      buyer_emails_forwarded: buyerEmailsForwarded,
       mailboxes_synced: gmailKeys.length,
       page_size: totalPageSize,
       already_cached: totalAlreadyCached,
