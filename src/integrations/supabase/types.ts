@@ -1359,6 +1359,7 @@ export type Database = {
           docusign_signed_at: string | null
           docusign_status: string
           email: string | null
+          form_seconds: number | null
           gdrive_url: string | null
           gov_id_on_file: boolean | null
           handled: boolean
@@ -1490,6 +1491,7 @@ export type Database = {
           docusign_signed_at?: string | null
           docusign_status?: string
           email?: string | null
+          form_seconds?: number | null
           gdrive_url?: string | null
           gov_id_on_file?: boolean | null
           handled?: boolean
@@ -1620,6 +1622,7 @@ export type Database = {
           docusign_signed_at?: string | null
           docusign_status?: string
           email?: string | null
+          form_seconds?: number | null
           gdrive_url?: string | null
           gov_id_on_file?: boolean | null
           handled?: boolean

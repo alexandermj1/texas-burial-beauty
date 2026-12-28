@@ -4,6 +4,7 @@ import type { MetroTrial } from "./buyer/metroTrial";
 import { assignOpening, measure, type Opening } from "./buyer/opening";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useFormTimer } from "@/lib/formTimer";
 import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
@@ -101,6 +102,7 @@ const BuyerWizard = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
   const interactive = opening.version === "3d";
+  const formTimer = useFormTimer();
   const [choice, setChoice] = useState<Choice | null>(null);
   const reached = useRef(new Set<number>());
   const previousStep = useRef(step);
@@ -324,6 +326,7 @@ const BuyerWizard = ({
       other_cemeteries: chosenCemeteries.slice(1),
       details,
       message: details,
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
     setSubmitting(false);
@@ -347,7 +350,7 @@ const BuyerWizard = ({
   const cardActive = "border-primary bg-primary/5 shadow-soft";
 
   return (
-    <div className={metroTrial ? "flex flex-col [&>div]:max-w-none" : variant === "embedded" ? "flex flex-col" : "contents"}>
+    <div {...formTimer.bind} className={metroTrial ? "flex flex-col [&>div]:max-w-none" : variant === "embedded" ? "flex flex-col" : "contents"}>
       <div ref={heading} className="scroll-mt-24 max-w-5xl mx-auto w-full border-t border-foreground/20 pt-6 sm:pt-8 text-center">
         <p className="text-xs text-accent font-medium mb-3">Find your property / {String(step).padStart(2, "0")} of 05</p>
         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-foreground leading-tight">

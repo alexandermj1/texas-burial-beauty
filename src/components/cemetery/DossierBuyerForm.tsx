@@ -1,5 +1,6 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { useEffect, useState } from "react";
+import { useFormTimer } from "@/lib/formTimer";
 import { useNavigate } from "@/lib/router-compat";
 import { Loader2, Phone } from "lucide-react";
 
@@ -59,6 +60,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
     note: "",
   });
 
+  const formTimer = useFormTimer();
   const set = (k: string, v: string) => setForm((p) => ({ ...p, [k]: v }));
 
   // A garden, section or kind of space picked elsewhere on the page lands in the form.
@@ -111,6 +113,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
       cemetery: cemeteryName,
       details,
       message: details,
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
 
@@ -138,7 +141,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
     "w-full rounded-[10px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink))] px-4 py-3 text-[hsl(var(--parchment))] placeholder:text-[hsl(var(--parchment)/0.4)] focus:outline-hidden focus:border-[hsl(var(--gold))]";
 
   return (
-    <div className="rounded-[20px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.72)] p-7 md:p-10">
+    <div {...formTimer.bind} className="rounded-[20px] border border-[hsl(var(--gold)/0.3)] bg-[hsl(var(--ink-deep)/0.72)] p-7 md:p-10">
       <div className="grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-10 items-start">
         <div>
           <p className={eyebrow}>Looking to buy here</p>

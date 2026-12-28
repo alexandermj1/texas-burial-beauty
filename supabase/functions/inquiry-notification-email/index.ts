@@ -83,19 +83,19 @@ Deno.serve(async (req) => {
     const subject = encodeSubject(inquirySubject(s));
     const html = inquiryHtml(s, { earlier });
 
-    const mime = [
+    // The empty line between the headers and the message is required: without it the
+    // email arrives with a subject and no content.
+    const headers = [
       `From: Texas Cemetery Brokers <${FROM_EMAIL}>`,
       `To: ${TO_EMAILS.join(", ")}`,
       `Subject: ${subject}`,
-      s.email ? `Reply-To: ${s.email}` : "",
+      s.email ? `Reply-To: ${String(s.email).replace(/[\r\n]+/g, " ").trim()}` : "",
       `MIME-Version: 1.0`,
       `Content-Type: text/html; charset="UTF-8"`,
       `Content-Transfer-Encoding: base64`,
-      ``,
-      btoa(unescape(encodeURIComponent(html))).match(/.{1,76}/g)?.join("\r\n") ?? "",
-    ]
-      .filter(Boolean)
-      .join("\r\n");
+    ].filter(Boolean);
+    const content = btoa(unescape(encodeURIComponent(html))).match(/.{1,76}/g)?.join("\r\n") ?? "";
+    const mime = [...headers, "", content].join("\r\n");
 
     const raw = b64url(mime);
 

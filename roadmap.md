@@ -31,6 +31,7 @@
 - [ ] Give Bayer's people sign-in access to their visit link. Blocker: owner to supply the Bayer Google emails.
 
 ## Current request
+- [x] 28 Dec: form notification emails arrived with no content (missing blank line before the message); fixed, and they now show how long the form took to fill in.
 - [x] Align metro widths and verify pooled A/B/C layouts, enquiry milestones and onward navigation.
 - [x] Remove space counts, explain typical burial ranges and align team copy with portraits.
 - [x] Integrate the annual report, team and eligible local price guides across all four metro pages.

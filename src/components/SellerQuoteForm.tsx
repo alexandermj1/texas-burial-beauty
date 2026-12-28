@@ -3,6 +3,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, Check, Upload, Lock, X, FileText, User, MapPin, FileSignature, Paperclip } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useFormTimer } from "@/lib/formTimer";
 import CemeteryPicker from "@/components/CemeteryPicker";
 import PhoneUploadQR from "@/components/PhoneUploadQR";
 
@@ -69,6 +70,7 @@ const SellerQuoteForm = ({
   useEffect(() => {
     onEngage?.(step > 0);
   }, [step, onEngage]);
+  const formTimer = useFormTimer();
   const fileInputRef = useRef<HTMLInputElement>(null);
   // Stable id so all uploads land under one submission folder even before save.
   const [intakeId] = useState(() => crypto.randomUUID());
@@ -208,6 +210,7 @@ const SellerQuoteForm = ({
       relationship_to_owner: form.relationshipToOwner.trim() || null,
       purchase_info: form.purchaseInfo.trim() || null,
       seller_attachments: files,
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
     if (error) {
@@ -505,6 +508,7 @@ const SellerQuoteForm = ({
     return (
       <form
         id="quote-form"
+        {...formTimer.bind}
         onSubmit={(e) => e.preventDefault()}
         onKeyDown={onKeyDown}
         className="relative"
@@ -642,6 +646,7 @@ const SellerQuoteForm = ({
           <div aria-hidden className="hidden md:block absolute -inset-3 rounded-[2.25rem] border border-primary/15 -z-10" />
 
           <motion.form
+            {...formTimer.bind}
             onSubmit={(e) => e.preventDefault()}
             onKeyDown={(e) => {
               // Prevent Enter from auto-submitting or advancing — user must click.

@@ -1,5 +1,6 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { useState } from "react";
+import { useFormTimer } from "@/lib/formTimer";
 import { motion } from "framer-motion";
 import { useNavigate } from "@/lib/router-compat";
 import { Loader2, Send, ShieldCheck, Clock3, BadgePercent } from "lucide-react";
@@ -27,6 +28,7 @@ const PreneedInquiryForm = () => {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((p) => ({ ...p, [k]: e.target.value }));
 
+  const formTimer = useFormTimer();
   const canSubmit = f.name.trim() && (f.email.trim() || f.phone.trim());
 
   const submit = async (e: React.FormEvent) => {
@@ -60,6 +62,7 @@ const PreneedInquiryForm = () => {
       cemetery: f.cemetery.trim() || null,
       details,
       message: details,
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
 
@@ -101,7 +104,7 @@ const PreneedInquiryForm = () => {
         </div>
       </div>
 
-      <form onSubmit={submit} className="p-7 md:p-10 grid sm:grid-cols-2 gap-5">
+      <form {...formTimer.bind} onSubmit={submit} className="p-7 md:p-10 grid sm:grid-cols-2 gap-5">
         <div>
           <label className={label} htmlFor="pn-name">Your name *</label>
           <input id="pn-name" required value={f.name} onChange={set("name")} className={field} placeholder="Jane Doe" autoComplete="name" />

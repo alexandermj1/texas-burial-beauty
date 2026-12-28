@@ -2,6 +2,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, ArrowRight, Check, Building2, DollarSign, Calendar, Search, MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
+import { useFormTimer } from "@/lib/formTimer";
 import { useNavigate } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -93,6 +94,7 @@ const labelCls = "block text-[11px] font-medium tracking-[0.12em] uppercase text
 const GeneralInquiryForm = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const formTimer = useFormTimer();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
 
@@ -113,6 +115,7 @@ const GeneralInquiryForm = () => {
       message: form.message.trim(),
       state: "TX",
       inquiry_channel: "texas_contact",
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
     if (error) {
@@ -131,6 +134,7 @@ const GeneralInquiryForm = () => {
 
   return (
     <motion.form
+      {...formTimer.bind}
       onSubmit={handleSubmit}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -186,6 +190,7 @@ const timelines = ["At-Need (Now)", "Within 6 Months", "Pre-Need (Future)"];
 const BuyInquiryForm = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const formTimer = useFormTimer();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -231,6 +236,7 @@ const BuyInquiryForm = () => {
       timeline: form.timeline || null,
       message: details,
       details,
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
     if (error) {
@@ -249,6 +255,7 @@ const BuyInquiryForm = () => {
 
   return (
     <motion.form
+      {...formTimer.bind}
       onSubmit={handleSubmit}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}

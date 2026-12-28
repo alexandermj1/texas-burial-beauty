@@ -2,6 +2,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion } from "framer-motion";
 import { Phone, Mail, ArrowRight, Send } from "lucide-react";
 import { useState } from "react";
+import { useFormTimer } from "@/lib/formTimer";
 import { useNavigate } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 const ContactSection = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
+  const formTimer = useFormTimer();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
 
@@ -31,6 +33,7 @@ const ContactSection = () => {
       message: form.message.trim(),
       state: "TX",
       inquiry_channel: "texas_contact",
+      form_seconds: formTimer.seconds(),
       created_at: new Date().toISOString(),
     });
     if (error) {
@@ -103,7 +106,7 @@ const ContactSection = () => {
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.7, delay: 0.15 }}
           >
-            <form onSubmit={handleSubmit} className="bg-card rounded-2xl p-8 shadow-soft space-y-4">
+            <form {...formTimer.bind} onSubmit={handleSubmit} className="bg-card rounded-2xl p-8 shadow-soft space-y-4">
               <h3 className="font-display text-xl text-foreground mb-2">Send us a message</h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>

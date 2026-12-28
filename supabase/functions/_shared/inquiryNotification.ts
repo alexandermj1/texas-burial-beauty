@@ -83,6 +83,17 @@ const fmtSize = (n: unknown) => {
   return b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
 };
 
+/** "2 min 14 sec" from the seconds the website form recorded; empty when it was not timed. */
+export function fmtFormTime(v: unknown): string {
+  const n = Number(v);
+  if (v === null || v === undefined || v === "" || !Number.isFinite(n) || n < 0) return "";
+  const s = Math.round(n);
+  if (s < 60) return `${s} sec`;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  if (h) return `${h} hr${m ? ` ${m} min` : ""}`;
+  return `${m} min${r ? ` ${r} sec` : ""}`;
+}
+
 type Row = [string, string];
 const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -105,6 +116,7 @@ export function inquirySections(s: Inquiry, ctx: InquiryContext = {}) {
   push(contact, "Preferred contact", s.preferred_contact);
   push(contact, "Came in through", formName(s));
   push(contact, "Received", fmtDT(s.created_at));
+  push(contact, "Time to fill in the form", fmtFormTime(s.form_seconds));
 
   const asked: Row[] = [];
   if (cemeteries.length > 1) push(asked, "Cemeteries chosen", cemeteries.map((c, i) => `${i + 1}. ${c}`).join("\n"));

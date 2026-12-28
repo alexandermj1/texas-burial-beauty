@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formName, inquiryHtml, inquiryKind, inquirySections, inquirySubject, splitAnswers } from "../../supabase/functions/_shared/inquiryNotification";
+import { fmtFormTime, formName, inquiryHtml, inquiryKind, inquirySections, inquirySubject, splitAnswers } from "../../supabase/functions/_shared/inquiryNotification";
 import { buyerForwardHtml, buyerForwardSubject, BUYER_FORWARD_TO, isBuyerRecord } from "../../supabase/functions/_shared/buyerForward";
 
 const buyer = {
@@ -19,6 +19,14 @@ const seller = {
 };
 
 describe("new inquiry email to the owners", () => {
+  it("says how long the form took to fill in, and stays quiet when it was not timed", () => {
+    expect(fmtFormTime(134)).toBe("2 min 14 sec");
+    expect(fmtFormTime(45)).toBe("45 sec");
+    expect(fmtFormTime(120)).toBe("2 min");
+    expect(fmtFormTime(3900)).toBe("1 hr 5 min");
+    expect(Object.fromEntries(inquirySections({ ...buyer, form_seconds: 134 }).contact)["Time to fill in the form"]).toBe("2 min 14 sec");
+    expect(Object.fromEntries(inquirySections(buyer).contact)["Time to fill in the form"]).toBeUndefined();
+  });
   it("shows every answer a buyer gave, including ones packed into the form text", () => {
     const v = inquirySections({ ...buyer, message: buyer.details });
     const asked = Object.fromEntries(v.asked);
