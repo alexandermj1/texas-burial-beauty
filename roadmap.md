@@ -31,6 +31,8 @@
 - [ ] Give Bayer's people sign-in access to their visit link. Blocker: owner to supply the Bayer Google emails.
 
 ## Current request
+- [x] 29 Dec: private web link for the mortuary price sheet (/price-sheet/<key>, not listed by search engines, key can be switched off); opens in preview with 138 properties on 18 pages, live once published. Sample follow-up email resent to the owner with the full Texas sheet. Simon's number corrected to 310 804 9586 in the phone app.
+- [ ] Mortuary follow-up emails to the visited mortuaries: sample approved wording pending; owner to say go before any are written or sent.
 - [x] 28 Dec: form notification emails arrived with no content (missing blank line before the message); fixed, and they now show how long the form took to fill in.
 - [x] Align metro widths and verify pooled A/B/C layouts, enquiry milestones and onward navigation.
 - [x] Remove space counts, explain typical burial ranges and align team copy with portraits.

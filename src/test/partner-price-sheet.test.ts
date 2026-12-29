@@ -115,5 +115,8 @@ describe("mortuary price sheet: one area, black and white, whole dollars", () =>
   it("marks the black-and-white edition only when asked", () => {
     expect(renderPartnerSheet(sheet, assets, { blackAndWhite: true })).toContain('<body class="bw">');
     expect(renderPartnerSheet(sheet, assets)).not.toContain('class="bw"');
+    // The private web link tells search engines not to list it; the printed sheet is unchanged.
+    expect(renderPartnerSheet(sheet, assets, { web: true })).toContain('<meta name="robots" content="noindex, nofollow, noarchive">');
+    expect(renderPartnerSheet(sheet, assets)).not.toContain('noindex');
   });
 });

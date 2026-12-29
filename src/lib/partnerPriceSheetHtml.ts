@@ -129,7 +129,7 @@ export function layoutPartnerSheet(sheet: Pick<PartnerSheet, "listings" | "cemet
   return { shown, pages, total: pages.length + 3, first: FIRST };
 }
 
-export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, options: { blackAndWhite?: boolean } = {}): string {
+export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, options: { blackAndWhite?: boolean; web?: boolean } = {}): string {
   const S = SETTINGS;
   const { shown, pages, total: TOTAL, first: FIRST } = layoutPartnerSheet(sheet);
   const head = () => `<div class="head"><div class="brand"><img src="${esc(assets.logo)}" alt=""><span>${esc(S.company)}</span></div>
@@ -241,7 +241,7 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, opt
 
   // Shrinks the index or cover summary slightly when a long list would overflow, once the fonts have loaded.
   const fit = `(function(){function fit(){var i=document.querySelector('.index');if(i){i.style.setProperty('--ix-row','20px');for(var h=20;h>14&&i.scrollHeight>i.clientHeight;h--)i.style.setProperty('--ix-row',h-1+'px');}var s=document.querySelector('.summary');if(s){s.style.setProperty('--sum-row','30px');for(var k=30;k>20&&s.scrollHeight>256;k--)s.style.setProperty('--sum-row',k-1+'px');}}window.addEventListener('load',function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);});})();`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">${options.web ? '<meta name="viewport" content="width=1100"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">' : '<meta name="viewport" content="width=device-width, initial-scale=1">'}
 <title>${esc(S.company)} — ${esc(S.title)}${shown.length === 1 && sheet.regions.length === 1 ? " · " + esc(shown[0]!.name) : ""} · ${esc(sheet.edition)}</title><base href="${esc(assets.base)}/partner-price-sheet/">
 <link rel="stylesheet" href="sheet.css"></head><body${options.blackAndWhite ? ' class="bw"' : ""}><main id="sheet">${coverPage()}${guidePage()}${pages.map(listingPage).join("")}${backPage()}</main><script>${fit}</script></body></html>`;
 }

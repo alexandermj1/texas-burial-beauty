@@ -16,7 +16,7 @@ import { openAgreementFor, agreementIsCurrent, holdBuyerFor } from "@/lib/fieldD
 type Db = SupabaseClient<Database>;
 // Who the team rings from the app. Simon answers questions first; the office line is the fallback.
 export const CONTACTS = [
-  { label: "Questions", name: "Simon", phone: "+13108040986" },
+  { label: "Questions", name: "Simon", phone: "+13108049586" },
   { label: "Office", name: "The office", phone: "+12142304740" },
 ];
 export const MAX_HOLD_DAYS = 3;

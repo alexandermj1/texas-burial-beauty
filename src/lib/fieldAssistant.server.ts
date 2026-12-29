@@ -128,7 +128,7 @@ const GUIDES = {
     "Once signed, the office takes payment and books the transfer with the cemetery.",
   ] },
   office: { title: "Reaching Simon or the office", target: "office", action: "Open the Office tab", steps: [
-    "For a quick question, call Simon on (310) 804-0986.",
+    "For a quick question, call Simon on (310) 804-9586.",
     "The office line is (214) 230-4740.",
     "For anything that can wait, send a request from the Office tab; it lands on the office task list and shows as done when handled.",
   ] },
@@ -380,7 +380,7 @@ export async function answer(supabase: Db, request: Request, me: TeamMember, tur
     "- Refer to plots by their code (for example DFW-56) and garden name. Whenever you single out a plot (the cheapest, the best match, the one you suggest), give its code: that plot is then shown as the first card, so your words and the cards always agree. Only single out a plot that a tool returned in this answer.",
     "- When a customer, family or owner wants to sell a plot they own, call app_help with topic list: it gives the link to the seller form on our website, texascemeterybrokers.com/sell. Do not ask for the plot's details yourself.",
     "- This is a chat between colleagues, not an email. Never write a greeting, 'Dear', a sign-off, a signature or a list of plots; never copy wording from company notes. Plain sentences only, at most three.",
-    "- For a question you cannot settle, the team member can ring Simon on (310) 804-0986, or the office on (214) 230-4740; both are buttons on the Office tab. Never share another team member's buyers or agreements.",
+    "- For a question you cannot settle, the team member can ring Simon on (310) 804-9586, or the office on (214) 230-4740; both are buttons on the Office tab. Never share another team member's buyers or agreements.",
     "- Company contact: Texas Cemetery Brokers, Dallas, (214) 230-4740, info@texascemeterybrokers.com, operated with Bayer Cemetery Brokers.",
   ].join("\n");
 

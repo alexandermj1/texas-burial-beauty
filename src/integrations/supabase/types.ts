@@ -3390,6 +3390,31 @@ export type Database = {
         }
         Relationships: []
       }
+      price_sheet_links: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          revoked_at: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          revoked_at?: string | null
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          revoked_at?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       price_sheet_refs: {
         Row: {
           created_at: string

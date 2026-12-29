@@ -8,7 +8,7 @@ import { brand, hairline, useThemeColors } from "@/lib/theme";
 import { Icon } from "./Icon";
 
 // Used until the sheet has loaded; the sheet carries the current numbers.
-const FALLBACK = [{ label: "Questions", name: "Simon", phone: "+13108040986" }, { label: "Office", name: "The office", phone: "+12142304740" }];
+const FALLBACK = [{ label: "Questions", name: "Simon", phone: "+13108049586" }, { label: "Office", name: "The office", phone: "+12142304740" }];
 
 /** Ring Simon with a question, or the office line. `full` shows the numbers; otherwise two compact buttons side by side. */
 export function CallButtons({ full, night }: { full?: boolean; night?: boolean }) {

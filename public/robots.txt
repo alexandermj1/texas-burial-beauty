@@ -4,6 +4,7 @@ Allow: /
 Disallow: /admin
 Disallow: /purchase-agreement/
 Disallow: /plot-map/
+Disallow: /price-sheet/
 Disallow: /agent
 Disallow: /dashboard
 Disallow: /auth

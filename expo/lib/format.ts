@@ -32,7 +32,7 @@ export function agreementProgress(a: { status: string; emailedAt: string | null;
   return a.emailedAt ? `Emailed ${shortDay(a.emailedAt)}${opened} · not signed yet` : `Opened for signing${a.sentAt ? ` ${shortDay(a.sentAt)}` : ""} · not emailed, not signed`;
 }
 
-/** "(310) 804-0986" from "+13108040986". */
+/** "(310) 804-9586" from "+13108049586". */
 export const phoneLabel = (phone: string) => { const d = phone.replace(/\D/g, "").slice(-10); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : phone; };
 
 /** The reason the office gave for refusing something, when it gave one in words. */

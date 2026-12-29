@@ -71,6 +71,7 @@ import { Route as GuidesPlanningAFuneralInTexasRouteImport } from './routes/guid
 import { Route as GuidesSellingACemeteryPlotInTexasRouteImport } from './routes/guides/selling-a-cemetery-plot-in-texas'
 import { Route as GuidesWhatDoesACemeteryBrokerDoRouteImport } from './routes/guides/what-does-a-cemetery-broker-do'
 import { Route as PlotMapSplatRouteImport } from './routes/plot-map.$'
+import { Route as PriceSheetKeyRouteImport } from './routes/price-sheet.$key'
 import { Route as PurchaseAgreementTokenRouteImport } from './routes/purchase-agreement/$token'
 import { Route as SellerPortalIndexRouteImport } from './routes/seller-portal/index'
 import { Route as SignTokenRouteImport } from './routes/sign/$token'
@@ -411,6 +412,11 @@ const PlotMapSplatRoute = PlotMapSplatRouteImport.update({
   path: '/plot-map/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PriceSheetKeyRoute = PriceSheetKeyRouteImport.update({
+  id: '/price-sheet/$key',
+  path: '/price-sheet/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PurchaseAgreementTokenRoute = PurchaseAgreementTokenRouteImport.update({
   id: '/purchase-agreement/$token',
   path: '/purchase-agreement/$token',
@@ -541,6 +547,7 @@ export interface FileRoutesByFullPath {
   '/guides/selling-a-cemetery-plot-in-texas': typeof GuidesSellingACemeteryPlotInTexasRoute
   '/guides/what-does-a-cemetery-broker-do': typeof GuidesWhatDoesACemeteryBrokerDoRoute
   '/plot-map/$': typeof PlotMapSplatRoute
+  '/price-sheet/$key': typeof PriceSheetKeyRoute
   '/purchase-agreement/$token': typeof PurchaseAgreementTokenRoute
   '/sign/$token': typeof SignTokenRoute
   '/thank-you/buyer': typeof ThankYouBuyerRoute
@@ -619,6 +626,7 @@ export interface FileRoutesByTo {
   '/guides/selling-a-cemetery-plot-in-texas': typeof GuidesSellingACemeteryPlotInTexasRoute
   '/guides/what-does-a-cemetery-broker-do': typeof GuidesWhatDoesACemeteryBrokerDoRoute
   '/plot-map/$': typeof PlotMapSplatRoute
+  '/price-sheet/$key': typeof PriceSheetKeyRoute
   '/purchase-agreement/$token': typeof PurchaseAgreementTokenRoute
   '/sign/$token': typeof SignTokenRoute
   '/thank-you/buyer': typeof ThankYouBuyerRoute
@@ -698,6 +706,7 @@ export interface FileRoutesById {
   '/guides/selling-a-cemetery-plot-in-texas': typeof GuidesSellingACemeteryPlotInTexasRoute
   '/guides/what-does-a-cemetery-broker-do': typeof GuidesWhatDoesACemeteryBrokerDoRoute
   '/plot-map/$': typeof PlotMapSplatRoute
+  '/price-sheet/$key': typeof PriceSheetKeyRoute
   '/purchase-agreement/$token': typeof PurchaseAgreementTokenRoute
   '/sign/$token': typeof SignTokenRoute
   '/thank-you/buyer': typeof ThankYouBuyerRoute
@@ -778,6 +787,7 @@ export interface FileRouteTypes {
     | '/guides/selling-a-cemetery-plot-in-texas'
     | '/guides/what-does-a-cemetery-broker-do'
     | '/plot-map/$'
+    | '/price-sheet/$key'
     | '/purchase-agreement/$token'
     | '/sign/$token'
     | '/thank-you/buyer'
@@ -856,6 +866,7 @@ export interface FileRouteTypes {
     | '/guides/selling-a-cemetery-plot-in-texas'
     | '/guides/what-does-a-cemetery-broker-do'
     | '/plot-map/$'
+    | '/price-sheet/$key'
     | '/purchase-agreement/$token'
     | '/sign/$token'
     | '/thank-you/buyer'
@@ -934,6 +945,7 @@ export interface FileRouteTypes {
     | '/guides/selling-a-cemetery-plot-in-texas'
     | '/guides/what-does-a-cemetery-broker-do'
     | '/plot-map/$'
+    | '/price-sheet/$key'
     | '/purchase-agreement/$token'
     | '/sign/$token'
     | '/thank-you/buyer'
@@ -1013,6 +1025,7 @@ export interface RootRouteChildren {
   GuidesSellingACemeteryPlotInTexasRoute: typeof GuidesSellingACemeteryPlotInTexasRoute
   GuidesWhatDoesACemeteryBrokerDoRoute: typeof GuidesWhatDoesACemeteryBrokerDoRoute
   PlotMapSplatRoute: typeof PlotMapSplatRoute
+  PriceSheetKeyRoute: typeof PriceSheetKeyRoute
   PurchaseAgreementTokenRoute: typeof PurchaseAgreementTokenRoute
   SignTokenRoute: typeof SignTokenRoute
   ThankYouBuyerRoute: typeof ThankYouBuyerRoute
@@ -1471,6 +1484,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlotMapSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/price-sheet/$key': {
+      id: '/price-sheet/$key'
+      path: '/price-sheet/$key'
+      fullPath: '/price-sheet/$key'
+      preLoaderRoute: typeof PriceSheetKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/purchase-agreement/$token': {
       id: '/purchase-agreement/$token'
       path: '/purchase-agreement/$token'
@@ -1630,6 +1650,7 @@ const rootRouteChildren: RootRouteChildren = {
     GuidesSellingACemeteryPlotInTexasRoute,
   GuidesWhatDoesACemeteryBrokerDoRoute: GuidesWhatDoesACemeteryBrokerDoRoute,
   PlotMapSplatRoute: PlotMapSplatRoute,
+  PriceSheetKeyRoute: PriceSheetKeyRoute,
   PurchaseAgreementTokenRoute: PurchaseAgreementTokenRoute,
   SignTokenRoute: SignTokenRoute,
   ThankYouBuyerRoute: ThankYouBuyerRoute,
