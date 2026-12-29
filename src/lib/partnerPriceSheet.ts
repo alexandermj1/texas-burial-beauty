@@ -5,7 +5,9 @@ import type { SheetRow } from "./priceSheet";
  * It carries no seller names, lot or space numbers, commissions or seller proceeds.
  */
 export type Availability = "Ready now" | "7+ days" | "14+ days";
-export type PartnerListing = { id: string; ref: string; cemetery: string; garden: string; section: string; property: string; availability: Availability; perSpace: number; allSpaces: number | null; retailPerSpace: number | null };
+export type PartnerListing = { id: string; ref: string; cemetery: string; garden: string; section: string; property: string; availability: Availability; perSpace: number; allSpaces: number | null; retailPerSpace: number | null;
+  /** Link to the cemetery map: this plot's section highlighted (mapExact) or, failing that, the plain map. Null when we hold no map. */
+  mapUrl: string | null; mapExact: boolean };
 export type PartnerCemetery = { id: string; name: string; city: string; region: string; transferFee: number };
 export type SheetNote = { id: string; who: string; note: string };
 
@@ -30,6 +32,7 @@ export const regionCode = (region: string | null | undefined) => REGION_CODE[Str
 // Kept with the server functions so emails name a garden exactly as the price sheet does.
 import { gardenAndSection } from "../../supabase/functions/_shared/gardenAndSection";
 export { gardenAndSection };
+import { sheetMapLink } from "./sheetMapLink";
 
 export function propertyLabel(type: string | null | undefined, count: number) {
   const t = String(type || "").toLowerCase();
@@ -110,8 +113,9 @@ export function buildPartnerSheet(rows: SheetRow[], refs: Map<string, string>, n
     const ref = refs.get(r.id);
     if (!ref) { needRefs.push({ id: r.id, region }); continue; }
     const g = gardenAndSection(r.lawn, r.section);
+    const map = sheetMapLink({ cemetery: r.directoryName, city: r.directoryCity || r.city, lawn: r.lawn, section: r.section });
     listings.push({ id: r.id, ref, cemetery: id, garden: g.garden, section: g.section, property: propertyLabel(r.propertyType, r.plots!), availability: availabilityOf(r.documentState),
-      perSpace: r.buyerPerSpace!, allSpaces: r.plots! > 1 ? r.buyerTotal : null, retailPerSpace: r.retail });
+      perSpace: r.buyerPerSpace!, allSpaces: r.plots! > 1 ? r.buyerTotal : null, retailPerSpace: r.retail, mapUrl: map?.url ?? null, mapExact: map?.exact ?? false });
   }
   const texas = (options: Intl.DateTimeFormatOptions) => now.toLocaleDateString("en-US", { timeZone: "America/Chicago", ...options });
   return {

@@ -6,7 +6,12 @@
 // (bold, italic, underline, bulleted/numbered lists, links) — sent as
 // multipart/alternative so recipients see formatting in Gmail.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Send, X, Loader2, SpellCheck, Undo2, LayoutGrid, Maximize2, Minimize2, CreditCard, Sparkles, Save, Paperclip, FileText, FileSignature } from "lucide-react";
+import { Send, X, Loader2, SpellCheck, Undo2, LayoutGrid, Maximize2, Minimize2, CreditCard, Sparkles, Save, Paperclip, FileText, FileSignature, FileSpreadsheet } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { REGIONS } from "@/lib/partnerPriceSheet";
+import sheetLogo from "@/assets/price-sheet/logo.png.asset.json";
+import sheetCover from "@/assets/price-sheet/cover.jpg.asset.json";
+import sheetBack from "@/assets/price-sheet/back.jpg.asset.json";
 
 
 import { supabase } from "@/integrations/supabase/client";
@@ -285,6 +290,7 @@ const InlineEmailComposer = ({
   // Real file attachments picked from the computer (or dropped onto the composer).
   const [fileAtts, setFileAtts] = useState<{ name: string; mime: string; size: number; base64: string }[]>([]);
   const [dragOver, setDragOver] = useState(false);
+  const [sheetBusy, setSheetBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   // For replies, start with the plain greeting+signature so we don't
   // clobber the user's reply with a full template. Templates can still be
@@ -824,6 +830,23 @@ const InlineEmailComposer = ({
     toast({ title: aiHasDraft ? "Draft updated" : "AI draft ready", description: "Review, edit, or ask for more changes." });
   };
 
+  /** Builds today's price sheet from the live records and attaches it as a PDF. */
+  const attachPriceSheet = async (region: string | null) => {
+    if (sheetBusy) return;
+    setSheetBusy(true);
+    try {
+      const { priceSheetAttachment } = await import("@/lib/priceSheetPdf");
+      const file = await priceSheetAttachment(region, { base: window.location.origin, logo: sheetLogo.url, cover: sheetCover.url, back: sheetBack.url });
+      // A second click swaps the sheet for a fresh one rather than attaching it twice.
+      setFileAtts((prev) => [...prev.filter((f) => !/^Texas Cemetery Brokers Price Sheet/.test(f.name)), { name: file.name, mime: file.mime, size: file.size, base64: file.base64 }]);
+      toast({ title: "Price sheet attached", description: `${file.properties} properties, checked against the live records just now.` });
+    } catch (e) {
+      toast({ title: "Price sheet not attached", description: e instanceof Error ? e.message : "It could not be prepared. Try again.", variant: "destructive" });
+    } finally {
+      setSheetBusy(false);
+    }
+  };
+
   /** Read files picked from Finder/Explorer (or dropped in) as base64 for Gmail. */
   const addFiles = async (list: FileList | File[] | null) => {
     const files = Array.from(list ?? []);
@@ -1155,6 +1178,26 @@ const InlineEmailComposer = ({
           <FileText className="w-3 h-3" />
           Include mortuary sheet
         </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              disabled={sheetBusy}
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-background hover:bg-muted disabled:opacity-60"
+              title="Attach the current price sheet as a PDF, with a map link beside every property"
+            >
+              {sheetBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileSpreadsheet className="w-3 h-3" />}
+              {sheetBusy ? "Preparing price sheet…" : "Attach price sheet"}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel className="text-xs">Which area?</DropdownMenuLabel>
+            <DropdownMenuItem onSelect={() => { void attachPriceSheet(null); }}>All Texas</DropdownMenuItem>
+            {REGIONS.map((r) => (
+              <DropdownMenuItem key={r.code} onSelect={() => { void attachPriceSheet(r.code); }}>{r.name}</DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <input
           ref={fileInputRef}
           type="file"
@@ -1205,7 +1248,7 @@ const InlineEmailComposer = ({
         <button
           type="button"
           onClick={send}
-          disabled={sending || !htmlToText(html).trim()}
+          disabled={sending || sheetBusy || !htmlToText(html).trim()}
           className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
           {sending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}

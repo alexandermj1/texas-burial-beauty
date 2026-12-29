@@ -24,7 +24,7 @@ const SETTINGS = {
     ["Cemetery charges are separate", "Opening and closing, outer burial container, marker and installation are paid to the cemetery."],
     ["Availability", "Ready now can sell today. Allow at least one week for 7+ days and two weeks for 14+ days."],
     ["Buying the whole listing", "All spaces is the price for every space together. It can be lower per space, as the transfer fee is paid once."],
-    ["Exact locations", "Lot, space and crypt numbers are shared as soon as you place an order with us."],
+    ["Exact locations", "Tap a Map link to open the cemetery map; “Section” opens it with that section highlighted. Lot, space and crypt numbers are shared when you place an order."],
     ["Eligibility", "Veterans and Masonic sections may require proof of eligibility by the cemetery."],
   ],
 };
@@ -194,7 +194,7 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, opt
       switch (b.t) {
         case "gap": return '<div class="gap"></div>';
         case "colhead": return `<div class="colhead"><div>Ref</div><div>Garden / section</div><div>Property</div><div>Availability</div>
-          <div class="r">Per space</div><div class="r">All spaces</div><div class="r">Retail / space</div><div class="r">Save</div></div>`;
+          <div class="r">Per space</div><div class="r">All spaces</div><div class="r">Retail / space</div><div class="r">Save</div><div class="r">Map</div></div>`;
         case "region": {
           const r = b.region;
           return `<div class="region"><div class="nm">${esc(r.name)}${b.continued ? "<small>continued</small>" : ""}</div>` +
@@ -212,7 +212,8 @@ export function renderPartnerSheet(sheet: PartnerSheet, assets: SheetAssets, opt
           return `<div class="row${b.last ? " last" : ""}"><div class="ref">${esc(l.ref)}</div><div class="garden">${garden}</div>
             <div class="prop">${esc(l.property)}</div><div>${pill(l.availability)}</div>
             <div class="r per">${money(l.perSpace)}</div><div class="r all">${l.total == null ? DASH : money(l.total)}</div>
-            <div class="r retail">${money(l.retailPerSpace)}</div><div class="r save">${l.save == null ? DASH : l.save + "%"}</div></div>`;
+            <div class="r retail">${money(l.retailPerSpace)}</div><div class="r save">${l.save == null ? DASH : l.save + "%"}</div>
+            <div class="r map">${l.mapUrl ? `<a class="${l.mapExact ? "exact" : "plain"}" href="${esc(l.mapUrl)}" target="_blank" rel="noopener" title="${l.mapExact ? "Cemetery map with this section highlighted" : "Cemetery map"}">${l.mapExact ? "Section" : "Map"}&nbsp;↗</a>` : DASH}</div></div>`;
         }
       }
     }).join("");

@@ -24,7 +24,7 @@
     --sand-ink: #54493F;
     --serif: 'DM Serif Display', Georgia, serif;
     --sans: 'DM Sans', system-ui, sans-serif;
-    --grid: 52px minmax(0, 1fr) 164px 98px 86px 92px 84px 40px;  /* listing table columns */
+    --grid: 52px minmax(0, 1fr) 150px 98px 82px 88px 84px 40px 62px;  /* listing table columns */
   }
 
   /* ---------- page frame: 1056 x 816 px = 11 x 8.5 in ---------- */
@@ -154,6 +154,9 @@
   .row .all { font-weight: 500; white-space: nowrap; }
   .row .retail { color: var(--muted); white-space: nowrap; }
   .row .save { font-weight: 700; color: var(--terra); white-space: nowrap; }
+  .row .map { white-space: nowrap; font-size: 12px; }
+  .row .map a { text-decoration: none; color: var(--muted); font-weight: 500; }
+  .row .map a.exact { color: var(--sage); font-weight: 700; }
 
   /* ---------- back page ---------- */
   .back-photo { position: relative; width: 960px; height: 220px; border-radius: 16px; overflow: hidden; flex-shrink: 0; }
@@ -187,6 +190,7 @@ body.bw .pill.ready { background: #000; color: #fff; }
 body.bw .pill.ready .dot { background: #fff; }
 body.bw .pill.d14 { border-style: dashed; }
 body.bw .row .ref, body.bw .row .save { color: #000; }
+body.bw .row .map a { color: #000; }
 body.bw .contact { background: #fff; color: #000; border: 1.5px solid #000; }
 body.bw .contact a.tel { background: #000; color: #fff; }
 body.bw .contact a.mail { border-color: #000; color: #000; }

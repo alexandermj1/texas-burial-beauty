@@ -1,11 +1,13 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, ArrowUp, ArrowDown, Download, Printer, Search, FileSpreadsheet, SlidersHorizontal, ChevronDown, ChevronRight, ExternalLink, RefreshCw, CheckCircle2, Clock3, AlertCircle, Circle, FileText, ArrowLeft } from "lucide-react";
+import { ArrowUpDown, ArrowUp, ArrowDown, Download, Printer, Search, FileSpreadsheet, SlidersHorizontal, ChevronDown, ChevronRight, ExternalLink, RefreshCw, CheckCircle2, Clock3, AlertCircle, Circle, FileText, ArrowLeft, MapPin } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { buildSheetRow, sheetEligible, type SheetRow, type SheetRecord, type SheetDocument, type SheetContract, type SheetCemetery, type PaperworkState } from "@/lib/priceSheet";
+import { type SheetRow, type PaperworkState } from "@/lib/priceSheet";
+import { loadPriceSheet } from "@/lib/priceSheetData";
+import { sheetMapLink } from "@/lib/sheetMapLink";
 import { assignRefs, buildPartnerSheet, partnerSheetForRegion } from "@/lib/partnerPriceSheet";
 import { layoutPartnerSheet, renderPartnerSheet } from "@/lib/partnerPriceSheetHtml";
 import sheetLogo from "@/assets/price-sheet/logo.png.asset.json";
@@ -47,18 +49,6 @@ const HEADERS: { key: Key; label: string; num?: boolean }[] = [
   { key: "buyerTotal", label: "Final buyer total", num: true }, { key: "adjustmentFee", label: "Adjustment fee", num: true }, { key: "profit", label: "Our gross earnings", num: true },
   { key: "pctRetail", label: "% of retail", num: true }, { key: "status", label: "Status" },
 ];
-
-// Every read is paginated and errors are explicit: never present a truncated sheet as complete.
-async function readPages<T>(query: (start: number, end: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
-  const result: T[] = [];
-  for (let start = 0; ; start += 1000) {
-    const { data, error } = await query(start, start + 999);
-    if (error) throw new Error(error.message);
-    const page = (data || []) as T[];
-    result.push(...page);
-    if (page.length < 1000) return result;
-  }
-}
 
 const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
   const [rows, setRows] = useState<SheetRow[]>([]);
@@ -103,31 +93,9 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
     if (!silent) setLoading(true);
     (async () => {
       try {
-        const [submissions, directory, savedRefs] = await Promise.all([
-          readPages<SheetRecord>((start, end) => supabase.from("contact_submissions")
-            .select("id,name,email,source,customer_kind,cemetery,cemetery_city,lawn,section,space_numbers,property_type,plot_count,spaces,quote_amount,accepted_quote_amount,transfer_fee_amount,cemetery_retail,buyer_fees,quote_response,quote_responded_at,sold_at,closed_at,reserved_until,listing_live_at,la_signed_at,contracts_completed_at,documents_requested_at,documents_completed_at,ownership_answers,pipeline_stage_override,listing_number")
-            .is("deleted_at", null).is("archived_at", null)
-            .or("quote_response.eq.accepted,la_signed_at.not.is.null,listing_live_at.not.is.null,documents_completed_at.not.is.null,contracts_completed_at.not.is.null")
-            .order("id").range(start, end)),
-          readPages<SheetCemetery>((start, end) => supabase.from("texas_cemeteries").select("name,city,region,transfer_fee").is("deleted_at", null).order("id").range(start, end)),
-          readPages<{ submission_id: string; ref: string }>((start, end) => supabase.from("price_sheet_refs").select("submission_id,ref").order("submission_id").range(start, end)),
-        ]);
-        const eligible = submissions.filter(sheetEligible);
-        const documentGroups = await Promise.all(Array.from({ length: Math.ceil(eligible.length / 100) }, (_, index) => {
-          const ids = eligible.slice(index * 100, (index + 1) * 100).map(s => s.id);
-          return readPages<SheetDocument>((start, end) => supabase.from("submission_documents").select("submission_id,status,doc_code,document_type,label,person_name,manual_override,required_state,needs_notary,file_url,file_urls").is("deleted_at", null).in("submission_id", ids).order("id").range(start, end));
-        }));
-        const contractGroups = await Promise.all(Array.from({ length: Math.ceil(eligible.length / 100) }, (_, index) => {
-          const ids = eligible.slice(index * 100, (index + 1) * 100).map(s => s.id);
-          return readPages<SheetContract>((start, end) => (supabase.from("contracts") as any).select("id,submission_id,kind,status,signed_at,notarized_at,signer:fill_data->>principal_name").is("deleted_at", null).neq("status", "void").in("submission_id", ids).order("id").range(start, end));
-        }));
-        const contractsById = new Map<string, SheetContract[]>();
-        for (const c of contractGroups.flat()) contractsById.set(c.submission_id, [...(contractsById.get(c.submission_id) || []), c]);
-        const byId = new Map<string, SheetDocument[]>();
-        for (const doc of documentGroups.flat()) byId.set(doc.submission_id, [...(byId.get(doc.submission_id) || []), doc]);
+        const loaded = await loadPriceSheet();
         if (live) {
-          setError(""); setRefs(new Map(savedRefs.map(r => [r.submission_id, r.ref])));
-          setRows(eligible.map(s => buildSheetRow(s, byId.get(s.id) || [], directory, Date.now(), contractsById.get(s.id) || [])));
+          setError(""); setRefs(loaded.refs); setRows(loaded.rows);
           setUpdated(new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
         }
       } catch (e) { if (live) setError(e instanceof Error ? e.message : "The full price sheet could not be loaded."); }
@@ -149,6 +117,8 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
         return (typeof av === "number" && typeof bv === "number" ? av - bv : String(av).localeCompare(String(bv))) * sort.dir || a.cemetery.localeCompare(b.cemetery) || a.id.localeCompare(b.id);
       });
   }, [rows, refs, q, scope, metro, status, docsFilter, sort]);
+  // Each plot's map link: its section highlighted where the record settles on one, otherwise the cemetery's plain map.
+  const maps = useMemo(() => new Map(rows.map(r => [r.id, sheetMapLink({ cemetery: r.directoryName || r.cemetery, city: r.directoryCity || r.city, lawn: r.lawn, section: r.section })])), [rows]);
   const allAreas = useMemo(() => buildPartnerSheet(rows, refs), [rows, refs]);
   const areas = useMemo(() => allAreas.regions.filter(r => allAreas.cemeteries.some(c => c.region === r.code && allAreas.listings.some(l => l.cemetery === c.id))), [allAreas]);
   const partner = useMemo(() => partnerSheetForRegion(allAreas, area === "all" || !areas.some(r => r.code === area) ? null : area), [allAreas, area, areas]);
@@ -173,10 +143,10 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
   const toggleSort = (key: Key) => setSort(s => ({ key, dir: s.key === key && s.dir === 1 ? -1 : 1 }));
   const exportCsv = useCallback(() => {
     const esc = (v: unknown) => { const text = String(v ?? ""); return `"${(/^[=+@-]/.test(text) ? "'" : "") + text.replace(/"/g, '""')}"`; };
-    const csv = [[esc("Mortuary sheet ref")].concat(COLS.map(c => esc(c.label))).concat([esc("Buyer AI eligible"), esc("Checks / discrepancies")]).join(","), ...view.map(r => [esc(refs.get(r.id) || "")].concat(COLS.map(c => esc(c.key === "documentState" ? PAPERWORK[r.documentState].label : r[c.key]))).concat([esc(r.aiEligible ? "Yes" : "No"), esc(r.issues.join(" | "))]).join(","))].join("\r\n");
+    const csv = [[esc("Mortuary sheet ref")].concat(COLS.map(c => esc(c.label))).concat([esc("Map link"), esc("Map shows"), esc("Buyer AI eligible"), esc("Checks / discrepancies")]).join(","), ...view.map(r => [esc(refs.get(r.id) || "")].concat(COLS.map(c => esc(c.key === "documentState" ? PAPERWORK[r.documentState].label : r[c.key]))).concat([esc(maps.get(r.id)?.url || ""), esc(!maps.get(r.id) ? "No map" : maps.get(r.id)!.exact ? `${maps.get(r.id)!.section} highlighted` : "Whole cemetery"), esc(r.aiEligible ? "Yes" : "No"), esc(r.issues.join(" | "))]).join(","))].join("\r\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a"); a.href = url; a.download = `price-sheet-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url);
-  }, [view, refs]);
+  }, [view, refs, maps]);
   const openRecord = (id: string) => { onClose(); onOpenSubmission?.(id); };
   const field = (label: string, value: string) => <div className="flex justify-between gap-4 border-b border-border/50 py-2 text-xs"><dt className="text-muted-foreground">{label}</dt><dd className="text-right font-medium tabular-nums">{value}</dd></div>;
 
@@ -224,12 +194,13 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
         </div>
       </div>
       <div className="min-h-[260px] shrink-0 overflow-auto sm:min-h-0 sm:flex-1" aria-busy={loading}>
-        {error ? <div role="alert" className="p-8 text-sm"><p className="font-medium text-destructive">The complete sheet could not be verified.</p><p className="mt-2 text-muted-foreground">{error}</p><Button variant="outline" className="mt-4" onClick={() => refresh(false)}><RefreshCw /> Try again</Button></div> : loading ? <div className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground"><RefreshCw className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Checking all records…</div> : !view.length ? <p className="p-12 text-center text-sm text-muted-foreground">No inventory matches these filters.</p> : <table className="w-full min-w-[1180px] border-collapse text-xs">
-          <thead className="sticky top-0 z-20 bg-muted/95 backdrop-blur"><tr>{HEADERS.map(c => <th key={c.key} aria-sort={sort.key === c.key ? sort.dir === 1 ? "ascending" : "descending" : "none"} className={`border-b border-border px-3 py-3 ${c.num ? "text-right" : "text-left"}`}><Button variant="ghost" onClick={() => toggleSort(c.key)} className={`h-auto gap-1 p-0 text-[11px] hover:bg-transparent ${sort.key === c.key ? "text-foreground" : "text-muted-foreground"}`}>{c.label}{sort.key !== c.key ? <ArrowUpDown className="!h-3 !w-3" /> : sort.dir === 1 ? <ArrowUp className="!h-3 !w-3" /> : <ArrowDown className="!h-3 !w-3" />}</Button></th>)}<th className="w-12"><span className="sr-only">Details</span></th></tr></thead>
+        {error ? <div role="alert" className="p-8 text-sm"><p className="font-medium text-destructive">The complete sheet could not be verified.</p><p className="mt-2 text-muted-foreground">{error}</p><Button variant="outline" className="mt-4" onClick={() => refresh(false)}><RefreshCw /> Try again</Button></div> : loading ? <div className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground"><RefreshCw className="h-4 w-4 animate-spin motion-reduce:animate-none" /> Checking all records…</div> : !view.length ? <p className="p-12 text-center text-sm text-muted-foreground">No inventory matches these filters.</p> : <table className="w-full min-w-[1280px] border-collapse text-xs">
+          <thead className="sticky top-0 z-20 bg-muted/95 backdrop-blur"><tr>{HEADERS.map((c, i) => <Fragment key={c.key}>{i === 1 && <th className="border-b border-border px-3 py-3 text-left text-[11px] font-medium text-muted-foreground print:hidden">Map</th>}<th aria-sort={sort.key === c.key ? sort.dir === 1 ? "ascending" : "descending" : "none"} className={`border-b border-border px-3 py-3 ${c.num ? "text-right" : "text-left"}`}><Button variant="ghost" onClick={() => toggleSort(c.key)} className={`h-auto gap-1 p-0 text-[11px] hover:bg-transparent ${sort.key === c.key ? "text-foreground" : "text-muted-foreground"}`}>{c.label}{sort.key !== c.key ? <ArrowUpDown className="!h-3 !w-3" /> : sort.dir === 1 ? <ArrowUp className="!h-3 !w-3" /> : <ArrowDown className="!h-3 !w-3" />}</Button></th></Fragment>)}<th className="w-12"><span className="sr-only">Details</span></th></tr></thead>
           <tbody>{view.map(r => {
             const p = PAPERWORK[r.documentState]; const isOpen = expanded === r.id;
             return <Fragment key={r.id}><tr data-paperwork={r.documentState} className="price-sheet-row border-b border-border/60 transition-colors">
               <td className="max-w-[230px] px-4 py-4"><Button variant="link" className="h-auto max-w-full justify-start whitespace-normal p-0 text-left font-semibold text-foreground" onClick={() => openRecord(r.id)}>{r.cemetery}</Button><p className="mt-1 text-[11px] text-muted-foreground">{r.seller}{r.listingNumber ? ` · #${r.listingNumber}` : ""}{refs.get(r.id) ? <span className="ml-1 font-semibold text-primary"> · {refs.get(r.id)}</span> : null}</p><p className="mt-1 text-[11px] text-muted-foreground">{[r.location, r.propertyType].filter(Boolean).join(" · ") || "Location to confirm"}</p></td>
+              <td className="px-3 py-4">{maps.get(r.id) ? <a href={maps.get(r.id)!.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-primary underline-offset-2 hover:underline"><MapPin className="h-3.5 w-3.5" />{maps.get(r.id)!.exact ? "Section map" : "Cemetery map"}</a> : <span className="text-muted-foreground">No map yet</span>}{maps.get(r.id)?.exact && <span className="mt-1 block max-w-32 truncate text-[10px] text-muted-foreground">{maps.get(r.id)!.section} highlighted</span>}{maps.get(r.id) && !maps.get(r.id)!.exact && <span className="mt-1 block text-[10px] text-muted-foreground">section not placed</span>}</td>
               <td className="max-w-36 px-3 py-4 text-muted-foreground">{r.metro}<span className="mt-1 block text-[11px]">{r.city}</span></td>
               <td className="px-3 py-4"><p className="text-sm font-semibold tabular-nums">{r.docsReceived}/{r.docsTotal} <span className="text-[10px] font-normal text-muted-foreground">uploaded</span></p><p className="mb-1 text-sm font-semibold tabular-nums">{r.docsAtGlendale}/{r.docsTotal} <span className="text-[10px] font-normal text-muted-foreground">at Glendale</span>{r.docsSellerPosted > 0 && <span className="block text-[10px] font-normal text-muted-foreground">{r.docsSellerPosted} counted from seller's "posted" tick</span>}</p><span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-medium ${p.cls}`}><p.Icon className="h-3.5 w-3.5" />{r.paperwork.staffComplete ? "Complete · staff confirmed" : r.paperwork.allAtGlendale ? "Complete · all at Glendale" : r.documentState === "not_requested" && r.status === "Agreement signed" ? "Agreement only" : p.label}</span>{r.docsTotal === 0 && <span className="mt-1 block text-[10px] text-muted-foreground">Checklist not confirmed</span>}{r.paperwork.staffComplete && r.paperwork.conflicts.length > 0 && <span className="mt-1 block text-[10px] text-muted-foreground">Checklist needs reconciling</span>}{r.issues.length > 0 && <Button variant="link" className="mt-1 h-auto p-0 text-[11px] text-muted-foreground" onClick={() => setExpanded(isOpen ? null : r.id)}>{r.issues.length} check{r.issues.length === 1 ? "" : "s"}</Button>}</td>
               <td className="px-3 py-4 text-right tabular-nums">{r.plots ?? "—"}</td>
@@ -239,7 +210,7 @@ const PriceSheetDialog = ({ open, onClose, onOpenSubmission }: Props) => {
               <td className="px-3 py-4 text-right tabular-nums text-muted-foreground">{percent(r.pctRetail)}<span className="mt-1 block text-[10px] text-muted-foreground">{percent(r.pctRetailBundle)} bundle</span></td>
               <td className="px-3 py-4"><p className="whitespace-nowrap font-medium">{r.status}</p><p className="mt-1 max-w-32 text-[10px] text-muted-foreground">{!r.aiEligible ? "Pricing / listing check needed" : r.documentState === "complete" ? "Paperwork returned" : "Transfer not ready"}</p></td>
               <td className="px-2"><Button variant="ghost" size="icon" aria-label={`Details for ${r.seller}`} aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : r.id)}>{isOpen ? <ChevronDown /> : <ChevronRight />}</Button></td>
-            </tr>{isOpen && <tr><td colSpan={12} className="border-b border-border bg-muted/20 px-6 py-5"><div className="grid grid-cols-3 gap-8">
+            </tr>{isOpen && <tr><td colSpan={13} className="border-b border-border bg-muted/20 px-6 py-5"><div className="grid grid-cols-3 gap-8">
               <section><h4 className="mb-2 font-semibold">Price & proceeds</h4><dl>{field("Property price / space", money(r.netPerSpace))}{field("Property price · all spaces", money(r.sellerTotal))}{field("Seller commission · 15% of property", money(r.sellerCommission))}{field("Seller receives", money(r.sellerProceeds))}{field("Cemetery price / space", money(r.retail))}{field("Cemetery price · all spaces", money(r.retailTotal))}{field("Accepted", date(r.acceptedAt))}</dl></section>
               <section><h4 className="mb-2 font-semibold">Final buyer price & our earnings</h4><dl>{field("Transfer fee · once per purchase", money(r.transferFee))}{field("Buyer commission · 15% of property + transfer", money(r.buyerCommission))}{field("Other buyer fees", money(r.extraFees))}{field("Brokerage adjustment · to 70% of retail", money(r.adjustmentFee))}{field("Buyer pays · all spaces together", money(r.buyerTotal))}{field("Buyer total excluding transfer fee · all spaces", money(r.buyerTotalExcludingTransfer))}{field("Buyer pays · separate space", money(r.buyerPerSpace))}{field("Separate space excluding transfer fee", money(r.buyerPerSpaceExcludingTransfer))}{field("Our gross earnings · commissions + adjustment", money(r.profit))}</dl>{r.pricing.together && r.pricing.together.buyerFees.length > 0 && <p className="mt-2 text-[11px] text-muted-foreground">{r.pricing.together.buyerFees.map(f => `${f.label}: ${money(f.amount)}`).join(" · ")}</p>}<p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">The adjustment is added only when needed to reach 70% of saved retail. Higher totals stay unchanged. Gross earnings exclude operating costs, referral costs and upfront listing fees; other buyer fees are not assumed to be profit.</p></section>
               <section><h4 className="mb-2 font-semibold">Paperwork & listing evidence</h4><dl>{field("Recorded pipeline stage", r.stage)}{field("Buyer AI timing evidence", r.paperwork.aiReadiness)}{field("Uploaded", `${r.docsReceived} / ${r.docsTotal}`)}{field("At Glendale", `${r.docsAtGlendale} / ${r.docsTotal}`)}</dl>{r.paperwork.outstanding.length > 0 && <ul className="mt-3 space-y-1 text-[11px] text-muted-foreground">{r.paperwork.outstanding.map((i, n) => <li key={n}>{i.label}{i.person && !i.label.includes(i.person) ? ` — ${i.person}` : ""}: {i.uploaded ? "copy uploaded, original not logged at Glendale" : "not uploaded yet"}</li>)}</ul>}{r.issues.length > 0 && <ul className="mt-3 space-y-2 text-[11px] text-accent">{r.issues.map(issue => <li key={issue} className="flex gap-2"><AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />{issue}</li>)}</ul>}<Button variant="outline" size="sm" className="mt-4" onClick={() => openRecord(r.id)}><ExternalLink /> Open seller record</Button></section>
