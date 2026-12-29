@@ -1,6 +1,6 @@
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { useEffect, useState } from "react";
-import { useFormTimer } from "@/lib/formTimer";
+import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useNavigate } from "@/lib/router-compat";
 import { Loader2, Phone } from "lucide-react";
 
@@ -114,6 +114,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
       details,
       message: details,
       form_seconds: formTimer.seconds(),
+      form_page: formPage(),
       created_at: new Date().toISOString(),
     });
 

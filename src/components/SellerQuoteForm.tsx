@@ -3,7 +3,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, Check, Upload, Lock, X, FileText, User, MapPin, FileSignature, Paperclip } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useFormTimer } from "@/lib/formTimer";
+import { formPage, useFormTimer } from "@/lib/formTimer";
 import CemeteryPicker from "@/components/CemeteryPicker";
 import PhoneUploadQR from "@/components/PhoneUploadQR";
 
@@ -211,6 +211,7 @@ const SellerQuoteForm = ({
       purchase_info: form.purchaseInfo.trim() || null,
       seller_attachments: files,
       form_seconds: formTimer.seconds(),
+      form_page: formPage(),
       created_at: new Date().toISOString(),
     });
     if (error) {

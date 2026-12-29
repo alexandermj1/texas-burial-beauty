@@ -24,6 +24,11 @@ describe("new inquiry email to the owners", () => {
     expect(fmtFormTime(45)).toBe("45 sec");
     expect(fmtFormTime(120)).toBe("2 min");
     expect(fmtFormTime(3900)).toBe("1 hr 5 min");
+    const page = (v: unknown) => Object.fromEntries(inquirySections({ ...buyer, form_page: v }).contact)["Page the form was on"];
+    expect(page("/cemeteries/restland-memorial-park?x=1")).toBe("texascemeterybrokers.com/cemeteries/restland-memorial-park");
+    expect(page("/")).toBe("texascemeterybrokers.com (home page)");
+    expect(page("//evil.example")).toBeUndefined();
+    expect(page(null)).toBeUndefined();
     expect(Object.fromEntries(inquirySections({ ...buyer, form_seconds: 134 }).contact)["Time to fill in the form"]).toBe("2 min 14 sec");
     expect(Object.fromEntries(inquirySections(buyer).contact)["Time to fill in the form"]).toBeUndefined();
   });

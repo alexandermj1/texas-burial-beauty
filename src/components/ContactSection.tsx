@@ -2,7 +2,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion } from "framer-motion";
 import { Phone, Mail, ArrowRight, Send } from "lucide-react";
 import { useState } from "react";
-import { useFormTimer } from "@/lib/formTimer";
+import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useNavigate } from "@/lib/router-compat";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +34,7 @@ const ContactSection = () => {
       state: "TX",
       inquiry_channel: "texas_contact",
       form_seconds: formTimer.seconds(),
+      form_page: formPage(),
       created_at: new Date().toISOString(),
     });
     if (error) {

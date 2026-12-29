@@ -2,7 +2,7 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, ArrowRight, Check, Building2, DollarSign, Calendar, Search, MessageSquare, Send } from "lucide-react";
 import { useState } from "react";
-import { useFormTimer } from "@/lib/formTimer";
+import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useNavigate } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -116,6 +116,7 @@ const GeneralInquiryForm = () => {
       state: "TX",
       inquiry_channel: "texas_contact",
       form_seconds: formTimer.seconds(),
+      form_page: formPage(),
       created_at: new Date().toISOString(),
     });
     if (error) {
@@ -237,6 +238,7 @@ const BuyInquiryForm = () => {
       message: details,
       details,
       form_seconds: formTimer.seconds(),
+      form_page: formPage(),
       created_at: new Date().toISOString(),
     });
     if (error) {

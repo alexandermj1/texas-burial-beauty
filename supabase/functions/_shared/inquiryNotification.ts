@@ -84,6 +84,13 @@ const fmtSize = (n: unknown) => {
 };
 
 /** "2 min 14 sec" from the seconds the website form recorded; empty when it was not timed. */
+/** The website page a form was sent from, as an address staff can read and open. */
+export function fmtFormPage(v: unknown): string {
+  const path = String(v ?? "").trim().split(/[?#\s]/)[0] ?? "";
+  if (!path.startsWith("/") || path.startsWith("//")) return "";
+  return "texascemeterybrokers.com" + (path === "/" ? " (home page)" : path.slice(0, 300));
+}
+
 export function fmtFormTime(v: unknown): string {
   const n = Number(v);
   if (v === null || v === undefined || v === "" || !Number.isFinite(n) || n < 0) return "";
@@ -115,6 +122,7 @@ export function inquirySections(s: Inquiry, ctx: InquiryContext = {}) {
   push(contact, "Phone", s.phone);
   push(contact, "Preferred contact", s.preferred_contact);
   push(contact, "Came in through", formName(s));
+  push(contact, "Page the form was on", fmtFormPage(s.form_page));
   push(contact, "Received", fmtDT(s.created_at));
   push(contact, "Time to fill in the form", fmtFormTime(s.form_seconds));
 

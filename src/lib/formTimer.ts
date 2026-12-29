@@ -25,3 +25,9 @@ export function useFormTimer() {
     };
   }, []);
 }
+
+/** The page a form was sent from: its path only, never the query string. */
+export function formPage(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.location.pathname.slice(0, 300) || "/";
+}

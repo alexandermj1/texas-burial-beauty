@@ -1,0 +1,2 @@
+ALTER TABLE public.contact_submissions ADD COLUMN IF NOT EXISTS form_page text;
+ALTER TABLE public.contact_submissions ADD CONSTRAINT contact_submissions_form_page_len CHECK (form_page IS NULL OR char_length(form_page) <= 300) NOT VALID;

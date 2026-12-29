@@ -4,7 +4,7 @@ import type { MetroTrial } from "./buyer/metroTrial";
 import { assignOpening, measure, type Opening } from "./buyer/opening";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFormTimer } from "@/lib/formTimer";
+import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
@@ -327,6 +327,7 @@ const BuyerWizard = ({
       details,
       message: details,
       form_seconds: formTimer.seconds(),
+      form_page: formPage(),
       created_at: new Date().toISOString(),
     });
     setSubmitting(false);
