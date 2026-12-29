@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { cleanAttentionText, taskSteps } from "@/lib/attentionText";
 import { useToast } from "@/hooks/use-toast";
 import AiVisuals, { type AiVisual } from "./AiVisuals";
@@ -165,7 +164,6 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
   const [subject, setSubject] = useState(a.email_subject ?? "");
   const [body, setBody] = useState(a.email_body ?? "");
   const [decisionReason, setDecisionReason] = useState("");
-  const [staffCompleted, setStaffCompleted] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const attention = HUMAN_ATTENTION_RELEASED ? parseHumanAttention(a.payload?.human_attention) : null;
   const baseMeta = (AI_TYPE_META[a.action_type] ?? AI_TYPE_META["add_note"])!;
@@ -175,7 +173,8 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
 
   const approve = async () => {
     if (prerequisites.length) return;
-    if (attention && !decisionReason.trim()) {
+    // Sending the answer is itself the confirmation that the task was done: no separate tick box.
+    if (humanTask && !decisionReason.trim()) {
       toast({ title: "What did you find?", description: "Add the result of your check or call before resolving it." });
       return;
     }
@@ -184,7 +183,7 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
        if (EMAIL_TYPES.includes(a.action_type) && (body !== a.email_body || subject !== a.email_subject)) {
         await supabase.from("ai_agent_actions" as never).update({ email_body: body, email_subject: subject } as never).eq("id", a.id);
       }
-      const r = await callSellerAgent({ action: "execute", action_id: a.id, reason: decisionReason.trim(), staff_completed: humanTask && staffCompleted });
+      const r = await callSellerAgent({ action: "execute", action_id: a.id, reason: decisionReason.trim(), staff_completed: humanTask });
       const op = r?.client_op as ({ kind: string; action_id: string } & Record<string, unknown>) | null | undefined;
       if (op?.kind === "change_cemetery") {
         // Same audited reassignment as the Change cemetery button.
@@ -284,10 +283,9 @@ export default function AiActionCard({ action: a, sellerName, sellerSub, onOpenS
             {prerequisites.map(p => <a key={p.id} className="block text-primary underline underline-offset-2" href={`#ai-action-${p.id}`}>{AI_TYPE_META[p.action_type]?.approve ?? p.action_type.replace(/_/g, " ")}</a>)}
           </div>}
           {humanTask ? <div className="space-y-1.5"><label htmlFor={`findings-${a.id}`} className="text-sm font-medium text-foreground">{streamlined && attention?.outcome_needed ? cleanAttentionText(attention.outcome_needed) : "What happened / what did you find?"}</label><Textarea id={`findings-${a.id}`} aria-label="Staff findings" rows={3} maxLength={2000} value={decisionReason} onChange={e => setDecisionReason(e.target.value)} placeholder={streamlined ? "Type what happened or what you found" : attention?.outcome_needed ?? "Record the call result, findings or confirmation of the staff-only task."} /></div> : streamlined ? null : <Textarea aria-label="Decision reason" rows={2} maxLength={2000} value={decisionReason} onChange={e => setDecisionReason(e.target.value)} placeholder="Why accept or decline? (optional)" />}
-          {humanTask && <label className="flex items-start gap-2 text-sm text-foreground"><Checkbox checked={staffCompleted} onCheckedChange={v => setStaffCompleted(v === true)} className="mt-0.5" />{streamlined ? "I've done this task" : "I have completed this staff task and recorded the findings above."}</label>}
         <div className={streamlined ? "flex flex-wrap items-center justify-end gap-3" : "flex flex-wrap gap-2"}>
           {streamlined && <button type="button" onClick={() => setDeclining((v) => !v)} disabled={busy} className="text-sm text-muted-foreground hover:text-foreground">{humanTask ? "Not needed" : "Decline"}</button>}
-          <Button size="sm" onClick={approve} disabled={busy || prerequisites.length > 0 || (humanTask && (!staffCompleted || !decisionReason.trim()))} className="h-auto min-h-9 whitespace-normal text-left">
+          <Button size="sm" onClick={approve} disabled={busy || prerequisites.length > 0} className="h-auto min-h-9 whitespace-normal text-left">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4 mr-1" />{streamlined && humanTask ? "Send findings to AI" : meta!.approve}</>}
           </Button>
           {!streamlined && <Button size="sm" variant="outline" onClick={() => { setWhy(decisionReason); setDeclining((v) => !v); }} disabled={busy}><X className="w-4 h-4 mr-1" />{humanTask ? "Task not needed…" : "Decline"}</Button>}
