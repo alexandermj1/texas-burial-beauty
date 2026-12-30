@@ -26,14 +26,16 @@ describe("Embedded buyer enquiries", () => {
     render(await withRouter(<BuyerWizard variant="embedded" source="cost_guide_wizard" inquiryChannel="texas_cost_guide" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Pre-Need \(Future\)/ }));
+    // Location comes first; the burial-and-funeral question follows it.
+    expect(screen.queryByRole("button", { name: /burial and funeral together/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Any cemetery in Greater Houston/ }));
     // Buyers planning ahead are asked about insurance and must answer before moving on.
     const onward = await screen.findByRole("button", { name: "Continue" });
     expect(onward).toBeDisabled();
     expect(screen.queryByText(/budget/i)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Yes, burial and funeral together/ }));
     fireEvent.click(onward);
-    fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Any cemetery in Greater Houston/ }));
     const submit = await screen.findByRole("button", { name: "Get options" });
     expect(submit).toBeDisabled();
     fireEvent.change(screen.getByRole("textbox", { name: "First name" }), { target: { value: "Form Check" } });
@@ -60,6 +62,8 @@ describe("Embedded buyer enquiries", () => {
     render(await withRouter(<BuyerWizard variant="embedded" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Within 6 Months/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Any cemetery in Greater Houston/ }));
     expect(await screen.findByRole("button", { name: /Yes, burial and funeral together/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
@@ -69,8 +73,6 @@ describe("Embedded buyer enquiries", () => {
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /At-Need \(Now\)/ }));
     // Needed right away: no insurance question, only how many plots.
-    expect(screen.queryByRole("button", { name: /burial and funeral together/ })).toBeNull();
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
     fireEvent.click(await screen.findByRole("button", { name: /^Third Cemetery/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Test Cemetery/ }));
@@ -78,6 +80,8 @@ describe("Embedded buyer enquiries", () => {
     // Changing their mind removes a cemetery without losing the others.
     fireEvent.click(screen.getByRole("button", { name: "Remove Second Cemetery" }));
     fireEvent.click(screen.getByRole("button", { name: /Continue with 2 cemeteries/ }));
+    expect(screen.queryByRole("button", { name: /burial and funeral together/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     fireEvent.change(await screen.findByRole("textbox", { name: "First name" }), { target: { value: "Multi Check" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "multi-check@example.invalid" } });
     fireEvent.click(screen.getByRole("button", { name: "Get options" }));
@@ -92,7 +96,7 @@ describe("Embedded buyer enquiries", () => {
 it('saves the chosen 3D configuration and quantity through the buyer flow', async () => {
   render(await withRouter(<BuyerWizard />, '/buy?opening=3d'));
   fireEvent.click(screen.getByRole('button',{name:'View all 8'}));
-  fireEvent.click(screen.getByRole('button',{name:'Cremation niche'}));
+  fireEvent.click(screen.getByRole('button',{name:/^Cremation niche/}));
   fireEvent.click(screen.getByRole('button',{name:'Two urns'}));
   fireEvent.click(screen.getByRole('button',{name:'Add one'}));
   fireEvent.change(screen.getByRole('combobox'),{target:{value:'separate'}});
@@ -124,9 +128,9 @@ it.each([
     const click = async (name: RegExp) => fireEvent.click(await screen.findByRole('button', {name}));
     await click(version === '3d' ? /Choose this type/ : /Burial Plot Traditional/);
     await click(/At-Need \(Now\)/);
-    if (version === 'classic') await click(/^Continue$/);
     await click(/Greater Houston 3 cemeteries/);
     await click(/Any cemetery in Greater Houston/);
+    if (version === 'classic') await click(/^Continue$/);
     fireEvent.change(await screen.findByRole('textbox', {name:'First name'}), {target:{value:'Homepage Check'}});
     fireEvent.change(screen.getByRole('textbox', {name:'Email'}), {target:{value:'homepage-check@example.invalid'}});
     await click(/Get options/);
@@ -156,9 +160,9 @@ it.each([
     const click = async (name:RegExp) => fireEvent.click(await screen.findByRole('button',{name}));
     await click(version==='3d'? /Choose this type/:/Burial Plot Traditional/);
     await click(/At-Need \(Now\)/);
-    if (version === 'classic') await click(/^Continue$/);
     await click(/Greater Houston 3 cemeteries/);
     await click(/Any cemetery in Greater Houston/);
+    if (version === 'classic') await click(/^Continue$/);
     fireEvent.change(await screen.findByRole('textbox',{name:'First name'}),{target:{value:'Test Buyer'}});
     fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
     insert.mockResolvedValueOnce({error:{message:'test failure'}});

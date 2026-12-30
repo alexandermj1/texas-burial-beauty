@@ -187,7 +187,12 @@ const BuyerWizard = ({
   // Step 3 asks how many spaces (unless the 3D chooser already did) and, for buyers planning ahead, about insurance.
   const preneed = selections.timeline === "preneed" || selections.timeline === "soon";
   const needsDetails = !choice || preneed;
-  const back = () => { if (step > 1) setStep((step === 4 && !needsDetails ? 2 : step - 1) as Step); };
+  // Order on screen: type, timeline, location, details, contact (owner moved location ahead of the funeral question, 30 Dec 2026).
+  const afterLocation: Step = needsDetails ? 3 : 5;
+  const back = () => {
+    if (step === 1) return;
+    setStep(step === 2 ? 1 : step === 4 ? 2 : step === 3 ? 4 : afterLocation === 3 ? 3 : 4);
+  };
 
   // Region counts
   const regionCounts = useMemo(() => {
@@ -279,8 +284,8 @@ const BuyerWizard = ({
   const steps = [
     { num: 1, label: "Type" },
     { num: 2, label: "Timeline" },
-    { num: 3, label: "Details" },
     { num: 4, label: "Location" },
+    { num: 3, label: "Details" },
     { num: 5, label: "Contact" },
   ].filter(s => s.num !== 3 || needsDetails);
   const position = steps.findIndex(s => s.num === step) + 1;
@@ -393,16 +398,16 @@ const BuyerWizard = ({
       </div>
 
       <div className="max-w-5xl mx-auto w-full flex items-center gap-2 mt-5">
-        {steps.map(s => (
+        {steps.map((s, i) => (
           <Button
             variant="ghost"
             key={s.num}
-            onClick={() => { if (s.num < step) setStep(s.num as Step); }}
-            disabled={s.num > step}
+            onClick={() => { if (i < position - 1) setStep(s.num as Step); }}
+            disabled={i > position - 1}
             className="group h-auto min-w-0 flex-1 flex flex-col items-center gap-1.5 p-0 rounded-none hover:bg-transparent"
             aria-label={`Step ${steps.indexOf(s) + 1}: ${s.label}`}
           >
-            <span className={`h-[3px] w-full rounded-full transition-all ${s.num <= step ? "bg-primary" : "bg-muted"}`} />
+            <span className={`h-[3px] w-full rounded-full transition-all ${i <= position - 1 ? "bg-primary" : "bg-muted"}`} />
             <span className={`text-[10px] tracking-wide ${s.num === step ? "text-foreground font-medium" : "text-muted-foreground"} hidden sm:inline`}>
               {steps.indexOf(s) + 1}. {s.label}
             </span>
@@ -480,7 +485,7 @@ const BuyerWizard = ({
                     key={t.id}
                     onClick={() => {
                       if (t.id === "immediate") update("insurance", "");
-                      pick("timeline", t.id, !choice || t.id !== "immediate" ? 3 : 4);
+                      pick("timeline", t.id, 4);
                     }}
                     className={`${cardBase} p-4 sm:p-5 ${selections.timeline === t.id ? cardActive : cardIdle}`}
                   >
@@ -512,7 +517,7 @@ const BuyerWizard = ({
                         key={o.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id))}
+                        onClick={() => (choice ? pick("insurance", o.id, 5) : update("insurance", o.id))}
                         whileHover={{ y: -3 }}
                         whileTap={{ scale: 0.98 }}
                         className={`relative flex h-full flex-col items-center rounded-2xl border-2 px-4 pb-5 pt-9 sm:px-6 text-center transition-colors ${both ? "bg-gradient-sage shadow-soft" : "bg-card"} ${active ? "border-primary" : both ? "border-primary/25 hover:border-primary/60" : "border-border hover:border-primary/40"}`}
@@ -582,7 +587,7 @@ const BuyerWizard = ({
                 <div className="mt-5 flex flex-col items-center gap-2">
                   <Button
                     type="button"
-                    onClick={() => setStep(4)}
+                    onClick={() => setStep(5)}
                     disabled={preneed && !selections.insurance}
                     className="rounded-full px-8"
                   >
@@ -682,7 +687,7 @@ const BuyerWizard = ({
                   </div>
 
                   <button
-                    onClick={() => { setChosenCemeteries([]); setTimeout(() => setStep(5), 180); }}
+                    onClick={() => { setChosenCemeteries([]); setTimeout(() => setStep(afterLocation), 180); }}
                     className={`${cardBase} w-full p-4 mb-4 text-left flex items-center justify-between gap-3 ${chosenCemeteries.length === 0 ? cardActive : cardIdle}`}
                   >
                     <span>
@@ -716,7 +721,7 @@ const BuyerWizard = ({
                       </div>
                       <Button
                         type="button"
-                        onClick={() => setStep(5)}
+                        onClick={() => setStep(afterLocation)}
                         className="mt-3 w-full rounded-full sm:w-auto"
                       >
                         Continue with {chosenCemeteries.length} {chosenCemeteries.length === 1 ? "cemetery" : "cemeteries"} →
