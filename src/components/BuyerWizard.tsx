@@ -42,7 +42,7 @@ const timelines = [
 
 // Asked of buyers who are planning ahead or buying within six months (owner's wording, 29 Dec 2026).
 const insuranceOptions = [
-  { id: "yes", label: "Yes, burial and funeral together", desc: "We'll check if bundling the two saves you more" },
+  { id: "yes", label: "Yes, burial and funeral together", desc: "Save approx. $4,000–$12,000 by bundling" },
   { id: "no", label: "Just the property", desc: "My funeral is already taken care of" },
 ];
 

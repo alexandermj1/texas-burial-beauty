@@ -241,7 +241,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
             <fieldset key={g.key}>
               <legend className={`${eyebrow} mb-3`}>{g.legend}</legend>
               <p className="mb-3 text-sm leading-relaxed text-[hsl(var(--parchment)/0.8)]">
-                Would you like to take care of the burial and the funeral together?
+                Would you like to take care of the burial and the funeral together? Bundling saves approx. $4,000–$12,000.
               </p>
               <div className="flex flex-wrap gap-2">
                 {g.opts.map((o) => {

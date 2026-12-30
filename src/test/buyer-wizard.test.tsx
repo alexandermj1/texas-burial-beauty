@@ -38,6 +38,9 @@ describe("Embedded buyer enquiries", () => {
     expect(submit).toBeDisabled();
     fireEvent.change(screen.getByRole("textbox", { name: "First name" }), { target: { value: "Form Check" } });
     expect(submit).toBeDisabled();
+    // We reply by email, so a phone number alone is not enough.
+    fireEvent.change(screen.getByRole("textbox", { name: "Phone number" }), { target: { value: "2145550100" } });
+    expect(submit).toBeDisabled();
     fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "form-check@example.invalid" } });
     fireEvent.click(submit);
     await waitFor(() => expect(insert).toHaveBeenCalledOnce());
