@@ -53,11 +53,19 @@ describe("Embedded buyer enquiries", () => {
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("inquiry-notification-email", { body: { submission_id: insert.mock.calls[0]![0].id } }));
   });
 
+  it("asks buyers who need a property within six months about covering the rest of the service", async () => {
+    render(await withRouter(<BuyerWizard variant="embedded" />));
+    fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Within 6 Months/ }));
+    expect(await screen.findByRole("button", { name: /Yes, check my bundled savings/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
+  });
+
   it("lets a buyer choose several cemeteries and records every one in the order chosen", async () => {
     render(await withRouter(<BuyerWizard variant="embedded" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /At-Need \(Now\)/ }));
-    // Not planning ahead: no insurance question, only how many plots.
+    // Needed right away: no insurance question, only how many plots.
     expect(screen.queryByRole("button", { name: /bundled savings/ })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));

@@ -7,7 +7,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X, ShieldCheck, MessageCircle, Plus, ArrowRight } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
 import cryptImg from "@/assets/property-types/mausoleum.png";
@@ -39,10 +39,10 @@ const timelines = [
   { id: "preneed", label: "Pre-Need (Future)", desc: "No rush — best deal possible" },
 ];
 
-// Asked only of buyers who are planning ahead (owner's wording, 29 Dec 2026).
+// Asked of buyers who are planning ahead or buying within six months (owner's wording, 29 Dec 2026).
 const insuranceOptions = [
-  { id: "yes", label: "Yes, check my bundled savings", desc: "See what it costs to cover the property and the service together" },
-  { id: "maybe", label: "Maybe, tell me more", desc: "A quick overview when we get back to you, no obligation" },
+  { id: "yes", label: "Yes, check my bundled savings", desc: "One plan for the property and the service" },
+  { id: "maybe", label: "Maybe, tell me more", desc: "A quick overview, no obligation" },
   { id: "no", label: "No thanks, just the property", desc: "We'll focus only on the space" },
 ];
 
@@ -184,7 +184,7 @@ const BuyerWizard = ({
   };
 
   // Step 3 asks how many spaces (unless the 3D chooser already did) and, for buyers planning ahead, about insurance.
-  const preneed = selections.timeline === "preneed";
+  const preneed = selections.timeline === "preneed" || selections.timeline === "soon";
   const needsDetails = !choice || preneed;
   const back = () => { if (step > 1) setStep((step === 4 && !needsDetails ? 2 : step - 1) as Step); };
 
@@ -294,10 +294,10 @@ const BuyerWizard = ({
     1: "Pick one — we'll tailor the options to suit.",
     2: "This helps us prioritize what to show you.",
     3: preneed
-      ? "The plot is only one piece of the puzzle. With optional funeral insurance, the casket, service and remaining fees are all covered too — so your family is completely looked after. Want us to check if bundling the two together saves you even more?"
+      ? "Optional funeral insurance covers the casket, service and fees. Bundling may save you more."
       : "Families often buy side-by-side spaces — we can hold adjacent plots together.",
     4: "Find your area, then choose one or more cemeteries.",
-    5: "Somebody from our team will look at your request and personally get back to you by email with the best options.",
+    5: "A member of our team will get back to you by email within 20 minutes with the best options, and prepare maps showing where each property is.",
   };
 
   const insuranceLabel = preneed ? insuranceOptions.find(o => o.id === selections.insurance)?.label ?? "" : "";
@@ -458,8 +458,8 @@ const BuyerWizard = ({
                   <button
                     key={t.id}
                     onClick={() => {
-                      if (t.id !== "preneed") update("insurance", "");
-                      pick("timeline", t.id, !choice || t.id === "preneed" ? 3 : 4);
+                      if (t.id === "immediate") update("insurance", "");
+                      pick("timeline", t.id, !choice || t.id !== "immediate" ? 3 : 4);
                     }}
                     className={`${cardBase} p-4 sm:p-5 ${selections.timeline === t.id ? cardActive : cardIdle}`}
                   >
@@ -482,23 +482,51 @@ const BuyerWizard = ({
               </div>}
 
               {preneed && (
-                <div className="grid sm:grid-cols-3 gap-3">
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
                   {insuranceOptions.map(o => {
                     const active = selections.insurance === o.id;
-                    return (
-                      <button
+                    const choose = () => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id));
+                    if (o.id === "yes") return (
+                      <motion.button
                         key={o.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id))}
-                        className={`${cardBase} p-4 sm:p-5 flex items-start justify-between gap-3 ${active ? cardActive : cardIdle}`}
+                        onClick={choose}
+                        whileHover={{ y: -3 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`group sm:row-span-2 text-left rounded-2xl border-2 p-5 sm:p-6 bg-gradient-sage shadow-soft transition-colors ${active ? "border-primary" : "border-primary/25 hover:border-primary/60"}`}
                       >
-                        <span>
-                          <span className="block font-display text-base sm:text-lg text-foreground leading-snug">{o.label}</span>
-                          <span className="block text-xs sm:text-sm text-muted-foreground mt-1">{o.desc}</span>
+                        <span aria-hidden className="flex items-center gap-2 text-xs sm:text-sm font-medium text-foreground">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1.5"><MapPin className="h-3.5 w-3.5 text-primary" />Property</span>
+                          <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" />Service</span>
                         </span>
-                        {active && <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-1" />}
-                      </button>
+                        <span className="mt-4 block font-display text-xl sm:text-2xl text-foreground leading-tight">{o.label}</span>
+                        <span className="mt-1.5 block text-sm text-muted-foreground">{o.desc}</span>
+                        <span aria-hidden className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${active ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground group-hover:bg-primary group-hover:text-primary-foreground"}`}>
+                          {active ? <><CheckCircle className="h-4 w-4" />Everything covered</> : <>Everything covered<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></>}
+                        </span>
+                      </motion.button>
+                    );
+                    const Icon = o.id === "maybe" ? MessageCircle : MapPin;
+                    return (
+                      <motion.button
+                        key={o.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={choose}
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`${cardBase} p-4 flex items-center gap-3 ${active ? cardActive : cardIdle}`}
+                      >
+                        <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${active ? "bg-primary text-primary-foreground" : "bg-muted text-primary"}`}>
+                          {active ? <CheckCircle className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-display text-base text-foreground leading-snug">{o.label}</span>
+                          <span className="block text-xs text-muted-foreground mt-0.5">{o.desc}</span>
+                        </span>
+                      </motion.button>
                     );
                   })}
                 </div>

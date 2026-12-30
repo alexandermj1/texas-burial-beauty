@@ -26,7 +26,7 @@ const TIMELINES = [
   { id: "preneed", label: "Planning ahead" },
 ];
 
-// Asked only of buyers who are planning ahead.
+// Asked of buyers who are planning ahead or buying within six months.
 const INSURANCE = [
   { id: "yes", label: "Yes, show me bundled options" },
   { id: "no", label: "Just the plot" },
@@ -83,7 +83,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
 
     const typeLabel = TYPES.find((t) => t.id === form.propertyType)?.label ?? form.propertyType;
     const timelineLabel = TIMELINES.find((t) => t.id === form.timeline)?.label ?? form.timeline;
-    const insuranceLabel = form.timeline === "preneed" ? INSURANCE.find((o) => o.id === form.insurance)?.label ?? null : null;
+    const insuranceLabel = form.timeline !== "immediate" ? INSURANCE.find((o) => o.id === form.insurance)?.label ?? null : null;
     const details = [
       `Cemetery: ${cemeteryName}`,
       `Property type: ${typeLabel}`,
@@ -237,12 +237,12 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
             </div>
           </div>
 
-          {(form.timeline === "preneed" ? [{ key: "insurance", legend: "Planning ahead", opts: INSURANCE }] : []).map((g) => (
+          {(form.timeline !== "immediate" ? [{ key: "insurance", legend: "Planning ahead", opts: INSURANCE }] : []).map((g) => (
             <fieldset key={g.key}>
               <legend className={`${eyebrow} mb-3`}>{g.legend}</legend>
               <p className="mb-3 text-sm leading-relaxed text-[hsl(var(--parchment)/0.8)]">
-                As you're planning ahead, would you also like to take care of the rest of the service? Bundle optional funeral
-                insurance with your plot so the whole thing is settled now, and see whether keeping them together saves you money.
+                As you're planning ahead, would you also like to take care of the rest of the service? Optional funeral
+                insurance covers it, and bundling may save you more.
               </p>
               <div className="flex flex-wrap gap-2">
                 {g.opts.map((o) => {
