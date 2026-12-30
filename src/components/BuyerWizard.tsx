@@ -3,7 +3,7 @@ import PropertyPicker from "./buyer/PropertyPicker";
 import type { MetroTrial } from "./buyer/metroTrial";
 import { assignOpening, measure, type Opening } from "./buyer/opening";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
@@ -18,6 +18,11 @@ import { useCemeteryRegistry, REGISTRY_REGIONS, type RegistryCemetery } from "@/
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { MAX_BUYER_CEMETERIES } from "../../supabase/functions/_shared/cemeteryMatching";
+import { METROS } from "./MetroShortcuts";
+import { cemeteryThumb } from "@/data/cemeteryThumbs";
+
+// The map library only loads when a buyer reaches the location step.
+const LocationMap = lazy(() => import("./buyer/LocationMap"));
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -34,12 +39,11 @@ const timelines = [
   { id: "preneed", label: "Pre-Need (Future)", desc: "No rush — best deal possible" },
 ];
 
-const budgets = [
-  { id: "under5k", label: "Under $5,000", range: "$1,000 – $5,000" },
-  { id: "5to10k", label: "$5,000 – $10,000", range: "Most popular range" },
-  { id: "10to20k", label: "$10,000 – $20,000", range: "Premium locations" },
-  { id: "over20k", label: "$20,000+", range: "Estate & family plots" },
-  { id: "flexible", label: "Flexible / Not Sure", range: "Options for any budget" },
+// Asked only of buyers who are planning ahead (owner's wording, 29 Dec 2026).
+const insuranceOptions = [
+  { id: "yes", label: "Yes, check my bundled savings", desc: "See what it costs to cover the property and the service together" },
+  { id: "maybe", label: "Maybe, tell me more", desc: "A quick overview when we get back to you, no obligation" },
+  { id: "no", label: "No thanks, just the property", desc: "We'll focus only on the space" },
 ];
 
 // Region anchor coordinates for "Nearest to me" matching
@@ -138,7 +142,7 @@ const BuyerWizard = ({
   const [selections, setSelections] = useState({
     propertyType: "",
     timeline: "",
-    budget: "",
+    insurance: "",
     quantity: "1",
     region: "",
     name: "",
@@ -179,7 +183,10 @@ const BuyerWizard = ({
     if (nextStep) setTimeout(() => setStep(nextStep), 180);
   };
 
-  const back = () => { if (step > 1) setStep((step - 1) as Step); };
+  // Step 3 asks how many spaces (unless the 3D chooser already did) and, for buyers planning ahead, about insurance.
+  const preneed = selections.timeline === "preneed";
+  const needsDetails = !choice || preneed;
+  const back = () => { if (step > 1) setStep((step === 4 && !needsDetails ? 2 : step - 1) as Step); };
 
   // Region counts
   const regionCounts = useMemo(() => {
@@ -267,26 +274,38 @@ const BuyerWizard = ({
   const steps = [
     { num: 1, label: "Type" },
     { num: 2, label: "Timeline" },
-    { num: 3, label: "Budget" },
+    { num: 3, label: "Details" },
     { num: 4, label: "Location" },
     { num: 5, label: "Contact" },
-  ];
+  ].filter(s => s.num !== 3 || needsDetails);
+  const position = steps.findIndex(s => s.num === step) + 1;
 
   const titles: Record<Step, string> = {
     1: "What type of property are you looking for?",
     2: "When do you need it?",
-    3: "What's your budget?",
+    3: preneed
+      ? "As you're planning ahead, would you also like to take care of the rest of the service now?"
+      : "How many plots do you need?",
     4: "Where in Texas?",
-    5: "How can we reach you?",
+    5: "We'll personally send you the best options",
   };
 
   const subtitles: Record<Step, string> = {
     1: "Pick one — we'll tailor the options to suit.",
     2: "This helps us prioritize what to show you.",
-    3: "Choose a comfortable range — we’ll find options to match.",
+    3: preneed
+      ? "The plot is only one piece of the puzzle. With optional funeral insurance, the casket, service and remaining fees are all covered too — so your family is completely looked after. Want us to check if bundling the two together saves you even more?"
+      : "Families often buy side-by-side spaces — we can hold adjacent plots together.",
     4: "Find your area, then choose one or more cemeteries.",
-    5: "Your phone number and email.",
+    5: "Somebody from our team will look at your request and personally get back to you by email with the best options.",
   };
+
+  const insuranceLabel = preneed ? insuranceOptions.find(o => o.id === selections.insurance)?.label ?? "" : "";
+  // Pins for the chosen area; cemeteries without a saved position are simply left off the map.
+  const mapPoints = useMemo(
+    () => cemeteries.flatMap(c => c.region === selections.region && c.lat != null && c.lng != null ? [{ name: c.name, lat: c.lat, lng: c.lng }] : []),
+    [cemeteries, selections.region],
+  );
 
   const canSubmit = selections.name.trim() && (selections.phone.trim() || selections.email.trim());
 
@@ -296,12 +315,11 @@ const BuyerWizard = ({
   const submit = async () => {
     setSubmitting(true);
     const timelineLabel = timelines.find(t => t.id === selections.timeline)?.label || selections.timeline;
-    const budgetLabel = budgets.find(b => b.id === selections.budget)?.label || selections.budget;
     const details = [
       `Property type: ${typeLabel}`,
       specifics ? `Configuration: ${specifics}` : null,
       `Timeline: ${timelineLabel}`,
-      `Budget: ${budgetLabel}`,
+      insuranceLabel ? `Funeral insurance for the rest of the service: ${insuranceLabel}` : null,
       `Plots wanted: ${selections.quantity || "1"}`,
       `Region: ${selections.region || "—"}`,
       chosenCemeteries.length ? `${chosenCemeteries.length > 1 ? "Cemeteries" : "Cemetery"}: ${chosenCemeteries.join("; ")}` : null,
@@ -320,7 +338,6 @@ const BuyerWizard = ({
       phone: selections.phone.trim() || null,
       property_type: typeLabel,
       timeline: timelineLabel,
-      budget: budgetLabel,
       region: selections.region,
       cemetery: chosenCemeteries[0] || null,
       other_cemeteries: chosenCemeteries.slice(1),
@@ -353,11 +370,11 @@ const BuyerWizard = ({
   return (
     <div {...formTimer.bind} className={metroTrial ? "flex flex-col [&>div]:max-w-none" : variant === "embedded" ? "flex flex-col" : "contents"}>
       <div ref={heading} className="scroll-mt-24 max-w-5xl mx-auto w-full border-t border-foreground/20 pt-6 sm:pt-8 text-center">
-        <p className="text-xs text-accent font-medium mb-3">Find your property / {String(step).padStart(2, "0")} of 05</p>
-        <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-foreground leading-tight">
+        <p className="text-xs text-accent font-medium mb-3">Find your property / {String(position).padStart(2, "0")} of {String(steps.length).padStart(2, "0")}</p>
+        <h2 className={`font-display text-foreground leading-tight text-balance ${titles[step].length > 60 ? "text-2xl sm:text-3xl lg:text-4xl" : "text-3xl sm:text-4xl lg:text-5xl"}`}>
           {titles[step]}
         </h2>
-        <p className="text-sm sm:text-base text-muted-foreground mt-2">{step === 1 && interactive ? "Choose a property type and tell us how many you need." : subtitles[step]}</p>
+        <p className="text-sm sm:text-base text-muted-foreground mt-2 max-w-3xl mx-auto text-pretty">{step === 1 && interactive ? "Choose a property type and tell us how many you need." : subtitles[step]}</p>
       </div>
 
       <div className="max-w-5xl mx-auto w-full flex items-center gap-2 mt-5">
@@ -368,11 +385,11 @@ const BuyerWizard = ({
             onClick={() => { if (s.num < step) setStep(s.num as Step); }}
             disabled={s.num > step}
             className="group h-auto min-w-0 flex-1 flex flex-col items-center gap-1.5 p-0 rounded-none hover:bg-transparent"
-            aria-label={`Step ${s.num}: ${s.label}`}
+            aria-label={`Step ${steps.indexOf(s) + 1}: ${s.label}`}
           >
             <span className={`h-[3px] w-full rounded-full transition-all ${s.num <= step ? "bg-primary" : "bg-muted"}`} />
             <span className={`text-[10px] tracking-wide ${s.num === step ? "text-foreground font-medium" : "text-muted-foreground"} hidden sm:inline`}>
-              {s.num}. {s.label}
+              {steps.indexOf(s) + 1}. {s.label}
             </span>
           </Button>
         ))}
@@ -440,7 +457,10 @@ const BuyerWizard = ({
                 {timelines.map(t => (
                   <button
                     key={t.id}
-                    onClick={() => pick("timeline", t.id, 3)}
+                    onClick={() => {
+                      if (t.id !== "preneed") update("insurance", "");
+                      pick("timeline", t.id, !choice || t.id === "preneed" ? 3 : 4);
+                    }}
                     className={`${cardBase} p-4 sm:p-5 ${selections.timeline === t.id ? cardActive : cardIdle}`}
                   >
                     <h3 className="font-display text-base sm:text-lg text-foreground">{t.label}</h3>
@@ -451,23 +471,46 @@ const BuyerWizard = ({
             </motion.div>
           )}
 
-          {/* STEP 3 — Budget */}
+          {/* STEP 3 — How many, and insurance for buyers planning ahead */}
           {step === 3 && (
             <motion.div key="s3" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}
               className="w-full"
             >
-              {/* How many plots — stylised quantity selector */}
-              {choice ? <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3 text-sm">
+              {choice && <div className="mb-4 flex items-center justify-between gap-3 border-b border-border pb-3 text-sm">
                 <span>{choice.count} × {properties[choice.index]!.name}{specifics && ` · ${specifics}`}</span>
                 <Button variant="link" onClick={() => setStep(1)}>Change</Button>
-              </div> : <div className="mb-4 rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Quantity</p>
-                    <h3 className="font-display text-lg sm:text-xl text-foreground leading-tight mt-0.5">How many plots do you need?</h3>
+              </div>}
+
+              {preneed && (
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {insuranceOptions.map(o => {
+                    const active = selections.insurance === o.id;
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id))}
+                        className={`${cardBase} p-4 sm:p-5 flex items-start justify-between gap-3 ${active ? cardActive : cardIdle}`}
+                      >
+                        <span>
+                          <span className="block font-display text-base sm:text-lg text-foreground leading-snug">{o.label}</span>
+                          <span className="block text-xs sm:text-sm text-muted-foreground mt-1">{o.desc}</span>
+                        </span>
+                        {active && <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-1" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {!choice && <div className={`rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5 ${preneed ? "mt-4" : "mx-auto max-w-xl"}`}>
+                <div className={`flex gap-3 ${preneed ? "flex-col sm:flex-row sm:items-center sm:justify-between" : "flex-col items-center"}`}>
+                  {preneed && <div>
+                    <h3 className="font-display text-lg sm:text-xl text-foreground leading-tight">How many plots do you need?</h3>
                     <p className="text-xs text-muted-foreground mt-1">Families often buy side-by-side spaces — we can hold adjacent plots together.</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  </div>}
+                  <div role="group" aria-label="How many plots" className="flex items-center gap-1.5 flex-wrap">
                     {["1", "2", "3", "4", "5+"].map(q => {
                       const active = selections.quantity === q;
                       return (
@@ -492,6 +535,7 @@ const BuyerWizard = ({
                   <input
                     type="number"
                     min={5}
+                    aria-label="How many exactly"
                     placeholder="How many exactly?"
                     onChange={(e) => update("quantity", e.target.value ? `${e.target.value}` : "5+")}
                     className="mt-3 w-full sm:w-56 px-3 py-2 rounded-xl border border-border bg-background text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30"
@@ -499,24 +543,19 @@ const BuyerWizard = ({
                 )}
               </div>}
 
-              <p className="mb-5 text-sm text-muted-foreground leading-relaxed">
-                Private resale offers meaningful savings over buying directly from the cemetery. We’ll help you compare the available options.
-              </p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {budgets.map(b => (
-                  <button
-                    key={b.id}
-                    onClick={() => pick("budget", b.id, 4)}
-                    className={`${cardBase} p-4 flex items-center justify-between ${selections.budget === b.id ? cardActive : cardIdle}`}
+              {!choice && (
+                <div className="mt-5 flex flex-col items-center gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => setStep(4)}
+                    disabled={preneed && !selections.insurance}
+                    className="rounded-full px-8"
                   >
-                    <div>
-                      <h3 className="font-display text-base text-foreground">{b.label}</h3>
-                      <p className="text-xs text-muted-foreground mt-0.5">{b.range}</p>
-                    </div>
-                    {selections.budget === b.id && <CheckCircle className="w-4 h-4 text-primary shrink-0" />}
-                  </button>
-                ))}
-              </div>
+                    Continue
+                  </Button>
+                  {preneed && !selections.insurance && <p className="text-[11px] text-muted-foreground">Choose one of the three answers above to continue.</p>}
+                </div>
+              )}
             </motion.div>
           )}
 
@@ -538,8 +577,35 @@ const BuyerWizard = ({
                       {locating ? "Locating…" : userCoords ? "Re-sort by location" : "Find nearest to me"}
                     </button>
                   </div>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    {orderedRegions.filter(r => METROS.some(m => m.name === r)).map(r => {
+                      const metro = METROS.find(m => m.name === r)!;
+                      return (
+                        <button
+                          key={r}
+                          onClick={() => update("region", r)}
+                          className={`${cardBase} group overflow-hidden text-left ${cardIdle}`}
+                        >
+                          <img
+                            src={metro.photo}
+                            alt=""
+                            loading="lazy"
+                            width={600}
+                            height={450}
+                            style={{ objectPosition: metro.position }}
+                            className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          />
+                          <span className="block p-3 sm:p-4">
+                            <span className="block font-display text-sm sm:text-base text-foreground leading-snug">{r}</span>
+                            <span className="block text-[11px] text-muted-foreground mt-0.5">{regionCounts[r] || 0} cemeteries</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-5 mb-2 text-[11px] text-muted-foreground uppercase tracking-wider">Elsewhere in Texas</p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
-                    {orderedRegions.map(r => {
+                    {orderedRegions.filter(r => !METROS.some(m => m.name === r)).map(r => {
                       const count = regionCounts[r] || 0;
                       return (
                         <button
@@ -557,7 +623,18 @@ const BuyerWizard = ({
               )}
 
               {selections.region && (
-                <>
+                <div className={mapPoints.length ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-6 lg:items-start" : ""}>
+                  {mapPoints.length > 0 && (
+                    <div className="lg:order-last lg:sticky lg:top-24">
+                      <div className="relative isolate h-52 sm:h-64 lg:h-[30rem] overflow-hidden rounded-2xl border border-border bg-muted">
+                        <Suspense fallback={null}>
+                          <LocationMap key={selections.region} points={mapPoints} chosen={chosenCemeteries} onToggle={toggleCemetery} />
+                        </Suspense>
+                      </div>
+                      <p className="mt-2 text-[11px] text-muted-foreground">Tap a pin to choose that cemetery.</p>
+                    </div>
+                  )}
+                  <div className="min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-4">
                     <div className="relative flex-1">
                       <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -636,9 +713,10 @@ const BuyerWizard = ({
                         <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-2 flex items-center gap-1.5">
                           <MapPin className="w-3 h-3" /> {city} <span className="opacity-60">· {list.length}</span>
                         </p>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        <div className={`grid sm:grid-cols-2 gap-2 ${mapPoints.length ? "" : "lg:grid-cols-3"}`}>
                           {list.map(c => {
                             const chosen = chosenCemeteries.includes(c.name);
+                            const thumb = cemeteryThumb(c.name);
                             return (
                               <button
                                 key={`${c.id ?? c.name}`}
@@ -646,9 +724,10 @@ const BuyerWizard = ({
                                 aria-pressed={chosen}
                                 disabled={!chosen && atCemeteryLimit}
                                 onClick={() => toggleCemetery(c.name)}
-                                className={`${cardBase} p-3 text-left flex items-start justify-between gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${chosen ? cardActive : cardIdle}`}
+                                className={`${cardBase} p-3 text-left flex items-start gap-3 disabled:opacity-50 disabled:cursor-not-allowed ${chosen ? cardActive : cardIdle}`}
                               >
-                                <span className="min-w-0">
+                                {thumb && <img src={thumb} alt="" loading="lazy" width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg object-cover" />}
+                                <span className="min-w-0 flex-1">
                                   <span className="block font-display text-sm text-foreground leading-snug">{c.name}</span>
                                   {c.address && (
                                     <span className="block text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{c.address}</span>
@@ -664,8 +743,8 @@ const BuyerWizard = ({
                       </div>
                     ))}
                   </div>
-
-                </>
+                  </div>
+                </div>
               )}
 
             </motion.div>
@@ -683,7 +762,7 @@ const BuyerWizard = ({
                   <div className="space-y-2.5 text-sm">
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Type</span><span className="text-foreground font-medium text-right">{typeLabel}{specifics && ` · ${specifics}`}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Timeline</span><span className="text-foreground font-medium text-right">{timelines.find(t => t.id === selections.timeline)?.label || "—"}</span></div>
-                    <div className="flex justify-between gap-3"><span className="text-muted-foreground">Budget</span><span className="text-foreground font-medium text-right">{budgets.find(b => b.id === selections.budget)?.label || "—"}</span></div>
+                    {insuranceLabel && <div className="flex justify-between gap-3"><span className="text-muted-foreground">Insurance</span><span className="text-foreground font-medium text-right">{insuranceLabel}</span></div>}
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">{choice ? "Quantity" : "Plots"}</span><span className="text-foreground font-medium text-right">{selections.quantity || "1"}</span></div>
                     <div className="flex justify-between gap-3"><span className="text-muted-foreground">Location</span><span className="text-foreground font-medium text-right max-w-[60%]">{chosenCemeteries.length ? chosenCemeteries.join(", ") : selections.region || "—"}</span></div>
                   </div>
@@ -761,7 +840,7 @@ const BuyerWizard = ({
                   disabled={!canSubmit || submitting}
                   className="w-full inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground font-medium rounded-full text-sm hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-soft"
                 >
-                  {submitting ? "Submitting..." : "Submit Request"}
+                  {submitting ? "Sending..." : "Get options"}
                 </Button>
               </form>
             </motion.div>

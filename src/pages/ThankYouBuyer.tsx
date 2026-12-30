@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
 
 const steps = [
-  { n: "01", title: "We review your request", body: "A broker reads your cemetery, budget and timeline the same day." },
+  { n: "01", title: "We review your request", body: "A broker reads your cemetery, property type and timeline the same day." },
   { n: "02", title: "We match available plots", body: "We check our sellers and industry contacts for plots that fit." },
   { n: "03", title: "We call you with options", body: "Usually within 24 hours, with prices that include every fee." },
 ];

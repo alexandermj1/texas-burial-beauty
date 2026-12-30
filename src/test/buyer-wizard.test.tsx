@@ -26,10 +26,15 @@ describe("Embedded buyer enquiries", () => {
     render(await withRouter(<BuyerWizard variant="embedded" source="cost_guide_wizard" inquiryChannel="texas_cost_guide" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Pre-Need \(Future\)/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Flexible \/ Not Sure/ }));
+    // Buyers planning ahead are asked about insurance and must answer before moving on.
+    const onward = await screen.findByRole("button", { name: "Continue" });
+    expect(onward).toBeDisabled();
+    expect(screen.queryByText(/budget/i)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Yes, check my bundled savings/ }));
+    fireEvent.click(onward);
     fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Any cemetery in Greater Houston/ }));
-    const submit = await screen.findByRole("button", { name: "Submit Request" });
+    const submit = await screen.findByRole("button", { name: "Get options" });
     expect(submit).toBeDisabled();
     fireEvent.change(screen.getByRole("textbox", { name: "Full name" }), { target: { value: "Form Check" } });
     expect(submit).toBeDisabled();
@@ -39,9 +44,12 @@ describe("Embedded buyer enquiries", () => {
     expect(insert.mock.calls[0]![0]).toMatchObject({
       customer_kind: "buyer", source: "cost_guide_wizard", inquiry_channel: "texas_cost_guide",
       name: "Form Check", email: "form-check@example.invalid", region: "Greater Houston",
-      property_type: "Burial Plot", timeline: "Pre-Need (Future)", budget: "Flexible / Not Sure", state: "TX",
+      property_type: "Burial Plot", timeline: "Pre-Need (Future)", state: "TX",
       cemetery: null, other_cemeteries: [],
     });
+    expect(insert.mock.calls[0]![0]).not.toHaveProperty("budget");
+    expect(insert.mock.calls[0]![0].details).toContain("Funeral insurance for the rest of the service: Yes, check my bundled savings");
+    expect(insert.mock.calls[0]![0].details).not.toContain("Budget");
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("inquiry-notification-email", { body: { submission_id: insert.mock.calls[0]![0].id } }));
   });
 
@@ -49,7 +57,9 @@ describe("Embedded buyer enquiries", () => {
     render(await withRouter(<BuyerWizard variant="embedded" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /At-Need \(Now\)/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Flexible \/ Not Sure/ }));
+    // Not planning ahead: no insurance question, only how many plots.
+    expect(screen.queryByRole("button", { name: /bundled savings/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
     fireEvent.click(await screen.findByRole("button", { name: /^Third Cemetery/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Test Cemetery/ }));
@@ -59,7 +69,7 @@ describe("Embedded buyer enquiries", () => {
     fireEvent.click(screen.getByRole("button", { name: /Continue with 2 cemeteries/ }));
     fireEvent.change(await screen.findByRole("textbox", { name: "Full name" }), { target: { value: "Multi Check" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Email" }), { target: { value: "multi-check@example.invalid" } });
-    fireEvent.click(screen.getByRole("button", { name: "Submit Request" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get options" }));
     await waitFor(() => expect(insert).toHaveBeenCalledOnce());
     const row = insert.mock.calls[0]![0];
     expect(row.cemetery).toBe("Third Cemetery");
@@ -77,12 +87,11 @@ it('saves the chosen 3D configuration and quantity through the buyer flow', asyn
   fireEvent.change(screen.getByRole('combobox'),{target:{value:'separate'}});
   fireEvent.click(screen.getByRole('button',{name:'Choose this type'}));
   fireEvent.click(await screen.findByRole('button',{name:/At-Need \(Now\)/}));
-  fireEvent.click(await screen.findByRole('button',{name:/Flexible \/ Not Sure/}));
   fireEvent.click(await screen.findByRole('button',{name:/Greater Houston 3 cemeteries/}));
   fireEvent.click(await screen.findByRole('button',{name:/Any cemetery in Greater Houston/}));
   fireEvent.change(await screen.findByRole('textbox',{name:'Full name'}),{target:{value:'Test Buyer'}});
   fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
-  fireEvent.click(screen.getByRole('button',{name:'Submit Request'}));
+  fireEvent.click(screen.getByRole('button',{name:'Get options'}));
   await waitFor(()=>expect(insert).toHaveBeenCalledOnce());
   const row=insert.mock.calls[0]![0];
   expect(row.property_type).toBe('Niche');
@@ -98,18 +107,18 @@ it.each([
   const rpc = vi.fn().mockResolvedValue({error:null});
   const {supabase} = await import('@/integrations/supabase/client');
   Object.assign(supabase, {rpc});
-  vi.stubGlobal('location', {hostname:'texascemeterybrokers.com'});
+  vi.stubGlobal('location', {hostname:'texascemeterybrokers.com', pathname:'/buy'});
   try {
     render(await withRouter(<BuyerWizard variant="embedded" alternateOpening source="homepage_buy_wizard" inquiryChannel="texas_home_buy_wizard" />, '/'));
     const click = async (name: RegExp) => fireEvent.click(await screen.findByRole('button', {name}));
     await click(version === '3d' ? /Choose this type/ : /Burial Plot Traditional/);
     await click(/At-Need \(Now\)/);
-    await click(/Flexible \/ Not Sure/);
+    if (version === 'classic') await click(/^Continue$/);
     await click(/Greater Houston 3 cemeteries/);
     await click(/Any cemetery in Greater Houston/);
     fireEvent.change(await screen.findByRole('textbox', {name:'Full name'}), {target:{value:'Homepage Check'}});
     fireEvent.change(screen.getByRole('textbox', {name:'Email'}), {target:{value:'homepage-check@example.invalid'}});
-    await click(/Submit Request/);
+    await click(/Get options/);
     await waitFor(() => expect(insert).toHaveBeenCalledOnce());
     expect(insert.mock.calls[0]![0]).toMatchObject({property_type:expected, source:'homepage_buy_wizard', inquiry_channel:'texas_home_buy_wizard', customer_kind:'buyer'});
     expect(rpc).not.toHaveBeenCalled();
@@ -125,7 +134,7 @@ it.each([
   const rpc = vi.fn().mockResolvedValue({error:null});
   const {supabase} = await import('@/integrations/supabase/client');
   Object.assign(supabase, {rpc});
-  vi.stubGlobal('location',{hostname:'texascemeterybrokers.com'});
+  vi.stubGlobal('location',{hostname:'texascemeterybrokers.com', pathname:'/buy'});
   vi.stubGlobal('IntersectionObserver',class {
     constructor(private cb: (entries: {isIntersecting:boolean}[])=>void) {}
     observe(){this.cb([{isIntersecting:true}]);}
@@ -136,16 +145,16 @@ it.each([
     const click = async (name:RegExp) => fireEvent.click(await screen.findByRole('button',{name}));
     await click(version==='3d'? /Choose this type/:/Burial Plot Traditional/);
     await click(/At-Need \(Now\)/);
-    await click(/Flexible \/ Not Sure/);
+    if (version === 'classic') await click(/^Continue$/);
     await click(/Greater Houston 3 cemeteries/);
     await click(/Any cemetery in Greater Houston/);
     fireEvent.change(await screen.findByRole('textbox',{name:'Full name'}),{target:{value:'Test Buyer'}});
     fireEvent.change(screen.getByRole('textbox',{name:'Email'}),{target:{value:'test@example.invalid'}});
     insert.mockResolvedValueOnce({error:{message:'test failure'}});
-    await click(/Submit Request/);
+    await click(/Get options/);
     await waitFor(()=>expect(insert).toHaveBeenCalledTimes(1));
     expect(rpc).toHaveBeenCalledTimes(2);
-    await click(/Submit Request/);
+    await click(/Get options/);
     await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(3));
     expect(insert.mock.calls[1]![0]).toMatchObject({property_type:expected,customer_kind:'buyer',source:'buy_property_wizard'});
     expect(rpc.mock.calls).toEqual(['view','answer','complete'].map(p_milestone=>['record_buyer_opening',{p_visitor:visitor,p_version:version,p_milestone}]));

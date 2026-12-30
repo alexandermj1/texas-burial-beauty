@@ -26,12 +26,10 @@ const TIMELINES = [
   { id: "preneed", label: "Planning ahead" },
 ];
 
-const BUDGETS = [
-  { id: "under5k", label: "Under $5,000" },
-  { id: "5to10k", label: "$5,000 – $10,000" },
-  { id: "10to20k", label: "$10,000 – $20,000" },
-  { id: "over20k", label: "$20,000+" },
-  { id: "flexible", label: "Flexible / Not Sure" },
+// Asked only of buyers who are planning ahead.
+const INSURANCE = [
+  { id: "yes", label: "Yes, show me bundled options" },
+  { id: "no", label: "Just the plot" },
 ];
 
 interface Props {
@@ -52,7 +50,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
   const [form, setForm] = useState({
     propertyType: "plot",
     timeline: "soon",
-    budget: "",
+    insurance: "",
     quantity: "1",
     name: "",
     phone: "",
@@ -85,12 +83,12 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
 
     const typeLabel = TYPES.find((t) => t.id === form.propertyType)?.label ?? form.propertyType;
     const timelineLabel = TIMELINES.find((t) => t.id === form.timeline)?.label ?? form.timeline;
-    const budgetLabel = BUDGETS.find((b) => b.id === form.budget)?.label ?? null;
+    const insuranceLabel = form.timeline === "preneed" ? INSURANCE.find((o) => o.id === form.insurance)?.label ?? null : null;
     const details = [
       `Cemetery: ${cemeteryName}`,
       `Property type: ${typeLabel}`,
       `Timeline: ${timelineLabel}`,
-      `Budget: ${budgetLabel ?? "Not given"}`,
+      insuranceLabel ? `Funeral insurance for the rest of the service: ${insuranceLabel}` : null,
       `Spaces wanted: ${form.quantity || "1"}`,
       form.note.trim() ? `\nMessage from buyer:\n${form.note.trim()}` : null,
     ]
@@ -108,7 +106,6 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
       phone: form.phone.trim() || null,
       property_type: typeLabel,
       timeline: timelineLabel,
-      budget: budgetLabel,
       region,
       cemetery: cemeteryName,
       details,
@@ -240,11 +237,13 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
             </div>
           </div>
 
-          {[
-            { key: "budget", legend: "Budget", opts: BUDGETS },
-          ].map((g) => (
+          {(form.timeline === "preneed" ? [{ key: "insurance", legend: "Planning ahead", opts: INSURANCE }] : []).map((g) => (
             <fieldset key={g.key}>
               <legend className={`${eyebrow} mb-3`}>{g.legend}</legend>
+              <p className="mb-3 text-sm leading-relaxed text-[hsl(var(--parchment)/0.8)]">
+                As you're planning ahead, would you also like to take care of the rest of the service? Bundle optional funeral
+                insurance with your plot so the whole thing is settled now, and see whether keeping them together saves you money.
+              </p>
               <div className="flex flex-wrap gap-2">
                 {g.opts.map((o) => {
                   const active = (form as any)[g.key] === o.id;

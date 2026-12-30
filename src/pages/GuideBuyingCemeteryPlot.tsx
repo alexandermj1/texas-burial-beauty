@@ -431,7 +431,7 @@ const GuideBuyingCemeteryPlot = () => (
           <h2 className="font-display text-3xl md:text-4xl lg:text-5xl tracking-tight text-foreground mb-8 leading-[1.05]">Four simple steps</h2>
           <ol className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 not-prose">
             {[
-              { Icon: Search, n: "01", t: "Tell us what you need", d: "Property type, cemetery or area, budget and timeline. Use our free buyer concierge." },
+              { Icon: Search, n: "01", t: "Tell us what you need", d: "Property type, cemetery or area and timeline. Use our free buyer concierge." },
               { Icon: Sparkles, n: "02", t: "We do the legwork", d: "We search resale inventory and active sellers, verify availability and ownership, and bring you matches — including off-market and sold-out sections." },
               { Icon: Eye, n: "03", t: "Review and visit", d: "We show you options and pricing with no pressure, and walk the cemetery with you in person." },
               { Icon: FileCheck2, n: "04", t: "Close with confidence", d: "We manage payment, the cemetery paperwork and the recorded transfer from start to finish." },
