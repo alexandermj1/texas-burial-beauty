@@ -7,11 +7,12 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X, ShieldCheck, MessageCircle, Plus, ArrowRight } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X, Plus } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
 import cryptImg from "@/assets/property-types/mausoleum.png";
 import familyEstateImg from "@/assets/property-types/family-estate.png";
+import restOfServiceImg from "@/assets/property-types/rest-of-service.png.asset.json";
 import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { useCemeteryRegistry, REGISTRY_REGIONS, type RegistryCemetery } from "@/hooks/useCemeteryRegistry";
@@ -41,9 +42,8 @@ const timelines = [
 
 // Asked of buyers who are planning ahead or buying within six months (owner's wording, 29 Dec 2026).
 const insuranceOptions = [
-  { id: "yes", label: "Yes, check my bundled savings", desc: "One plan for the property and the service" },
-  { id: "maybe", label: "Maybe, tell me more", desc: "A quick overview, no obligation" },
-  { id: "no", label: "No thanks, just the property", desc: "We'll focus only on the space" },
+  { id: "yes", label: "I'd like insurance for the rest", desc: "We'll check if bundling saves you more" },
+  { id: "no", label: "Already taken care of", desc: "Just the property, please" },
 ];
 
 // Region anchor coordinates for "Nearest to me" matching
@@ -234,10 +234,14 @@ const BuyerWizard = ({
     return inRegion;
   }, [cemeteries, selections.region, userCoords, cemeteryQuery]);
 
-  // Grouped by city so a long region reads as a short list of places.
+  // Cemeteries we have our own photograph of lead the list.
+  const photoCemeteries = useMemo(() => filteredCemeteries.filter(c => cemeteryThumb(c.name)), [filteredCemeteries]);
+
+  // The rest, grouped by city so a long region reads as a short list of places.
   const cemeteriesByCity = useMemo(() => {
     const m = new Map<string, RegistryCemetery[]>();
     for (const c of filteredCemeteries) {
+      if (cemeteryThumb(c.name)) continue;
       const key = c.city || "Elsewhere in Texas";
       m.set(key, [...(m.get(key) ?? []), c]);
     }
@@ -284,7 +288,7 @@ const BuyerWizard = ({
     1: "What type of property are you looking for?",
     2: "When do you need it?",
     3: preneed
-      ? "As you're planning ahead, would you also like to take care of the rest of the service now?"
+      ? "Have you already taken care of the rest of the service, or would you like insurance for that?"
       : "How many plots do you need?",
     4: "Where in Texas?",
     5: "We'll personally send you the best options",
@@ -294,11 +298,21 @@ const BuyerWizard = ({
     1: "Pick one — we'll tailor the options to suit.",
     2: "This helps us prioritize what to show you.",
     3: preneed
-      ? "Optional funeral insurance covers the casket, service and fees. Bundling may save you more."
+      ? "Funeral insurance covers the casket, service and fees, so everything is settled."
       : "Families often buy side-by-side spaces — we can hold adjacent plots together.",
     4: "Find your area, then choose one or more cemeteries.",
     5: "A member of our team will get back to you by email within 20 minutes with the best options, and prepare maps showing where each property is.",
   };
+
+  // The map is for computers only (owner, 30 Dec 2026); decided after the page loads so the server render matches.
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const insuranceLabel = preneed ? insuranceOptions.find(o => o.id === selections.insurance)?.label ?? "" : "";
   // Pins for the chosen area; cemeteries without a saved position are simply left off the map.
@@ -482,50 +496,30 @@ const BuyerWizard = ({
               </div>}
 
               {preneed && (
-                <div className="grid gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                <div className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
                   {insuranceOptions.map(o => {
                     const active = selections.insurance === o.id;
-                    const choose = () => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id));
-                    if (o.id === "yes") return (
-                      <motion.button
-                        key={o.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={choose}
-                        whileHover={{ y: -3 }}
-                        whileTap={{ scale: 0.98 }}
-                        className={`group sm:row-span-2 text-left rounded-2xl border-2 p-5 sm:p-6 bg-gradient-sage shadow-soft transition-colors ${active ? "border-primary" : "border-primary/25 hover:border-primary/60"}`}
-                      >
-                        <span aria-hidden className="flex items-center gap-2 text-xs sm:text-sm font-medium text-foreground">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1.5"><MapPin className="h-3.5 w-3.5 text-primary" />Property</span>
-                          <Plus className="h-3.5 w-3.5 text-muted-foreground" />
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1.5"><ShieldCheck className="h-3.5 w-3.5 text-primary" />Service</span>
-                        </span>
-                        <span className="mt-4 block font-display text-xl sm:text-2xl text-foreground leading-tight">{o.label}</span>
-                        <span className="mt-1.5 block text-sm text-muted-foreground">{o.desc}</span>
-                        <span aria-hidden className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-all ${active ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground group-hover:bg-primary group-hover:text-primary-foreground"}`}>
-                          {active ? <><CheckCircle className="h-4 w-4" />Everything covered</> : <>Everything covered<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></>}
-                        </span>
-                      </motion.button>
-                    );
-                    const Icon = o.id === "maybe" ? MessageCircle : MapPin;
+                    const both = o.id === "yes";
                     return (
                       <motion.button
                         key={o.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={choose}
-                        whileHover={{ y: -2 }}
+                        onClick={() => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id))}
+                        whileHover={{ y: -3 }}
                         whileTap={{ scale: 0.98 }}
-                        className={`${cardBase} p-4 flex items-center gap-3 ${active ? cardActive : cardIdle}`}
+                        className={`relative rounded-2xl border-2 p-4 sm:p-5 text-center transition-colors ${both ? "bg-gradient-sage shadow-soft" : "bg-card"} ${active ? "border-primary" : both ? "border-primary/25 hover:border-primary/60" : "border-border hover:border-primary/40"}`}
                       >
-                        <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${active ? "bg-primary text-primary-foreground" : "bg-muted text-primary"}`}>
-                          {active ? <CheckCircle className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                        {active && <CheckCircle className="absolute right-3 top-3 h-5 w-5 text-primary" />}
+                        <span aria-hidden className="flex items-center justify-center gap-1 sm:gap-2">
+                          <img src={singlePlotImg} alt="" width={160} height={160} className="h-24 w-24 sm:h-32 sm:w-32 object-contain scale-[1.45]" />
+                          {both && <>
+                            <Plus className="h-5 w-5 shrink-0 text-primary" />
+                            <img src={restOfServiceImg.url} alt="" width={160} height={160} loading="lazy" className="h-24 w-24 sm:h-32 sm:w-32 object-contain" />
+                          </>}
                         </span>
-                        <span className="min-w-0">
-                          <span className="block font-display text-base text-foreground leading-snug">{o.label}</span>
-                          <span className="block text-xs text-muted-foreground mt-0.5">{o.desc}</span>
-                        </span>
+                        <span className="mt-2 block font-display text-lg sm:text-xl text-foreground leading-tight">{o.label}</span>
+                        <span className="mt-1 block text-xs sm:text-sm text-muted-foreground">{o.desc}</span>
                       </motion.button>
                     );
                   })}
@@ -581,7 +575,7 @@ const BuyerWizard = ({
                   >
                     Continue
                   </Button>
-                  {preneed && !selections.insurance && <p className="text-[11px] text-muted-foreground">Choose one of the three answers above to continue.</p>}
+                  {preneed && !selections.insurance && <p className="text-[11px] text-muted-foreground">Choose one of the two answers above to continue.</p>}
                 </div>
               )}
             </motion.div>
@@ -651,17 +645,7 @@ const BuyerWizard = ({
               )}
 
               {selections.region && (
-                <div className={mapPoints.length ? "grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-6 lg:items-start" : ""}>
-                  {mapPoints.length > 0 && (
-                    <div className="lg:order-last lg:sticky lg:top-24">
-                      <div className="relative isolate h-52 sm:h-64 lg:h-[30rem] overflow-hidden rounded-2xl border border-border bg-muted">
-                        <Suspense fallback={null}>
-                          <LocationMap key={selections.region} points={mapPoints} chosen={chosenCemeteries} onToggle={toggleCemetery} />
-                        </Suspense>
-                      </div>
-                      <p className="mt-2 text-[11px] text-muted-foreground">Tap a pin to choose that cemetery.</p>
-                    </div>
-                  )}
+                <div>
                   <div className="min-w-0">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-4">
                     <div className="relative flex-1">
@@ -727,11 +711,37 @@ const BuyerWizard = ({
                     </div>
                   )}
 
+                  {photoCemeteries.length > 0 && (
+                    <div className="mb-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                      {photoCemeteries.map(c => {
+                        const chosen = chosenCemeteries.includes(c.name);
+                        return (
+                          <button
+                            key={`${c.id ?? c.name}`}
+                            type="button"
+                            aria-pressed={chosen}
+                            disabled={!chosen && atCemeteryLimit}
+                            onClick={() => toggleCemetery(c.name)}
+                            className={`${cardBase} group relative flex flex-col justify-start overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed ${chosen ? cardActive : cardIdle}`}
+                          >
+                            <img src={cemeteryThumb(c.name)} alt="" width={400} height={260} className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                            <span aria-hidden className={`absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border ${chosen ? "border-primary bg-primary text-primary-foreground" : "border-white/80 bg-background/80"}`}>
+                              {chosen && <CheckCircle className="h-4 w-4" />}
+                            </span>
+                            <span className="block p-3">
+                              <span className="block font-display text-sm text-foreground leading-snug">{c.name}</span>
+                              <span className="block text-[11px] text-muted-foreground mt-0.5">{c.city}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                   <div className="max-h-[52vh] overflow-y-auto pr-1 space-y-5">
                     {loadingCemeteries && (
                       <p className="text-xs text-muted-foreground">Loading cemeteries…</p>
                     )}
-                    {!loadingCemeteries && cemeteriesByCity.length === 0 && (
+                    {!loadingCemeteries && filteredCemeteries.length === 0 && (
                       <p className="text-xs text-muted-foreground">
                         No match — try a different spelling, or choose “Any cemetery” above and we'll find it for you.
                       </p>
@@ -741,10 +751,9 @@ const BuyerWizard = ({
                         <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground mb-2 flex items-center gap-1.5">
                           <MapPin className="w-3 h-3" /> {city} <span className="opacity-60">· {list.length}</span>
                         </p>
-                        <div className={`grid sm:grid-cols-2 gap-2 ${mapPoints.length ? "" : "lg:grid-cols-3"}`}>
+                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                           {list.map(c => {
                             const chosen = chosenCemeteries.includes(c.name);
-                            const thumb = cemeteryThumb(c.name);
                             return (
                               <button
                                 key={`${c.id ?? c.name}`}
@@ -754,7 +763,6 @@ const BuyerWizard = ({
                                 onClick={() => toggleCemetery(c.name)}
                                 className={`${cardBase} p-3 text-left flex items-start gap-3 disabled:opacity-50 disabled:cursor-not-allowed ${chosen ? cardActive : cardIdle}`}
                               >
-                                {thumb && <img src={thumb} alt="" loading="lazy" width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg object-cover" />}
                                 <span className="min-w-0 flex-1">
                                   <span className="block font-display text-sm text-foreground leading-snug">{c.name}</span>
                                   {c.address && (
@@ -772,6 +780,17 @@ const BuyerWizard = ({
                     ))}
                   </div>
                   </div>
+                  {/* Computers only: the map sits under the list and is never loaded on a phone. */}
+                  {wide && mapPoints.length > 0 && (
+                    <div className="mt-6">
+                      <p className="mb-2 text-[11px] uppercase tracking-wider text-muted-foreground">On the map — click a pin to choose that cemetery</p>
+                      <div className="relative isolate h-[30rem] overflow-hidden rounded-2xl border border-border bg-muted">
+                        <Suspense fallback={null}>
+                          <LocationMap key={selections.region} points={mapPoints} chosen={chosenCemeteries} onToggle={toggleCemetery} />
+                        </Suspense>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

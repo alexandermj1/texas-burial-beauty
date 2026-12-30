@@ -38,7 +38,17 @@ const LocationMap = ({ points, chosen, onToggle }: { points: MapPoint[]; chosen:
       markers.current[p.name] = marker;
     }
     if (points.length === 1) map.setView([points[0]!.lat, points[0]!.lng], 12);
-    else map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), { padding: [28, 28] });
+    else {
+      // Open on where most cemeteries are: a few far-off ones would otherwise squeeze every pin into the middle.
+      const trim = points.length >= 10 ? Math.floor(points.length * 0.12) : 0;
+      const span = (values: number[]): [number, number] => {
+        const sorted = [...values].sort((x, y) => x - y);
+        return [sorted[trim] ?? sorted[0]!, sorted[sorted.length - 1 - trim] ?? sorted[sorted.length - 1]!];
+      };
+      const [south, north] = span(points.map((p) => p.lat));
+      const [west, east] = span(points.map((p) => p.lng));
+      map.fitBounds(L.latLngBounds([south, west], [north, east]), { padding: [36, 36] });
+    }
     return () => {
       map.remove();
       markers.current = {};

@@ -30,7 +30,7 @@ describe("Embedded buyer enquiries", () => {
     const onward = await screen.findByRole("button", { name: "Continue" });
     expect(onward).toBeDisabled();
     expect(screen.queryByText(/budget/i)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Yes, check my bundled savings/ }));
+    fireEvent.click(screen.getByRole("button", { name: /I'd like insurance for the rest/ }));
     fireEvent.click(onward);
     fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Any cemetery in Greater Houston/ }));
@@ -48,7 +48,7 @@ describe("Embedded buyer enquiries", () => {
       cemetery: null, other_cemeteries: [],
     });
     expect(insert.mock.calls[0]![0]).not.toHaveProperty("budget");
-    expect(insert.mock.calls[0]![0].details).toContain("Funeral insurance for the rest of the service: Yes, check my bundled savings");
+    expect(insert.mock.calls[0]![0].details).toContain("Funeral insurance for the rest of the service: I'd like insurance for the rest");
     expect(insert.mock.calls[0]![0].details).not.toContain("Budget");
     await waitFor(() => expect(invoke).toHaveBeenCalledWith("inquiry-notification-email", { body: { submission_id: insert.mock.calls[0]![0].id } }));
   });
@@ -57,7 +57,7 @@ describe("Embedded buyer enquiries", () => {
     render(await withRouter(<BuyerWizard variant="embedded" />));
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /Within 6 Months/ }));
-    expect(await screen.findByRole("button", { name: /Yes, check my bundled savings/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /I'd like insurance for the rest/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
 
@@ -66,7 +66,7 @@ describe("Embedded buyer enquiries", () => {
     fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
     fireEvent.click(await screen.findByRole("button", { name: /At-Need \(Now\)/ }));
     // Needed right away: no insurance question, only how many plots.
-    expect(screen.queryByRole("button", { name: /bundled savings/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /insurance for the rest/ })).toBeNull();
     fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     fireEvent.click(await screen.findByRole("button", { name: /Greater Houston 3 cemeteries/ }));
     fireEvent.click(await screen.findByRole("button", { name: /^Third Cemetery/ }));
