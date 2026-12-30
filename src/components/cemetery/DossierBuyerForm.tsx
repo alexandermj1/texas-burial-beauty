@@ -28,8 +28,8 @@ const TIMELINES = [
 
 // Asked of buyers who are planning ahead or buying within six months.
 const INSURANCE = [
-  { id: "yes", label: "I'd like insurance for the rest" },
-  { id: "no", label: "Already taken care of" },
+  { id: "yes", label: "Yes, burial and funeral together" },
+  { id: "no", label: "Just the property" },
 ];
 
 interface Props {
@@ -241,7 +241,7 @@ const DossierBuyerForm = ({ cemeteryName, region, facts = [] }: Props) => {
             <fieldset key={g.key}>
               <legend className={`${eyebrow} mb-3`}>{g.legend}</legend>
               <p className="mb-3 text-sm leading-relaxed text-[hsl(var(--parchment)/0.8)]">
-                Have you already taken care of the rest of the service, or would you like insurance for that?
+                Would you like to take care of the burial and the funeral together?
               </p>
               <div className="flex flex-wrap gap-2">
                 {g.opts.map((o) => {

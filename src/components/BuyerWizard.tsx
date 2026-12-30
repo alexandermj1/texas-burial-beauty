@@ -42,8 +42,8 @@ const timelines = [
 
 // Asked of buyers who are planning ahead or buying within six months (owner's wording, 29 Dec 2026).
 const insuranceOptions = [
-  { id: "yes", label: "I'd like insurance for the rest", desc: "We'll check if bundling saves you more" },
-  { id: "no", label: "Already taken care of", desc: "Just the property, please" },
+  { id: "yes", label: "Yes, burial and funeral together", desc: "We'll check if bundling the two saves you more" },
+  { id: "no", label: "Just the property", desc: "My funeral is already taken care of" },
 ];
 
 // Region anchor coordinates for "Nearest to me" matching
@@ -288,20 +288,20 @@ const BuyerWizard = ({
     1: "What type of property are you looking for?",
     2: "When do you need it?",
     3: preneed
-      ? "Have you already taken care of the rest of the service, or would you like insurance for that?"
+      ? "Would you like to take care of the burial and the funeral together?"
       : "How many plots do you need?",
     4: "Where in Texas?",
-    5: "We'll personally send you the best options",
+    5: "We'll email you the best options within 20 minutes",
   };
 
   const subtitles: Record<Step, string> = {
     1: "Pick one — we'll tailor the options to suit.",
     2: "This helps us prioritize what to show you.",
     3: preneed
-      ? "Funeral insurance covers the casket, service and fees, so everything is settled."
+      ? ""
       : "Families often buy side-by-side spaces — we can hold adjacent plots together.",
     4: "Find your area, then choose one or more cemeteries.",
-    5: "A member of our team will get back to you by email within 20 minutes with the best options, and prepare maps showing where each property is.",
+    5: "A member of our team will personally review your request and email them to you, with maps showing where each property is.",
   };
 
   // The map is for computers only (owner, 30 Dec 2026); decided after the page loads so the server render matches.
@@ -321,7 +321,7 @@ const BuyerWizard = ({
     [cemeteries, selections.region],
   );
 
-  const canSubmit = selections.name.trim() && (selections.phone.trim() || selections.email.trim());
+  const canSubmit = selections.name.trim() && selections.email.trim();
 
   const typeLabel = propertyTypes.find(t => t.id === selections.propertyType)?.label
     || (choice ? properties[choice.index]!.name : selections.propertyType);
@@ -496,7 +496,7 @@ const BuyerWizard = ({
               </div>}
 
               {preneed && (
-                <div className="mx-auto grid max-w-3xl gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
                   {insuranceOptions.map(o => {
                     const active = selections.insurance === o.id;
                     const both = o.id === "yes";
@@ -508,25 +508,31 @@ const BuyerWizard = ({
                         onClick={() => (choice ? pick("insurance", o.id, 4) : update("insurance", o.id))}
                         whileHover={{ y: -3 }}
                         whileTap={{ scale: 0.98 }}
-                        className={`relative rounded-2xl border-2 p-4 sm:p-5 text-center transition-colors ${both ? "bg-gradient-sage shadow-soft" : "bg-card"} ${active ? "border-primary" : both ? "border-primary/25 hover:border-primary/60" : "border-border hover:border-primary/40"}`}
+                        className={`relative flex h-full flex-col items-center rounded-2xl border-2 px-4 pb-5 pt-9 sm:px-6 text-center transition-colors ${both ? "bg-gradient-sage shadow-soft" : "bg-card"} ${active ? "border-primary" : both ? "border-primary/25 hover:border-primary/60" : "border-border hover:border-primary/40"}`}
                       >
+                        {both && <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-primary-foreground">Everything covered</span>}
                         {active && <CheckCircle className="absolute right-3 top-3 h-5 w-5 text-primary" />}
-                        <span aria-hidden className="flex items-center justify-center gap-1 sm:gap-2">
-                          <img src={singlePlotImg} alt="" width={160} height={160} className="h-24 w-24 sm:h-32 sm:w-32 object-contain scale-[1.45]" />
+                        <span aria-hidden className="flex h-28 sm:h-32 items-center justify-center gap-1 sm:gap-2">
+                          <img src={singlePlotImg} alt="" width={160} height={160} className="h-24 w-24 sm:h-28 sm:w-28 object-contain scale-[1.45]" />
                           {both && <>
                             <Plus className="h-5 w-5 shrink-0 text-primary" />
-                            <img src={restOfServiceImg.url} alt="" width={160} height={160} loading="lazy" className="h-24 w-24 sm:h-32 sm:w-32 object-contain" />
+                            <img src={restOfServiceImg.url} alt="" width={160} height={160} loading="lazy" className="h-24 w-24 sm:h-28 sm:w-28 object-contain" />
                           </>}
                         </span>
-                        <span className="mt-2 block font-display text-lg sm:text-xl text-foreground leading-tight">{o.label}</span>
-                        <span className="mt-1 block text-xs sm:text-sm text-muted-foreground">{o.desc}</span>
+                        <span className="mt-3 block font-display text-lg sm:text-xl text-foreground leading-tight">{o.label}</span>
+                        <span className="mt-1.5 block text-xs sm:text-sm text-muted-foreground">{o.desc}</span>
+                        <span className="mt-auto flex flex-wrap justify-center gap-1.5 pt-4">
+                          {(both ? ["Property", "Casket", "Funeral service", "Fees"] : ["Property"]).map(t => (
+                            <span key={t} className="rounded-full border border-primary/20 bg-background/70 px-2.5 py-1 text-[11px] text-foreground">{t}</span>
+                          ))}
+                        </span>
                       </motion.button>
                     );
                   })}
                 </div>
               )}
 
-              {!choice && <div className={`rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5 ${preneed ? "mt-4" : "mx-auto max-w-xl"}`}>
+              {!choice && <div className={`rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5 ${preneed ? "mx-auto mt-4 max-w-3xl" : "mx-auto max-w-xl"}`}>
                 <div className={`flex gap-3 ${preneed ? "flex-col sm:flex-row sm:items-center sm:justify-between" : "flex-col items-center"}`}>
                   {preneed && <div>
                     <h3 className="font-display text-lg sm:text-xl text-foreground leading-tight">How many plots do you need?</h3>
@@ -821,7 +827,7 @@ const BuyerWizard = ({
                   <Phone className="w-4 h-4" />
                   Or call us now — (214) 230-4740
                 </a>
-                <p className="text-[11px] text-muted-foreground text-center">Partnered with Bayer Cemetery Brokers (CA licensed) · We respond within 24 hours</p>
+                <p className="text-[11px] text-muted-foreground text-center">Partnered with Bayer Cemetery Brokers (CA licensed) · We email your options within 20 minutes</p>
               </div>
 
               {/* Right column — form */}
@@ -831,32 +837,33 @@ const BuyerWizard = ({
               >
                 <input
                   autoFocus
-                  aria-label="Full name"
-                  autoComplete="name"
+                  aria-label="First name"
+                  autoComplete="given-name"
                   required
                   type="text"
                   value={selections.name}
                   onChange={e => update("name", e.target.value)}
-                  placeholder="Full name *"
+                  placeholder="First name *"
                   className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                 />
                 <div className="grid sm:grid-cols-2 gap-3">
+                  <input
+                    type="email"
+                    aria-label="Email"
+                    required
+                    autoComplete="email"
+                    value={selections.email}
+                    onChange={e => update("email", e.target.value)}
+                    placeholder="Email *"
+                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                  />
                   <input
                     type="tel"
                     aria-label="Phone number"
                     autoComplete="tel"
                     value={selections.phone}
                     onChange={e => update("phone", e.target.value)}
-                    placeholder="Phone number"
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
-                  />
-                  <input
-                    type="email"
-                    aria-label="Email"
-                    autoComplete="email"
-                    value={selections.email}
-                    onChange={e => update("email", e.target.value)}
-                    placeholder="Email"
+                    placeholder="Phone (optional)"
                     className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                   />
                 </div>
@@ -873,10 +880,10 @@ const BuyerWizard = ({
                   />
                 </div>
 
-                <p className="text-[11px] text-muted-foreground">Phone or email — at least one required. We never share your info.</p>
+                <p className="text-[11px] text-muted-foreground">We'll send your options by email, not by phone. We never share your info.</p>
 
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  We'll email you first. If we need to talk it through, we'll call you from{" "}
+                  Prefer to talk? Call us on{" "}
                   <a href="tel:+13108049586" className="text-primary hover:underline">(310) 804-9586</a>.
                 </p>
 
