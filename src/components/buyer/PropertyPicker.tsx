@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { initialChoice, layouts, properties, type Choice } from "./properties";
+import { averageSavings } from "./savings";
 import type { mount } from "./garden";
 
 function Model({ choice }: { choice: Choice }) {
@@ -167,6 +168,11 @@ export default function PropertyPicker({
                         className="h-28 w-full object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:h-40"
                       />
                       {item.name}
+                      {averageSavings[item.type] && (
+                        <span className="mt-1 font-sans text-xs text-primary">
+                          Approx. savings {averageSavings[item.type]}
+                        </span>
+                      )}
                       {i === index && (
                         <Check className="absolute right-2 top-2" />
                       )}
@@ -213,6 +219,14 @@ export default function PropertyPicker({
           <p className="mt-2 text-base leading-relaxed text-foreground/80">
             {property!.description}
           </p>
+          {averageSavings[property!.type] && (
+            <p className="mt-3 inline-flex items-baseline gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
+              <span>Approx. savings</span>
+              <strong className="font-semibold tabular-nums">
+                {averageSavings[property!.type]}
+              </strong>
+            </p>
+          )}
         </div>
         {Object.keys(property!.options).length > 1 && (
           <div

@@ -9,6 +9,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X, Plus } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
+import { averageSavings } from "./buyer/savings";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
 import cryptImg from "@/assets/property-types/mausoleum.png";
 import familyEstateImg from "@/assets/property-types/family-estate.png";
@@ -449,6 +450,12 @@ const BuyerWizard = ({
                     <div className="p-3 sm:p-4">
                       <h3 className="font-display text-base sm:text-lg text-foreground leading-tight">{t.label}</h3>
                       <p className="text-xs sm:text-sm text-muted-foreground mt-1 leading-snug">{t.desc}</p>
+                      {averageSavings[t.id] && (
+                        <p className="mt-2.5 inline-flex flex-wrap items-baseline gap-x-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs text-primary">
+                          <span>Approx. savings</span>
+                          <strong className="text-sm font-semibold tabular-nums">{averageSavings[t.id]}</strong>
+                        </p>
+                      )}
                     </div>
                   </button>
                 );
