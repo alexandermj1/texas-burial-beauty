@@ -4,10 +4,6 @@ import { ArrowRight, ArrowLeft, Mail, Plus, CheckCircle2, MapPin, ShieldCheck, F
 import { Link } from "@/lib/router-compat";
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
-import singlePlot from "@/assets/property-types/single-plot.png";
-import companionPlot from "@/assets/property-types/companion-plot.png";
-import mausoleumPlot from "@/assets/property-types/mausoleum.png";
-import cremationNiche from "@/assets/property-types/cremation-niche.png";
 import memorialPark from "@/assets/guides/preneed-memorial-park.jpg.asset.json";
 import Footer from "@/components/Footer";
 import EmmaEditorialPassage from "@/components/guides/EmmaEditorialPassage";
@@ -148,23 +144,6 @@ const mastheadRise = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
 };
 
-/** Editorial offer line: a magazine-style oversized numeral with stacked small caps, no label or tag. */
-const DiscountTag = () => (
-  <p className="flex items-center gap-4 sm:gap-6 border-y border-foreground/15 py-3 sm:py-4" aria-label="Up to 50% off cemetery retail">
-    <span className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.3em] text-muted-foreground [writing-mode:vertical-rl] rotate-180 hidden sm:block">Save</span>
-    <span className="flex items-baseline font-display italic leading-none text-accent">
-      <span className="text-[10px] sm:text-xs not-italic font-sans uppercase tracking-[0.25em] text-muted-foreground mr-2 self-start mt-2 whitespace-nowrap">up to</span>
-      <span className="text-6xl sm:text-7xl lg:text-8xl tracking-tight">50</span>
-      <span className="text-3xl sm:text-4xl lg:text-5xl ml-0.5">%</span>
-    </span>
-    <span className="h-12 sm:h-16 w-px bg-accent/40" aria-hidden="true" />
-    <span className="flex flex-col gap-1">
-      <span className="font-display text-xl sm:text-2xl lg:text-3xl italic leading-tight text-foreground">off cemetery retail</span>
-      <span className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.22em] text-muted-foreground">Verified by-owner spaces · shown in person</span>
-    </span>
-  </p>
-);
-
 const GuidePreneedCemeteryPlots = () => {
   const reduceMotion = useReducedMotion();
   const listings = usePageListings();
@@ -182,90 +161,40 @@ const GuidePreneedCemeteryPlots = () => {
     {/* Editorial preneed masthead — Vogue-style, over a watercolour wash. */}
     <section aria-labelledby="preneed-title" className="preneed-masthead relative overflow-hidden bg-background pt-24 sm:pt-28 pb-8">
       <div className="mx-auto max-w-(--breakpoint-2xl) px-6 sm:px-8 lg:px-10">
-        <div className="flex items-center justify-between gap-4 border-b border-foreground/20 pb-3 text-[10px] sm:text-xs uppercase text-muted-foreground">
-          <Link to="/guides" className="inline-flex items-center gap-2 hover:text-primary transition-colors"><ArrowLeft className="h-3.5 w-3.5" /> All Guides</Link>
-          <span className="hidden sm:flex items-center gap-3 text-accent/70">
-            <span className="h-px w-8 bg-foreground/15" />
-            <svg viewBox="0 0 12 12" className="h-2 w-2 fill-current" aria-hidden="true"><path d="M6 0l1.5 4.5L12 6 7.5 7.5 6 12 4.5 7.5 0 6l4.5-1.5z" /></svg>
-            <span className="h-px w-8 bg-foreground/15" />
-          </span>
-          <span>The Preneed Edition · 2026</span>
-        </div>
+        <Link to="/guides" className="inline-flex items-center gap-2 text-xs uppercase text-muted-foreground transition-colors hover:text-primary"><ArrowLeft className="h-3.5 w-3.5" /> All Guides</Link>
 
         <motion.div variants={mastheadStagger} initial={reduceMotion ? false : "hidden"} animate="show" className="pt-6 sm:pt-8">
-          <div className="grid grid-cols-12 gap-x-8 gap-y-8 lg:gap-x-12">
+          <div className="grid grid-cols-12 items-center gap-x-8 gap-y-8 lg:gap-x-12">
             {/* Headline column — left aligned, fills the width the article uses below */}
             <div className="col-span-12 lg:col-span-7">
-              <motion.p variants={mastheadRise} className="mb-4 flex items-center gap-3 text-[10px] sm:text-xs uppercase tracking-[0.2em] text-primary">
-                <span className="h-px w-8 bg-primary/30" />
-                Texas Cemetery Brokers · Planning ahead
-              </motion.p>
-
               <motion.h1 id="preneed-title" variants={mastheadRise} className="font-display leading-[0.92] text-foreground">
-                <span className="block text-2xl italic tracking-[0.03em] text-accent sm:text-3xl lg:text-4xl">
-                  <span className="relative inline-block px-1 pb-2.5">
-                    Discounted
-                    <motion.span
-                      aria-hidden="true"
-                      className="absolute bottom-0 left-1 right-1 flex origin-left flex-col gap-[3px]"
-                      initial={reduceMotion ? false : { scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{ duration: 0.8, delay: 0.45, ease: "easeOut" }}
-                    >
-                      <span className="h-px w-full bg-accent/55" />
-                      <span className="h-px w-3/5 bg-accent/30" />
-                    </motion.span>
-                  </span>
-                </span>
+                <span className="block text-2xl italic text-accent sm:text-3xl lg:text-4xl">Discounted</span>
                 <span className="mt-1 block text-[clamp(2.6rem,calc(5.2vw_-_6px),4.7rem)]">Preneed Cemetery<span className="hidden lg:inline"> Plots</span></span>
                 <span className="block text-[clamp(2.6rem,calc(5.2vw_-_6px),4.7rem)] italic text-primary"><span className="lg:hidden">Plots </span>in Texas.</span>
               </motion.h1>
 
-              <motion.div variants={mastheadRise} className="mt-5">
-                <DiscountTag />
+              <motion.p variants={mastheadRise} className="mt-6 max-w-xl text-base leading-relaxed text-foreground/75 sm:text-lg">
+                Buy the space before it is needed, from an owner who no longer needs it, at up to <strong className="font-medium text-foreground">50% below the cemetery's price</strong>. We show it to you in person and complete the paperwork.
+              </motion.p>
+
+              <motion.div variants={mastheadRise} className="mt-7 flex flex-col items-start gap-x-6 gap-y-3 sm:flex-row sm:items-center">
+                <Button asChild size="lg" className="w-full sm:w-auto"><a href="#buyer-form">See Discounted Spaces <ArrowRight /></a></Button>
+                <Button asChild variant="link" size="lg" className="px-0"><a href="#part-cost">What it costs <ArrowRight /></a></Button>
               </motion.div>
             </div>
 
             {/* Grounds photograph — the space the old centred layout left empty */}
-            <motion.figure variants={mastheadRise} className="col-span-12 m-0 flex min-w-0 flex-col gap-4 lg:col-span-5 lg:row-span-2">
-              <div className="relative min-h-[18rem] flex-1 overflow-hidden rounded-2xl border border-border/60 shadow-soft">
+            <motion.figure variants={mastheadRise} className="col-span-12 m-0 min-w-0 lg:col-span-5">
+              <div className="relative h-64 overflow-hidden rounded-2xl border border-border/60 shadow-soft sm:h-80 lg:h-[24rem]">
                 <img src={memorialPark.url} alt="Sunlit memorial park grounds on rolling green lawns, with flat grave markers set into the turf and trees framing the view" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[center_30%]" />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-4 pb-3 pt-12 text-[10px] uppercase tracking-[0.22em] text-white/90">
-                  Every space is shown in person before you commit
-                </figcaption>
-              </div>
-              <div className="grid grid-cols-4 gap-2 sm:gap-3" aria-label="Burial property illustrations">
-                {[
-                  { src: singlePlot, label: "Burial plots", alt: "Watercolour burial headstone with small white flowers" },
-                  { src: companionPlot, label: "Companion spaces", alt: "Watercolour companion burial space for two" },
-                  { src: mausoleumPlot, label: "Mausoleum crypts", alt: "Watercolour mausoleum crypts with arched openings" },
-                  { src: cremationNiche, label: "Cremation niches", alt: "Watercolour memorial niches for cremation" },
-                ].map((property) => (
-                  <figure key={property.label} className="preneed-plate m-0 min-w-0">
-                    <img src={property.src} alt={property.alt} loading="lazy" className="mx-auto h-14 w-full object-contain sm:h-20" />
-                    <figcaption className="mt-1 text-center text-[9px] leading-snug text-muted-foreground sm:text-[11px]">{property.label}</figcaption>
-                  </figure>
-                ))}
               </div>
             </motion.figure>
 
-            {/* Standfirst and calls to action — directly under the headline on desktop, under the photo on phones */}
-            <div className="col-span-12 lg:col-span-7">
-              <motion.p variants={mastheadRise} className="max-w-2xl text-base sm:text-lg text-foreground/75 leading-relaxed">
-                Buy the space before it is needed — at a discount. Verified by-owner plots at up to <strong className="text-foreground font-medium">50% below cemetery retail</strong>, access to sections the cemetery has sold out, someone from our team walking the grounds with you in person, all the paperwork completed by us, and 0% interest financing for up to two years where we can offer it.
-              </motion.p>
-
-              <motion.div variants={mastheadRise} className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <Button asChild size="lg" className="w-full sm:w-auto"><a href="#buyer-form">See Discounted Spaces <ArrowRight /></a></Button>
-                <Button asChild variant="link" size="lg"><a href="#discounts">See The Discounts <ArrowRight /></a></Button>
-              </motion.div>
-              <motion.p variants={mastheadRise} className="mt-2 text-[11px] text-muted-foreground">Updated 2026 · 8 min read</motion.p>
-            </div>
           </div>
 
         </motion.div>
 
-        <RegionalPress city="your area" className="mt-6" />
+        <RegionalPress city="your area" className="mt-10" />
 
         {/* The buyer form sits near the top: on the city pages the earlier form brought more enquiries. */}
         <div id="buyer-form" className="scroll-mt-24 [&>section]:mb-2 [&>section]:mt-8">
