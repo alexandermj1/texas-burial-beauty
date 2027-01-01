@@ -85,3 +85,13 @@ describe("Texas plot statistics page", () => {
     expect(price(brokerMatch!.to)).toBeGreaterThan(broker);
   });
 });
+
+import { STATS_SEO, TEXAS as TX_AREA, usd as asUsd } from "../data/texasPlotStatistics";
+describe("The report's search listing", () => {
+  it("answers the question people search, with the report's own average, within the shown lengths", () => {
+    expect(STATS_SEO.title).toContain("How Much Is a Burial Plot in Texas?");
+    expect(STATS_SEO.title.length).toBeLessThanOrEqual(60);
+    expect(STATS_SEO.description).toContain(asUsd(TX_AREA.average));
+    expect(STATS_SEO.description.length).toBeLessThanOrEqual(155);
+  });
+});

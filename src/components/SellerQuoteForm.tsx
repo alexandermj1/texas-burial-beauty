@@ -2,12 +2,14 @@ import { listSellerFiles } from "@/lib/sellerFiles";
 import { reportLeadConversion } from "@/lib/adsConversions";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, Check, Upload, Lock, X, FileText, User, MapPin, FileSignature, Paperclip } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
+import { sellerFormOrder, sellerFormTest, trackSellerForm, type SellerFormTest, type SellerScreen } from "@/components/seller/formTest";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import CemeteryPicker from "@/components/CemeteryPicker";
 import PhoneUploadQR from "@/components/PhoneUploadQR";
 
-import { useNavigate } from "@/lib/router-compat";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { validateEmail } from "@/lib/emailValidation";
@@ -66,6 +68,15 @@ const SellerQuoteForm = ({
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [uploading, setUploading] = useState(false);
   const [step, setStep] = useState(0);
+  // The chapter form draws one of three orders per browser; the server and first paint hold the original.
+  const hydrated = useHydrated();
+  const [searchParams] = useSearchParams();
+  const test = useMemo<SellerFormTest>(
+    () => (hydrated ? sellerFormTest(searchParams.get("sellform")) : { version: "A", measured: false }),
+    [hydrated, searchParams],
+  );
+  const order = sellerFormOrder[test.version];
+  useEffect(() => { if (editorial) trackSellerForm(test, "shown"); }, [editorial, test]);
 
   useEffect(() => {
     onEngage?.(step > 0);
@@ -188,7 +199,7 @@ const SellerQuoteForm = ({
     // Re-validate the gated steps before final send.
     for (const s of [0, 1]) {
       const err = validateStep(s);
-      if (err) { setStep(s); toast({ title: err, variant: "destructive" }); return; }
+      if (err) { if (!editorial) setStep(s); toast({ title: err, variant: "destructive" }); return; }
     }
     setLoading(true);
     const { error } = await supabase.from("contact_submissions" as any).insert({
@@ -233,6 +244,7 @@ const SellerQuoteForm = ({
     setLoading(false);
     reportLeadConversion("seller", intakeId);
     window.__lovableEvents?.track?.("project.seller_form_sent", { layout: editorial ? "editorial" : "standard" });
+    if (editorial) trackSellerForm(test, "saved", { deed: files.length > 0 });
     navigate("/thank-you");
   };
 
@@ -256,228 +268,279 @@ const SellerQuoteForm = ({
   // Reuses all state/handlers above; just a different presentation.
   // ============================================================
   if (editorial) {
-    const sections: { chapter: string; title: React.ReactNode; helper: string; body: React.ReactNode; validate?: () => string | null }[] = [
-      {
-        chapter: "About you",
-        title: <>Let's start with your <span className="italic font-medium text-primary">name.</span></>,
-        helper: "Just your name for now — we'll ask about the plot in a moment.",
-        validate: () => (!form.name.trim() ? "Please enter your name." : null),
-        body: (
+    const line = "w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-foreground placeholder:text-foreground/25 placeholder:italic";
+    const tag = "block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3";
+    const optional = <span className="normal-case tracking-normal italic text-foreground/45">— optional</span>;
+    const accent = (text: string) => <span className="italic font-medium text-primary">{text}</span>;
+
+    const nameInput = (big: boolean) => (
+      <input
+        id="seller-name"
+        aria-label="Your name"
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+        placeholder="Maria Alvarez"
+        maxLength={100}
+        className={`${line} ${big ? "text-3xl md:text-5xl py-3" : "text-2xl md:text-3xl py-2"}`}
+      />
+    );
+    const contactInputs = (focus: boolean) => (
+      <div className="space-y-8">
+        <div>
+          <label htmlFor="seller-email" className={tag}>Email</label>
           <input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Maria Alvarez"
-            maxLength={100}
-            className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-3xl md:text-5xl text-foreground placeholder:text-foreground/25 placeholder:italic py-3"
+            id="seller-email" autoFocus={focus} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
+            placeholder="you@example.com" maxLength={255}
+            className={`${line} text-2xl md:text-3xl py-2`}
           />
-        ),
+        </div>
+        <div>
+          <label htmlFor="seller-phone" className={tag}>Phone {optional}</label>
+          <input
+            id="seller-phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            placeholder="(555) 123-4567" maxLength={20}
+            className={`${line} text-2xl md:text-3xl py-2`}
+          />
+        </div>
+      </div>
+    );
+    const cemeteryInput = (focus: boolean) => (
+      <CemeteryPicker
+        variant="editorial"
+        autoFocus={focus}
+        value={form.cemetery}
+        isCustom={form.cemeteryIsCustom}
+        onChange={(name, isCustom) => setForm({ ...form, cemetery: name, cemeteryIsCustom: isCustom })}
+      />
+    );
+    const typeCards = (
+      <>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+          {propertyTypeOptions.map((t) => {
+            const active = form.propertyType === t.value;
+            return (
+              <button type="button" key={t.value} aria-pressed={active} onClick={() => setForm({ ...form, propertyType: t.value })}
+                className={`group relative text-left rounded-2xl border overflow-hidden transition-all ${
+                  active
+                    ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/30"
+                    : "border-border/60 bg-background hover:border-primary/50 hover:bg-primary/[0.03]"
+                }`}>
+                <div className="aspect-[4/3] w-full flex items-center justify-center bg-[hsl(var(--sand-light))]/60 overflow-hidden">
+                  {t.image ? (
+                    <img src={t.image} alt="" className="w-full h-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
+                  ) : (
+                    <span className="font-display italic text-4xl text-foreground/40">?</span>
+                  )}
+                </div>
+                <div className="px-3 py-2.5 border-t border-border/40">
+                  <div className={`text-sm font-medium leading-tight ${active ? "text-primary" : "text-foreground"}`}>{t.label}</div>
+                  <div className="text-[11px] text-foreground/55 leading-snug mt-0.5">{t.desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        {form.propertyType === "Other" && (
+          <div>
+            <label htmlFor="seller-type-other" className={tag}>Tell us what you have</label>
+            <input id="seller-type-other" autoFocus value={form.propertyTypeOther} onChange={(e) => setForm({ ...form, propertyTypeOther: e.target.value })}
+              placeholder="e.g. Lawn crypt, veterans niche, scattering garden…" maxLength={150}
+              className={`${line} text-2xl py-2`} />
+          </div>
+        )}
+      </>
+    );
+    const placeInputs = (
+      <>
+        <div>
+          <label htmlFor="seller-section" className={tag}>Section / Garden name</label>
+          <input id="seller-section" value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })}
+            placeholder="e.g. Garden of Peace" maxLength={100}
+            className={`${line} text-2xl py-2`} />
+        </div>
+        <div className="grid sm:grid-cols-2 gap-6">
+          <div>
+            <label htmlFor="seller-spaces" className={tag}># of spaces {optional}</label>
+            <input id="seller-spaces" type="number" min={1} max={20} value={form.spaces} onChange={(e) => setForm({ ...form, spaces: e.target.value })}
+              placeholder="2"
+              className={`${line} text-2xl py-2`} />
+          </div>
+          <div>
+            <label htmlFor="seller-lot" className={tag}>Lot / Space # {optional}</label>
+            <input id="seller-lot" value={form.lotNumber} onChange={(e) => setForm({ ...form, lotNumber: e.target.value })}
+              placeholder="e.g. Lot 14, Space 2" maxLength={100}
+              className={`${line} text-2xl py-2`} />
+          </div>
+        </div>
+      </>
+    );
+    const ownershipInputs = (
+      <div className="space-y-7">
+        <div>
+          <label htmlFor="seller-deed-names" className={tag}>Names on the deed</label>
+          <input id="seller-deed-names" value={form.deedOwnerNames} onChange={(e) => setForm({ ...form, deedOwnerNames: e.target.value })}
+            placeholder="e.g. John A. Smith and Mary B. Smith" maxLength={300}
+            className={`${line} text-xl md:text-2xl py-2`} />
+        </div>
+        <div className="grid sm:grid-cols-2 gap-6">
+          <div>
+            <label htmlFor="seller-owners-living" className={tag}>Are owners living?</label>
+            <select id="seller-owners-living" value={form.deedOwnersStatus} onChange={(e) => setForm({ ...form, deedOwnersStatus: e.target.value })}
+              className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl text-foreground py-2 cursor-pointer">
+              <option value="">Select…</option>
+              <option value="All living">All living</option>
+              <option value="Some living, some deceased">Some living, some deceased</option>
+              <option value="All deceased">All deceased</option>
+              <option value="Unsure">Unsure</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="seller-relationship" className={tag}>Your relationship</label>
+            <input id="seller-relationship" value={form.relationshipToOwner} onChange={(e) => setForm({ ...form, relationshipToOwner: e.target.value })}
+              placeholder="Daughter, Spouse, Executor" maxLength={150}
+              className={`${line} text-xl py-2`} />
+          </div>
+        </div>
+        <div>
+          <label htmlFor="seller-purchase-info" className={tag}>Deed records {optional}</label>
+          <textarea id="seller-purchase-info" value={form.purchaseInfo} onChange={(e) => setForm({ ...form, purchaseInfo: e.target.value })}
+            placeholder="When was it purchased, for what amount, and what records do you have?" rows={2} maxLength={1000}
+            className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
+        </div>
+      </div>
+    );
+    const detailsInput = (
+      <div>
+        <label htmlFor="seller-details" className={tag}>Anything else we should know {test.version === "C" && optional}</label>
+        <textarea id="seller-details" value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })}
+          placeholder="Reason for selling, preferred timeline, questions…" rows={test.version === "C" ? 2 : 3} maxLength={1000}
+          className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
+      </div>
+    );
+    // `later` is the shorter box on the closing screen of version C: the deed can follow by email.
+    const uploadBox = (later: boolean) => (
+      <div className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-5">
+        <div className="flex items-center gap-2 mb-3">
+          <Lock className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-[11px] tracking-[0.25em] uppercase font-bold text-primary">{later ? "Your deed or proof of purchase" : "Secure broker portal"}</span>
+        </div>
+        {later ? (
+          <p className="text-[13px] text-foreground/70 leading-relaxed mb-4">
+            A clear photo or scan of the deed, certificate of ownership or original purchase records lets us prepare your valuation sooner. Don't have it to hand? Send your request now and we'll email you how to send it later.
+          </p>
+        ) : (
+          <>
+            <p className="text-[13px] text-foreground/70 leading-relaxed mb-4">
+              Please upload a clear copy of the deed, certificate of ownership, or original purchase records. This is the only document we need right now — it helps us prepare your valuation and we'll need it from you to move forward.
+            </p>
+            <p className="text-[13px] text-foreground/70 leading-relaxed mb-4">
+              If you do not have the deed, please contact your cemetery and they can provide you with an alternative or a copy of the document.
+            </p>
+          </>
+        )}
+        <label htmlFor="seller-attachments-ed"
+          className="flex items-center gap-3 w-full px-4 py-4 rounded-xl border border-dashed border-primary/40 bg-background hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer">
+          <Upload className="w-4 h-4 text-primary" />
+          <span className="text-sm text-foreground">
+            {uploading ? "Uploading securely…" : "Upload deed or proof of purchase"}
+            {!later && <span className="italic text-foreground/55"> — required</span>}
+          </span>
+          <input ref={fileInputRef} id="seller-attachments-ed" type="file" multiple
+            accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.tif,.tiff,.gif,.doc,.docx,.txt,image/*,application/pdf"
+            className="hidden" onChange={(e) => handleFiles(e.target.files)} disabled={uploading} />
+        </label>
+        <div className="hidden sm:block"><PhoneUploadQR intakeId={intakeId} /></div>
+        {files.length > 0 && (
+          <ul className="mt-3 space-y-1.5">
+            {files.map((f) => (
+              <li key={f.path} className="flex items-center gap-2 text-xs text-foreground/70">
+                <FileText className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="truncate flex-1">{f.name}</span>
+                <span className="text-[10px] uppercase tracking-wider text-primary/70 font-bold">Encrypted</span>
+                <button type="button" onClick={() => removeFile(f.path)} className="hover:text-destructive" aria-label={`Remove ${f.name}`}>
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+
+    const needName = () => (!form.name.trim() ? "Please enter your name." : null);
+    const needEmail = () => {
+      if (!form.email.trim()) return "Please enter your email.";
+      const check = validateEmail(form.email);
+      return check.ok === true ? null : check.error;
+    };
+    const needCemetery = () => (!form.cemetery.trim()
+      ? (form.cemeteryIsCustom ? "Please type your cemetery name." : "Please select your cemetery from the list.")
+      : null);
+    const needType = () => {
+      if (!form.propertyType) return "Please choose a property type.";
+      if (form.propertyType === "Other" && !form.propertyTypeOther.trim()) return "Please tell us what kind of property.";
+      return null;
+    };
+    const needSection = () => (!form.section.trim() ? "Please enter the section or garden name." : null);
+
+    type Screen = { chapter: string; title: React.ReactNode; helper: string; body: React.ReactNode; validate?: () => string | null };
+    const first = order[0];
+    const screens: Record<SellerScreen, Screen> = {
+      name: test.version === "B"
+        ? { chapter: "About you", title: <>Who should we send your {accent("valuation")} to?</>, helper: "Just your name for now.", validate: needName, body: nameInput(true) }
+        : { chapter: "About you", title: <>Let's start with your {accent("name.")}</>, helper: "Just your name for now — we'll ask about the plot in a moment.", validate: needName, body: nameInput(true) },
+      contact: {
+        chapter: "About you", title: <>Where should we send your {accent("valuation?")}</>,
+        helper: "Email is required. A phone number helps but isn't mandatory.", validate: needEmail, body: contactInputs(true),
       },
-      {
-        chapter: "About you",
-        title: <>Where should we send your <span className="italic font-medium text-primary">valuation?</span></>,
-        helper: "Email is required. A phone number helps but isn't mandatory.",
-        validate: () => (!form.email.trim() ? "Please enter your email." : null),
+      cemetery: {
+        chapter: "The property", title: <>Which {accent("cemetery")} is it in?</>,
+        helper: "Pick from the list so we can match it to our records. If yours isn't shown, tap \"My cemetery isn't listed\".",
+        validate: needCemetery, body: cemeteryInput(first !== "cemetery"),
+      },
+      kind: {
+        chapter: "The property", title: <>And what {accent("kind")} of property?</>,
+        helper: "Pick a type, tell us the section or garden name, and how many spaces.",
+        validate: () => needType() ?? needSection(), body: <div className="space-y-7">{typeCards}{placeInputs}</div>,
+      },
+      type: {
+        chapter: "The property", title: <>What {accent("kind")} of property are you selling?</>,
+        helper: "Pick the closest match. Your valuation is free, and nothing is listed until you say so.",
+        validate: needType, body: <div className="space-y-7">{typeCards}</div>,
+      },
+      place: test.version === "C"
+        ? { chapter: "The property", title: <>Where is {accent("it?")}</>, helper: "The cemetery and the section or garden name are all we need here. Add the rest if you have it.",
+            validate: () => needCemetery() ?? needSection(), body: <div className="space-y-7">{cemeteryInput(false)}{placeInputs}</div> }
+        : { chapter: "The property", title: <>Which {accent("section")} or garden is it in?</>, helper: "The section or garden name is on your deed. The number of spaces and the lot number help if you have them.",
+            validate: needSection, body: <div className="space-y-7">{placeInputs}</div> },
+      ownership: {
+        chapter: "Ownership", title: <>Who is on the {accent("deed?")}</>,
+        helper: "These help us confirm ownership. Leave blank if you're not sure — we'll follow up.", body: ownershipInputs,
+      },
+      deed: {
+        chapter: test.version === "B" ? "Final step" : "Your deed",
+        title: test.version === "B" ? <>Last step: upload your {accent("deed")} or proof of purchase</> : <>Upload your {accent("deed")} or proof of purchase</>,
+        helper: "The only document we need at this stage is a copy of the deed or proof of purchase for the cemetery plot. This helps us put together an accurate valuation, and we'll need it from you to move forward.",
+        body: <div className="space-y-7">{detailsInput}{uploadBox(false)}</div>,
+      },
+      finish: {
+        chapter: "Final step", title: <>Where should we send your {accent("valuation?")}</>,
+        helper: "Your valuation is free, and we reply by email within 24 hours.",
+        validate: () => needName() ?? needEmail(),
         body: (
           <div className="space-y-8">
             <div>
-              <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Email</label>
-              <input
-                autoFocus type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="you@example.com" maxLength={255}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2"
-              />
+              <label htmlFor="seller-name" className={tag}>Your name</label>
+              {nameInput(false)}
             </div>
-            <div>
-              <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Phone <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
-              <input
-                value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                placeholder="(555) 123-4567" maxLength={20}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl md:text-3xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2"
-              />
-            </div>
+            {contactInputs(false)}
+            {uploadBox(true)}
+            {detailsInput}
           </div>
         ),
       },
-      {
-        chapter: "The property",
-        title: <>Which <span className="italic font-medium text-primary">cemetery</span> is it in?</>,
-        helper: "Pick from the list so we can match it to our records. If yours isn't shown, tap \"My cemetery isn't listed\".",
-        validate: () => (!form.cemetery.trim()
-          ? (form.cemeteryIsCustom ? "Please type your cemetery name." : "Please select your cemetery from the list.")
-          : null),
-        body: (
-          <CemeteryPicker
-            variant="editorial"
-            autoFocus
-            value={form.cemetery}
-            isCustom={form.cemeteryIsCustom}
-            onChange={(name, isCustom) => setForm({ ...form, cemetery: name, cemeteryIsCustom: isCustom })}
-          />
-        ),
-
-      },
-      {
-        chapter: "The property",
-        title: <>And what <span className="italic font-medium text-primary">kind</span> of property?</>,
-        helper: "Pick a type, tell us the section or garden name, and how many spaces.",
-        validate: () => {
-          if (!form.propertyType) return "Please choose a property type.";
-          if (form.propertyType === "Other" && !form.propertyTypeOther.trim()) return "Please tell us what kind of property.";
-          if (!form.section.trim()) return "Please enter the section or garden name.";
-          return null;
-        },
-        body: (
-          <div className="space-y-7">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-              {propertyTypeOptions.map((t) => {
-                const active = form.propertyType === t.value;
-                return (
-                  <button type="button" key={t.value} onClick={() => setForm({ ...form, propertyType: t.value })}
-                    className={`group relative text-left rounded-2xl border overflow-hidden transition-all ${
-                      active
-                        ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/30"
-                        : "border-border/60 bg-background hover:border-primary/50 hover:bg-primary/[0.03]"
-                    }`}>
-                    <div className="aspect-[4/3] w-full flex items-center justify-center bg-[hsl(var(--sand-light))]/60 overflow-hidden">
-                      {t.image ? (
-                        <img src={t.image} alt="" className="w-full h-full object-contain p-3 mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
-                      ) : (
-                        <span className="font-display italic text-4xl text-foreground/40">?</span>
-                      )}
-                    </div>
-                    <div className="px-3 py-2.5 border-t border-border/40">
-                      <div className={`text-sm font-medium leading-tight ${active ? "text-primary" : "text-foreground"}`}>{t.label}</div>
-                      <div className="text-[11px] text-foreground/55 leading-snug mt-0.5">{t.desc}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            {form.propertyType === "Other" && (
-              <div>
-                <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Tell us what you have</label>
-                <input autoFocus value={form.propertyTypeOther} onChange={(e) => setForm({ ...form, propertyTypeOther: e.target.value })}
-                  placeholder="e.g. Lawn crypt, veterans niche, scattering garden…" maxLength={150}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
-              </div>
-            )}
-            <div>
-              <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Section / Garden name</label>
-              <input value={form.section} onChange={(e) => setForm({ ...form, section: e.target.value })}
-                placeholder="e.g. Garden of Peace" maxLength={100}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
-            </div>
-            <div className="grid sm:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3"># of spaces <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
-                <input type="number" min={1} max={20} value={form.spaces} onChange={(e) => setForm({ ...form, spaces: e.target.value })}
-                  placeholder="2"
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
-              </div>
-              <div>
-                <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Lot / Space # <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
-                <input value={form.lotNumber} onChange={(e) => setForm({ ...form, lotNumber: e.target.value })}
-                  placeholder="e.g. Lot 14, Space 2" maxLength={100}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
-              </div>
-            </div>
-          </div>
-        ),
-      },
-      {
-        chapter: "Ownership",
-        title: <>Who is on the <span className="italic font-medium text-primary">deed?</span></>,
-        helper: "These help us confirm ownership. Leave blank if you're not sure — we'll follow up.",
-        body: (
-          <div className="space-y-7">
-            <div>
-              <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Names on the deed</label>
-              <input value={form.deedOwnerNames} onChange={(e) => setForm({ ...form, deedOwnerNames: e.target.value })}
-                placeholder="e.g. John A. Smith and Mary B. Smith" maxLength={300}
-                className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl md:text-2xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
-            </div>
-            <div className="grid sm:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Are owners living?</label>
-                <select value={form.deedOwnersStatus} onChange={(e) => setForm({ ...form, deedOwnersStatus: e.target.value })}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl text-foreground py-2 cursor-pointer">
-                  <option value="">Select…</option>
-                  <option value="All living">All living</option>
-                  <option value="Some living, some deceased">Some living, some deceased</option>
-                  <option value="All deceased">All deceased</option>
-                  <option value="Unsure">Unsure</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Your relationship</label>
-                <input value={form.relationshipToOwner} onChange={(e) => setForm({ ...form, relationshipToOwner: e.target.value })}
-                  placeholder="Daughter, Spouse, Executor" maxLength={150}
-                  className="w-full bg-transparent border-0 border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden font-display text-xl text-foreground placeholder:text-foreground/25 placeholder:italic py-2" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Deed records <span className="normal-case tracking-normal italic text-foreground/45">— optional</span></label>
-              <textarea value={form.purchaseInfo} onChange={(e) => setForm({ ...form, purchaseInfo: e.target.value })}
-                placeholder="When was it purchased, for what amount, and what records do you have?" rows={2} maxLength={1000}
-                className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
-            </div>
-          </div>
-        ),
-      },
-      {
-        chapter: "Your deed",
-        title: <>Upload your <span className="italic font-medium text-primary">deed</span> or proof of purchase</>,
-        helper: "The only document we need at this stage is a copy of the deed or proof of purchase for the cemetery plot. This helps us put together an accurate valuation, and we'll need it from you to move forward.",
-        body: (
-          <div className="space-y-7">
-            <div>
-              <label className="block text-[10px] tracking-[0.3em] uppercase text-foreground/55 font-bold mb-3">Anything else we should know</label>
-              <textarea value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })}
-                placeholder="Reason for selling, preferred timeline, questions…" rows={3} maxLength={1000}
-                className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
-            </div>
-            <div className="rounded-2xl border border-primary/25 bg-primary/[0.04] p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Lock className="w-4 h-4 text-primary shrink-0" />
-                <span className="text-[11px] tracking-[0.25em] uppercase font-bold text-primary">Secure broker portal</span>
-              </div>
-              <p className="text-[13px] text-foreground/70 leading-relaxed mb-4">
-                Please upload a clear copy of the deed, certificate of ownership, or original purchase records. This is the only document we need right now — it helps us prepare your valuation and we'll need it from you to move forward.
-              </p>
-              <p className="text-[13px] text-foreground/70 leading-relaxed mb-4">
-                If you do not have the deed, please contact your cemetery and they can provide you with an alternative or a copy of the document.
-              </p>
-              <label htmlFor="seller-attachments-ed"
-                className="flex items-center gap-3 w-full px-4 py-4 rounded-xl border border-dashed border-primary/40 bg-background hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer">
-                <Upload className="w-4 h-4 text-primary" />
-                <span className="text-sm text-foreground">
-                  {uploading ? "Uploading securely…" : "Upload deed or proof of purchase"}
-                  <span className="italic text-foreground/55"> — required</span>
-                </span>
-                <input ref={fileInputRef} id="seller-attachments-ed" type="file" multiple
-                  accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.tif,.tiff,.gif,.doc,.docx,.txt,image/*,application/pdf"
-                  className="hidden" onChange={(e) => handleFiles(e.target.files)} disabled={uploading} />
-              </label>
-              <div className="hidden sm:block"><PhoneUploadQR intakeId={intakeId} /></div>
-              {files.length > 0 && (
-                <ul className="mt-3 space-y-1.5">
-                  {files.map((f) => (
-                    <li key={f.path} className="flex items-center gap-2 text-xs text-foreground/70">
-                      <FileText className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span className="truncate flex-1">{f.name}</span>
-                      <span className="text-[10px] uppercase tracking-wider text-primary/70 font-bold">Encrypted</span>
-                      <button type="button" onClick={() => removeFile(f.path)} className="hover:text-destructive" aria-label={`Remove ${f.name}`}>
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        ),
-      },
-    ];
+    };
+    const sections = order.map((k) => screens[k]);
 
     const totalEd = sections.length;
     const current = sections[step] ?? sections[0];
@@ -486,7 +549,11 @@ const SellerQuoteForm = ({
     const goNext = () => {
       const err = current!.validate?.();
       if (err) { toast({ title: err, variant: "destructive" }); return; }
-      if (step < totalEd - 1) window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "editorial" });
+      if (step < totalEd - 1) {
+        window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "editorial" });
+        if (step === 0) trackSellerForm(test, "started");
+        trackSellerForm(test, "screen", { screen: order[step + 1]! });
+      }
       setStep((s) => Math.min(s + 1, totalEd - 1));
     };
     const goBack = () => setStep((s) => Math.max(s - 1, 0));
@@ -503,6 +570,9 @@ const SellerQuoteForm = ({
 
     const triggerSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
       // Explicit click only — bypass any form-level submit pathway.
+      // Send the visitor back to the first screen that still needs an answer, whatever the order.
+      const missing = sections.findIndex((sec) => sec.validate?.());
+      if (missing >= 0) { setStep(missing); toast({ title: sections[missing]!.validate!()!, variant: "destructive" }); return; }
       handleSubmit(e as unknown as React.FormEvent);
     };
 
@@ -512,7 +582,7 @@ const SellerQuoteForm = ({
         {...formTimer.bind}
         onSubmit={(e) => e.preventDefault()}
         onKeyDown={onKeyDown}
-        className="relative"
+        className={hydrated ? "relative" : "relative invisible"}
       >
         {/* Chapter tag */}
         <div className="flex items-center gap-3 mb-7">

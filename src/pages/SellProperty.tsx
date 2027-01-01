@@ -56,7 +56,7 @@ const SellProperty = () => {
     <div className="min-h-screen bg-[hsl(var(--sand-light))] flex flex-col [&>footer]:mt-auto">
       <Seo
         title="Sell Your Cemetery Plot in Texas | Free Valuation"
-        description="Sell your Texas cemetery plot, niche or crypt with confidence. Free valuation, listing packages from $299. Serving Dallas, Houston, Austin & San Antonio."
+        description="Sell a Texas cemetery plot, niche or crypt. Free valuation within 24 hours, listing packages from $299, and we handle the cemetery paperwork for you."
         path="/sell"
         jsonLd={[
           {

@@ -11,12 +11,6 @@ export const STATS_PERIOD = "June–December 2026";
 /** The report's formal name, used in the page, citation and structured data. */
 export const STATS_REPORT_TITLE = `Texas Cemetery Plot Prices: ${STATS_EDITION} Annual Report`;
 
-export const STATS_SEO = {
-  title: "Burial Plot Cost in Texas: 2026 Annual Report",
-  description:
-    "2026 Annual Report on Texas cemetery plot prices: average burial plot cost in Houston, Dallas, Austin and San Antonio, resale prices and transfer fees.",
-};
-
 /** Owner-set 2026 benchmarks: sale price as a share of the cemetery's current price. */
 export const BROKER_SHARE = 0.75;
 export const CLASSIFIED_SHARE = 0.41;
@@ -49,6 +43,13 @@ export const PRICE_AREAS: PriceArea[] = [
   { id: "austin", name: "Austin & Central Texas", short: "Austin", average: 10300, median: 11000, smallSample: true, link: "/cemetery-plots-for-sale-austin" },
   { id: "rest-of-texas", name: "Rest of Texas", short: "Rest of Texas", average: 9300, median: 6600, smallSample: true },
 ];
+
+/** What search results show: a question people type, answered with the report's own statewide and Houston averages. */
+export const STATS_SEO = {
+  title: `How Much Is a Burial Plot in Texas? ${STATS_EDITION} Prices by City`,
+  description:
+    `A burial plot in Texas costs ${usd(TEXAS.average)} on average in ${STATS_EDITION}, and ${usd(PRICE_AREAS[0]!.average)} in Houston. See prices by city, how fast they are rising and what plots resell for.`,
+};
 
 /** Middle half of statewide cemetery prices (25th–75th percentile). */
 export const TEXAS_MIDDLE_HALF = { low: 6300, high: 17000 };

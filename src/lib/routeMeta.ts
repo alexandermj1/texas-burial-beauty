@@ -34,7 +34,7 @@ export const STATIC_ROUTES: RouteMeta[] = [
     path: "/sell",
     title: "Sell Your Cemetery Plot in Texas | Texas Cemetery Brokers",
     description:
-      "List your Texas cemetery plot with trusted brokers. Listing packages from $299, free valuations, transparent process.",
+      "Sell a Texas cemetery plot, niche or crypt. Free valuation within 24 hours, listing packages from $299, and we handle the cemetery paperwork for you.",
   },
   {
     path: "/property-types",
@@ -138,9 +138,9 @@ export const STATIC_ROUTES: RouteMeta[] = [
   },
   {
     path: "/what-is-my-cemetery-plot-worth-texas",
-    title: "What Is My Cemetery Plot Worth in Texas?",
+    title: "What Is My Cemetery Plot Worth in Texas? Free Estimate",
     description:
-      "Estimate your Texas cemetery plot's resale value, compare broker and private-sale timelines, and understand pricing, fees and your next step.",
+      "Use our free calculator to estimate what your Texas cemetery plot could resell for, then compare selling through a broker with selling it yourself.",
     type: "article",
   },
   {

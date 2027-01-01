@@ -38,6 +38,8 @@ const dallas = channelPrices(area("dallas-fort-worth").average);
 const austin = channelPrices(area("austin").average);
 const sanAntonio = channelPrices(area("san-antonio").average);
 const ground = PROPERTY_TYPES.find((t) => t.id === "ground")!;
+const niche = PROPERTY_TYPES.find((t) => t.id === "niche")!;
+const mausoleum = PROPERTY_TYPES.find((t) => t.id === "mausoleum")!;
 const topFee = TRANSFER_FEES.areas[0];
 const growthPct = Math.round(PLOT_GROWTH * 100);
 const latestGrowthPct = Math.round(PLOT_GROWTH_LATEST! * 100);
@@ -100,11 +102,12 @@ const keyFacts = [
 const faqs = [
   { q: "How fast are burial plot prices rising in Texas?", a: `Texas burial plot prices rose ${PLOT_GROWTH_YEARS_TEXT}. That is an average of ${growthPct}% a year since ${TREND_BASE_YEAR} and a total of ${TREND_SUMMARY.plotTotal}% by ${TREND_LAST_YEAR}. Core consumer prices (core CPI) rose ${TREND_SUMMARY.coreTotal}% over the same period, about ${TREND_SUMMARY.coreAnnual}% a year, so plot prices rose ${TREND_SUMMARY.realTotal}% after inflation. In California, ${CALIFORNIA.source} recorded a ${CALIFORNIA.totalGrowth}% rise in plot prices from 2018 to 2024.` },
   { q: "How much of the rise in burial plot prices is inflation?", a: `The average Texas cemetery price rose from ${usd(gap.basePrice)} per space in ${TREND_BASE_YEAR} to ${usd(gap.lastPrice)} in ${TREND_LAST_YEAR}, an increase of ${usd(gap.rise)}. Had the ${TREND_BASE_YEAR} price risen only with core consumer prices, it would be ${usd(gap.inflationOnly)}. Of the increase, ${usd(gap.inflationPart)} is in line with inflation and ${usd(gap.abovePart)}, or ${gap.aboveShare}%, is above it.` },
-  { q: "What is the average cost of a burial plot in Texas in 2026?", a: `${usd(tx.cemetery)} per space when bought new from the cemetery, with a median of ${usd(TEXAS.median)}. Half of all Texas plots fall between ${usd(TEXAS_MIDDLE_HALF.low)} and ${usd(TEXAS_MIDDLE_HALF.high)}. On the secondary market the average sale price is ${usd(tx.broker)} through a cemetery broker and ${usd(tx.classified)} through online classified listings or eBay.` },
+  { q: "How much does a burial plot cost in Texas in 2026?", a: `The average cost of a burial plot in Texas is ${usd(tx.cemetery)} per space when bought new from the cemetery, with a median of ${usd(TEXAS.median)}. Half of all Texas plots fall between ${usd(TEXAS_MIDDLE_HALF.low)} and ${usd(TEXAS_MIDDLE_HALF.high)}. On the secondary market the average sale price is ${usd(tx.broker)} through a cemetery broker and ${usd(tx.classified)} through online classified listings or eBay.` },
   { q: "How much is a burial plot in Houston?", a: `${usd(houston.cemetery)} per space at the cemetery's current price, the highest of any Texas metro area. Resold, a Houston plot averages ${usd(houston.broker)} through a cemetery broker and ${usd(houston.classified)} through online classifieds or eBay.` },
   { q: "How much is a burial plot in Dallas–Fort Worth?", a: `${usd(dallas.cemetery)} per space at the cemetery's current price. Resold, a Dallas–Fort Worth plot averages ${usd(dallas.broker)} through a cemetery broker and ${usd(dallas.classified)} through online classifieds or eBay.` },
   { q: "How much does a cemetery plot cost in Austin and San Antonio?", a: `Austin and Central Texas average ${usd(austin.cemetery)} per space and San Antonio and South Texas average ${usd(sanAntonio.cemetery)}, at the cemetery's current price. Both figures rest on smaller samples than Houston and Dallas–Fort Worth.` },
-  { q: "How much does a cemetery plot resell for in Texas?", a: `A Texas plot sold through a cemetery broker averages ${brokerPct}% of the cemetery's current price, and one sold through online classified listings or eBay averages ${classifiedPct}%. On the average Texas plot that is ${usd(tx.broker)} against ${usd(tx.classified)}, a difference of ${usd(tx.broker - tx.classified)} before commissions and fees.` },
+  { q: "How much is a cemetery plot worth on resale in Texas?", a: `A Texas plot sold through a cemetery broker averages ${brokerPct}% of the cemetery's current price, and one sold through online classified listings or eBay averages ${classifiedPct}%. On the average Texas plot that is ${usd(tx.broker)} against ${usd(tx.classified)}, a difference of ${usd(tx.broker - tx.classified)} before commissions and fees.` },
+  { q: "How much do cremation niches and mausoleum crypts cost in Texas?", a: `A cremation niche averages ${usd(niche.average)} and a mausoleum crypt ${usd(mausoleum.average)}, against ${usd(ground.average)} for a ground burial plot, all per space at the cemetery's current price. The niche and crypt figures rest on smaller samples than ground burial plots.` },
   { q: "How much is a cemetery transfer fee in Texas?", a: `The average recorded transfer fee across ${TRANSFER_FEES.recorded} Texas cemeteries is ${usd(TRANSFER_FEES.average)} and the median is ${usd(TRANSFER_FEES.median)}. ${topFee!.name} averages ${usd(topFee!.average)}, and the highest fee recorded is ${usd(TRANSFER_FEES.highest)}.` },
 ];
 
@@ -223,7 +226,7 @@ const jsonLd: Record<string, unknown>[] = [
 ];
 
 const chapters = [
-  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["inflation-gap", "Prices and inflation"], ["price-by-city", "Prices by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
+  ["price-trend", "Price trend"], ["expert-perspective", "Expert perspective: 2027 inflation"], ["expert-market-perspective", "Expert perspective: supply and demand"], ["expert-buying-perspective", "Expert perspective: market constraints"], ["texas-california", "Texas and California"], ["resale-price", "Resale prices"], ["inflation-gap", "Prices and inflation"], ["price-by-city", "Burial plot cost by city"], ["price-bands", "Price distribution"], ["property-types", "Property types"],
   ["further-academic-comments", "Further academic comments"], ["transfer-fees", "Transfer fees"], ["ownership", "Ownership"], ["methodology", "Methodology"], ["additional-research", "Research questions and critiques"], ["questions", "Questions"], ["cite", "How to cite"],
 ];
 
@@ -558,7 +561,7 @@ const TexasCemeteryPlotStatistics = () => (
         </section>
 
         <Stat ownerWritten id="resale-price" n={3} eyebrow="Resale prices" figure="Average price of one Texas plot by how it is sold."
-          title="What does a Texas cemetery plot resell for?"
+          title="How much is a cemetery plot worth on resale in Texas?"
           answer={<>Cemetery property sold through a broker sold for an average of <strong className="font-semibold text-foreground">{brokerPct}% of the current cemetery retail price</strong>. This compares with an average of <strong className="font-semibold text-foreground">{classifiedPct}%</strong> when sold through a classified listing service or an online marketplace like eBay or Craigslist. When applied to our average broker sale price of {usd(tx.broker)}, that difference was approximately {usd(tx.broker - tx.classified)} between selling with a broker and selling it online.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Average sale price per space, before commissions, listing fees and cemetery transfer fees. Individual sales vary.`}>
           <ChannelRibbons />
@@ -635,7 +638,7 @@ const TexasCemeteryPlotStatistics = () => (
         </Stat>
 
         <Stat ownerWritten id="price-bands" n={6} eyebrow="Price distribution" figure="Distribution of Texas plots by cemetery price, with the cumulative share."
-          title="How are Texas burial plot prices distributed?"
+          title="What is the price range for a burial plot in Texas?"
           answer={<>Prices of burial plots across the state are fairly evenly distributed, with no band making up more than 30% of the total market. Half of all burial plots were between {usd(TEXAS_MIDDLE_HALF.low)} and {usd(TEXAS_MIDDLE_HALF.high)}, and almost 40% of burial plots have a cemetery retail price of more than $15,000. As of {STATS_EDITION}, about {PRICE_BANDS[0]!.share}% are under $5,000, excluding church cemeteries and municipal cemeteries.</>}
           source={`Source: Texas Cemetery Brokers, ${STATS_EDITION} Annual Report. Share of ${SAMPLE.valuations} recorded valuations by the cemetery's current price per space. The upper panel adds the bands together from the lowest price up.`}>
           <PriceBandChart />

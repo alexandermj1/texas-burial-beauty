@@ -13,8 +13,8 @@ import { PlotWorthLocalContext, PlotWorthGroundsPhoto, PlotWorthEstimatePath } f
 
 const PATH = "/what-is-my-cemetery-plot-worth-texas";
 const SITE = "https://texascemeterybrokers.com";
-const TITLE = "What Is My Cemetery Plot Worth in Texas?";
-const DESCRIPTION = "Estimate your Texas cemetery plot's resale value, compare broker and private-sale timelines, and understand pricing, fees and your next step.";
+const TITLE = "What Is My Cemetery Plot Worth in Texas? Free Estimate";
+const DESCRIPTION = "Use our free calculator to estimate what your Texas cemetery plot could resell for, then compare selling through a broker with selling it yourself.";
 const FAQS = [
   { q: "What is my cemetery plot worth in Texas?", a: "Its resale value depends on the cemetery, garden or section, property type, number of spaces and current demand. There is no useful single statewide figure. Use the calculator for an indicative range, then request a free broker valuation of your exact property before choosing a sale price." },
   { q: "Is the calculator amount what I will receive?", a: "Not necessarily. The calculator shows an estimated resale value, not a binding quote or guaranteed net proceeds. Your written quote should explain the property price, cemetery transfer fee, seller fee and what you would receive. Confirm those figures before agreeing to sell." },

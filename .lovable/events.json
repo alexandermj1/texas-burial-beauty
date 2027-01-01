@@ -141,6 +141,58 @@
         "type": "object"
       }
     },
+    "project.seller_form_test": {
+      "event_schema_version": 1,
+      "description": "Seller valuation form order test v1 (chapter-style form): the form was shown, the visitor passed the first screen (started), reached a later screen (screen, with its question group), or the request was saved (saved, with whether a deed was attached). version is the order the browser was assigned.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "deed": {
+            "type": "boolean"
+          },
+          "screen": {
+            "enum": [
+              "name",
+              "contact",
+              "cemetery",
+              "kind",
+              "type",
+              "place",
+              "ownership",
+              "deed",
+              "finish"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "shown",
+              "started",
+              "screen",
+              "saved"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
     "project.video_played": {
       "event_schema_version": 1,
       "description": "A visitor started playing one of the site films (seller, buyer, documents walkthrough, Dallas cemeteries).",

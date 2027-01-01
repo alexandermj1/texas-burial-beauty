@@ -1,0 +1,1 @@
+The chapter-style seller form is a per-browser A/B/C draw of screen order and grouping (formTest, readout in .lovable/seller-form-test.md); every version writes the same record fields, and a materially changed version gets a new key and event run — why: comparable seller records and unmixed results.
