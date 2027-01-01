@@ -66,23 +66,59 @@ export function clampCheckBackDays(n: unknown): number {
   return Math.min(14, Math.max(1, Math.round(v)));
 }
 
-// ───── Natural reply timing (Texas business hours) ─────
+// ───── Natural reply timing (Texas office hours, never on weekends or holidays) ─────
 const TZ = "America/Chicago";
+const TEXAS_CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 function texasParts(ms: number) {
-  const f = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  return { day: p["weekday"] as string, minutes: Number(p["hour"]) * 60 + Number(p["minute"]) };
+  const p = Object.fromEntries(TEXAS_CLOCK.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  return { day: p["weekday"] as string, minutes: Number(p["hour"]) * 60 + Number(p["minute"]), y: Number(p["year"]), m: Number(p["month"]), d: Number(p["day"]) };
 }
-const OPEN = 7 * 60 + 30, CLOSE = 21 * 60;
+/** Replies go out Monday to Friday between these Texas times. */
+export const OPEN = 8 * 60 + 30, CLOSE = 18 * 60;
+
+const weekdayOf = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday
+const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+/** Day of the month of the nth given weekday (n = -1 for the last one). */
+function nthWeekday(y: number, m: number, weekday: number, n: number) {
+  if (n < 0) { const last = daysIn(y, m); return last - ((weekdayOf(y, m, last) - weekday + 7) % 7); }
+  return 1 + ((weekday - weekdayOf(y, m, 1) + 7) % 7) + (n - 1) * 7;
+}
+/** The holiday on a Texas calendar date, or null. Fixed dates falling on a weekend are also kept on the nearest weekday. */
+export function holidayOn(y: number, m: number, d: number): string | null {
+  const fixed: [number, number, string, boolean][] = [
+    [1, 1, "New Year's Day", true], [7, 4, "Independence Day", true], [12, 24, "Christmas Eve", false],
+    [12, 25, "Christmas Day", true], [12, 31, "New Year's Eve", false],
+  ];
+  for (const [fm, fd, name, observe] of fixed) {
+    if (m === fm && d === fd) return name;
+    if (!observe) continue;
+    const w = weekdayOf(y, fm, fd);
+    if (w === 6 && fd > 1 && m === fm && d === fd - 1) return `${name} (observed)`;
+    if (w === 0 && m === fm && d === fd + 1) return `${name} (observed)`;
+  }
+  if (m === 5 && d === nthWeekday(y, 5, 1, -1)) return "Memorial Day";
+  if (m === 9 && d === nthWeekday(y, 9, 1, 1)) return "Labor Day";
+  const thanksgiving = nthWeekday(y, 11, 4, 4);
+  if (m === 11 && d === thanksgiving) return "Thanksgiving";
+  if (m === 11 && d === thanksgiving + 1) return "Day after Thanksgiving";
+  return null;
+}
+/** Why the AI must not email a seller at this moment, or null when it may. */
+export function quietReason(ms: number): string | null {
+  const { day, minutes, y, m, d } = texasParts(ms);
+  if (day === "Sat" || day === "Sun") return "weekend";
+  const holiday = holidayOn(y, m, d);
+  if (holiday) return holiday;
+  return minutes < OPEN || minutes >= CLOSE ? "out of hours" : null;
+}
 export function isQuietTime(ms: number) {
-  const { day, minutes } = texasParts(ms);
-  return day === "Sun" || minutes < OPEN || minutes >= CLOSE;
+  return quietReason(ms) !== null;
 }
 /** Next allowed moment at/after ms, plus a small random spread so morning sends don't bunch up. */
 export function nextAllowedTime(ms: number, rand: number): number {
   if (!isQuietTime(ms)) return ms;
   let t = ms;
-  for (let i = 0; i < 60 * 24 * 3 && isQuietTime(t); i++) t += 60_000; // step minute-by-minute (max 3 days)
+  for (let i = 0; i < 60 * 24 * 8 && isQuietTime(t); i++) t += 60_000; // step minute-by-minute (a holiday week can close five days running)
   return t + Math.round(rand * 40) * 60_000;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeWake, replySendAt, isQuietTime, clampCheckBackDays, diffFingerprint, type Fingerprint } from "../../supabase/functions/_shared/autopilotPolicy";
+import { routeWake, replySendAt, isQuietTime, quietReason, holidayOn, clampCheckBackDays, diffFingerprint, type Fingerprint } from "../../supabase/functions/_shared/autopilotPolicy";
 
 const fp: Fingerprint = { seller_email: "a", our_email: "b", staff_note: "c", files: "d", payments: "e", contracts: "f", documents: "g", family_tree: "h", record: "i" };
 const now = Date.parse("2026-11-10T18:00:00Z"); // Tue 12:00 Texas
@@ -61,12 +61,37 @@ describe("natural reply timing", () => {
     expect(replySendAt({ now, receivedAt: now - 4 * 60_000, inConversation: false, words: 400, rand: 0.5 }) - now).toBe(3 * 60_000);
     expect(replySendAt({ now, receivedAt: now - 20 * 60_000, inConversation: false, words: 5000, rand: 0.5 })).toBe(now);
   });
-  it("never sends at night or on Sunday (Texas time)", () => {
+  it("never sends in the evening, early morning or at the weekend (Texas time)", () => {
     expect(isQuietTime(Date.parse("2026-11-11T04:00:00Z"))).toBe(true); // 10pm Tue
+    expect(isQuietTime(Date.parse("2026-11-11T01:00:00Z"))).toBe(true); // 7pm Tue
+    expect(isQuietTime(Date.parse("2026-11-11T14:00:00Z"))).toBe(true); // 8am Wed
+    expect(isQuietTime(Date.parse("2026-11-14T18:00:00Z"))).toBe(true); // Saturday noon
     expect(isQuietTime(Date.parse("2026-11-15T18:00:00Z"))).toBe(true); // Sunday noon
+    expect(isQuietTime(Date.parse("2026-11-11T16:00:00Z"))).toBe(false); // 10am Wed
+    expect(isQuietTime(Date.parse("2026-11-11T23:59:00Z"))).toBe(false); // 5:59pm Wed
     const late = Date.parse("2026-11-11T02:55:00Z"); // 8:55pm Tue
     const at = replySendAt({ now: late, inConversation: false, words: 0, rand: 1, rand2: 0 });
-    expect(new Date(at).toISOString()).toBe("2026-11-11T13:30:00.000Z"); // 7:30am Wed
+    expect(new Date(at).toISOString()).toBe("2026-11-11T14:30:00.000Z"); // 8:30am Wed
+  });
+  it("never sends on a holiday", () => {
+    expect(quietReason(Date.parse("2027-01-01T18:00:00Z"))).toBe("New Year's Day"); // Friday noon
+    expect(quietReason(Date.parse("2026-11-26T18:00:00Z"))).toBe("Thanksgiving");
+    expect(quietReason(Date.parse("2026-11-27T18:00:00Z"))).toBe("Day after Thanksgiving");
+    expect(quietReason(Date.parse("2026-05-25T17:00:00Z"))).toBe("Memorial Day");
+    expect(quietReason(Date.parse("2026-09-07T17:00:00Z"))).toBe("Labor Day");
+    expect(quietReason(Date.parse("2026-07-03T17:00:00Z"))).toBe("Independence Day (observed)"); // the 4th is a Saturday
+    expect(quietReason(Date.parse("2026-12-24T18:00:00Z"))).toBe("Christmas Eve");
+    expect(quietReason(Date.parse("2026-12-25T18:00:00Z"))).toBe("Christmas Day");
+    expect(quietReason(Date.parse("2026-12-31T18:00:00Z"))).toBe("New Year's Eve");
+    expect(holidayOn(2026, 11, 25)).toBeNull();
+    expect(quietReason(Date.parse("2026-12-23T18:00:00Z"))).toBeNull(); // ordinary Wednesday noon
+  });
+  it("a reply written before a holiday weekend waits for the next working morning", () => {
+    const wed = Date.parse("2026-11-26T01:00:00Z"); // 7pm Wed before Thanksgiving
+    const at = replySendAt({ now: wed, inConversation: false, words: 0, rand: 1, rand2: 0 });
+    expect(new Date(at).toISOString()).toBe("2026-11-30T14:30:00.000Z"); // 8:30am Monday
+    const nye = Date.parse("2026-12-31T16:00:00Z"); // New Year's Eve, Thursday
+    expect(new Date(replySendAt({ now: nye, inConversation: false, words: 0, rand: 0, rand2: 0 })).toISOString()).toBe("2027-01-04T14:30:00.000Z");
   });
   it("check-back days are kept between 1 and 14", () => {
     expect(clampCheckBackDays(0)).toBe(1);

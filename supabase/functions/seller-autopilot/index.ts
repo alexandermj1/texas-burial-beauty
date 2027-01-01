@@ -5,7 +5,7 @@ import { workBlocker } from "../_shared/sellerWorkPlan.ts";
 //     with NO AI how much to re-read: nothing, a quick catch-up from the AI's own note,
 //     or a full review (new files/payments/contracts/paperwork, a lot changed, a suspected problem).
 // Guards: owner switch, single-flight lease, small batches, daily review cap, per-seller
-// email cap, quiet hours, and a circuit breaker that pauses on 402/403/repeated 429.
+// email cap, office hours (no evenings, weekends or holidays), and a circuit breaker that pauses on 402/403/repeated 429.
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { isInternalCall } from "../_shared/internal-auth.ts";
 import { recordFingerprint } from "../_shared/recordFingerprint.ts";
