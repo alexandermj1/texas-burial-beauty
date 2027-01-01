@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { Link } from "@/lib/router-compat";
 import yahooFinanceLogo from "@/assets/press/yahoo-finance-logo.svg.asset.json";
 import moneywiseLogo from "@/assets/press/moneywise-logo-yellow.svg.asset.json";
 import aolLogo from "@/assets/press/aol-logo.svg.asset.json";
@@ -61,6 +62,41 @@ const PRESS_COVERAGE_SCHEMA = {
     },
   })),
 };
+
+/** Slim strip for the regional pages: a trust signal beside the page's own content, not a feature. */
+const RegionalPress = ({ city, metro, className = "" }: { city: string; metro: string; className?: string }) => (
+  <section aria-labelledby="press-feature-title" className={className}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PRESS_COVERAGE_SCHEMA).replace(/</g, "\\u003c") }} />
+    <div className="grid gap-x-10 gap-y-5 border-y border-foreground/15 py-5 md:py-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-center">
+      <div className="text-center lg:text-left">
+        <h2 id="press-feature-title" className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+          Our research in the press
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted-foreground lg:mx-0">
+          National coverage of Bayer Cemetery Brokers’ California price research. Texas Cemetery Brokers, serving {metro}, is operated with Bayer.{" "}
+          <Link to="/texas-cemetery-plot-statistics" className="font-semibold text-report-navy underline-offset-4 hover:underline">
+            See our Texas report for {city} buyers and sellers
+          </Link>
+        </p>
+      </div>
+      <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 lg:flex-nowrap lg:justify-between">
+        {OUTLETS.map((outlet) => (
+          <li key={outlet.name} className="flex h-9 min-w-0 items-center justify-center">
+            <a
+              href={outlet.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Read ${outlet.name} coverage citing Bayer Cemetery Brokers’ research`}
+              className="block opacity-80 transition-opacity duration-300 hover:opacity-100 focus-visible:opacity-100 motion-reduce:transition-none"
+            >
+              <img src={outlet.logo} alt={`${outlet.name} logo`} className={`${outlet.name === "Moneywise" ? "h-9" : outlet.name === "Cleveland.com" ? "h-5" : "h-7"} w-auto max-w-full object-contain`} loading="lazy" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
 
 const PressFeature = ({ compact = false, integrated = false }: { compact?: boolean; integrated?: boolean }) => (
   <section aria-labelledby="press-feature-title" className={integrated ? "w-full" : compact ? "px-6 pb-4 pt-8" : "bg-background px-4 py-6 sm:px-8 sm:py-8"}>
@@ -125,4 +161,5 @@ const PressFeature = ({ compact = false, integrated = false }: { compact?: boole
   </section>
 );
 
+export { RegionalPress };
 export default PressFeature;
