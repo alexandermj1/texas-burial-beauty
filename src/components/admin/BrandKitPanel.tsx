@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import docCover from "@/assets/documents/tcb-documents-walkthrough-first-item-cover.jpg.asset.json";
 import sparkmanFavourite from "@/assets/sparkman/sparkman-fountain-garden.jpg.asset.json";
-import hibiscus from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscus from "@/assets/flowers/originals/hibiscus-coral.png.asset.json";
 import bayerNavy from "@/assets/bayer-logo-navy.png.asset.json";
 import bayerWhite from "@/assets/bayer-logo-white-v2.png.asset.json";
 import bayerTransparent from "@/assets/partners/bayer-cemetery-brokers-logo-transparent.png";

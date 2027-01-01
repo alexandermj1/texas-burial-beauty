@@ -43,8 +43,8 @@ const cities: { city: string; parks: { label: string; cemetery?: string }[] }[] 
   {
     city: "Houston",
     parks: [
-      { label: "Forest Park", cemetery: "Forest Park Lawndale Cemetery" },
-      { label: "Earthman Resthaven", cemetery: "Earthman Resthaven Cemetery" },
+      { label: "Forest Park", cemetery: "Forest Park Lawndale" },
+      { label: "Earthman Resthaven", cemetery: "Earthman Resthaven Funeral Home & Cemetery" },
       { label: "Brookside", cemetery: "Brookside Memorial Park" },
       { label: "Memorial Oaks", cemetery: "Memorial Oaks Cemetery" },
       { label: "San Jacinto" },
@@ -57,7 +57,7 @@ const cities: { city: string; parks: { label: string; cemetery?: string }[] }[] 
       { label: "Sparkman–Hillcrest", cemetery: "Sparkman/Hillcrest Memorial Park" },
       { label: "Laurel Land", cemetery: "Laurel Land Memorial Park (Dallas)" },
       { label: "Bluebonnet Hills", cemetery: "Bluebonnet Hills Memorial Park" },
-      { label: "Greenwood", cemetery: "Greenwood Cemetery" },
+      { label: "Greenwood", cemetery: "Greenwood Memorial Park" },
     ],
   },
   { city: "San Antonio", parks: [{ label: "Citywide coverage across major parks and gardens" }] },

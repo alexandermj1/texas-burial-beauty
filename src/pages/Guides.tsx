@@ -14,9 +14,9 @@ const LEAF_MODULES = import.meta.glob("@/assets/leaves/*.png", {
 const LEAVES = Object.values(LEAF_MODULES);
 
 // Hand-drawn tropical botanicals — individually drawn, properly cropped
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
-import plumeriaCluster from "@/assets/flowers/plumeria-cluster.png.asset.json";
-import leafVeined from "@/assets/flowers/leaf-veined.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
+import plumeriaCluster from "@/assets/flowers/plumeria-cluster.webp.asset.json";
+import leafVeined from "@/assets/flowers/leaf-veined.webp.asset.json";
 import palmFan from "@/assets/flowers/palm-fan-clean.png.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
 import pinkBranch from "@/assets/flowers/pink-branch.png.asset.json";

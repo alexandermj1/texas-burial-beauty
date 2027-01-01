@@ -6,10 +6,10 @@ import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
 import { CEMETERY_EXCHANGE_PATH } from "@/data/cemeteryExchangeRecommendation";
 import { Link, useLocation } from "@/lib/router-compat";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusLogo from "@/assets/flowers/hibiscus-logo.webp.asset.json";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
-import plumeriaCluster from "@/assets/flowers/plumeria-cluster.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
+import plumeriaCluster from "@/assets/flowers/plumeria-cluster.webp.asset.json";
 import pinkBlossom from "@/assets/flowers/pink-blossom.png.asset.json";
 
 type MenuKey = "cemeteries" | "guides" | "trusted";

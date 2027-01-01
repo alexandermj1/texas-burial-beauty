@@ -99,7 +99,7 @@ const CityPlotsPage = () => {
     {
       q: `What are the transfer fees in ${data.city}?`,
       a: data.notes.find((n) => n.toLowerCase().includes("transfer fee")) ??
-        `Each cemetery sets its own recording/transfer fee. Across the ${data.metro} cemetery profiles we maintain, they range from a nominal amount up to roughly $1,995 per space. We confirm the exact figure with the ${data.city} cemetery in writing before closing so there are no surprises.`,
+        `Each cemetery sets its own recording/transfer fee. Across the ${data.metro} cemetery profiles we maintain, they range from a nominal amount up to roughly $1,295 per space. We confirm the exact figure with the ${data.city} cemetery in writing before closing so there are no surprises.`,
     },
 
     {

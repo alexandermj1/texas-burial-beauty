@@ -1,4 +1,5 @@
 import { bayCemeteries, type CemeteryInfo } from "@/data/cemeteries";
+import { CEMETERY_REDIRECTS } from "@/data/cemeteryRedirects";
 
 export const slugify = (name: string): string =>
   name
@@ -10,4 +11,7 @@ export const slugify = (name: string): string =>
 export const findCemeteryBySlug = (slug: string): CemeteryInfo | undefined =>
   bayCemeteries.find((c) => slugify(c.name) === slug);
 
-export const cemeteryPath = (name: string): string => `/cemeteries/${slugify(name)}`;
+export const cemeteryPath = (name: string): string => {
+  const slug = slugify(name);
+  return `/cemeteries/${CEMETERY_REDIRECTS[slug] ?? slug}`;
+};

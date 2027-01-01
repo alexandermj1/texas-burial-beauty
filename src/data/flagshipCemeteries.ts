@@ -580,7 +580,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: [],
     seo: {
-      title: "Cook-Walden Capital Parks Plots for Sale | Austin & Pflugerville",
+      title: "Cook-Walden Capital Parks Plots for Sale | Pflugerville, TX",
       description:
         "Cemetery plots for sale at Cook-Walden Capital Parks, Pflugerville TX. Resale prices vs cemetery retail, the $695 transfer fee, remote paperwork and free valuations for Austin owners.",
       h1: "Cook-Walden Capital Parks, Pflugerville",
@@ -655,7 +655,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["forest-park-westheimer", "brookside-memorial-park", "memorial-oaks-cemetery"],
     seo: {
-      title: "Forest Park Lawndale Plots for Sale | Houston Prices & Transfer",
+      title: "Forest Park Lawndale Burial Plots for Sale | Houston",
       description:
         "Cemetery plots, crypts and niches for sale at Forest Park Lawndale, Houston TX. Price guidance by section, the $1,295 transfer fee, paperwork and free valuations.",
       h1: "Forest Park Lawndale, Houston",
@@ -803,7 +803,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["forest-park-lawndale", "memorial-oaks-cemetery", "forest-park-westheimer"],
     seo: {
-      title: "Brookside Memorial Park Plots for Sale | Houston Prices & Fees",
+      title: "Brookside Memorial Park Plots for Sale | Houston, TX",
       description:
         "Cemetery plots for sale at Brookside Memorial Park, Houston TX. Price guidance by garden, the $1,295 transfer fee, remote quitclaim paperwork and free valuations.",
       h1: "Brookside Memorial Park, Houston",
@@ -953,7 +953,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["laurel-land-memorial-park-fort-worth", "bluebonnet-hills-memorial-park", "moore-memorial-gardens"],
     seo: {
-      title: "Mount Olivet Cemetery Fort Worth | Plots for Sale, Prices & Fees",
+      title: "Mount Olivet Cemetery Plots for Sale | Fort Worth, TX",
       description:
         "Cemetery plots for sale at Mount Olivet Cemetery, Fort Worth TX. Price guidance by garden, the $595 transfer fee, remote paperwork and free valuations for owners.",
       h1: "Mount Olivet Cemetery, Fort Worth",
@@ -1023,7 +1023,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["restland-memorial-park", "laurel-land-memorial-park-dallas", "sparkman-hillcrest-memorial-park"],
     seo: {
-      title: "Grove Hill Memorial Park Dallas | Plots for Sale, Prices & Fees",
+      title: "Grove Hill Memorial Park Plots for Sale | Dallas, TX",
       description:
         "Cemetery plots for sale at Grove Hill Memorial Park, east Dallas TX. Price guidance by garden, the $595 transfer fee, opening and closing costs and free valuations.",
       h1: "Grove Hill Memorial Park, Dallas",
@@ -1092,7 +1092,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["bluebonnet-hills-memorial-park", "mount-olivet-cemetery", "laurel-land-memorial-park-fort-worth"],
     seo: {
-      title: "Moore Memorial Gardens Arlington | Plots for Sale, Prices & Fees",
+      title: "Moore Memorial Gardens Plots for Sale | Arlington, TX",
       description:
         "Cemetery plots for sale at Moore Memorial Gardens, Arlington TX. Price guidance by garden, the $595 transfer fee, lost-deed affidavits and free valuations for owners.",
       h1: "Moore Memorial Gardens, Arlington",
@@ -1161,7 +1161,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["forest-park-lawndale", "brookside-memorial-park", "woodlawn-garden-of-memories"],
     seo: {
-      title: "Forest Park East Webster TX | Cemetery Plots for Sale & Prices",
+      title: "Forest Park East Plots for Sale | Webster, TX",
       description:
         "Cemetery plots, crypts and niches for sale at Forest Park East, Webster TX near Clear Lake. Price guidance by section, the $995 transfer fee and free valuations.",
       h1: "Forest Park East, Webster",
@@ -1230,7 +1230,7 @@ export const FLAGSHIP_CEMETERIES: FlagshipCemetery[] = [
     ],
     nearby: ["memorial-oaks-cemetery", "forest-park-lawndale", "brookside-memorial-park"],
     seo: {
-      title: "Woodlawn Garden of Memories Houston | Plots for Sale & Prices",
+      title: "Woodlawn Garden of Memories Plots for Sale | Houston, TX",
       description:
         "Cemetery plots for sale at Woodlawn Garden of Memories on Antoine Drive, Houston TX. Price guidance by garden, transfer fees, remote paperwork and free valuations.",
       h1: "Woodlawn Garden of Memories, Houston",

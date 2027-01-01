@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import DocumentWalkthrough from "@/components/DocumentWalkthrough";
 import { DOC_GUIDE } from "@/lib/ownershipRules";
 import { openFileViewer } from "@/lib/fileViewer";
-import hibiscusLogo from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusLogo from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 
 /**
  * One curated page per seller, linked from a single email. Every document we

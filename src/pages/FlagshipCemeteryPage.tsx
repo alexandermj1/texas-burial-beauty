@@ -35,9 +35,9 @@ import { flagshipBySlug, money, range, type FlagshipCemetery } from "@/data/flag
 import { bayCemeteries } from "@/data/cemeteries";
 import { slugify } from "@/lib/cemeterySlug";
 import imgMountains from "@/assets/hero/cemetery-mountains.jpg";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
-import plumeriaCluster from "@/assets/flowers/plumeria-cluster.png.asset.json";
+import plumeriaCluster from "@/assets/flowers/plumeria-cluster.webp.asset.json";
 import palmFan from "@/assets/flowers/palm-fan-clean.png.asset.json";
 import pinkBranch from "@/assets/flowers/pink-branch.png.asset.json";
 import { RESTLAND_MAPS as RESTLAND_MAP_DOWNLOADS } from "@/components/cemetery/restlandMaps";

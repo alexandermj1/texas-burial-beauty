@@ -12,7 +12,7 @@ import { TRANSFER_GUIDE_SEO } from "@/data/publicSeoUpgrades";
 import EmmaEditorialPassage from "@/components/guides/EmmaEditorialPassage";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
 import palmFan from "@/assets/flowers/palm-fan-clean.png.asset.json";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 import transferBotanical from "@/assets/transfer-guide-botanical.png";
 import restlandLawn from "@/assets/restland/restland-hero-lawn.jpg.asset.json";
 import resthavenOakPath from "@/assets/resthaven/resthaven-oak-path.jpg.asset.json";

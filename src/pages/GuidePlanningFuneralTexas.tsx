@@ -20,7 +20,7 @@ import Seo from "@/components/Seo";
 import GuidesCarousel from "@/components/GuidesCarousel";
 import GuideBuyerForm from "@/components/guides/GuideBuyerForm";
 import { ALL_TEXAS_REGIONS } from "@/data/metroRegions";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 import pinkBranch from "@/assets/flowers/pink-branch.png.asset.json";
 import metroDallas from "@/assets/parks/local/park-30.jpg";
 import metroHouston from "@/assets/parks/local/park-47.jpg";

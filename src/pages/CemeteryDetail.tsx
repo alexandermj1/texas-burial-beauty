@@ -34,6 +34,9 @@ import { RESTHAVEN_HERO, RESTHAVEN_STRIP, RESTHAVEN_PHOTOS } from "@/data/restha
 import { LAUREL_LAND_HERO, LAUREL_LAND_STRIP, LAUREL_LAND_PHOTOS } from "@/data/laurelLandPhotos";
 
 import FlagshipCemeteryPage from "@/pages/FlagshipCemeteryPage";
+import EligibilityCemeteryPage from "@/pages/EligibilityCemeteryPage";
+import { CEMETERY_REDIRECTS, ELIGIBILITY_ONLY } from "@/data/cemeteryRedirects";
+import { cemeteryRouteMeta } from "@/lib/cemeteryRouteMeta";
 
 import imgMountains from "@/assets/hero/cemetery-mountains.jpg";
 import cemPhoto1 from "@/assets/cemeteries/cemetery-grounds-1.jpg.asset.json";
@@ -151,10 +154,9 @@ const CemeteryDetail = () => {
   const flagship = flagshipBySlug(slug);
   const cemetery = slug ? findCemeteryBySlug(slug) : undefined;
 
-  // Duplicate registry name for the Rockwall park — send it to the canonical page.
-  if (slug === "rest-haven-cemetery-rockwall") {
-    return <Navigate to="/cemeteries/rest-haven-memorial-park" replace />;
-  }
+  // An old address for a cemetery we still have — send it to today's page.
+  const successor = slug ? CEMETERY_REDIRECTS[slug] : undefined;
+  if (successor) return <Navigate to={`/cemeteries/${successor}`} replace />;
 
   // Every cemetery we have rebuilt uses the "dossier" editorial layout.
   // Photography is optional — pages without original photos simply omit the essay.
@@ -183,11 +185,17 @@ const CemeteryDetail = () => {
 
 
   const related = bayCemeteries
-    .filter((c) => c.region === cemetery.region && c.name !== cemetery.name)
+    .filter((c) => c.region === cemetery.region && c.name !== cemetery.name && !ELIGIBILITY_ONLY[slugify(c.name)])
     .slice(0, 4);
 
-  const title = `Buy & Sell Cemetery Plots at ${cemetery.name} (${cemetery.city}, TX)`;
-  const description = `Buying or selling a plot at ${cemetery.name} in ${cemetery.city}, Texas? Texas Cemetery Brokers handles valuation, listing, buyer matching and full title transfer.`;
+  // Burial by eligibility only (national, state veterans, Texas State Cemetery): no resale pitch.
+  const programme = slug ? ELIGIBILITY_ONLY[slug] : undefined;
+  if (programme) return <EligibilityCemeteryPage cemetery={cemetery} programme={programme} />;
+
+  // Same title and description the server sent for this address.
+  const served = cemeteryRouteMeta(slugify(cemetery.name));
+  const title = served?.title ?? cemetery.name;
+  const description = served?.description ?? "";
 
   const jsonLd = [
     {

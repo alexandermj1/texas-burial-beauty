@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { SAMPLE_SHEET_URL, SAMPLE_SHEET_WEB_URL } from "@/lib/buildListingOptionsBlock";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 import bayerNavy from "@/assets/bayer-logo-navy.png.asset.json";
 import sheetPhoto1 from "@/assets/sheet/sheet-featured-1.webp.asset.json";
 import sheetPhoto2 from "@/assets/sheet/sheet-featured-2.webp.asset.json";

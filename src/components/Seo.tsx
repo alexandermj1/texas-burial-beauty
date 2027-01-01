@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { STATIC_ROUTES } from "@/lib/routeMeta";
+import { seoDescription } from "@/lib/routeHead";
 
 const SITE_URL = "https://texascemeterybrokers.com";
 const DEFAULT_OG = `${SITE_URL}/images/og-default.jpg`;
@@ -57,7 +59,6 @@ const jsonLdText = (d: Record<string, unknown>) => JSON.stringify(d).replace(/</
  */
 const Seo = ({
   title,
-  preserveTitle = false,
   description,
   path = "/",
   image = DEFAULT_OG,
@@ -66,10 +67,11 @@ const Seo = ({
   noindex = false,
 }: SeoProps) => {
   useEffect(() => {
-    const fullTitle =
-      !preserveTitle && title.length > 60 ? title.slice(0, 57) + "..." : title;
-    const desc =
-      description.length > 160 ? description.slice(0, 157) + "..." : description;
+    // A page listed in routeMeta keeps the title and description the server sent,
+    // so the browser tab and the search result never disagree.
+    const served = STATIC_ROUTES.find((r) => r.path === path);
+    const fullTitle = served?.title ?? title;
+    const desc = seoDescription(served?.description ?? description);
     const url = SITE_URL + (path.startsWith("/") ? path : "/" + path);
 
     document.title = fullTitle;
@@ -91,7 +93,7 @@ const Seo = ({
     upsertMeta("name", "twitter:title", fullTitle);
     upsertMeta("name", "twitter:description", desc);
     upsertMeta("name", "twitter:image", image);
-  }, [title, preserveTitle, description, path, image, type, noindex]);
+  }, [title, description, path, image, type, noindex]);
 
   if (!jsonLd) return null;
   return (

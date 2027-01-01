@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { routeHead } from "@/lib/routeHead";
 import { cemeteryMapMeta } from "@/data/cemeteryMaps";
 import { MAP_PAGES_LIVE } from "@/data/mapPagesLive";
+import { MAP_REDIRECTS } from "@/data/cemeteryRedirects";
 import CemeteryMapPage from "@/pages/CemeteryMapPage";
 
 export const Route = createFileRoute("/cemetery-maps/$slug")({
@@ -12,7 +13,12 @@ export const Route = createFileRoute("/cemetery-maps/$slug")({
   },
   loader: ({ params }) => {
     // Map pages are switched off for now (MAP_PAGES_LIVE).
-    if (!MAP_PAGES_LIVE) throw notFound();
+    if (!MAP_PAGES_LIVE) {
+      // A map people still search for: show them that cemetery's page meanwhile.
+      const cemetery = MAP_REDIRECTS[params.slug];
+      if (cemetery) throw redirect({ to: "/cemeteries/$slug", params: { slug: cemetery }, replace: true, statusCode: 302 });
+      throw notFound();
+    }
     const meta = cemeteryMapMeta(params.slug);
     // Unknown cemetery: back to the list of maps.
     if (!meta) throw redirect({ to: "/cemetery-maps", replace: true });

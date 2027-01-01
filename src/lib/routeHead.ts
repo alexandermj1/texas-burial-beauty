@@ -11,10 +11,24 @@ export type RouteHead = {
   links: Array<Record<string, string>>;
 };
 
+/**
+ * Keeps a description within the length search results show, ending on a whole
+ * sentence or clause instead of cutting a word off with three dots.
+ */
+export function seoDescription(text: string): string {
+  if (text.length <= 160) return text;
+  const head = text.slice(0, 160);
+  const sentence = Math.max(head.lastIndexOf(". "), head.lastIndexOf("? "));
+  if (sentence >= 90) return head.slice(0, sentence + 1);
+  const clause = Math.max(head.lastIndexOf(", "), head.lastIndexOf("; "), head.lastIndexOf(" — "));
+  const cut = clause >= 90 ? clause : head.lastIndexOf(" ");
+  return head.slice(0, cut).replace(/[\s,;:—–-]+$/, "") + ".";
+}
+
 export function routeHead(meta: RouteMeta): RouteHead {
   const url = SITE_URL + meta.path;
-  const title = !meta.preserveTitle && meta.title.length > 60 ? meta.title.slice(0, 57) + "..." : meta.title;
-  const description = meta.description.length > 160 ? meta.description.slice(0, 157) + "..." : meta.description;
+  const title = meta.title;
+  const description = seoDescription(meta.description);
   const image = meta.ogImage ?? DEFAULT_OG;
   return {
     meta: [

@@ -1,19 +1,21 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { CEMETERY_REDIRECTS } from "@/data/cemeteryRedirects";
 import { routeHead } from "@/lib/routeHead";
 import CemeteryDetail from "@/pages/CemeteryDetail";
 
 export const Route = createFileRoute("/cemeteries/$slug")({
   loader: async ({ params }) => {
-    // Duplicate registry name for the Rockwall park: one canonical page.
-    if (params.slug === "rest-haven-cemetery-rockwall") {
-      throw redirect({ to: "/cemeteries/$slug", params: { slug: "rest-haven-memorial-park" }, replace: true, statusCode: 301 });
+    // An old address for a cemetery we still have: straight to its page today.
+    const successor = CEMETERY_REDIRECTS[params.slug];
+    if (successor) {
+      throw redirect({ to: "/cemeteries/$slug", params: { slug: successor }, replace: true, statusCode: 301 });
     }
     const { cemeteryRouteMeta } = await import("@/lib/cemeteryRouteMeta");
     const meta = cemeteryRouteMeta(params.slug);
-    // Unknown cemetery: back to the directory, as the page itself does.
-    if (!meta) throw redirect({ to: "/cemeteries", replace: true });
+    // No such cemetery and no successor: an honest "page not found", not the directory.
+    if (!meta) throw notFound();
     return routeHead(meta);
   },
-  head: ({ loaderData }) => loaderData ?? {},
+  head: ({ loaderData }) => loaderData ?? { meta: [{ title: "Page not found" }, { name: "robots", content: "noindex,nofollow" }] },
   component: CemeteryDetail,
 });

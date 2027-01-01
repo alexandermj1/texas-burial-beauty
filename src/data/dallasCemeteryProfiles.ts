@@ -102,7 +102,7 @@ export const DALLAS_CEMETERY_PROFILES: DallasCemeteryProfile[] = [
   },
   {
     name: "Rest Haven Memorial Park",
-    slug: "rest-haven-memorial-park-rowlett",
+    slug: "rest-haven-memorial-park",
     city: "Rockwall",
     area: "State Highway 66, Rockwall County",
     standfirst: "Tree-lined avenues east of the lake, with a statue lawn at the centre.",

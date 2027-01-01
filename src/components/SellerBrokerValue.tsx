@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import walkthrough from "@/assets/team/tcb-plot-walkthrough-v2.jpg.asset.json";
 import bananaLeaf from "@/assets/flowers/banana-leaf-clean.png.asset.json";
-import hibiscus from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscus from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 import contractImg from "@/assets/sell/signed-contract-t.png";
 
 const services = [

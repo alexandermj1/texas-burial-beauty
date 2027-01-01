@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "@/lib/router-compat";
 import { Camera, CheckCircle2, Upload, Loader2, RotateCcw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import hibiscusCoral from "@/assets/flowers/hibiscus-coral.png.asset.json";
+import hibiscusCoral from "@/assets/flowers/hibiscus-coral.webp.asset.json";
 
 // Cross-device upload target. Opened from a QR code the desktop wizard
 // renders. The session id + doc key together define the storage path,
