@@ -26,6 +26,7 @@ const otherGuides = [
   { to: "/guides/planning-a-funeral-in-texas", num: "00", title: "Planning a Funeral in Texas" },
   { to: "/cemetery-plots-for-sale-texas", num: "02", title: "Cemetery Plots for Sale" },
   { to: "/cemetery-plot-cost-texas", num: "03", title: "What a Plot Costs in Texas" },
+  { to: "/cemetery-plots-for-sale-by-owner-texas", num: "11", title: "Plots for Sale by Owner" },
   { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
   { to: "/texas-cemetery-plot-statistics", num: "09", title: "2026 Annual Report" },
   { to: "/property-types", num: "10", title: "Cemetery Property Types" },

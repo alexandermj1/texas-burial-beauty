@@ -418,7 +418,8 @@ const GuideBuyingCemeteryPlot = () => (
               Not sure which park is right? Compare <Link to="/cemetery-plots-for-sale-dallas" className="text-primary underline-offset-4 hover:underline font-medium">cemetery plots in Dallas</Link>,{" "}
               <Link to="/cemetery-plots-for-sale-houston" className="text-primary underline-offset-4 hover:underline font-medium">Houston</Link> and{" "}
               <Link to="/cemetery-plots-for-sale-austin" className="text-primary underline-offset-4 hover:underline font-medium">Austin</Link>, see{" "}
-              <Link to="/cemetery-plot-cost-texas" className="text-primary underline-offset-4 hover:underline font-medium">what cemetery plots cost in Texas</Link>, or{" "}
+              <Link to="/cemetery-plot-cost-texas" className="text-primary underline-offset-4 hover:underline font-medium">what cemetery plots cost in Texas</Link>, read how{" "}
+              <Link to="/cemetery-plots-for-sale-by-owner-texas" className="text-primary underline-offset-4 hover:underline font-medium">cemetery plots for sale by owner</Link> work, or{" "}
               <Link to="/buy" className="text-primary underline-offset-4 hover:underline font-medium">request an itemized quote</Link>.
             </>
           }

@@ -247,7 +247,7 @@ const ByOwnerPlotsPage = () => {
         <Eyebrow>Near you</Eyebrow>
         <H2 id="by-owner-near">Cemetery plots for sale by owner near you</H2>
         <p className="mt-5 max-w-3xl text-base leading-relaxed text-foreground/80 md:text-lg">
-          The directory covers 198 Texas cemeteries. Start with your area, or go straight to <Link to="/cemeteries" className={link}>the cemetery you have in mind</Link>. The statewide buyer's guide is <Link to="/cemetery-plots-for-sale-texas" className={link}>cemetery plots for sale in Texas</Link>.
+          The directory covers 198 Texas cemeteries. Start with your area, or go straight to <Link to="/cemeteries" className={link}>the cemetery you have in mind</Link>. The statewide buyer's guide is <Link to="/cemetery-plots-for-sale-texas" className={link}>cemetery plots for sale in Texas</Link>. Before paying anyone, read <Link to="/cemetery-plot-scams" className={link}>how to spot a cemetery plot scam</Link>, and see <Link to="/property-types" className={link}>the types of cemetery property</Link> if you are unsure which you need.
         </p>
         <MetroShortcuts links="buy" className="mt-10" />
       </section>

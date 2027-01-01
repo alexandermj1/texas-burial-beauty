@@ -156,6 +156,16 @@ export const guides: Guide[] = [
     accent: FOLIAGE.palm,
   },
   {
+    slug: "cemetery-plots-for-sale-by-owner-texas",
+    issue: "Issue N°11", num: "11",
+    kicker: "The By-Owner Edition",
+    title: "Cemetery Plots for Sale", titleAccent: "by Owner in Texas",
+    dek: "What \"for sale by owner\" means for a burial plot, why families sell, average prices by area from our annual report, and the five things to check before you pay.",
+    status: "live", meta: "Five checks · 7 min read",
+    panel: "bg-primary", panelInk: "text-primary-foreground", rule: "bg-primary-foreground/40",
+    hero: FLORAL.hibiscus, accent: FOLIAGE.veined,
+  },
+  {
     slug: "cemetery-plot-cost-texas",
     issue: "Issue N°03",
     num: "03",
