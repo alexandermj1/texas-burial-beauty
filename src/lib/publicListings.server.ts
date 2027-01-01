@@ -5,7 +5,8 @@ import { gardenAndSection, leftOffReason, printName, propertyLabel, regionCode }
 import { bayCemeteries } from "@/data/cemeteries";
 import { CEMETERY_REDIRECTS, ELIGIBILITY_ONLY } from "@/data/cemeteryRedirects";
 import { slugify } from "@/lib/cemeterySlug";
-import { CITY_REGION, isFeaturedTier, pickListings, publiclyListed, type PublicListing, type PublicListings } from "@/lib/publicListings";
+import { hasListingPhotos } from "@/data/cemeteryListingPhotos";
+import { CITY_REGION, CITY_SHOWCASE, isFeaturedTier, pickListings, publiclyListed, type PublicListing, type PublicListings } from "@/lib/publicListings";
 
 const KNOWN_SLUGS = new Set(bayCemeteries.map(c => slugify(c.name)));
 const slugFor = (name: string): string | null => {
@@ -41,7 +42,19 @@ const texasDay = (now: number) => new Date(now).toLocaleDateString("en-US", { ti
 
 export function selectFor(all: PublicListing[], where: { slug?: string | undefined; city?: string | undefined }, now = Date.now()): PublicListings {
   const pool = where.slug ? all.filter(l => l.slug === where.slug) : where.city && CITY_REGION[where.city] ? all.filter(l => l.region === CITY_REGION[where.city!]) : [];
-  const listings = where.slug ? pickListings(pool, 6, "garden") : pickListings(pool, 6, "cemetery");
+  const showcase = !where.slug && where.city ? CITY_SHOWCASE[where.city] : undefined;
+  let listings: PublicListing[];
+  if (where.slug) listings = pickListings(pool, 6, "garden");
+  else if (!showcase) listings = pickListings(pool, 6, "cemetery");
+  else {
+    // The lead cemetery opens the set, then the rest is spread across the other cemeteries we have photographed;
+    // cemeteries without photographs fill in only when those cannot make up the number.
+    const lead = pickListings(pool.filter(l => l.slug === showcase.lead), showcase.leadCount, "garden");
+    const others = pool.filter(l => !lead.includes(l));
+    const photographed = pickListings(others.filter(l => hasListingPhotos(l.slug)), showcase.limit - lead.length, "cemetery");
+    const rest = pickListings(others.filter(l => !photographed.includes(l)), showcase.limit - lead.length - photographed.length, "cemetery");
+    listings = [...lead, ...photographed, ...rest];
+  }
   return { listings, more: pool.length - listings.length, checked: texasDay(now) };
 }
 

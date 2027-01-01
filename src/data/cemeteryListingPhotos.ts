@@ -23,14 +23,20 @@ const PHOTOS: Record<string, { all: ListingPhoto[]; general: ListingPhoto[] }> =
 const FILLER = new Set(["garden", "gardens", "section", "the", "and", "lawn", "memorial", "park", "block", "estates", "estate"]);
 const words = (v: string) => v.toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3 && !FILLER.has(w));
 
+/** True when we have our own photographs of the cemetery's grounds. */
+export const hasListingPhotos = (slug: string | null) => !!(slug && PHOTOS[slug]?.general.length);
+
 /**
  * The picture for a listing: one that names the listing's own garden when we have it, otherwise the next of the
  * cemetery's photographs so neighbouring cards differ. Nothing for a cemetery we have not photographed.
+ * `taken` holds the pictures already on the page, so no two cards share one while unused pictures remain.
  */
-export function listingPhoto(slug: string | null, garden: string, position: number): ListingPhoto | undefined {
+export function listingPhoto(slug: string | null, garden: string, position: number, taken?: ReadonlySet<string>): ListingPhoto | undefined {
   const photos = slug ? PHOTOS[slug] : undefined;
   if (!photos?.general.length) return undefined;
+  const free = (p: ListingPhoto) => !taken?.has(p.src);
   const wanted = words(garden);
-  const named = wanted.length ? photos.all.find(p => wanted.every(w => p.alt.toLowerCase().includes(w))) : undefined;
-  return named ?? photos.general[position % photos.general.length];
+  const named = wanted.length ? photos.all.find(p => free(p) && wanted.every(w => p.alt.toLowerCase().includes(w))) : undefined;
+  const turn = photos.general.map((_, i) => photos.general[(position + i) % photos.general.length]!);
+  return named ?? turn.find(free) ?? turn[0];
 }

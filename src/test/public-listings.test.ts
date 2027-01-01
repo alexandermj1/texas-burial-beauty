@@ -51,6 +51,25 @@ describe("public current listings", () => {
     expect(selectFor(all, { city: "houston" }).listings).toEqual([]);
   });
 
+  it("leads the Dallas page with Sparkman-Hillcrest and fills its nine cards from photographed cemeteries", () => {
+    const l = (key: string, cemetery: string, slug: string | null, perSpace: number, featured = false): PublicListing => ({ key, ref: key, cemetery, slug, city: "Dallas", region: "DFW", garden: `Garden ${key}`, section: "", property: "1 burial plot", spaces: 1, perSpace, allSpaces: null, belowPercent: null, featured });
+    const all = [
+      ...Array.from({ length: 8 }, (_, i) => l(`r${i}`, "Restland Memorial Park", "restland-memorial-park", 3000 + i, i === 0)),
+      ...Array.from({ length: 4 }, (_, i) => l(`s${i}`, "Sparkman-Hillcrest Memorial Park", "sparkman-hillcrest-memorial-park", 9000 + i)),
+      ...Array.from({ length: 3 }, (_, i) => l(`b${i}`, "Bluebonnet Hills Memorial Park", "bluebonnet-hills-memorial-park", 5000 + i)),
+      ...Array.from({ length: 5 }, (_, i) => l(`c${i}`, "Calvary Hill Cemetery", "calvary-hill-cemetery", 1000 + i, true)),
+    ];
+    const chosen = selectFor(all, { city: "dallas" });
+    expect(chosen.listings).toHaveLength(9);
+    expect(chosen.listings.slice(0, 3).map(x => x.key)).toEqual(["s0", "s1", "s2"]);
+    expect(chosen.listings.every(x => x.slug !== "calvary-hill-cemetery")).toBe(true);
+    expect(chosen.more).toBe(all.length - 9);
+    const taken = new Set<string>();
+    for (const x of chosen.listings) { const photo = listingPhoto(x.slug, x.garden, 0, taken); expect(photo).toBeDefined(); expect(taken.has(photo!.src)).toBe(false); taken.add(photo!.src); }
+    // Too few photographed listings: the others make up the number rather than leaving the page short.
+    expect(selectFor(all.filter(x => !x.key.startsWith("r")), { city: "dallas" }).listings).toHaveLength(9);
+  });
+
   it("uses a photograph of the listing's own garden when we have one, and none for a cemetery we have not photographed", () => {
     expect(listingPhoto("bluebonnet-hills-memorial-park", "Garden of the Good Shepherd", 3)?.alt).toContain("Good Shepherd");
     expect(listingPhoto("restland-memorial-park", "Unknown Garden", 0)).toBeDefined();

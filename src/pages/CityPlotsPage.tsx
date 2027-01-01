@@ -323,6 +323,7 @@ const CityPlotsPage = () => {
       {data.slug !== "houston" && <CurrentListings
         data={listings}
         showCemetery
+        mosaic
         heading={`Cemetery plots for sale in ${data.metro} today`}
         intro={`A few of the properties we hold across ${data.metro} right now, each with its cemetery, the garden or section it is in and its price.`}
         className="mx-auto w-full max-w-[1280px] px-6 lg:px-10 py-12 md:py-16"
@@ -594,6 +595,7 @@ const CityPlotsPage = () => {
         {data.slug === "houston" && <CurrentListings
         data={listings}
         showCemetery
+        mosaic
         heading={`Cemetery plots for sale in ${data.metro} today`}
         intro={`A few of the properties we hold across ${data.metro} right now, each with its cemetery, the garden or section it is in and its price.`}
         className="py-12 md:py-16"

@@ -39,6 +39,14 @@ export const NO_LISTINGS: PublicListings = { listings: [], more: 0, checked: "" 
 /** City page address part -> price-sheet region. */
 export const CITY_REGION: Record<string, string> = { dallas: "DFW", houston: "HOU", austin: "AUS", "san-antonio": "SAT" };
 
+/**
+ * City pages that show a larger set led by one cemetery: how many cards, which cemetery leads and how many of
+ * its listings open the set. Every card on such a page carries one of our own photographs when enough exist.
+ */
+export const CITY_SHOWCASE: Record<string, { limit: number; lead: string; leadCount: number }> = {
+  dallas: { limit: 9, lead: "sparkman-hillcrest-memorial-park", leadCount: 3 },
+};
+
 const FEATURED_TIERS = new Set(["featured", "custom_plus", "set_your_price", "set_your_own_price"]);
 /** The homepage's rule: a paid Featured listing, or a paid Starter/Pro listing with a signed agreement. */
 export const publiclyListed = (s: { listing_paid_at?: string | null; listing_tier?: string | null; la_signed_at?: string | null }) =>
@@ -52,7 +60,7 @@ export const isFeaturedTier = (tier: string | null | undefined) => FEATURED_TIER
  */
 export function pickListings(all: PublicListing[], limit: number, spreadBy: "garden" | "cemetery"): PublicListing[] {
   const ordered = [...all].sort((a, b) => Number(b.featured) - Number(a.featured) || a.perSpace - b.perSpace || a.key.localeCompare(b.key));
-  const group = (l: PublicListing) => (spreadBy === "garden" ? `${l.garden}|${l.property.replace(/^\d+\s+/, "")}` : l.cemetery).toLowerCase();
+  const group = (l: PublicListing) => (spreadBy === "garden" ? `${l.garden}|${l.property.replace(/^\d+\s+/, "")}` : l.slug ?? l.cemetery).toLowerCase();
   const picked: PublicListing[] = [];
   const seen = new Map<string, number>();
   for (let round = 0; picked.length < limit && round < limit; round++) {
