@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
 import { withRouter } from "./router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BuyerWizard from "@/components/BuyerWizard";
 
 const { insert, invoke } = vi.hoisted(() => ({
@@ -19,6 +19,8 @@ vi.mock("@/hooks/useCemeteryRegistry", () => ({
   ] }),
 }));
 
+// These walks use the original wording; the three test wordings are covered at the end.
+beforeEach(() => { localStorage.setItem("tcb:buyer-bundle:v1", "A"); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe("Embedded buyer enquiries", () => {
@@ -175,3 +177,28 @@ it.each([
     expect(rpc.mock.calls).toEqual(['view','answer','complete'].map(p_milestone=>['record_buyer_opening',{p_visitor:visitor,p_version:version,p_milestone}]));
   } finally {localStorage.clear();vi.unstubAllGlobals();}
 },10000);
+
+
+describe("Burial-and-funeral wording test", () => {
+  it.each([
+    ["A", /take care of the burial and the funeral together/, /Yes, burial and funeral together/, /Just the property/],
+    ["B", /Is the funeral itself already taken care of/, /Not yet, include it with my property/, /Yes, it's already taken care of/],
+    ["C", /Cover the funeral too and save approx\. \$4,000–\$12,000/, /Yes, show me my bundled savings/, /No thanks, just the property/],
+  ])("version %s asks its own question and records the same answer for staff", async (version, title, yes, no) => {
+    localStorage.setItem("tcb:buyer-bundle:v1", version);
+    render(await withRouter(<BuyerWizard variant="embedded" />));
+    fireEvent.click(screen.getByRole("button", { name: /Burial Plot Traditional/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Pre-Need \(Future\)/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Greater Houston/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Any cemetery/ }));
+    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: no })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: yes }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.change(await screen.findByLabelText(/First name/), { target: { value: "Ann" } });
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: "ann@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: /Get options/ }));
+    await waitFor(() => expect(insert).toHaveBeenCalled());
+    expect(insert.mock.calls[0]![0].details).toContain("Funeral insurance for the rest of the service: Yes, burial and funeral together");
+  });
+});

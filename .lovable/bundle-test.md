@@ -1,0 +1,9 @@
+# Burial-and-funeral question test v1
+
+Every buyer form placement (not the single-screen cemetery-page form) draws A, B or C once per browser in equal thirds (src/components/buyer/bundleTest.ts); ?bundle=A, B or C previews without counting. Only the live sites are counted. A: "Would you like to take care of the burial and the funeral together?", two equal illustrated cards. B: "Is the funeral itself already taken care of?", two stacked rows. C: "Cover the funeral too and save approx. $4,000–$12,000?", one offer panel with a quiet decline. Wording and layout change together, so a winner is a version, not a word or a layout.
+
+Readout (project.buyer_bundle_question; stages shown, answered, saved; answer yes/no), one row per visit, weekly windows summed before dividing:
+
+SELECT version, count() shown, sum(answered) answered, sum(yes) said_yes, sum(saved) saved, sum(saved_yes) saved_yes FROM (SELECT session_id, any(JSONExtractString(properties_json,'version')) version, max(JSONExtractString(properties_json,'stage')='answered') answered, max(JSONExtractString(properties_json,'stage')='answered' AND JSONExtractString(properties_json,'answer')='yes') yes, max(JSONExtractString(properties_json,'stage')='saved') saved, max(JSONExtractString(properties_json,'stage')='saved' AND JSONExtractString(properties_json,'answer')='yes') saved_yes FROM custom_events WHERE is_bot=false AND event_name='project.buyer_bundle_question' GROUP BY session_id HAVING uniqExact(JSONExtractString(properties_json,'version'))=1 AND max(JSONExtractString(properties_json,'stage')='shown')) v GROUP BY version ORDER BY version
+
+Primary: saved enquiries per visit shown the question (the wording must not cost enquiries). Secondary: share of saved enquiries answering yes. Only pre-need and within-6-month buyers reach the question, so expect a small sample; do not name a winner on a few dozen visits.

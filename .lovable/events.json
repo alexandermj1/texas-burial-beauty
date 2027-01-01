@@ -1,6 +1,47 @@
 {
   "schema_version": 1,
   "events": {
+    "project.buyer_bundle_question": {
+      "event_schema_version": 1,
+      "description": "Burial-and-funeral question wording test v1 on the buyer form: the question was shown, first answered (on reaching the contact step), or the enquiry was saved. version is the wording and layout the browser was assigned.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "shown",
+              "answered",
+              "saved"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
     "project.metro_trial": {
       "event_schema_version": 1,
       "description": "Regional layout v1 assignment shown, buyer form milestones, or intent to call. Compare distinct visits by arm and first metro, joining later page views by session.",

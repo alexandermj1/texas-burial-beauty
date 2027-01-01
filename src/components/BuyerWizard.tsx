@@ -2,18 +2,19 @@ import { reportLeadConversion } from "@/lib/adsConversions";
 import PropertyPicker from "./buyer/PropertyPicker";
 import type { MetroTrial } from "./buyer/metroTrial";
 import { assignOpening, measure, type Opening } from "./buyer/opening";
+import BundleQuestion from "./buyer/BundleQuestion";
+import { bundleTest, bundleTitles, trackBundle, type BundleAnswer, type BundleTest } from "./buyer/bundleTest";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import { useHydrated } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X, Plus } from "lucide-react";
+import { ArrowLeft, MapPin, Phone, CheckCircle, CreditCard, Navigation, Loader2, Search, X } from "lucide-react";
 import singlePlotImg from "@/assets/property-types/single-plot.png";
 import { averageSavings } from "./buyer/savings";
 import nicheImg from "@/assets/property-types/cremation-niche.png";
 import cryptImg from "@/assets/property-types/mausoleum.png";
 import familyEstateImg from "@/assets/property-types/family-estate.png";
-import restOfServiceImg from "@/assets/property-types/rest-of-service.png.asset.json";
 import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { useCemeteryRegistry, REGISTRY_REGIONS, type RegistryCemetery } from "@/hooks/useCemeteryRegistry";
@@ -41,7 +42,8 @@ const timelines = [
   { id: "preneed", label: "Pre-Need (Future)", desc: "No rush — best deal possible" },
 ];
 
-// Asked of buyers who are planning ahead or buying within six months (owner's wording, 29 Dec 2026).
+// Asked of buyers who are planning ahead or buying within six months. Staff always see these
+// labels, whichever of the three test wordings the buyer was shown (buyer/BundleQuestion).
 const insuranceOptions = [
   { id: "yes", label: "Yes, burial and funeral together", desc: "Save approx. $4,000–$12,000 by bundling" },
   { id: "no", label: "Just the property", desc: "My funeral is already taken care of" },
@@ -106,6 +108,13 @@ const BuyerWizard = ({
     // Assigned once per mounted form, as before.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated]);
+  // Which of the three burial-and-funeral wordings this browser sees.
+  const bundle = useMemo<BundleTest>(
+    () => (hydrated ? bundleTest(searchParams.get("bundle")) : { version: "A", measured: false }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hydrated],
+  );
+  const bundleSeen = useRef(new Set<string>());
   const interactive = opening.version === "3d";
   const formTimer = useFormTimer();
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -133,6 +142,16 @@ const BuyerWizard = ({
       window.__lovableEvents?.track?.("project.metro_trial", { arm: metroTrial.arm, metro: metroTrial.metro, stage: step === 2 ? "answered" : "contact" });
     }
     if (step === 2) void measure(opening, "answer");
+    // Burial-and-funeral test: count the question once when shown and once when answered.
+    const asked = selections.timeline === "preneed" || selections.timeline === "soon";
+    if (asked && step === 3 && !bundleSeen.current.has("shown")) {
+      bundleSeen.current.add("shown");
+      trackBundle(bundle, "shown");
+    }
+    if (asked && step === 5 && selections.insurance && !bundleSeen.current.has("answered")) {
+      bundleSeen.current.add("answered");
+      trackBundle(bundle, "answered", selections.insurance as BundleAnswer);
+    }
     if (interactive && step !== 5 && previousStep.current !== step && (heading.current?.getBoundingClientRect().top ?? 0) < 75) {
       heading.current?.scrollIntoView?.({ block: "start" });
     }
@@ -294,7 +313,7 @@ const BuyerWizard = ({
     1: "What type of property are you looking for?",
     2: "When do you need it?",
     3: preneed
-      ? "Would you like to take care of the burial and the funeral together?"
+      ? bundleTitles[bundle.version]
       : "How many plots do you need?",
     4: "Where in Texas?",
     5: "We'll email you the best options within 20 minutes",
@@ -375,6 +394,7 @@ const BuyerWizard = ({
     if (metroTrial?.measured) {
       window.__lovableEvents?.track?.("project.metro_trial", { arm: metroTrial.arm, metro: metroTrial.metro, stage: "saved" });
     }
+    if (preneed && selections.insurance) trackBundle(bundle, "saved", selections.insurance as BundleAnswer);
     void measure(opening, "complete");
     const { error: emailError } = await supabase.functions.invoke("inquiry-notification-email", { body: { submission_id: submissionId } });
     if (emailError) console.warn("inquiry email failed", emailError);
@@ -508,40 +528,11 @@ const BuyerWizard = ({
               </div>}
 
               {preneed && (
-                <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-2">
-                  {insuranceOptions.map(o => {
-                    const active = selections.insurance === o.id;
-                    const both = o.id === "yes";
-                    return (
-                      <motion.button
-                        key={o.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => (choice ? pick("insurance", o.id, 5) : update("insurance", o.id))}
-                        whileHover={{ y: -3 }}
-                        whileTap={{ scale: 0.98 }}
-                        className={`relative flex h-full flex-col items-center rounded-2xl border-2 px-4 pb-5 pt-9 sm:px-6 text-center transition-colors ${both ? "bg-gradient-sage shadow-soft" : "bg-card"} ${active ? "border-primary" : both ? "border-primary/25 hover:border-primary/60" : "border-border hover:border-primary/40"}`}
-                      >
-                        {both && <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-primary-foreground">Everything covered</span>}
-                        {active && <CheckCircle className="absolute right-3 top-3 h-5 w-5 text-primary" />}
-                        <span aria-hidden className="flex h-28 sm:h-32 items-center justify-center gap-1 sm:gap-2">
-                          <img src={singlePlotImg} alt="" width={160} height={160} className="h-24 w-24 sm:h-28 sm:w-28 object-contain scale-[1.45]" />
-                          {both && <>
-                            <Plus className="h-5 w-5 shrink-0 text-primary" />
-                            <img src={restOfServiceImg.url} alt="" width={160} height={160} loading="lazy" className="h-24 w-24 sm:h-28 sm:w-28 object-contain" />
-                          </>}
-                        </span>
-                        <span className="mt-3 block font-display text-lg sm:text-xl text-foreground leading-tight">{o.label}</span>
-                        <span className="mt-1.5 block text-xs sm:text-sm text-muted-foreground">{o.desc}</span>
-                        <span className="mt-auto flex flex-wrap justify-center gap-1.5 pt-4">
-                          {(both ? ["Property", "Casket", "Funeral service", "Fees"] : ["Property"]).map(t => (
-                            <span key={t} className="rounded-full border border-primary/20 bg-background/70 px-2.5 py-1 text-[11px] text-foreground">{t}</span>
-                          ))}
-                        </span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
+                <BundleQuestion
+                  version={bundle.version}
+                  value={selections.insurance}
+                  onPick={(answer) => (choice ? pick("insurance", answer, 5) : update("insurance", answer))}
+                />
               )}
 
               {!choice && <div className={`rounded-2xl border border-primary/15 bg-gradient-sage p-4 sm:p-5 ${preneed ? "mx-auto mt-4 max-w-3xl" : "mx-auto max-w-xl"}`}>
