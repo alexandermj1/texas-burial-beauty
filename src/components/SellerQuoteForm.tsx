@@ -6,6 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { trackSellerHeadlineSaved } from "@/components/seller/headlineTest";
 import { sellerFormOrder, sellerFormTest, trackSellerForm, type SellerFormTest, type SellerScreen } from "@/components/seller/formTest";
+import { trackSellPageForm } from "@/components/seller/pageTests";
+import { progressLabel, progressTest, trackProgress, type ProgressTest } from "@/lib/progressTest";
+import { splitStart } from "@/lib/splitTest";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import CemeteryPicker from "@/components/CemeteryPicker";
 import PropertyPicker from "@/components/buyer/PropertyPicker";
@@ -82,6 +85,11 @@ const SellerQuoteForm = ({
     [hydrated, searchParams],
   );
   const order = sellerFormOrder[test.version];
+  // How progress is worded is its own draw, shared with the buyer form.
+  const progressWording = useMemo<ProgressTest>(
+    () => (hydrated && editorial ? progressTest(searchParams.get("progress")) : splitStart("A")),
+    [hydrated, editorial, searchParams],
+  );
   // C and D share the four grouped screens; D opens on the 3D chooser.
   const grouped = test.version === "C" || test.version === "D";
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -257,6 +265,7 @@ const SellerQuoteForm = ({
     window.__lovableEvents?.track?.("project.seller_form_sent", { layout: editorial ? "editorial" : "standard" });
     if (editorial) trackSellerForm(test, "saved", { deed: files.length > 0 });
     trackSellerHeadlineSaved();
+    if (editorial) { trackProgress(progressWording, "seller", "saved"); trackSellPageForm("saved"); }
     navigate("/thank-you");
   };
 
@@ -575,7 +584,7 @@ const SellerQuoteForm = ({
     const advance = () => {
       if (step < totalEd - 1) {
         window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "editorial" });
-        if (step === 0) trackSellerForm(test, "started");
+        if (step === 0) { trackSellerForm(test, "started"); trackProgress(progressWording, "seller", "started"); trackSellPageForm("started"); }
         trackSellerForm(test, "screen", { screen: order[step + 1]! });
       }
       setStep((s) => Math.min(s + 1, totalEd - 1));
@@ -620,7 +629,9 @@ const SellerQuoteForm = ({
           </span>
           <span className="text-[10px] tracking-[0.3em] uppercase font-bold text-accent">{current!.chapter}</span>
           <span className="ml-auto text-[10px] tracking-[0.25em] uppercase font-bold text-foreground/40">
-            {String(step + 1).padStart(2, "0")} <span className="italic font-normal">of</span> {String(totalEd).padStart(2, "0")}
+            {progressWording.version === "A"
+              ? <>{String(step + 1).padStart(2, "0")} <span className="italic font-normal">of</span> {String(totalEd).padStart(2, "0")}</>
+              : isLastEd && current!.chapter === "Final step" ? "Almost done" : progressLabel(progressWording.version, step + 1, totalEd, "about 2 minutes")}
           </span>
         </div>
 

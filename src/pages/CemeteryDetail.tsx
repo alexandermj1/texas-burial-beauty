@@ -1,6 +1,10 @@
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
-import { useParams, useLocation, Link, Navigate } from "@/lib/router-compat";
+import { useEffect, useMemo } from "react";
+import { useHydrated } from "@tanstack/react-router";
+import { useParams, useLocation, useSearchParams, Link, Navigate } from "@/lib/router-compat";
+import { cemeteryButtons, cemeteryButtonsTest, trackCemeteryButtons, type CemeteryButtonsTest } from "@/lib/cemeteryButtonsTest";
+import { splitStart } from "@/lib/splitTest";
 import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
 import { guideLinks } from "@/lib/publicListings";
 import { motion } from "framer-motion";
@@ -149,6 +153,44 @@ const sellingSteps = [
     body: "Buyer screening, escrow-style payment and the cemetery's transfer paperwork — all handled.",
   },
 ];
+
+/** The two main buttons; their wording is one of three versions drawn per browser (the server sends the original). */
+const HeroButtons = ({ name }: { name: string }) => {
+  const hydrated = useHydrated();
+  const [searchParams] = useSearchParams();
+  const test = useMemo<CemeteryButtonsTest>(
+    () => (hydrated ? cemeteryButtonsTest(searchParams.get("buttons")) : splitStart("A")),
+    [hydrated, searchParams],
+  );
+  useEffect(() => { if (hydrated) trackCemeteryButtons(test, "shown"); }, [hydrated, test]);
+  const words = cemeteryButtons[test.version];
+  const label = (pair: [string, string]) => (
+    <span className={`flex flex-col items-start transition-opacity duration-200 ${hydrated ? "opacity-100" : "opacity-0"}`}>
+      <span className="text-[10px] tracking-[0.2em] uppercase opacity-70">{pair[0]}</span>
+      <span className="text-base">{pair[1]}</span>
+    </span>
+  );
+  return (
+    <div className="flex flex-col sm:flex-row gap-3 max-w-xl">
+      <Link
+        to={`/buy?cemetery=${encodeURIComponent(name)}`}
+        onClick={() => trackCemeteryButtons(test, "clicked", "buy")}
+        className="group flex-1 inline-flex items-center justify-between gap-3 px-6 py-4 bg-primary text-primary-foreground font-medium rounded-2xl hover:bg-primary/90 transition-all"
+      >
+        {label(words.buy)}
+        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+      </Link>
+      <Link
+        to={`/sell?cemetery=${encodeURIComponent(name)}`}
+        onClick={() => trackCemeteryButtons(test, "clicked", "sell")}
+        className="group flex-1 inline-flex items-center justify-between gap-3 px-6 py-4 bg-foreground text-background font-medium rounded-2xl hover:bg-foreground/90 transition-all"
+      >
+        {label(words.sell)}
+        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+      </Link>
+    </div>
+  );
+};
 
 const CemeteryDetail = () => {
   const listings = usePageListings();
@@ -327,28 +369,7 @@ const CemeteryDetail = () => {
                 {cemetery.address}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-3 max-w-xl">
-                <Link
-                  to={`/buy?cemetery=${encodeURIComponent(cemetery.name)}`}
-                  className="group flex-1 inline-flex items-center justify-between gap-3 px-6 py-4 bg-primary text-primary-foreground font-medium rounded-2xl hover:bg-primary/90 transition-all"
-                >
-                  <span className="flex flex-col items-start">
-                    <span className="text-[10px] tracking-[0.2em] uppercase opacity-70">I want to</span>
-                    <span className="text-base">Buy a plot here</span>
-                  </span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  to={`/sell?cemetery=${encodeURIComponent(cemetery.name)}`}
-                  className="group flex-1 inline-flex items-center justify-between gap-3 px-6 py-4 bg-foreground text-background font-medium rounded-2xl hover:bg-foreground/90 transition-all"
-                >
-                  <span className="flex flex-col items-start">
-                    <span className="text-[10px] tracking-[0.2em] uppercase opacity-70">I want to</span>
-                    <span className="text-base">Sell my plot here</span>
-                  </span>
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
+              <HeroButtons name={cemetery.name} />
             </motion.div>
 
             {/* Editorial image collage — representative cemetery photography */}

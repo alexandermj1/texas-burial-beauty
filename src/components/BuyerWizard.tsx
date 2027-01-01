@@ -4,6 +4,9 @@ import type { MetroTrial } from "./buyer/metroTrial";
 import { assignOpening, measure, type Opening } from "./buyer/opening";
 import BundleQuestion from "./buyer/BundleQuestion";
 import { bundleTest, bundleTitles, trackBundle, type BundleAnswer, type BundleTest } from "./buyer/bundleTest";
+import { contactTest, lastStepTest, lastStepWording, reachLine, trackContact, trackLastStep, type LastStepVersion, type Reach } from "./buyer/lastStepTests";
+import { progressLabel, progressTest, trackProgress, type ProgressTest } from "@/lib/progressTest";
+import { splitStart, type Split } from "@/lib/splitTest";
 import { properties, describeChoice, type Choice } from "./buyer/properties";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { formPage, useFormTimer } from "@/lib/formTimer";
@@ -115,6 +118,12 @@ const BuyerWizard = ({
     [hydrated],
   );
   const bundleSeen = useRef(new Set<string>());
+  // Progress wording, contact layout and last-screen wording: three independent draws. The homepage form keeps the originals.
+  const testsOn = hydrated && source !== "homepage_buy_wizard";
+  const progress = useMemo<ProgressTest>(() => (testsOn ? progressTest(searchParams.get("progress")) : splitStart("A")), [testsOn, searchParams]);
+  const contact = useMemo<Split<LastStepVersion>>(() => (testsOn ? contactTest(searchParams.get("contact")) : splitStart("A")), [testsOn, searchParams]);
+  const lastStep = useMemo<Split<LastStepVersion>>(() => (testsOn ? lastStepTest(searchParams.get("laststep")) : splitStart("A")), [testsOn, searchParams]);
+  const [reach, setReach] = useState<Reach>("email");
   const interactive = opening.version === "3d";
   const formTimer = useFormTimer();
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -142,6 +151,15 @@ const BuyerWizard = ({
       window.__lovableEvents?.track?.("project.metro_trial", { arm: metroTrial.arm, metro: metroTrial.metro, stage: step === 2 ? "answered" : "contact" });
     }
     if (step === 2) void measure(opening, "answer");
+    if (step === 2 && !bundleSeen.current.has("progress")) {
+      bundleSeen.current.add("progress");
+      trackProgress(progress, "buyer", "started");
+    }
+    if (step === 5 && !bundleSeen.current.has("last")) {
+      bundleSeen.current.add("last");
+      trackContact(contact, "shown");
+      trackLastStep(lastStep, "shown");
+    }
     // Burial-and-funeral test: count the question once when shown and once when answered.
     const asked = selections.timeline === "preneed" || selections.timeline === "soon";
     if (asked && step === 3 && !bundleSeen.current.has("shown")) {
@@ -309,6 +327,9 @@ const BuyerWizard = ({
   ].filter(s => s.num !== 3 || needsDetails);
   const position = steps.findIndex(s => s.num === step) + 1;
 
+  // Only the layouts that offer a text or a call can make the phone number required; email is required in all of them.
+  const wantsPhone = contact.version !== "A" && reach !== "email";
+  const lastWording = lastStepWording(lastStep.version, chosenCemeteries.length === 1 ? chosenCemeteries[0]! : chosenCemeteries.length > 1 ? "your chosen cemeteries" : "");
   const titles: Record<Step, string> = {
     1: "What type of property are you looking for?",
     2: "When do you need it?",
@@ -316,7 +337,7 @@ const BuyerWizard = ({
       ? bundleTitles[bundle.version]
       : "How many plots do you need?",
     4: "Where in Texas?",
-    5: "We'll email you the best options within 20 minutes",
+    5: lastWording.title,
   };
 
   const subtitles: Record<Step, string> = {
@@ -346,7 +367,7 @@ const BuyerWizard = ({
     [cemeteries, selections.region],
   );
 
-  const canSubmit = selections.name.trim() && selections.email.trim();
+  const canSubmit = selections.name.trim() && selections.email.trim() && (!wantsPhone || selections.phone.trim());
 
   const typeLabel = propertyTypes.find(t => t.id === selections.propertyType)?.label
     || (choice ? properties[choice.index]!.name : selections.propertyType);
@@ -362,6 +383,7 @@ const BuyerWizard = ({
       `Plots wanted: ${selections.quantity || "1"}`,
       `Region: ${selections.region || "—"}`,
       chosenCemeteries.length ? `${chosenCemeteries.length > 1 ? "Cemeteries" : "Cemetery"}: ${chosenCemeteries.join("; ")}` : null,
+      wantsPhone ? reachLine(reach) : null,
       selections.note.trim() ? `\nMessage from buyer:\n${selections.note.trim()}` : null,
     ].filter(Boolean).join("\n");
 
@@ -374,7 +396,7 @@ const BuyerWizard = ({
       state: "TX",
       name: selections.name.trim(),
       email: selections.email.trim() || null,
-      phone: selections.phone.trim() || null,
+      phone: (contact.version === "A" || wantsPhone ? selections.phone.trim() : "") || null,
       property_type: typeLabel,
       timeline: timelineLabel,
       region: selections.region,
@@ -396,6 +418,9 @@ const BuyerWizard = ({
     }
     if (preneed && selections.insurance) trackBundle(bundle, "saved", selections.insurance as BundleAnswer);
     void measure(opening, "complete");
+    trackProgress(progress, "buyer", "saved");
+    trackContact(contact, "saved", wantsPhone ? reach : "email");
+    trackLastStep(lastStep, "saved");
     const { error: emailError } = await supabase.functions.invoke("inquiry-notification-email", { body: { submission_id: submissionId } });
     if (emailError) console.warn("inquiry email failed", emailError);
     toast({ title: "Request submitted!", description: "We'll be in touch within 24 hours. You can also call (214) 230-4740." });
@@ -410,7 +435,7 @@ const BuyerWizard = ({
   return (
     <div {...formTimer.bind} className={metroTrial ? "flex flex-col [&>div]:max-w-none" : variant === "embedded" ? "flex flex-col" : "contents"}>
       <div ref={heading} className="scroll-mt-24 max-w-5xl mx-auto w-full border-t border-foreground/20 pt-6 sm:pt-8 text-center">
-        <p className="text-xs text-accent font-medium mb-3">Find your property / {String(position).padStart(2, "0")} of {String(steps.length).padStart(2, "0")}</p>
+        <p className="text-xs text-accent font-medium mb-3">Find your property / {progressLabel(progress.version, position, steps.length)}</p>
         <h2 className={`font-display text-foreground leading-tight text-balance ${titles[step].length > 60 ? "text-2xl sm:text-3xl lg:text-4xl" : "text-3xl sm:text-4xl lg:text-5xl"}`}>
           {titles[step]}
         </h2>
@@ -849,7 +874,20 @@ const BuyerWizard = ({
                   placeholder="First name *"
                   className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                 />
-                <div className="grid sm:grid-cols-2 gap-3">
+                {contact.version === "B" && (
+                  <fieldset>
+                    <legend className="text-[11px] text-muted-foreground mb-1.5">How should we reach you?</legend>
+                    <div className="grid grid-cols-3 gap-2">
+                      {([["email", "Email"], ["text", "Text"], ["call", "Call"]] as const).map(([id, label]) => (
+                        <button key={id} type="button" aria-pressed={reach === id} onClick={() => setReach(id)}
+                          className={`min-h-11 rounded-xl border-2 text-sm font-medium transition-all ${reach === id ? cardActive : cardIdle}`}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+                <div className={contact.version === "A" || wantsPhone ? "grid sm:grid-cols-2 gap-3" : "grid gap-3"}>
                   <input
                     type="email"
                     aria-label="Email"
@@ -860,16 +898,25 @@ const BuyerWizard = ({
                     placeholder="Email *"
                     className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
                   />
-                  <input
-                    type="tel"
-                    aria-label="Phone number"
-                    autoComplete="tel"
-                    value={selections.phone}
-                    onChange={e => update("phone", e.target.value)}
-                    placeholder="Phone (optional)"
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
-                  />
+                  {(contact.version === "A" || wantsPhone) && (
+                    <input
+                      type="tel"
+                      aria-label="Phone number"
+                      autoComplete="tel"
+                      required={wantsPhone}
+                      value={selections.phone}
+                      onChange={e => update("phone", e.target.value)}
+                      placeholder={wantsPhone ? (reach === "text" ? "Mobile number *" : "Phone number *") : "Phone (optional)"}
+                      className="w-full px-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30 focus:border-primary/40"
+                    />
+                  )}
                 </div>
+                {contact.version === "C" && (
+                  <label className="flex min-h-11 items-center gap-3 text-sm text-foreground cursor-pointer">
+                    <input type="checkbox" checked={reach === "text"} onChange={e => setReach(e.target.checked ? "text" : "email")} className="h-5 w-5 shrink-0 accent-[hsl(var(--primary))]" />
+                    Text me the options too
+                  </label>
+                )}
 
                 <div>
                   <p className="text-[11px] text-muted-foreground mb-1.5">Anything you'd like us to know? <span className="text-muted-foreground/70">(optional)</span></p>
@@ -883,7 +930,12 @@ const BuyerWizard = ({
                   />
                 </div>
 
-                <p className="text-[11px] text-muted-foreground">We'll send your options by email, not by phone. We never share your info.</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {contact.version === "A" ? "We'll send your options by email, not by phone."
+                    : reach === "text" ? "We'll email your options and text them to this number."
+                    : reach === "call" ? "We'll email your options first, then call you on this number."
+                    : "We'll send your options by email."} We never share your info.
+                </p>
 
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   Prefer to talk? Call us on{" "}
@@ -897,8 +949,9 @@ const BuyerWizard = ({
                   disabled={!canSubmit || submitting}
                   className="w-full inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-primary text-primary-foreground font-medium rounded-full text-sm hover:opacity-90 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-soft"
                 >
-                  {submitting ? "Sending..." : "Get options"}
+                  {submitting ? "Sending..." : lastWording.button}
                 </Button>
+                {lastWording.note && <p className="text-xs text-muted-foreground text-center">{lastWording.note}</p>}
               </form>
             </motion.div>
           )}

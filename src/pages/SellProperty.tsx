@@ -3,9 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { useSearchParams } from "@/lib/router-compat";
 import { forgetSellerHeadline, sellerHeadlines, sellerHeadlineTest, trackSellerHeadlineShown, type SellerHeadlineTest } from "@/components/seller/headlineTest";
+import { feesTest, forgetSellPageTests, phoneLayoutTest, trackSellPageShown, type PageVersion } from "@/components/seller/pageTests";
+import { splitStart, type Split } from "@/lib/splitTest";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, ArrowRight, Plus } from "lucide-react";
+import { Mail, ArrowRight, Plus, Phone } from "lucide-react";
 import MortuarySheetShowcase from "@/components/MortuarySheetShowcase";
 import EmmaEditorialPassage from "@/components/guides/EmmaEditorialPassage";
 
@@ -13,7 +15,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
 import SellerQuoteForm from "@/components/SellerQuoteForm";
-import ListingFeePromo from "@/components/ListingFeePromo";
+import ListingFeePromo, { tiers } from "@/components/ListingFeePromo";
 import SellerBrokerValue from "@/components/SellerBrokerValue";
 import SellerVsl from "@/components/SellerVsl";
 import BayerTeamCard from "@/components/BayerTeamCard";
@@ -68,8 +70,20 @@ const SellProperty = () => {
     trackSellerHeadlineShown(headlineTest);
     return forgetSellerHeadline;
   }, [hydrated, headlineTest]);
+  // Two more independent draws: where the form sits on a phone, and when listing fees are shown.
+  const phoneLayout = useMemo<Split<PageVersion>>(() => (hydrated ? phoneLayoutTest(searchParams.get("phonelayout")) : splitStart("A")), [hydrated, searchParams]);
+  const fees = useMemo<Split<PageVersion>>(() => (hydrated ? feesTest(searchParams.get("fees")) : splitStart("A")), [hydrated, searchParams]);
+  useEffect(() => {
+    if (!hydrated) return;
+    trackSellPageShown("fees", fees);
+    // The phone layout only differs on a phone, so only phone visits are counted.
+    if (isMobile) trackSellPageShown("phone_layout", phoneLayout);
+    return forgetSellPageTests;
+  }, [hydrated, fees, phoneLayout, isMobile]);
+  const formFirst = phoneLayout.version === "B";
+  const later = formFirst ? " max-md:order-2" : "";
   return (
-    <div className="min-h-screen bg-[hsl(var(--sand-light))] flex flex-col [&>footer]:mt-auto">
+    <div className={`min-h-screen bg-[hsl(var(--sand-light))] flex flex-col [&>footer]:mt-auto${phoneLayout.version === "C" ? " max-md:pb-20" : ""}`}>
       <Seo
         title="Sell Your Cemetery Plot in Texas | Free Valuation"
         description="Sell a Texas cemetery plot, niche or crypt. Free valuation within 24 hours, listing packages from $299, and we handle the cemetery paperwork for you."
@@ -159,19 +173,19 @@ const SellProperty = () => {
               <p data-simon-review className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-foreground/80 md:text-lg">
                 We help you value and sell your Texas cemetery property. We find buyers, organize the paperwork and coordinate the sale with the cemetery. You approve every offer.
               </p>
-              <div className="mt-5 md:hidden">
+              <div className={formFirst ? "hidden" : "mt-5 md:hidden"}>
                 <Button asChild size="lg" className="min-h-12 rounded-full"><a href="#quote-form">Get my free valuation <ArrowRight /></a></Button>
                 <p className="mt-3 text-xs text-muted-foreground">No obligation. Your valuation is free.</p>
               </div>
             </div>
 
-            <div className="col-span-12 mt-1 md:mt-2">
+            <div className={`col-span-12 mt-1 md:mt-2${later}`}>
               <PressFeature integrated />
             </div>
 
-            {isMobile && sellerFilmsEnabled() && <div className="col-span-12"><SellerVsl embedded cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" /></div>}
+            {isMobile && sellerFilmsEnabled() && <div className={`col-span-12${later}`}><SellerVsl embedded cover={sellerFilmCover} posterTitle="How selling your cemetery plot works" /></div>}
 
-            <section aria-labelledby="mobile-selling-steps" className="col-span-12 border-t border-foreground/20 pt-7 md:hidden">
+            <section aria-labelledby="mobile-selling-steps" className={`col-span-12 border-t border-foreground/20 pt-7 md:hidden${later}`}>
               <div className="flex items-center justify-between gap-5">
                 <h2 id="mobile-selling-steps" className="font-display text-3xl leading-tight">How selling<br /><em className="text-primary">with us works.</em></h2>
                 <img src={valuationImg} alt="" aria-hidden width={1024} height={1024} className="h-24 w-24 shrink-0 object-contain" />
@@ -186,7 +200,7 @@ const SellProperty = () => {
             </section>
 
             {/* --- THE EMBEDDED FORM --- magazine page within the page */}
-            <div className="col-span-12 grid grid-cols-12 gap-x-6 gap-y-8 mt-6">
+            <div className={`col-span-12 grid grid-cols-12 gap-x-6 gap-y-8 ${formFirst ? "max-md:order-1 md:mt-6" : "mt-6"}`}>
               {/* Section opener label — left margin */}
               <div className="hidden lg:block col-span-12 lg:col-span-3 lg:pt-2">
               <div className="flex items-center gap-4 mb-6">
@@ -224,10 +238,15 @@ const SellProperty = () => {
                   <h2 className="font-display text-3xl">Your free valuation.</h2>
                   <p className="mt-2 text-sm leading-relaxed text-foreground/70">Tell us what you own. We’ll reply with your valuation and listing options within 24 hours.</p>
                 </div>
+                {fees.version === "B" && (
+                  <p className="mb-7 border-l-2 border-primary pl-4 text-sm leading-relaxed text-foreground/80">
+                    Your valuation is free. You only choose a listing package if you decide to list.
+                  </p>
+                )}
                 <SellerQuoteForm editorial />
               </div>
             </div>
-            <details className="col-span-12 border-y border-foreground/15 py-4">
+            <details className={`col-span-12 border-y border-foreground/15 py-4${later}`}>
               <summary className="cursor-pointer font-display text-xl text-foreground">Inherited a plot or unsure about ownership?</summary>
               <p data-simon-review className="mt-4 text-sm leading-relaxed text-foreground/75">{ownershipIntro}</p>
             </details>
@@ -253,7 +272,14 @@ const SellProperty = () => {
       {/* Mobile: explain our work before showing the property sheet and package choices. */}
       <div className="flex flex-col">
         <div className="order-3 lg:order-2">
-          <ListingFeePromo compact />
+          {fees.version === "C" ? (
+            <section id="listing-fees" className="border-y border-foreground/10 bg-[hsl(var(--warm-white))] py-10 md:py-12">
+              <div className="container mx-auto px-6 text-center">
+                <p className="font-display text-2xl md:text-3xl text-foreground">Listing from <span className="italic text-primary">{tiers[0]!.now}</span>.</p>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-foreground/70">Your valuation is free and comes first. We send the full listing packages with it, and you only choose one if you decide to list.</p>
+              </div>
+            </section>
+          ) : <ListingFeePromo compact />}
         </div>
 
         <div className="order-2 lg:order-1">
@@ -365,6 +391,25 @@ const SellProperty = () => {
 
 
       <Footer />
+      {phoneLayout.version === "C" && <PinnedBar />}
+    </div>
+  );
+};
+
+/** Phones only: a bar pinned to the bottom of the screen, tucked away while the form itself is on screen. */
+const PinnedBar = () => {
+  const [formOnScreen, setFormOnScreen] = useState(false);
+  useEffect(() => {
+    const form = document.getElementById("quote-form");
+    if (!form || typeof IntersectionObserver === "undefined") return;
+    const watch = new IntersectionObserver(([entry]) => setFormOnScreen(!!entry?.isIntersecting));
+    watch.observe(form);
+    return () => watch.disconnect();
+  }, []);
+  return (
+    <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-foreground/15 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-300 md:hidden ${formOnScreen ? "translate-y-full" : "translate-y-0"}`} aria-hidden={formOnScreen}>
+      <Button asChild size="lg" className="min-h-12 flex-1 rounded-full"><a href="#quote-form" tabIndex={formOnScreen ? -1 : 0}>Free valuation <ArrowRight /></a></Button>
+      <Button asChild size="lg" variant="outline" className="min-h-12 rounded-full"><a href="tel:+12142304740" tabIndex={formOnScreen ? -1 : 0} aria-label="Call (214) 230-4740"><Phone /> Call</a></Button>
     </div>
   );
 };

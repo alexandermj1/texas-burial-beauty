@@ -42,6 +42,161 @@
         "type": "object"
       }
     },
+    "project.buyer_contact_test": {
+      "event_schema_version": 1,
+      "description": "Buyer form contact layout test v1: the last screen was shown, or the enquiry was saved. reach is how the buyer asked to be contacted (email only, plus a text, or plus a call).",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "reach": {
+            "enum": [
+              "email",
+              "text",
+              "call"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "shown",
+              "saved"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
+    "project.buyer_last_step_test": {
+      "event_schema_version": 1,
+      "description": "Buyer form last-screen headline and button wording test v1: the last screen was shown, or the enquiry was saved.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "enum": [
+              "shown",
+              "saved"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
+    "project.cemetery_buttons_test": {
+      "event_schema_version": 1,
+      "description": "Cemetery page main button wording test v1: the two buttons were shown, or one was clicked (side says which).",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "shown",
+              "clicked"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
+    "project.form_progress_test": {
+      "event_schema_version": 1,
+      "description": "Progress wording test v1 on the sell and buy forms: the visitor left the form's first screen (started) or the request was saved. version is the progress wording the browser was assigned.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "enum": [
+              "seller",
+              "buyer"
+            ],
+            "type": "string"
+          },
+          "stage": {
+            "enum": [
+              "started",
+              "saved"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "form",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
     "project.metro_trial": {
       "event_schema_version": 1,
       "description": "Regional layout v1 assignment shown, buyer form milestones, or intent to call. Compare distinct visits by arm and first metro, joining later page views by session.",
@@ -84,6 +239,48 @@
         "required": [
           "arm",
           "metro",
+          "stage"
+        ],
+        "type": "object"
+      }
+    },
+    "project.sell_page_test": {
+      "event_schema_version": 1,
+      "description": "Sell page layout tests v1 (phone_layout: where the form sits on a phone, counted on phones only; fees: when listing fees are shown): the version was shown, the visitor left the form's first screen, or a valuation request was saved in the same page visit.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "enum": [
+              "shown",
+              "started",
+              "saved"
+            ],
+            "type": "string"
+          },
+          "test": {
+            "enum": [
+              "phone_layout",
+              "fees"
+            ],
+            "type": "string"
+          },
+          "version": {
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "test",
+          "version",
           "stage"
         ],
         "type": "object"
@@ -196,8 +393,8 @@
       }
     },
     "project.seller_headline_test": {
-      "event_schema_version": 1,
-      "description": "Sell page headline wording test v1: the headline was shown (shown) or a valuation request was saved from the sell page in the same page visit (saved). version is the wording the browser was assigned.",
+      "event_schema_version": 2,
+      "description": "Sell page headline wording test: the headline was shown, or a valuation request was saved in the same page visit. run 2 (from 1 Jan 2027) retires wording C and adds E and F; events without run belong to run 1.",
       "privacy": {
         "contains_pii": false,
         "purpose": "product_analytics"
@@ -205,6 +402,9 @@
       "properties_schema": {
         "additionalProperties": false,
         "properties": {
+          "run": {
+            "type": "integer"
+          },
           "stage": {
             "enum": [
               "shown",
@@ -217,7 +417,9 @@
               "A",
               "B",
               "C",
-              "D"
+              "D",
+              "E",
+              "F"
             ],
             "type": "string"
           }

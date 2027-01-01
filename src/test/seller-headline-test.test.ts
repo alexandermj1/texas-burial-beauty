@@ -17,13 +17,21 @@ describe("sell page headline test", () => {
     }
   });
 
+  it("carries the owner's two new wordings and no longer offers the safe way", () => {
+    const text = Object.values(sellerHeadlines).map((h) => `${h.first} ${h.before}${h.accent}${h.after}`);
+    expect(text).toContain("Sell with us today.");
+    expect(text).toContain("Get the most for your plot.");
+    expect(text.join(" ")).not.toContain("safe");
+    expect(Object.keys(sellerHeadlines)).toEqual(["A", "B", "D", "E", "F"]);
+  });
+
   it("previews a named wording without counting the visit", () => {
-    expect(sellerHeadlineTest("C")).toEqual({ version: "C", measured: false });
+    expect(sellerHeadlineTest("E")).toEqual({ version: "E", measured: false });
   });
 
   it("gives a browser the same wording on every visit", () => {
     const first = sellerHeadlineTest(null).version;
-    expect(localStorage.getItem("tcb:seller-headline:v1")).toBe(first);
+    expect(localStorage.getItem("tcb:seller-headline:v2")).toBe(first);
     for (let i = 0; i < 5; i++) expect(sellerHeadlineTest(null).version).toBe(first);
   });
 });
