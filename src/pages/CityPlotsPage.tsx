@@ -314,7 +314,7 @@ const CityPlotsPage = () => {
       </section>
       )}
 
-      {data.slug !== "houston" && <RegionalPress city={data.city} metro={data.metro} className="mx-auto w-full max-w-[1280px] px-6 pb-6 pt-2 lg:px-10 md:pb-8" />}
+      {data.slug !== "houston" && <RegionalPress city={data.city} className="mx-auto w-full max-w-[1280px] px-6 pb-6 pt-2 lg:px-10 md:pb-8" />}
       {trial.arm !== "A" && <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">{enquiry}</div>}
       {/* Films: the area tour where one exists, then the selling and buying films side by side. */}
       {data.slug === "dallas" && <DallasFilm ctaHref="#cemeteries" widthClass="max-w-[1200px]" />}
@@ -594,7 +594,7 @@ const CityPlotsPage = () => {
 
 
         {/* Other metros — full width, keeps every city page one click apart */}
-        {data.slug === "houston" && <RegionalPress city={data.city} metro={data.metro} className="pt-10" />}
+        {data.slug === "houston" && <RegionalPress city={data.city} className="pt-10" />}
         {data.slug === "houston" && <CurrentListings
         data={listings}
         showCemetery

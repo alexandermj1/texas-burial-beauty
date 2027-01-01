@@ -64,7 +64,7 @@ const PRESS_COVERAGE_SCHEMA = {
 };
 
 /** Slim strip for the regional pages: a trust signal beside the page's own content, not a feature. */
-const RegionalPress = ({ city, metro, className = "" }: { city: string; metro: string; className?: string }) => (
+const RegionalPress = ({ city, className = "" }: { city: string; className?: string }) => (
   <section aria-labelledby="press-feature-title" className={className}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PRESS_COVERAGE_SCHEMA).replace(/</g, "\\u003c") }} />
     <div className="grid gap-x-10 gap-y-5 border-y border-foreground/15 py-5 md:py-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-center">
@@ -73,9 +73,9 @@ const RegionalPress = ({ city, metro, className = "" }: { city: string; metro: s
           Our research in the press
         </h2>
         <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted-foreground lg:mx-0">
-          National coverage of Bayer Cemetery Brokers’ California price research. Texas Cemetery Brokers, serving {metro}, is operated with Bayer.{" "}
+          Citing research by Bayer Cemetery Brokers, our partner firm.{" "}
           <Link to="/texas-cemetery-plot-statistics" className="font-semibold text-report-navy underline-offset-4 hover:underline">
-            See our Texas report for {city} buyers and sellers
+            See our Texas report for {city}
           </Link>
         </p>
       </div>
