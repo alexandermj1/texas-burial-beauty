@@ -2,6 +2,7 @@ import { safeUploadType } from "../_shared/safeOutput.ts";
 import { BUYER_FORWARD_FROM, BUYER_FORWARD_TO, BUYER_SOURCES, buyerForwardHtml, buyerForwardSubject, isBuyerRecord } from "../_shared/buyerForward.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "https://esm.sh/zod@3.23.8";
+import { isInternalCall } from "../_shared/internal-auth.ts";
 import { CAMPAIGN_EXCLUDED, EMAIL_RECORDS_FROM, emailCreatesRecord, campaignParticipants, excludeOutboundCampaign, isOurAddress } from "./outboundCampaign.ts";
 
 const corsHeaders = {
@@ -311,16 +312,20 @@ Deno.serve(async (req) => {
     }
     if (gmailKeys.length === 0) return json({ error: `No Gmail connector linked for ${TARGET_MAILBOX}` }, 500);
 
-    const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
-    const { data: { user }, error: userErr } = await userClient.auth.getUser();
-    if (userErr || !user) return json({ error: "Unauthorized" }, 401);
+    // The internal automation (service-role key) reads the inbox on a timer so buyer
+    // replies are copied to the owners without waiting for someone to open the admin panel.
+    if (!isInternalCall(req)) {
+      const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
+      const { data: { user }, error: userErr } = await userClient.auth.getUser();
+      if (userErr || !user) return json({ error: "Unauthorized" }, 401);
 
-    const { data: roleData } = await userClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .in("role", ["admin", "staff"]);
-    if (!roleData?.length) return json({ error: "Admin or staff only" }, 403);
+      const { data: roleData } = await userClient
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .in("role", ["admin", "staff"]);
+      if (!roleData?.length) return json({ error: "Admin or staff only" }, 403);
+    }
 
     const admin = createClient(supabaseUrl, serviceKey);
 
@@ -624,7 +629,8 @@ Deno.serve(async (req) => {
     if (validRows.length > 0) {
       const { data: insertedData, error: insertError } = await admin
         .from("email_messages")
-        .insert(validRows)
+        // A timed read and a staff read can overlap; the second one skips what the first saved.
+        .upsert(validRows, { onConflict: "gmail_message_id", ignoreDuplicates: true })
         .select("id, gmail_message_id, gmail_thread_id, subject, from_email, from_name, body_text, received_at, matched_submission_id, match_confidence");
       if (insertError) {
         console.error("Email insert failed", insertError);
@@ -1049,7 +1055,7 @@ Deno.serve(async (req) => {
     aggregateResultSize += listData.resultSizeEstimate ?? 0;
     } // end for each gmailKey
 
-    // ===== Copy each new buyer email to Simon =====
+    // ===== Copy each new buyer email to the owners (never to the buyer) =====
     // Each email is claimed (buyer_forwarded_at) before it is sent, so it goes once.
     let buyerEmailsForwarded = 0;
     try {

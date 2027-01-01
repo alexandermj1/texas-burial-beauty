@@ -705,6 +705,7 @@ export type Database = {
           excluded_listing_ids: string[]
           id: string
           inventory_snapshot: NonNullable<Json>
+          owner_alerted_at: string | null
           reason: string | null
           status: string
           subject: string | null
@@ -726,6 +727,7 @@ export type Database = {
           excluded_listing_ids?: string[]
           id?: string
           inventory_snapshot?: NonNullable<Json>
+          owner_alerted_at?: string | null
           reason?: string | null
           status?: string
           subject?: string | null
@@ -746,6 +748,7 @@ export type Database = {
           excluded_listing_ids?: string[]
           id?: string
           inventory_snapshot?: NonNullable<Json>
+          owner_alerted_at?: string | null
           reason?: string | null
           status?: string
           subject?: string | null

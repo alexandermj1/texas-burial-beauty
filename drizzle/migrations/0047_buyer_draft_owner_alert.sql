@@ -1,0 +1,1 @@
+ALTER TABLE public.buyer_ai_drafts ADD COLUMN IF NOT EXISTS owner_alerted_at timestamptz;

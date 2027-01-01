@@ -17,6 +17,7 @@ import { buyerReplyAllowed } from "./autoReplyPreference.ts";
 import { buyerDocumentReadiness, countBuyerDocuments } from "./documentReadiness.ts";
 import { requestedSpaces } from "./requestedSpaces.ts";
 import { resolveBuyerCemetery, buyerCemeteryNames, pinBuyerCemetery } from "./cemeteryMatching.ts";
+import { BUYER_ALERT_FROM, OWNER_COPY_TO, buyerAlertHtml, buyerAlertReason, buyerAlertSubject, buyerAlertText } from "../_shared/buyerForward.ts";
 import { plotMapFor, plotMapLinks, linkPlotMapsHtml } from "../_shared/plotMaps.ts";
 import { category, openToOtherCemeteries, missingOwnOptions, offersNoOwnStock, OFFER_OWN_STOCK_FEEDBACK } from "./inventoryPolicy.ts";
 
@@ -420,6 +421,48 @@ async function sendAutomatically(db: any, url: string, service: string, d: any) 
   return sent;
 }
 
+// Tell the owners, once per buyer, when Buyer AI did not reply (could not write, could not send,
+// held back for a person, or got stuck). The notice goes only to OWNER_COPY_TO, never to the buyer.
+async function alertOwners(db: any, url: string, service: string) {
+  const out: any[] = [];
+  const since = new Date(Math.max(Date.parse(BUYER_ALERT_FROM), Date.now() - 14 * 86400000)).toISOString();
+  const { data: rows, error } = await db.from("buyer_ai_drafts").select("id,submission_id,status,error,reason,updated_at")
+    .is("owner_alerted_at", null).is("deleted_at", null).gte("updated_at", since)
+    .in("status", ["failed", "send_failed", "held", "proposed", "processing", "sending"]).order("updated_at", { ascending: true }).limit(500);
+  if (error) { console.error("buyer alert lookup failed", error.message); return out; }
+  for (const d of rows ?? []) {
+    if (out.length >= 5) break;
+    const why = buyerAlertReason(d, Date.now());
+    if (!why) continue;
+    const { data: s } = await db.from("contact_submissions").select("id,name,email,phone,cemetery,customer_kind,source,deleted_at,archived_at,closed_at").eq("id", d.submission_id).maybeSingle();
+    const { data: ours } = await db.from("email_messages").select("received_at").eq("matched_submission_id", d.submission_id).or("from_email.ilike.%texascemeterybrokers%,from_email.ilike.%bayercemeterybrokers%").is("deleted_at", null).gt("received_at", d.updated_at).limit(1);
+    const { data: claimed } = await db.from("buyer_ai_drafts").update({ owner_alerted_at: new Date().toISOString() }).eq("id", d.id).is("owner_alerted_at", null).select("id");
+    if (!claimed?.length) continue;
+    // Nothing to report when the record is closed or a person has written to them since.
+    if (!s || !isBuyer(s) || s.deleted_at || s.archived_at || s.closed_at || ours?.length) continue;
+    const res = await fetch(`${url}/functions/v1/gmail-action`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${service}`, apikey: service }, body: JSON.stringify({ action: "send", to: OWNER_COPY_TO.join(", "), subject: buyerAlertSubject(s), body: buyerAlertText(why, s), htmlBody: buyerAlertHtml(why, s), actorName: "Buyer AI (notice to owners)" }) });
+    const text = await res.text();
+    if (!res.ok || /"error"/.test(text)) {
+      // A clear refusal means nothing went out: release it for the next sweep.
+      console.error("buyer alert failed", d.id, res.status, text.slice(0, 300));
+      await db.from("buyer_ai_drafts").update({ owner_alerted_at: null }).eq("id", d.id);
+      break;
+    }
+    out.push({ id: d.submission_id, alerted: why.slice(0, 80) });
+  }
+  return out;
+}
+
+// Read the inbox about every five minutes, so a buyer's reply is copied to the owners soon after
+// it arrives. The lease is left to run out on purpose: it is the five-minute spacing.
+async function readInbox(db: any, url: string, service: string) {
+  const { data: due } = await db.rpc("claim_automation_job", { _job_name: "scheduled-inbox-read", _run_id: crypto.randomUUID(), _lease_seconds: 280 });
+  if (!due) return;
+  const task = fetch(`${url}/functions/v1/sync-inbox`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${service}`, apikey: service }, body: JSON.stringify({ maxResults: 40, threadBackfillLimit: 40, maxThreadsPerSync: 40, attachmentBackfillLimit: 10, campaignCleanupLimit: 5 }) })
+    .then(async (r) => { if (!r.ok) console.error("scheduled inbox read failed", r.status, (await r.text()).slice(0, 300)); }).catch((e) => console.error("scheduled inbox read failed", e));
+  (globalThis as any).EdgeRuntime?.waitUntil?.(task);
+}
+
 // Scheduled every 2 minutes: eligible after 10 minutes, normally sent within 10–15 minutes.
 // Covers every open buyer record, newest first, first-round outreach plus one safe pre-send redraft, at most 3 per run,
 // single-flight, with every approval-path safety check (prior contact, file review, duplicate address, inventory).
@@ -575,7 +618,10 @@ Deno.serve(async (req) => {
     if (b.action === "sweep") {
       // Only the scheduler, the internal automation or a signed-in team member may start a sweep.
       if (!(await scheduledCaller(req, "buyer-ai-sweep")) && !(await staffCaller(req))) return json({ error: "Forbidden" }, 403);
-      return json(await sweep(db, url, service, apiKey));
+      // Both run even while the AI itself is paused or another sweep holds the lock.
+      await readInbox(db, url, service).catch((e) => console.error("inbox read not started", e));
+      const alerted = await alertOwners(db, url, service).catch((e) => { console.error("buyer alerts failed", e); return []; });
+      return json({ ...(await sweep(db, url, service, apiKey)), alerted });
     }
     const user = await staff(db, req);
     if (!user) return json({ error: "Admin or staff only" }, 403);
