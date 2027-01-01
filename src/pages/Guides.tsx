@@ -542,6 +542,8 @@ const Guides = () => {
                 { label: "Cemetery plots for sale in Houston", to: "/cemeteries?region=Houston" },
                 { label: "Austin cemetery plots", to: "/cemeteries?region=Austin" },
                 { label: "San Antonio cemetery plots", to: "/cemeteries?region=San+Antonio" },
+                { label: "Cemetery plots for sale by owner", to: "/cemetery-plots-for-sale-by-owner-texas" },
+                { label: "Cemetery property types", to: "/property-types" },
                 { label: "Sell my cemetery plot in Texas", to: "/sell" },
                 { label: "Free plot valuation", to: "/contact#sell-inquiry" },
                 { label: "Browse Texas cemeteries", to: "/cemeteries" },

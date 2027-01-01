@@ -328,6 +328,7 @@ const CityPlotsPage = () => {
         mosaic
         heading={`Cemetery plots for sale in ${data.metro} today`}
         intro={`A few of the properties we hold across ${data.metro} right now, each with its cemetery, the garden or section it is in and its price.`}
+        links={[{ to: "/cemetery-plots-for-sale-by-owner-texas", label: "These spaces belong to families and are sold through us as the broker. How buying by owner works" }]}
         className="mx-auto w-full max-w-[1280px] px-6 lg:px-10 py-12 md:py-16"
       />}
 
@@ -601,6 +602,7 @@ const CityPlotsPage = () => {
         mosaic
         heading={`Cemetery plots for sale in ${data.metro} today`}
         intro={`A few of the properties we hold across ${data.metro} right now, each with its cemetery, the garden or section it is in and its price.`}
+        links={[{ to: "/cemetery-plots-for-sale-by-owner-texas", label: "These spaces belong to families and are sold through us as the broker. How buying by owner works" }]}
         className="py-12 md:py-16"
       />}
         <section aria-labelledby="other-metros" className="mt-4 mb-2">

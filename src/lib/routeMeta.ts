@@ -99,6 +99,13 @@ export const STATIC_ROUTES: RouteMeta[] = [
     type: "article",
   },
   {
+    path: "/cemetery-plots-for-sale-by-owner-texas",
+    title: "Burial & Cemetery Plots for Sale by Owner in Texas | Broker",
+    description:
+      "Burial plots, crypts and niches owned by Texas families and sold through a full-service broker. See prices by area. We handle the owner, cemetery and transfer.",
+    type: "article",
+  },
+  {
     path: "/cemetery-plots-for-sale-houston",
     title: "Cemetery Plots for Sale in Houston, TX | Below Retail",
     description:

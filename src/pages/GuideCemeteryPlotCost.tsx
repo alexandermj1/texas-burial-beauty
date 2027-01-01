@@ -149,7 +149,7 @@ const GuideCemeteryPlotCost = () => (
           <section aria-labelledby="cost-short-answer" className="mt-7 max-w-4xl border-l-2 border-primary pl-5 md:pl-6">
             <h2 id="cost-short-answer" className="mb-3 text-sm font-semibold text-primary">The short answer</h2>
             <p className="text-base leading-relaxed text-foreground/85 md:text-lg">
-              Texas plot prices vary by cemetery and section. Resale can offer substantial savings over comparable retail, but there is no fixed discount. Budget separately for burial services, any required vault, a marker and transfer fees; compare the complete buyer price, including any buyer premium.
+              Texas plot prices vary by cemetery and section. Resale can offer substantial savings over comparable retail, but there is no fixed discount. Budget separately for burial services, any required vault, a marker and transfer fees; compare the complete buyer price, including any buyer premium. Spaces sold by their owners are explained in <Link to="/cemetery-plots-for-sale-by-owner-texas" className="text-primary underline underline-offset-4">by-owner burial plots</Link>.
             </p>
           </section>
           <div className="mt-8 flex flex-wrap gap-3">

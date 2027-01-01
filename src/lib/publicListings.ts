@@ -36,6 +36,10 @@ export type PublicListings = {
 
 export const NO_LISTINGS: PublicListings = { listings: [], more: 0, checked: "" };
 
+/** The scope statewide pages ask for: listings from every region, mixed. */
+export const ALL_TEXAS = "texas";
+export const BY_OWNER_PATH = "/cemetery-plots-for-sale-by-owner-texas";
+
 /** City page address part -> price-sheet region. */
 export const CITY_REGION: Record<string, string> = { dallas: "DFW", houston: "HOU", austin: "AUS", "san-antonio": "SAT" };
 
@@ -80,5 +84,5 @@ export function guideLinks(region: string): { to: string; label: string }[] {
     : /Austin|Central Texas/.test(region) ? { to: "/cemetery-plots-for-sale-austin", label: "Cemetery plots for sale in Austin" }
     : /San Antonio|South Texas/.test(region) ? { to: "/cemetery-plots-for-sale-san-antonio", label: "Cemetery plots for sale in San Antonio" }
     : { to: "/cemetery-plots-for-sale-texas", label: "Cemetery plots for sale in Texas" };
-  return [hub, { to: "/cemetery-plot-cost-texas", label: "Texas cemetery plot prices" }, { to: "/sell-cemetery-plot-texas", label: "How to sell a cemetery plot in Texas" }];
+  return [hub, { to: BY_OWNER_PATH, label: "Cemetery plots for sale by owner in Texas" }, { to: "/cemetery-plot-cost-texas", label: "Texas cemetery plot prices" }, { to: "/sell-cemetery-plot-texas", label: "How to sell a cemetery plot in Texas" }];
 }

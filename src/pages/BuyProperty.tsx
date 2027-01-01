@@ -118,6 +118,9 @@ const BuyProperty = () => {
             </Link>
           </div>
           <MetroShortcuts links="buy" className="mt-10" />
+          <p className="mt-10 text-base text-muted-foreground">
+            Looking for a family-owned space? See <Link to="/cemetery-plots-for-sale-by-owner-texas" className="text-foreground underline underline-offset-4 hover:text-primary">burial plots for sale by owner in Texas</Link>.
+          </p>
         </section>
 
         <div className="mx-auto w-full max-w-(--breakpoint-2xl) px-6 pb-14 sm:pb-20 lg:px-10">

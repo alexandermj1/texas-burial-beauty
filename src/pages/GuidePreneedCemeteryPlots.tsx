@@ -27,6 +27,11 @@ import { DiscountTable, FinancingGraphic, PriceAppreciationChart } from "@/compo
 import PreneedInquiryForm from "@/components/guides/PreneedInquiryForm";
 import GuideBuyerForm from "@/components/guides/GuideBuyerForm";
 import BuyerVsl from "@/components/BuyerVsl";
+import { RegionalPress } from "@/components/PressFeature";
+import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
+import MarketReportHomeSection from "@/components/MarketReportHomeSection";
+import BayerTeamCard from "@/components/BayerTeamCard";
+import { BY_OWNER_PATH } from "@/lib/publicListings";
 import DallasFilm from "@/components/DallasFilm";
 import { buyerVslJsonLd } from "@/data/buyerVsl";
 import { EMAIL, jsonLd, reasons, priceFactors, myths, faqs, resources } from "./guide-preneed-data";
@@ -184,6 +189,7 @@ const DiscountTag = () => (
 
 const GuidePreneedCemeteryPlots = () => {
   const reduceMotion = useReducedMotion();
+  const listings = usePageListings();
   return (
   <div className="min-h-screen bg-background flex flex-col [&>footer]:mt-auto">
     <Seo
@@ -272,7 +278,7 @@ const GuidePreneedCemeteryPlots = () => {
               </motion.p>
 
               <motion.div variants={mastheadRise} className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <Button asChild size="lg" className="w-full sm:w-auto"><Link to="/buy">See Discounted Spaces <ArrowRight /></Link></Button>
+                <Button asChild size="lg" className="w-full sm:w-auto"><a href="#buyer-form">See Discounted Spaces <ArrowRight /></a></Button>
                 <Button asChild variant="link" size="lg"><a href="#discounts">See The Discounts <ArrowRight /></a></Button>
               </motion.div>
               <motion.p variants={mastheadRise} className="mt-2 text-[11px] text-muted-foreground">Updated 2026 · 8 min read</motion.p>
@@ -294,6 +300,13 @@ const GuidePreneedCemeteryPlots = () => {
           </motion.div>
         </motion.div>
 
+        <RegionalPress city="your area" className="mt-6" />
+
+        {/* The buyer form sits near the top: on the city pages the earlier form brought more enquiries. */}
+        <div id="buyer-form" className="scroll-mt-24 [&>section]:mb-10 [&>section]:mt-8">
+          <GuideBuyerForm source="preneed_guide_wizard" inquiryChannel="texas_preneed_guide" />
+        </div>
+
         <BuyerVsl embedded />
 
         <nav aria-label="In this guide" className="mt-5">
@@ -307,7 +320,8 @@ const GuidePreneedCemeteryPlots = () => {
               { href: "#financing", t: "0% financing" },
               { href: "#sold-out", t: "Sold-out sections" },
               { href: "#cost", t: "What it costs" },
-              { href: "#enquire", t: "Get options" },
+              { href: "#buyer-form", t: "Get options" },
+              { href: "#listings", t: "Plots listed now" },
               { href: "#how", t: "How it works with us" },
               { href: "#myths", t: "Myths" },
               { href: "#cities", t: "Coverage" },
@@ -323,7 +337,7 @@ const GuidePreneedCemeteryPlots = () => {
 
     {/* ARTICLE BODY */}
     <article className="py-16">
-      <div className="container mx-auto px-6 max-w-5xl">
+      <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">
         <p data-simon-review data-emma-editorial="planning" className="text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 first-letter:font-display first-letter:text-6xl first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85] first-letter:text-primary">
           Buying ahead gives a family time to choose calmly, visit the places that interest them and involve the people they want in the decision. Buying after a loss is different: grief may arrive alongside funeral costs, medical bills and travel arrangements. Texas Cemetery Brokers helps families in either situation, but having those conversations earlier can spare loved ones an urgent decision later. A resale space is another option to compare, subject to the cemetery’s ownership and transfer requirements.
         </p>
@@ -336,6 +350,21 @@ const GuidePreneedCemeteryPlots = () => {
             Preneed means buying cemetery property before a death, at today's price, in your own time. In Texas you can buy new from the cemetery, or buy an existing space from its owner — by-owner resale spaces are normally the lower-priced route, and a broker verifies the ownership and completes the cemetery transfer so the space is properly recorded in your name.
           </p>
         </div>
+
+        <CurrentListings
+          data={listings}
+          showCemetery
+          heading="Preneed cemetery plots for sale in Texas today"
+          intro="A few of the spaces we hold across Texas right now for families buying ahead, each with its cemetery, the garden or section it is in and its price."
+          links={[
+            { to: BY_OWNER_PATH, label: "Cemetery plots for sale by owner in Texas" },
+            { to: "/cemetery-plots-for-sale-dallas", label: "Dallas–Fort Worth" },
+            { to: "/cemetery-plots-for-sale-houston", label: "Houston" },
+            { to: "/cemetery-plots-for-sale-austin", label: "Austin" },
+            { to: "/cemetery-plots-for-sale-san-antonio", label: "San Antonio" },
+          ]}
+          className="my-14"
+        />
 
         {/* Editorial photo band — flagship Dallas cemeteries */}
         <div className="grid sm:grid-cols-2 gap-4 md:gap-5 my-14">
@@ -378,7 +407,7 @@ const GuidePreneedCemeteryPlots = () => {
           <Eyebrow>Chapter 01</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">What "preneed" actually means in <span className="italic text-primary">Texas</span></h2>
           <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
-            Preneed is the industry's word for arranging things in advance. In practice it covers two quite different purchases, and it helps to separate them.
+            Preneed is the industry's word for arranging things in advance — you will also see it written as pre-need, pre-planning or pre-arrangement. In practice it covers two quite different purchases, and it helps to separate them.
           </p>
           <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
             The first is <strong className="text-foreground">preneed funeral services</strong> — the casket, the service, the funeral director's work. Those are prepaid contracts, regulated in Texas by the <Ext href="https://www.dob.texas.gov/cemetery-prepaid-funeral-services">Department of Banking</Ext>, and they are bought from a funeral home.
@@ -404,9 +433,6 @@ const GuidePreneedCemeteryPlots = () => {
             ))}
           </ol>
         </section>
-
-        {/* Buyer wizard — the same five-step form as the /buy page, embedded mid-guide */}
-        <GuideBuyerForm source="preneed_guide_wizard" inquiryChannel="texas_preneed_guide" />
 
         {/* Chapter 02 */}
         <section id="why-ahead" className="scroll-mt-24 mt-20">
@@ -470,6 +496,9 @@ const GuidePreneedCemeteryPlots = () => {
           {classifiedContentEnabled() && <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
             There is a catch, and it is worth being honest about. On a classified or auction site, nobody has checked anything. The person listing the space may not be the recorded owner. There may be co-owners under Texas community property rules who have to consent in writing. The cemetery may hold a right of first refusal. The space may have been informally handed down within a family and never actually recorded. Any one of those will stop a transfer, usually after the buyer has already paid.
           </p>}
+          <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
+            What "for sale by owner" means, the five things to check and average prices by area are set out in <Link to={BY_OWNER_PATH} className="text-primary underline-offset-4 hover:underline font-medium">cemetery plots for sale by owner in Texas</Link>.
+          </p>
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
             That is the entire reason we exist. We take the by-owner price and remove the by-owner risk — every space we represent has been checked before it is offered.
           </p>
@@ -520,6 +549,10 @@ const GuidePreneedCemeteryPlots = () => {
           </p>
           <PriceAppreciationChart />
         </section>
+
+        <div className="mt-14 sm:-mx-8">
+          <MarketReportHomeSection intro="How fast Texas burial plot prices are rising, average and median prices by area, and what economists say about it, are in our annual report." />
+        </div>
 
         {/* Chapter 03c — financing */}
         <section id="financing" className="scroll-mt-24 mt-20">
@@ -655,6 +688,8 @@ const GuidePreneedCemeteryPlots = () => {
             </p>
           </div>
         </section>
+
+        <BayerTeamCard className="mt-14" />
 
         {/* Chapter 06 */}
         <section id="myths" className="scroll-mt-24 mt-20">
@@ -818,7 +853,7 @@ const GuidePreneedCemeteryPlots = () => {
 
     {/* FINAL CTA */}
     <section id="contact" className="pb-28">
-      <div className="container mx-auto px-6 max-w-5xl">
+      <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">
         <div className="relative rounded-[2rem] overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-primary/80 text-primary-foreground p-10 md:p-16">
           <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-accent/40 blur-3xl" />
           <div className="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-primary-foreground/10 blur-3xl" />

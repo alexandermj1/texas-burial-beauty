@@ -1,5 +1,5 @@
 import { useState, useLayoutEffect, useEffect, useRef, Fragment } from "react";
-import { BarChart3, Menu, X, Building2, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck } from "lucide-react";
+import { BarChart3, CalendarCheck2, Menu, X, Trees, ShoppingBag, Tag, Handshake, Mail, Phone, ArrowRight, ArrowUpRight, BookOpen, Flower2, ShieldCheck } from "lucide-react";
 import TrustedProvidersMenu from "@/components/TrustedProvidersMenu";
 import cemeteryExchangeLogo from "@/assets/cemetery-exchange/round-logo-hq.png.asset.json";
 import bayerLogo from "@/assets/bayer-logo-navy.png.asset.json";
@@ -28,6 +28,14 @@ const otherGuides = [
   { to: "/cemetery-plot-cost-texas", num: "03", title: "What a Plot Costs in Texas" },
   { to: "/cemetery-plot-scams", num: "08", title: "Spotting Cemetery Plot Scams" },
   { to: "/texas-cemetery-plot-statistics", num: "09", title: "2026 Annual Report" },
+  { to: "/property-types", num: "10", title: "Cemetery Property Types" },
+];
+
+// Guides reached from the phone menu, under its Guides item.
+const guideChips = [
+  { to: "/property-types", label: "Property types" },
+  { to: "/cemetery-plots-for-sale-by-owner-texas", label: "Plots for sale by owner" },
+  { to: "/cemetery-plot-cost-texas", label: "Plot costs" },
 ];
 
 // How Buy and Sell stand out in the top menu: an underline bar, a soft pill, or bold with a divider.
@@ -117,13 +125,13 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
     { to: "/cemeteries", label: "Cemeteries", desc: "Find a cemetery near you", Icon: Trees },
     { to: "/guides", label: "Guides", desc: "Plain-English help", Icon: BookOpen },
     { to: "/partners", label: "Partners", desc: "Funeral homes & agents", Icon: Handshake },
-    { to: "/property-types", label: "Property Types", desc: "Browse plot categories", Icon: Building2 },
+    { to: "/preneed-cemetery-plots-texas", label: "Pre-planning", desc: "Buy ahead, at today's price", Icon: CalendarCheck2 },
     { to: "/texas-cemetery-plot-statistics", label: "2026 Market Report", desc: "Texas plot prices, the annual report", Icon: BarChart3 },
     { to: CEMETERY_EXCHANGE_PATH, label: "Trusted", desc: "Our recommended providers", Icon: ShieldCheck },
   ];
 
   const desktopLinks = framed
-    ? links.filter((link) => ["/buy", "/sell", "/cemeteries", "/guides", "/property-types", "/texas-cemetery-plot-statistics", CEMETERY_EXCHANGE_PATH].includes(link.to))
+    ? links.filter((link) => ["/buy", "/sell", "/cemeteries", "/guides", "/preneed-cemetery-plots-texas", "/texas-cemetery-plot-statistics", CEMETERY_EXCHANGE_PATH].includes(link.to))
     : links;
 
   // Local city landing pages — surfaced inside the existing "Cemeteries" item
@@ -491,9 +499,9 @@ const Navbar = ({ forceScrolled = false, dark = false, warm = false, framed = fa
                       </span>
                       <ArrowRight className={`w-4 h-4 group-hover:translate-x-0.5 transition-all shrink-0 ${dark ? "text-[hsl(var(--parchment)/0.5)] group-hover:text-[hsl(var(--gold))]" : "text-muted-foreground/60 group-hover:text-primary"}`} />
                     </Link>
-                    {link.to === "/cemeteries" && (
+                    {(link.to === "/cemeteries" || link.to === "/guides") && (
                       <div className={`mt-2 ml-3 pl-4 border-l flex flex-wrap gap-2 ${dark ? "border-[hsl(var(--gold)/0.25)]" : "border-border/60"}`}>
-                        {cityLinks.map(c => (
+                        {(link.to === "/guides" ? guideChips : cityLinks).map(c => (
                           <Link
                             key={c.to}
                             to={c.to}

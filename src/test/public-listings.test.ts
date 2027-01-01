@@ -77,3 +77,21 @@ describe("public current listings", () => {
     expect(listingPhoto(null, "Anything", 0)).toBeUndefined();
   });
 });
+
+describe("statewide listings", () => {
+  const make = (key: string, slug: string, region: string): PublicListing => ({
+    key, ref: key, cemetery: slug, slug, city: "", region, garden: "Garden", section: "", property: "1 burial plot", spaces: 1,
+    perSpace: 5000, allSpaces: null, belowPercent: null, featured: false,
+  });
+  it("mixes every region, six at a time, photographed cemeteries first", () => {
+    const all = [
+      ...Array.from({ length: 5 }, (_, i) => make(`h${i}`, `houston-cemetery-${i}`, "HOU")),
+      make("d1", "sparkman-hillcrest-memorial-park", "DFW"), make("d2", "restland-memorial-park", "DFW"), make("a1", "austin-cemetery", "AUS"),
+    ];
+    const chosen = selectFor(all, { city: "texas" });
+    expect(chosen.listings).toHaveLength(6);
+    expect(chosen.listings.slice(0, 2).map(l => l.key).sort()).toEqual(["d1", "d2"]);
+    expect(new Set(chosen.listings.map(l => l.region)).size).toBeGreaterThan(1);
+    expect(chosen.more).toBe(2);
+  });
+});

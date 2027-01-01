@@ -18,6 +18,7 @@ import { Route as CemeteryPlotCostTexasRouteImport } from './routes/cemetery-plo
 import { Route as CemeteryPlotScamsRouteImport } from './routes/cemetery-plot-scams'
 import { Route as CemeteryPlotValueCalculatorRouteImport } from './routes/cemetery-plot-value-calculator'
 import { Route as CemeteryPlotsForSaleAustinRouteImport } from './routes/cemetery-plots-for-sale-austin'
+import { Route as CemeteryPlotsForSaleByOwnerTexasRouteImport } from './routes/cemetery-plots-for-sale-by-owner-texas'
 import { Route as CemeteryPlotsForSaleDallasRouteImport } from './routes/cemetery-plots-for-sale-dallas'
 import { Route as CemeteryPlotsForSaleHoustonRouteImport } from './routes/cemetery-plots-for-sale-houston'
 import { Route as CemeteryPlotsForSaleSanAntonioRouteImport } from './routes/cemetery-plots-for-sale-san-antonio'
@@ -133,6 +134,12 @@ const CemeteryPlotsForSaleAustinRoute =
   CemeteryPlotsForSaleAustinRouteImport.update({
     id: '/cemetery-plots-for-sale-austin',
     path: '/cemetery-plots-for-sale-austin',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CemeteryPlotsForSaleByOwnerTexasRoute =
+  CemeteryPlotsForSaleByOwnerTexasRouteImport.update({
+    id: '/cemetery-plots-for-sale-by-owner-texas',
+    path: '/cemetery-plots-for-sale-by-owner-texas',
     getParentRoute: () => rootRouteImport,
   } as any)
 const CemeteryPlotsForSaleDallasRoute =
@@ -500,6 +507,7 @@ export interface FileRoutesByFullPath {
   '/cemetery-plot-scams': typeof CemeteryPlotScamsRoute
   '/cemetery-plot-value-calculator': typeof CemeteryPlotValueCalculatorRoute
   '/cemetery-plots-for-sale-austin': typeof CemeteryPlotsForSaleAustinRoute
+  '/cemetery-plots-for-sale-by-owner-texas': typeof CemeteryPlotsForSaleByOwnerTexasRoute
   '/cemetery-plots-for-sale-dallas': typeof CemeteryPlotsForSaleDallasRoute
   '/cemetery-plots-for-sale-houston': typeof CemeteryPlotsForSaleHoustonRoute
   '/cemetery-plots-for-sale-san-antonio': typeof CemeteryPlotsForSaleSanAntonioRoute
@@ -579,6 +587,7 @@ export interface FileRoutesByTo {
   '/cemetery-plot-scams': typeof CemeteryPlotScamsRoute
   '/cemetery-plot-value-calculator': typeof CemeteryPlotValueCalculatorRoute
   '/cemetery-plots-for-sale-austin': typeof CemeteryPlotsForSaleAustinRoute
+  '/cemetery-plots-for-sale-by-owner-texas': typeof CemeteryPlotsForSaleByOwnerTexasRoute
   '/cemetery-plots-for-sale-dallas': typeof CemeteryPlotsForSaleDallasRoute
   '/cemetery-plots-for-sale-houston': typeof CemeteryPlotsForSaleHoustonRoute
   '/cemetery-plots-for-sale-san-antonio': typeof CemeteryPlotsForSaleSanAntonioRoute
@@ -659,6 +668,7 @@ export interface FileRoutesById {
   '/cemetery-plot-scams': typeof CemeteryPlotScamsRoute
   '/cemetery-plot-value-calculator': typeof CemeteryPlotValueCalculatorRoute
   '/cemetery-plots-for-sale-austin': typeof CemeteryPlotsForSaleAustinRoute
+  '/cemetery-plots-for-sale-by-owner-texas': typeof CemeteryPlotsForSaleByOwnerTexasRoute
   '/cemetery-plots-for-sale-dallas': typeof CemeteryPlotsForSaleDallasRoute
   '/cemetery-plots-for-sale-houston': typeof CemeteryPlotsForSaleHoustonRoute
   '/cemetery-plots-for-sale-san-antonio': typeof CemeteryPlotsForSaleSanAntonioRoute
@@ -740,6 +750,7 @@ export interface FileRouteTypes {
     | '/cemetery-plot-scams'
     | '/cemetery-plot-value-calculator'
     | '/cemetery-plots-for-sale-austin'
+    | '/cemetery-plots-for-sale-by-owner-texas'
     | '/cemetery-plots-for-sale-dallas'
     | '/cemetery-plots-for-sale-houston'
     | '/cemetery-plots-for-sale-san-antonio'
@@ -819,6 +830,7 @@ export interface FileRouteTypes {
     | '/cemetery-plot-scams'
     | '/cemetery-plot-value-calculator'
     | '/cemetery-plots-for-sale-austin'
+    | '/cemetery-plots-for-sale-by-owner-texas'
     | '/cemetery-plots-for-sale-dallas'
     | '/cemetery-plots-for-sale-houston'
     | '/cemetery-plots-for-sale-san-antonio'
@@ -898,6 +910,7 @@ export interface FileRouteTypes {
     | '/cemetery-plot-scams'
     | '/cemetery-plot-value-calculator'
     | '/cemetery-plots-for-sale-austin'
+    | '/cemetery-plots-for-sale-by-owner-texas'
     | '/cemetery-plots-for-sale-dallas'
     | '/cemetery-plots-for-sale-houston'
     | '/cemetery-plots-for-sale-san-antonio'
@@ -978,6 +991,7 @@ export interface RootRouteChildren {
   CemeteryPlotScamsRoute: typeof CemeteryPlotScamsRoute
   CemeteryPlotValueCalculatorRoute: typeof CemeteryPlotValueCalculatorRoute
   CemeteryPlotsForSaleAustinRoute: typeof CemeteryPlotsForSaleAustinRoute
+  CemeteryPlotsForSaleByOwnerTexasRoute: typeof CemeteryPlotsForSaleByOwnerTexasRoute
   CemeteryPlotsForSaleDallasRoute: typeof CemeteryPlotsForSaleDallasRoute
   CemeteryPlotsForSaleHoustonRoute: typeof CemeteryPlotsForSaleHoustonRoute
   CemeteryPlotsForSaleSanAntonioRoute: typeof CemeteryPlotsForSaleSanAntonioRoute
@@ -1111,6 +1125,13 @@ declare module '@tanstack/react-router' {
       path: '/cemetery-plots-for-sale-austin'
       fullPath: '/cemetery-plots-for-sale-austin'
       preLoaderRoute: typeof CemeteryPlotsForSaleAustinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cemetery-plots-for-sale-by-owner-texas': {
+      id: '/cemetery-plots-for-sale-by-owner-texas'
+      path: '/cemetery-plots-for-sale-by-owner-texas'
+      fullPath: '/cemetery-plots-for-sale-by-owner-texas'
+      preLoaderRoute: typeof CemeteryPlotsForSaleByOwnerTexasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cemetery-plots-for-sale-dallas': {
@@ -1602,6 +1623,7 @@ const rootRouteChildren: RootRouteChildren = {
   CemeteryPlotScamsRoute: CemeteryPlotScamsRoute,
   CemeteryPlotValueCalculatorRoute: CemeteryPlotValueCalculatorRoute,
   CemeteryPlotsForSaleAustinRoute: CemeteryPlotsForSaleAustinRoute,
+  CemeteryPlotsForSaleByOwnerTexasRoute: CemeteryPlotsForSaleByOwnerTexasRoute,
   CemeteryPlotsForSaleDallasRoute: CemeteryPlotsForSaleDallasRoute,
   CemeteryPlotsForSaleHoustonRoute: CemeteryPlotsForSaleHoustonRoute,
   CemeteryPlotsForSaleSanAntonioRoute: CemeteryPlotsForSaleSanAntonioRoute,

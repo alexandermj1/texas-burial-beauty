@@ -6,7 +6,7 @@ import { bayCemeteries } from "@/data/cemeteries";
 import { CEMETERY_REDIRECTS, ELIGIBILITY_ONLY } from "@/data/cemeteryRedirects";
 import { slugify } from "@/lib/cemeterySlug";
 import { hasListingPhotos } from "@/data/cemeteryListingPhotos";
-import { CITY_REGION, CITY_SHOWCASE, isFeaturedTier, pickListings, publiclyListed, type PublicListing, type PublicListings } from "@/lib/publicListings";
+import { ALL_TEXAS, CITY_REGION, CITY_SHOWCASE, isFeaturedTier, pickListings, publiclyListed, type PublicListing, type PublicListings } from "@/lib/publicListings";
 
 const KNOWN_SLUGS = new Set(bayCemeteries.map(c => slugify(c.name)));
 const slugFor = (name: string): string | null => {
@@ -41,6 +41,13 @@ export function buildPublicListings(records: SheetRecord[], directory: SheetCeme
 const texasDay = (now: number) => new Date(now).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" });
 
 export function selectFor(all: PublicListing[], where: { slug?: string | undefined; city?: string | undefined }, now = Date.now()): PublicListings {
+  if (!where.slug && where.city === ALL_TEXAS) {
+    // Statewide pages: one from each cemetery we have photographed first, then the other cemeteries.
+    const photographed = pickListings(all.filter(l => hasListingPhotos(l.slug)), 6, "cemetery");
+    const rest = pickListings(all.filter(l => !photographed.includes(l)), 6 - photographed.length, "cemetery");
+    const listings = [...photographed, ...rest];
+    return { listings, more: all.length - listings.length, checked: texasDay(now) };
+  }
   const pool = where.slug ? all.filter(l => l.slug === where.slug) : where.city && CITY_REGION[where.city] ? all.filter(l => l.region === CITY_REGION[where.city!]) : [];
   const showcase = !where.slug && where.city ? CITY_SHOWCASE[where.city] : undefined;
   let listings: PublicListing[];
