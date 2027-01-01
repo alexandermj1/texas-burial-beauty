@@ -19,7 +19,7 @@ export interface ForwardBuyer { id: string; name?: string | null; cemetery?: str
 
 export function buyerForwardSubject(em: ForwardEmail, buyer: ForwardBuyer): string {
   const who = buyer.name || em.from_name || em.from_email || "Buyer";
-  return `BUYER EMAIL — ${who}: ${(em.subject || "(no subject)").replace(/[\r\n]+/g, " ").slice(0, 150)}`;
+  return `BUYER REPLY — ${who}: ${(em.subject || "(no subject)").replace(/[\r\n]+/g, " ").slice(0, 150)}`;
 }
 
 export function buyerForwardHtml(em: ForwardEmail, buyer: ForwardBuyer): string {

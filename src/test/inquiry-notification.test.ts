@@ -74,8 +74,8 @@ describe("new inquiry email to the owners", () => {
 });
 
 describe("buyer emails copied to Simon", () => {
-  it("goes to Simon only, for buyer records only", () => {
-    expect(BUYER_FORWARD_TO).toBe("simonjamesphd@gmail.com");
+  it("goes to the two owners only, for buyer records only", () => {
+    expect(BUYER_FORWARD_TO).toBe("simonjamesphd@gmail.com, alexandermaclarenjames@gmail.com");
     expect(isBuyerRecord({ customer_kind: "buyer", source: "contact" })).toBe(true);
     expect(isBuyerRecord({ customer_kind: null, source: "cemetery_page_buyer" })).toBe(true);
     expect(isBuyerRecord({ customer_kind: "seller", source: "buy_inquiry" })).toBe(false);
@@ -84,7 +84,7 @@ describe("buyer emails copied to Simon", () => {
   });
   it("carries the buyer's whole message, escaped", () => {
     const em = { from_email: "j@example.com", subject: "Re: plots", body_text: "Yes please <call me>", received_at: "2026-12-23T18:00:00Z" };
-    expect(buyerForwardSubject(em, { id: "b1", name: "James Stanley" })).toBe("BUYER EMAIL — James Stanley: Re: plots");
+    expect(buyerForwardSubject(em, { id: "b1", name: "James Stanley" })).toBe("BUYER REPLY — James Stanley: Re: plots");
     expect(buyerForwardHtml(em, { id: "b1", name: "James Stanley" })).toContain("Yes please &lt;call me&gt;");
   });
 });
