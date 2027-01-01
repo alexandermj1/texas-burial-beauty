@@ -1,4 +1,5 @@
 import DallasFilm from "@/components/DallasFilm";
+import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
@@ -109,6 +110,7 @@ const FaqItem = ({ q, a, index, defaultOpen = false }: { q: string; a: string; i
 
 
 const FlagshipCemeteryPage = ({ cemetery }: { cemetery: FlagshipCemetery }) => {
+  const listings = usePageListings();
   const { countFor } = useActiveListings();
   const liveCount = countFor(cemetery.name);
   const path = `/cemeteries/${cemetery.slug}`;
@@ -454,6 +456,14 @@ const FlagshipCemeteryPage = ({ cemetery }: { cemetery: FlagshipCemetery }) => {
       </section>
 
       {/* ============ PRICES ============ */}
+      <div className="container mx-auto px-6">
+        <CurrentListings
+          data={listings}
+          heading={`Plots for sale at ${cemetery.name} right now`}
+          intro={`A few of the properties we hold at ${cemetery.name} today, each with the garden or section it is in and its price.`}
+          className="pb-12 md:pb-16"
+        />
+      </div>
       <section id="prices" className="py-12 md:py-16 bg-sand-light/40 border-y border-border/60 scroll-mt-32">
         <div className="container mx-auto px-6">
           <div className="max-w-3xl mb-8">

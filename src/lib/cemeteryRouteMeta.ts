@@ -15,7 +15,8 @@ export const cemeterySlug = (name: string): string =>
 /** The fullest title that fits a search result, so none is cut off mid-word. */
 const fitTitle = (options: string[]): string => options.find((t) => t.length <= 60) ?? options[options.length - 1] ?? "";
 
-export function cemeteryRouteMeta(slug: string): RouteMeta | null {
+/** `forSale`: we hold listed property there today, so the standard title may say "Plots for Sale". */
+export function cemeteryRouteMeta(slug: string, forSale = false): RouteMeta | null {
   const path = `/cemeteries/${slug}`;
   const flagship = FLAGSHIP_CEMETERIES.find((f) => f.slug === slug);
   if (flagship) return { path, title: flagship.seo.title, description: flagship.seo.description };
@@ -32,6 +33,7 @@ export function cemeteryRouteMeta(slug: string): RouteMeta | null {
   return {
     path,
     title: fitTitle([
+      ...(forSale ? [`${c.name} Plots for Sale | ${c.city}, TX`, `${c.name} Plots for Sale`] : []),
       `${c.name} | Cemetery Plots in ${c.city}, TX`,
       `${c.name} | Plots in ${c.city}, TX`,
       `${c.name} | ${c.city}, TX`,

@@ -1,4 +1,5 @@
 import DallasFilm from "@/components/DallasFilm";
+import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/lib/router-compat";
@@ -128,6 +129,7 @@ interface Props {
  */
 const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
   const path = `/cemeteries/${cemetery.slug}`;
+  const listings = usePageListings();
   const planMap = planMapFor(cemetery.slug);
   const [active, setActive] = useState("market");
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -232,9 +234,9 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
   const saving = (r: [number, number], s: [number, number]) =>
     Math.round((1 - (s[0] + s[1]) / (r[0] + r[1])) * 100);
 
-  const typicalSaving = Math.round(
-    cemetery.pricing.reduce((acc, p) => acc + saving(p.retail, p.resale), 0) / cemetery.pricing.length,
-  );
+  // The headline is labelled as the saving on a burial space, so it is that row's figure, not a blend of every type.
+  const singleSpace = cemetery.pricing.find((p) => /single/i.test(p.type)) ?? cemetery.pricing[0];
+  const typicalSaving = singleSpace ? saving(singleSpace.retail, singleSpace.resale) : 0;
 
   // Questions buyers type into search about this cemetery's gardens, answered from the list on the page.
   const areas = gardenDirectory(cemetery.slug);
@@ -538,6 +540,15 @@ const DossierCemeteryPage = ({ cemetery, hero, strip, photos = [] }: Props) => {
         <div>
           {/* ---------- Local notes (beside the contents rail when there is no photograph to fill it) ---------- */}
           {strip && <section className="px-6 md:px-10 pt-12">{localNotes}</section>}
+
+          {/* ---------- Properties we hold here today ---------- */}
+          <CurrentListings
+            data={listings}
+            heading={`Plots for sale at ${cemetery.name} right now`}
+            intro={`A few of the properties we hold at ${cemetery.name} today, each with the garden or section it is in and its price.`}
+            askHref={() => "#buy"}
+            className="dossier-tone px-6 md:px-10 pt-16"
+          />
 
           {/* ---------- Gardens and sections we have worked in ---------- */}
           <DossierGardens slug={cemetery.slug} cemeteryName={cemetery.name} propertyTypes={cemetery.pricing.map((p) => p.type)} />

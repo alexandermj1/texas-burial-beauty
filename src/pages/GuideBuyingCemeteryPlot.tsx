@@ -219,7 +219,7 @@ const GuideBuyingCemeteryPlot = () => (
               <Plus className="w-4 h-4" /> Request a Buyer Concierge
             </Link>
             <Link to="/buy" className="inline-flex items-center gap-2 px-7 py-3.5 bg-background/80 backdrop-blur border border-border rounded-2xl font-medium text-[15px] text-foreground hover:bg-muted/50 transition-all">
-              Browse Available Plots <ArrowRight className="w-4 h-4" />
+              Request an Itemized Quote <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
@@ -419,7 +419,7 @@ const GuideBuyingCemeteryPlot = () => (
               <Link to="/cemetery-plots-for-sale-houston" className="text-primary underline-offset-4 hover:underline font-medium">Houston</Link> and{" "}
               <Link to="/cemetery-plots-for-sale-austin" className="text-primary underline-offset-4 hover:underline font-medium">Austin</Link>, see{" "}
               <Link to="/cemetery-plot-cost-texas" className="text-primary underline-offset-4 hover:underline font-medium">what cemetery plots cost in Texas</Link>, or{" "}
-              <Link to="/buy" className="text-primary underline-offset-4 hover:underline font-medium">browse current listings</Link>.
+              <Link to="/buy" className="text-primary underline-offset-4 hover:underline font-medium">request an itemized quote</Link>.
             </>
           }
         />
@@ -484,7 +484,7 @@ const GuideBuyingCemeteryPlot = () => (
                 Call (214) 230-4740
               </a>
               <Link to="/buy" className="inline-flex items-center gap-2 px-6 py-3 bg-background/15 backdrop-blur border border-primary-foreground/30 rounded-2xl font-medium hover:bg-background/25 transition-all">
-                Browse available plots
+                Request an itemized quote
               </Link>
             </div>
             <p className="mt-8 text-xs text-primary-foreground/65 max-w-2xl leading-relaxed">

@@ -1,6 +1,8 @@
 import DallasFilm from "@/components/DallasFilm";
 import { dallasFilmJsonLd } from "@/data/dallasFilm";
 import { useParams, useLocation, Link, Navigate } from "@/lib/router-compat";
+import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
+import { guideLinks } from "@/lib/publicListings";
 import { motion } from "framer-motion";
 import {
   MapPin,
@@ -149,6 +151,7 @@ const sellingSteps = [
 ];
 
 const CemeteryDetail = () => {
+  const listings = usePageListings();
   const { slug } = useParams<{ slug: string }>();
   const { pathname } = useLocation();
   const flagship = flagshipBySlug(slug);
@@ -193,7 +196,7 @@ const CemeteryDetail = () => {
   if (programme) return <EligibilityCemeteryPage cemetery={cemetery} programme={programme} />;
 
   // Same title and description the server sent for this address.
-  const served = cemeteryRouteMeta(slugify(cemetery.name));
+  const served = cemeteryRouteMeta(slugify(cemetery.name), listings.listings.length > 0);
   const title = served?.title ?? cemetery.name;
   const description = served?.description ?? "";
 
@@ -457,6 +460,21 @@ const CemeteryDetail = () => {
           </div>
         </div>
       </section>
+
+      {/* Properties we hold here today, then the way up to the city, price and selling guides */}
+      <div className="container mx-auto px-6 pb-12 md:pb-16">
+        <CurrentListings
+          data={listings}
+          heading={`Plots for sale at ${cemetery.name} right now`}
+          intro={`A few of the properties we hold at ${cemetery.name} in ${cemetery.city} today, each with the garden or section it is in and its price.`}
+          className="mb-8"
+        />
+        <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {guideLinks(cemetery.region).map((link) => (
+            <Link key={link.to} to={link.to} className="text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">{link.label}</Link>
+          ))}
+        </p>
+      </div>
 
       {/* BUYING — bold, dark editorial band */}
       <section id="buying" className="relative py-14 md:py-20 bg-foreground text-background overflow-hidden scroll-mt-32">

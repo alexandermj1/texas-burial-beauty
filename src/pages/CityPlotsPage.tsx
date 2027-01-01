@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
 import { useHydrated } from "@tanstack/react-router";
 import { metroArm } from "@/components/buyer/metroTrial";
 import { classifiedContentEnabled } from "@/config/classifiedContent";
@@ -50,6 +51,7 @@ const Section: React.FC<{ id?: string; eyebrow?: string; title: React.ReactNode;
 );
 
 const CityPlotsPage = () => {
+  const listings = usePageListings();
   const { pathname, search } = useLocation();
   const isCityRoute = pathname.startsWith("/cemetery-plots-for-sale-");
   const data = getCityPage(pathname.replace(/^\/cemetery-plots-for-sale-/, "").replace(/\/$/, ""));
@@ -318,6 +320,13 @@ const CityPlotsPage = () => {
         heading={`Selling or buying a space in ${data.city}.`}
         className={`bg-secondary/25 px-6 lg:px-10 py-8 md:py-12 border-b border-border ${data.slug === "dallas" ? "" : "border-t"}`} />
       <BuyPriceGuide area={data} />
+      {data.slug !== "houston" && <CurrentListings
+        data={listings}
+        showCemetery
+        heading={`Cemetery plots for sale in ${data.metro} today`}
+        intro={`A few of the properties we hold across ${data.metro} right now, each with its cemetery, the garden or section it is in and its price.`}
+        className="mx-auto w-full max-w-[1280px] px-6 lg:px-10 py-12 md:py-16"
+      />}
 
       {/* Coverage map */}
       <section className="border-b border-border/60 bg-background">
@@ -582,6 +591,13 @@ const CityPlotsPage = () => {
 
 
         {/* Other metros — full width, keeps every city page one click apart */}
+        {data.slug === "houston" && <CurrentListings
+        data={listings}
+        showCemetery
+        heading={`Cemetery plots for sale in ${data.metro} today`}
+        intro={`A few of the properties we hold across ${data.metro} right now, each with its cemetery, the garden or section it is in and its price.`}
+        className="py-12 md:py-16"
+      />}
         <section aria-labelledby="other-metros" className="mt-4 mb-2">
           <div className="flex items-end justify-between gap-4 mb-6">
             <h2 id="other-metros" className="font-display text-2xl md:text-3xl text-foreground tracking-tight">
