@@ -10,9 +10,8 @@ import GuideCemeteryGallery, { guideGalleryJsonLd } from "@/components/guides/Gu
 import MetroShortcuts from "@/components/MetroShortcuts";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import BayerTeamCard from "@/components/BayerTeamCard";
-import QuoteCompare from "@/components/buy/QuoteCompare";
 import { BY_OWNER_PATH } from "@/lib/publicListings";
-import { BLUEBONNET_HERO } from "@/data/bluebonnetPhotos";
+import memorialPark from "@/assets/guides/preneed-memorial-park.jpg.asset.json";
 import { SPARKMAN_HERO } from "@/data/sparkmanPhotos";
 import { RESTHAVEN_HERO } from "@/data/resthavenPhotos";
 import { AVERAGE_SPACES_OWNED, BROKER_SHARE, PRICE_AREAS, TEXAS, TRANSFER_FEES, resalePrice, usd } from "@/data/texasPlotStatistics";
@@ -122,12 +121,7 @@ const ByOwnerPlotsPage = () => {
             </dl>
           </div>
           <figure className="relative m-0 overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_hsl(var(--foreground)/0.45)] ring-1 ring-foreground/10 aspect-[4/3] lg:aspect-[5/6] xl:aspect-[6/6]">
-            <img src={BLUEBONNET_HERO.src} alt={BLUEBONNET_HERO.alt} title="Cemetery plots for sale by owner in Texas" width={1280} height={1280} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-foreground/75 via-foreground/20 to-transparent" />
-            <figcaption className="absolute bottom-6 left-6 right-6 text-background md:bottom-8 md:left-8">
-              <p className="text-[10px] uppercase tracking-[0.32em] opacity-75">Colleyville · Dallas–Fort Worth</p>
-              <p className="mt-2 font-display text-2xl leading-tight md:text-3xl">Bluebonnet Hills Memorial Park</p>
-            </figcaption>
+            <img src={memorialPark.url} alt="Sunlit memorial park grounds on rolling green lawns, with flat grave markers set into the turf and trees framing the view" title="Cemetery plots for sale by owner in Texas" width={1280} height={1280} loading="eager" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover object-[center_30%]" />
           </figure>
         </div>
       </section>
@@ -246,19 +240,6 @@ const ByOwnerPlotsPage = () => {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* Compare two quotes */}
-      <section id="compare" aria-labelledby="by-owner-compare" className={`${WIDE} scroll-mt-24 grid gap-10 pt-16 md:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16`}>
-        <div>
-          <Eyebrow>Resale cost calculator</Eyebrow>
-          <H2 id="by-owner-compare">Compare a by-owner quote with the cemetery's</H2>
-          <div className="mt-6 space-y-5 text-base leading-relaxed text-foreground/80 md:text-lg">
-            <p>Use the same section, number of spaces and burial rights on both sides. Enter the total for all spaces on each line; if a fee is charged per space, multiply it first.</p>
-            <p>Include the same services in both quotes and count each charge once. Opening and closing and the marker are charged by the cemetery whoever you buy the space from, so leave them out unless one quote includes them.</p>
-          </div>
-        </div>
-        <QuoteCompare />
       </section>
 
       {/* Near you */}
