@@ -161,11 +161,6 @@ export default function CurrentListings({ data, heading, intro, showCemetery = f
             askHref={askHref ? askHref(listing) : `/buy?cemetery=${encodeURIComponent(listing.cemetery)}`} />
         ))}
       </ul>
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        {data.more > 0 ? `We hold ${data.more} more ${data.more === 1 ? "property" : "properties"} here that ${data.more === 1 ? "is" : "are"} not shown. ` : ""}
-        Prices checked {data.checked}. Each is the full price to the buyer with the cemetery's transfer fee included; opening and closing and the marker are separate.
-        Exact lot and space numbers are shared when you enquire, and a property is confirmed with the cemetery before any payment.
-      </p>
       {links && links.length > 0 && (
         <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {links.map(link => <Link key={link.to} to={link.to} className="text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary">{link.label}</Link>)}

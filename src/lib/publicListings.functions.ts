@@ -8,7 +8,9 @@ export const getPublicListings = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ slug: z.string().max(120).optional(), city: z.string().max(40).optional() }).parse(d))
   .handler(async ({ data }): Promise<PublicListings> => {
     try {
-      return selectFor(await loadPublicListings(), { slug: data.slug, city: data.city });
+      const chosen = selectFor(await loadPublicListings(), { slug: data.slug, city: data.city });
+      // How many properties we hold is company information: it never leaves the server.
+      return { ...chosen, more: 0 };
     } catch (error) {
       // The page is worth more than this block: show it without listings rather than fail.
       console.error("public listings unavailable", error instanceof Error ? error.message : error);
