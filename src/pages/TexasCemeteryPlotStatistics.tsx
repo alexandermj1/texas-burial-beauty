@@ -48,11 +48,8 @@ const plotRatio = TREND_SUMMARY.plotTotal / TREND_SUMMARY.coreTotal;
 const plotVsCore = plotRatio >= 3 ? "more than three times" : plotRatio >= 2 ? "more than twice" : "well above";
 const gap = INFLATION_GAP_SUMMARY;
 const trendRows = TREND.filter((p) => p.year >= TREND_BASE_YEAR);
+import { GRUBB_PROFILE, GRUBB_QUOTE, MILLER_QUOTE, WALDEN_PROFILE, WALDEN_QUOTE } from "@/data/reportComments";
 const CITATION = `Texas Cemetery Brokers, "${STATS_REPORT_TITLE}," ${STATS_UPDATED_LABEL}, ${FULL}`;
-const WALDEN_PROFILE = "https://cals.ncsu.edu/agricultural-and-resource-economics/people/michael-walden/";
-const WALDEN_QUOTE = "I am cautiously optimistic that the inflation rate will not accelerate in 2027 - meaning it will not be higher. This doesn’t mean prices will drop. Also note that the inflation rate for individual products and services varies.";
-const GRUBB_PROFILE = "https://www.nber.org/people/farley_grubb";
-const GRUBB_QUOTE = "Burial prices rising faster than the CPI point to a microeconomic market issue: supply and demand. If burial numbers and prices above the CPI are both rising, it is likely a demand-driven story. If prices rise while burial numbers fall, it is likely a supply story, with burial inputs becoming relatively scarce.";
 const BRUECKNER_PROFILE = "https://sites.socsci.uci.edu/~jkbrueck/";
 const BRUECKNER_QUOTE = [
   "I agree with Farley Grubb's diagnosis, which focuses on supply and demand. Rising demand combined with a limited supply of burial plots indicates that more cemetery space is needed, likely leading to an increase in prices.",
@@ -61,10 +58,6 @@ const BRUECKNER_QUOTE = [
 const HARVEY_QUOTE = [
   "Need longer sample (more inflation episodes). Too niche and highly illiquid.",
   "the category of real assets does include real estate and this would be a sub-category of real estate.",
-];
-const MILLER_QUOTE = [
-  "This is an unusual market with a lot of regulation, a very narrowly defined use, so a supply monopoly to some extent, and one where we would not expect speculation nor much liquidity. Plot owners are pretty much at the mercy of local managers and operators.",
-  "The interesting question not answered is: should one speculate by buying plots early and holding them, or wait until a first death and buy on a must-acquire-now basis? That would be an interesting comparison.",
 ];
 
 const HUMMEL_QUOTE = [

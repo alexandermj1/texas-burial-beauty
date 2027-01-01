@@ -9,10 +9,6 @@ import companionPlot from "@/assets/property-types/companion-plot.png";
 import mausoleumPlot from "@/assets/property-types/mausoleum.png";
 import cremationNiche from "@/assets/property-types/cremation-niche.png";
 import memorialPark from "@/assets/guides/preneed-memorial-park.jpg.asset.json";
-import dallasPhoto from "@/assets/dallas-skyline.png.asset.json";
-import houstonPhoto from "@/assets/houston-skyline.png.asset.json";
-import austinPhoto from "@/assets/austin-skyline.webp.asset.json";
-import sanAntonioPhoto from "@/assets/san-antonio-riverwalk.webp.asset.json";
 import Footer from "@/components/Footer";
 import EmmaEditorialPassage from "@/components/guides/EmmaEditorialPassage";
 import Seo from "@/components/Seo";
@@ -31,6 +27,8 @@ import { RegionalPress } from "@/components/PressFeature";
 import CurrentListings, { usePageListings } from "@/components/listings/CurrentListings";
 import MarketReportHomeSection from "@/components/MarketReportHomeSection";
 import BayerTeamCard from "@/components/BayerTeamCard";
+import ReportComments from "@/components/ReportComments";
+import MetroShortcuts from "@/components/MetroShortcuts";
 import { BY_OWNER_PATH } from "@/lib/publicListings";
 import DallasFilm from "@/components/DallasFilm";
 import { buyerVslJsonLd } from "@/data/buyerVsl";
@@ -120,45 +118,25 @@ const verification = [
   { Icon: ShieldCheck, t: "Co-owners & ROFR cleared", d: "Written consent from every co-owner, and any right-of-first-refusal resolved, before the space is offered." },
 ];
 
-/** Metro cards for the coverage chapter — same skyline photography as the city pages. */
-const metros: { city: string; slug: string; src: string; alt: string; landmark: string; position: string; blurb: string }[] = [
-  {
-    city: "Dallas–Fort Worth",
-    slug: "dallas",
-    src: dallasPhoto.url,
-    alt: "Downtown Dallas skyline at dusk with Reunion Tower and the Margaret Hunt Hill Bridge reflected in the Trinity River",
-    landmark: "Reunion Tower · Trinity River",
-    position: "62% center",
-    blurb: "The largest resale market in Texas — Restland, Sparkman-Hillcrest, Laurel Land and the mid-cities parks.",
-  },
-  {
-    city: "Houston",
-    slug: "houston",
-    src: houstonPhoto.url,
-    alt: "Downtown Houston skyline at night above Buffalo Bayou",
-    landmark: "Buffalo Bayou · Downtown",
-    position: "50% center",
-    blurb: "Forest Park, Memorial Oaks, Earthman and Brookside — some of the highest retail pricing in the state, and the deepest discounts.",
-  },
-  {
-    city: "Austin",
-    slug: "austin",
-    src: austinPhoto.url,
-    alt: "Downtown Austin skyline reflected in Lady Bird Lake at dusk",
-    landmark: "Lady Bird Lake · Downtown",
-    position: "50% center",
-    blurb: "The tightest market in Texas — Austin Memorial Park and Oakwood have effectively no new inventory, so resale is the way in.",
-  },
-  {
-    city: "San Antonio",
-    slug: "san-antonio",
-    src: sanAntonioPhoto.url,
-    alt: "The San Antonio River Walk with its arched stone bridges and riverside cypress trees",
-    landmark: "The River Walk · Downtown",
-    position: "50% center",
-    blurb: "Mission, Sunset and San Jose hold generations of family sections — much of what is available comes from owners, not the counter.",
-  },
+const PARTS = [
+  { id: "part-basics", title: "What pre-planning is", lead: "What the word covers in Texas, and why families buy before they need to." },
+  { id: "part-cost", title: "What it costs", lead: "By owner against the cemetery, the discounts, where prices are heading, and paying over time." },
+  { id: "part-finding", title: "Finding the space", lead: "Sold-out sections, the areas we cover and the cemeteries families ask for." },
+  { id: "part-with-us", title: "Buying through us", lead: "What we do for a buyer, step by step, and what is not true." },
+  { id: "part-questions", title: "Questions and next steps", lead: "Ask us about a cemetery, the common questions, and the official sources." },
 ];
+
+/** Opens each of the guide's five parts, so a reader always knows where they are. */
+const PartHeading = ({ index }: { index: number }) => {
+  const part = PARTS[index]!;
+  return (
+    <header id={part.id} className="scroll-mt-24 mt-24 border-t-2 border-foreground pt-5 first:mt-0">
+      <p className="font-display text-base italic text-accent">Part {index + 1} of {PARTS.length}</p>
+      <p className="mt-1 font-display text-4xl leading-[1.05] text-foreground md:text-5xl">{part.title}</p>
+      <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">{part.lead}</p>
+    </header>
+  );
+};
 
 const mastheadStagger = {
   hidden: {},
@@ -285,71 +263,27 @@ const GuidePreneedCemeteryPlots = () => {
             </div>
           </div>
 
-          <motion.div variants={mastheadRise} className="mt-8 grid grid-cols-2 gap-y-4 border-y border-foreground/20 py-4 sm:grid-cols-4">
-            {[
-              { k: "Up to 50%", v: "below cemetery retail" },
-              { k: "0%", v: "interest for up to 24 months" },
-              { k: "Sold-out", v: "sections we can still source" },
-              { k: "100%", v: "of the paperwork done by us" },
-            ].map((stat) => (
-              <div key={stat.k} className="px-3 even:border-l even:border-border sm:[&:not(:first-child)]:border-l">
-                <p className="font-display text-3xl italic leading-none text-primary sm:text-4xl">{stat.k}</p>
-                <p className="mx-auto mt-2 max-w-40 text-[11px] leading-snug text-muted-foreground">{stat.v}</p>
-              </div>
-            ))}
-          </motion.div>
         </motion.div>
 
         <RegionalPress city="your area" className="mt-6" />
 
         {/* The buyer form sits near the top: on the city pages the earlier form brought more enquiries. */}
-        <div id="buyer-form" className="scroll-mt-24 [&>section]:mb-10 [&>section]:mt-8">
+        <div id="buyer-form" className="scroll-mt-24 [&>section]:mb-2 [&>section]:mt-8">
           <GuideBuyerForm source="preneed_guide_wizard" inquiryChannel="texas_preneed_guide" />
         </div>
 
-        <BuyerVsl embedded />
-
-        <nav aria-label="In this guide" className="mt-5">
-          <p className="mb-3 text-[10px] uppercase text-muted-foreground">In this guide</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-3">
-            {[
-              { href: "#what-is-preneed", t: "What preneed means" },
-              { href: "#why-ahead", t: "Why buy ahead" },
-              { href: "#by-owner", t: "By owner vs cemetery" },
-              { href: "#discounts", t: "The discounts" },
-              { href: "#financing", t: "0% financing" },
-              { href: "#sold-out", t: "Sold-out sections" },
-              { href: "#cost", t: "What it costs" },
-              { href: "#buyer-form", t: "Get options" },
-              { href: "#listings", t: "Plots listed now" },
-              { href: "#how", t: "How it works with us" },
-              { href: "#myths", t: "Myths" },
-              { href: "#cities", t: "Coverage" },
-              { href: "#cemeteries", t: "Popular cemeteries" },
-              { href: "#faq", t: "FAQ" },
-            ].map((chapter) => (
-              <a key={chapter.href} href={chapter.href} className="text-xs text-foreground/75 underline-offset-4 hover:text-primary hover:underline transition-colors">{chapter.t}</a>
-            ))}
-          </div>
-        </nav>
       </div>
     </section>
 
     {/* ARTICLE BODY */}
     <article className="py-16">
       <div className="mx-auto w-full max-w-[1280px] px-6 lg:px-10">
-        <p data-simon-review data-emma-editorial="planning" className="text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 first-letter:font-display first-letter:text-6xl first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85] first-letter:text-primary">
-          Buying ahead gives a family time to choose calmly, visit the places that interest them and involve the people they want in the decision. Buying after a loss is different: grief may arrive alongside funeral costs, medical bills and travel arrangements. Texas Cemetery Brokers helps families in either situation, but having those conversations earlier can spare loved ones an urgent decision later. A resale space is another option to compare, subject to the cemetery’s ownership and transfer requirements.
-        </p>
-        <EmmaEditorialPassage topic="planning" />
-
-        <div className="relative rounded-3xl p-8 md:p-10 bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 overflow-hidden my-12">
-          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-accent/15 blur-2xl" />
-          <Eyebrow>The short answer</Eyebrow>
-          <p className="relative text-lg md:text-xl text-foreground/90 leading-relaxed">
-            Preneed means buying cemetery property before a death, at today's price, in your own time. In Texas you can buy new from the cemetery, or buy an existing space from its owner — by-owner resale spaces are normally the lower-priced route, and a broker verifies the ownership and completes the cemetery transfer so the space is properly recorded in your name.
-          </p>
-        </div>
+        {/* The four areas with their own page, first: most buyers start from a city. */}
+        <section aria-labelledby="preneed-metros">
+          <Eyebrow>Start with your area</Eyebrow>
+          <h2 id="preneed-metros" className="font-display text-3xl md:text-4xl text-foreground leading-tight">Pre-plan a cemetery plot in your part of Texas</h2>
+          <MetroShortcuts links="buy" className="mt-8" />
+        </section>
 
         <CurrentListings
           data={listings}
@@ -363,48 +297,40 @@ const GuidePreneedCemeteryPlots = () => {
             { to: "/cemetery-plots-for-sale-austin", label: "Austin" },
             { to: "/cemetery-plots-for-sale-san-antonio", label: "San Antonio" },
           ]}
-          className="my-14"
+          className="mt-16"
         />
 
-        {/* Editorial photo band — flagship Dallas cemeteries */}
-        <div className="grid sm:grid-cols-2 gap-4 md:gap-5 my-14">
-          {[
-            {
-              src: SPARKMAN_HERO.src,
-              alt: "The fountain garden at Sparkman-Hillcrest Memorial Park on Northwest Highway in Dallas, Texas",
-              kicker: "Dallas · Northwest Highway",
-              name: "Sparkman-Hillcrest Memorial Park",
-              slug: "sparkman-hillcrest-memorial-park",
-            },
-            {
-              src: BLUEBONNET_HERO.src,
-              alt: "The lake and fountain at Bluebonnet Hills Memorial Park in Colleyville, Texas, with walkways and memorial benches",
-              kicker: "Colleyville · Harwood Road",
-              name: "Bluebonnet Hills Memorial Park",
-              slug: "bluebonnet-hills-memorial-park",
-            },
-          ].map((p) => (
-            <Link key={p.slug} to={`/cemeteries/${p.slug}`} className="group relative block overflow-hidden rounded-3xl border border-border/60 shadow-soft">
-              <figure className="m-0">
-                <div className="relative aspect-[4/3] overflow-hidden">
-                  <img loading="lazy" decoding="async" src={p.src} alt={p.alt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                  <figcaption className="absolute inset-x-0 bottom-0 p-5">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-white/70 mb-1.5">{p.kicker}</p>
-                    <p className="font-display text-xl md:text-2xl text-white leading-tight">{p.name}</p>
-                  </figcaption>
-                </div>
-              </figure>
-            </Link>
-          ))}
-        </div>
+        <nav aria-label="In this guide" className="mt-20 border-y border-foreground/20">
+          <ol className="grid sm:grid-cols-2 lg:grid-cols-5">
+            {PARTS.map((part, i) => (
+              <li key={part.id} className="border-b border-foreground/10 last:border-b-0 lg:border-b-0 lg:border-l lg:first:border-l-0">
+                <a href={`#${part.id}`} className="group flex h-full items-baseline gap-3 px-1 py-4 lg:flex-col lg:gap-1 lg:px-5 lg:py-5">
+                  <span className="font-display text-sm italic text-accent">Part {i + 1}</span>
+                  <span className="font-display text-lg leading-snug text-foreground group-hover:text-primary">{part.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-        {/* Dallas section — regional film */}
-        <div className="my-14"><DallasFilm embedded /></div>
+        <PartHeading index={0} />
+
+        <p data-simon-review data-emma-editorial="planning" className="mt-8 text-lg md:text-xl text-foreground/80 leading-relaxed mb-8 first-letter:font-display first-letter:text-6xl first-letter:float-left first-letter:mr-3 first-letter:leading-[0.85] first-letter:text-primary">
+          Buying ahead gives a family time to choose calmly, visit the places that interest them and involve the people they want in the decision. Buying after a loss is different: grief may arrive alongside funeral costs, medical bills and travel arrangements. Texas Cemetery Brokers helps families in either situation, but having those conversations earlier can spare loved ones an urgent decision later. A resale space is another option to compare, subject to the cemetery’s ownership and transfer requirements.
+        </p>
+        <EmmaEditorialPassage topic="planning" />
+
+        <div className="relative rounded-3xl p-8 md:p-10 bg-gradient-to-br from-primary/10 via-primary/5 to-accent/5 border border-primary/15 overflow-hidden my-12">
+          <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-accent/15 blur-2xl" />
+          <Eyebrow>The short answer</Eyebrow>
+          <p className="relative text-lg md:text-xl text-foreground/90 leading-relaxed">
+            Preneed means buying cemetery property before a death, at today's price, in your own time. In Texas you can buy new from the cemetery, or buy an existing space from its owner — by-owner resale spaces are normally the lower-priced route, and a broker verifies the ownership and completes the cemetery transfer so the space is properly recorded in your name.
+          </p>
+        </div>
 
         {/* Chapter 01 */}
         <section id="what-is-preneed" className="scroll-mt-24 mt-16">
-          <Eyebrow>Chapter 01</Eyebrow>
+          <Eyebrow>Chapter 01 · The basics</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">What "preneed" actually means in <span className="italic text-primary">Texas</span></h2>
           <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
             Preneed is the industry's word for arranging things in advance — you will also see it written as pre-need, pre-planning or pre-arrangement. In practice it covers two quite different purchases, and it helps to separate them.
@@ -486,6 +412,8 @@ const GuidePreneedCemeteryPlots = () => {
           </div>
         </section>
 
+        <PartHeading index={1} />
+
         {/* Chapter 03 */}
         <section id="by-owner" className="scroll-mt-24 mt-20">
           <Eyebrow>Chapter 03 · Where the savings are</Eyebrow>
@@ -530,9 +458,9 @@ const GuidePreneedCemeteryPlots = () => {
           </p>
         </section>
 
-        {/* Chapter 03b — discounts */}
+        {/* Chapter 04 — discounts */}
         <section id="discounts" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 03b · The numbers</Eyebrow>
+          <Eyebrow>Chapter 04 · The numbers</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">How <span className="italic text-primary">cheap</span> is a discounted resale plot, really?</h2>
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
             People search for cheap cemetery plots, discount burial plots, affordable grave spaces — all of it describes the same thing: the secondary market. Our prices run up to 50% below what the cemetery charges for a comparable new space, because the seller is a family that no longer needs the property rather than a cemetery working from a price list.
@@ -540,23 +468,24 @@ const GuidePreneedCemeteryPlots = () => {
           <DiscountTable />
         </section>
 
-        {/* Chapter 03b-ii — price appreciation */}
+        {/* Chapter 05 — price appreciation */}
         <section id="price-growth" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 03b · The clock</Eyebrow>
+          <Eyebrow>Chapter 05 · The clock</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">Every year you wait, the space gets <span className="italic text-primary">more expensive</span></h2>
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
             Cemetery retail prices do not drift — they climb, and they have climbed for decades. A space that retails for $10,000 today is on the historic trend to cost close to $20,000 within about seven years. Buying preneed through us flips that curve in your favour: you pay roughly a third off today's price, not the doubled price later, and you pay it interest-free over up to 24 months.
           </p>
           <PriceAppreciationChart />
+          <ReportComments className="mt-10" />
         </section>
 
         <div className="mt-14 sm:-mx-8">
           <MarketReportHomeSection intro="How fast Texas burial plot prices are rising, average and median prices by area, and what economists say about it, are in our annual report." />
         </div>
 
-        {/* Chapter 03c — financing */}
+        {/* Chapter 06 — financing */}
         <section id="financing" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 03c · Paying for it</Eyebrow>
+          <Eyebrow>Chapter 06 · Paying for it</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">A discount, and <span className="italic text-primary">0% interest</span> — stacked together</h2>
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
             The two savings compound. First you pay a by-owner price instead of retail. Then, where we can offer it, you spread that price interest-free over up to 24 months. Compared with an at-need family paying the cemetery's current price in full in the same week as a funeral, the difference is not small.
@@ -567,9 +496,39 @@ const GuidePreneedCemeteryPlots = () => {
           </p>
         </section>
 
-        {/* Chapter 03d — sold-out sections & sourcing */}
+        {/* Chapter 07 */}
+        <section id="cost" className="scroll-mt-24 mt-20">
+          <Eyebrow>Chapter 07 · Cost</Eyebrow>
+          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">What moves the price of a <span className="italic text-primary">preneed space</span></h2>
+          <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
+            There is no single Texas price, and anybody quoting you one has not asked enough questions. Two spaces in the same cemetery can differ substantially. These are the factors that decide it:
+          </p>
+          <div className="space-y-4 mb-8">
+            {priceFactors.map(({ Icon, t, d }) => (
+              <motion.div key={t} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} className="flex gap-5 items-start p-5 rounded-2xl bg-card border border-border/60 hover:border-primary/30 transition-colors">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 text-primary flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5" strokeWidth={1.75} />
+                </div>
+                <div>
+                  <p className="font-display text-lg text-foreground mb-1">{t}</p>
+                  <p className="text-foreground/75 leading-relaxed">{d}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+          <p className="text-foreground/80 leading-relaxed mb-5 text-lg">
+            Two practical points families often miss. First, the space is not the only line item — the cemetery's opening-and-closing charge, the marker and its foundation, endowment care and the transfer fee all sit alongside it, and they are charged when the space is used rather than when it is bought. Second, an interest-free plan changes what is affordable: spreading a preneed purchase over up to 24 months at 0% costs the same in total as paying at once.
+          </p>
+          <p className="text-foreground/80 leading-relaxed text-lg">
+            Tell us the cemetery you have in mind and we will put a real figure in writing, including the cemetery's own fees, with no obligation.
+          </p>
+        </section>
+
+        <PartHeading index={2} />
+
+        {/* Chapter 08 — sold-out sections and sourcing */}
         <section id="sold-out" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 03d · Sold-out gardens</Eyebrow>
+          <Eyebrow>Chapter 08 · Sold-out gardens</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">The cemetery says <span className="italic text-primary">"sold out."</span> We can usually still get you in.</h2>
           <p className="text-foreground/80 leading-relaxed mb-6 text-lg">
             The most common call we take starts the same way: a family wants to be beside a mother, a husband, a plot bought decades ago — and the cemetery office says the lawn or garden has been sold out for years. That is true of the cemetery's own inventory. It says nothing about the spaces already owned by families in that section, and many of those families will never use them.
@@ -615,37 +574,101 @@ const GuidePreneedCemeteryPlots = () => {
           </div>
         </section>
 
-        {/* Chapter 04 */}
-        <section id="cost" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 04 · Cost</Eyebrow>
-          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">What moves the price of a <span className="italic text-primary">preneed space</span></h2>
+        {/* Coverage */}
+        <section id="cities" className="scroll-mt-24 mt-20">
+          <Eyebrow>Chapter 09 · Coverage</Eyebrow>
+          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">We help buyers <span className="italic text-primary">across Texas</span></h2>
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
-            There is no single Texas price, and anybody quoting you one has not asked enough questions. Two spaces in the same cemetery can differ substantially. These are the factors that decide it:
+            We place families in plots, crypts and niches statewide. Most of our preneed buyers end up in Dallas–Fort Worth, Houston, Austin or San Antonio. These are the parks we are asked for most in each.
           </p>
-          <div className="space-y-4 mb-8">
-            {priceFactors.map(({ Icon, t, d }) => (
-              <motion.div key={t} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} className="flex gap-5 items-start p-5 rounded-2xl bg-card border border-border/60 hover:border-primary/30 transition-colors">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary/15 to-accent/10 text-primary flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5" strokeWidth={1.75} />
-                </div>
+
+          <div className="grid sm:grid-cols-2 gap-3 mb-8">
+            {cities.map((c) => (
+              <div key={c.city} className="flex gap-4 items-start p-5 rounded-2xl bg-card border border-border/60">
+                <MapPin className="w-5 h-5 text-primary mt-0.5 shrink-0" strokeWidth={1.75} />
                 <div>
-                  <p className="font-display text-lg text-foreground mb-1">{t}</p>
-                  <p className="text-foreground/75 leading-relaxed">{d}</p>
+                  <p className="font-display text-lg text-foreground">{c.city}</p>
+                  <p className="text-sm text-foreground/70 leading-relaxed">
+                    {c.parks.map((p, i) => (
+                      <span key={p.label}>
+                        {i > 0 && <span className="text-foreground/40"> · </span>}
+                        {p.cemetery ? (
+                          <Link to={cemeteryPath(p.cemetery)} className="text-foreground/80 hover:text-primary underline-offset-4 hover:underline transition-colors">
+                            {p.label}
+                          </Link>
+                        ) : (
+                          p.label
+                        )}
+                      </span>
+                    ))}
+                  </p>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
-          <p className="text-foreground/80 leading-relaxed mb-5 text-lg">
-            Two practical points families often miss. First, the space is not the only line item — the cemetery's opening-and-closing charge, the marker and its foundation, endowment care and the transfer fee all sit alongside it, and they are charged when the space is used rather than when it is bought. Second, an interest-free plan changes what is affordable: spreading a preneed purchase over up to 24 months at 0% costs the same in total as paying at once.
-          </p>
-          <p className="text-foreground/80 leading-relaxed text-lg">
-            Tell us the cemetery you have in mind and we will put a real figure in writing, including the cemetery's own fees, with no obligation.
+          <p className="text-foreground/80 leading-relaxed">
+            City guides: <Link to="/cemetery-plots-for-sale-dallas" className="text-primary underline-offset-4 hover:underline font-medium">Dallas–Fort Worth</Link>,{" "}
+            <Link to="/cemetery-plots-for-sale-houston" className="text-primary underline-offset-4 hover:underline font-medium">Houston</Link>,{" "}
+            <Link to="/cemetery-plots-for-sale-austin" className="text-primary underline-offset-4 hover:underline font-medium">Austin</Link> and{" "}
+            <Link to="/cemetery-plots-for-sale-san-antonio" className="text-primary underline-offset-4 hover:underline font-medium">San Antonio</Link>.
           </p>
         </section>
 
-        {/* Chapter 05 */}
+        {/* Editorial photo band — flagship Dallas cemeteries */}
+        <div className="grid sm:grid-cols-2 gap-4 md:gap-5 my-14">
+          {[
+            {
+              src: SPARKMAN_HERO.src,
+              alt: "The fountain garden at Sparkman-Hillcrest Memorial Park on Northwest Highway in Dallas, Texas",
+              kicker: "Dallas · Northwest Highway",
+              name: "Sparkman-Hillcrest Memorial Park",
+              slug: "sparkman-hillcrest-memorial-park",
+            },
+            {
+              src: BLUEBONNET_HERO.src,
+              alt: "The lake and fountain at Bluebonnet Hills Memorial Park in Colleyville, Texas, with walkways and memorial benches",
+              kicker: "Colleyville · Harwood Road",
+              name: "Bluebonnet Hills Memorial Park",
+              slug: "bluebonnet-hills-memorial-park",
+            },
+          ].map((p) => (
+            <Link key={p.slug} to={`/cemeteries/${p.slug}`} className="group relative block overflow-hidden rounded-3xl border border-border/60 shadow-soft">
+              <figure className="m-0">
+                <div className="relative aspect-[4/3] overflow-hidden">
+                  <img loading="lazy" decoding="async" src={p.src} alt={p.alt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <figcaption className="absolute inset-x-0 bottom-0 p-5">
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-white/70 mb-1.5">{p.kicker}</p>
+                    <p className="font-display text-xl md:text-2xl text-white leading-tight">{p.name}</p>
+                  </figcaption>
+                </div>
+              </figure>
+            </Link>
+          ))}
+        </div>
+
+        {/* Dallas section — regional film */}
+        <div className="my-14"><DallasFilm embedded /></div>
+
+        <GuideCemeteryGallery
+          eyebrow="Chapter 10 · Where we place buyers"
+          title={<>Cemeteries families ask us for <span className="italic text-primary">most often</span></>}
+          intro="If you are considering one of these memorial parks, we almost certainly have owners with spaces there. Each cemetery page explains the sections and gardens, the cemetery's own transfer fee and paperwork, and what buyers there can realistically expect."
+          footer={
+            <>
+              You can also <Link to="/cemeteries" className="text-primary underline-offset-4 hover:underline font-medium">browse every Texas cemetery we serve</Link>, or{" "}
+              <Link to="/buy" className="text-primary underline-offset-4 hover:underline font-medium">tell us what you are looking for</Link> and we will send verified options.
+            </>
+          }
+        />
+
+        <PartHeading index={3} />
+
+        <BuyerVsl embedded />
+
+        {/* Chapter 11 */}
         <section id="how" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 05 · Working with us</Eyebrow>
+          <Eyebrow>Chapter 11 · Working with us</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">Why buy your preneed property through <span className="italic text-primary">Texas Cemetery Brokers</span></h2>
           <p className="text-foreground/80 leading-relaxed mb-10 text-lg">
             We represent buyers as carefully as we represent sellers. Here is what that means in practice.
@@ -691,9 +714,9 @@ const GuidePreneedCemeteryPlots = () => {
 
         <BayerTeamCard className="mt-14" />
 
-        {/* Chapter 06 */}
+        {/* Chapter 12 */}
         <section id="myths" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 06 · Straight answers</Eyebrow>
+          <Eyebrow>Chapter 12 · Straight answers</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-8 leading-tight">Four things families get <span className="italic text-primary">told</span> that aren't true</h2>
           <ul className="space-y-4">
             {myths.map((m, i) => (
@@ -711,79 +734,7 @@ const GuidePreneedCemeteryPlots = () => {
           </p>
         </section>
 
-        {/* Coverage */}
-        <section id="cities" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 07 · Coverage</Eyebrow>
-          <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">We help buyers <span className="italic text-primary">across Texas</span></h2>
-          <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
-            We place families in plots, crypts and niches statewide. The four metros below are where most of our preneed buyers end up — each has its own guide with the parks, the price ranges and the transfer fees we hold on file.
-          </p>
-
-          {/* Metro cards — the same skyline photography as the city pages */}
-          <div className="grid sm:grid-cols-2 gap-4 md:gap-5 mb-10 not-prose">
-            {metros.map((m) => (
-              <Link key={m.slug} to={`/cemetery-plots-for-sale-${m.slug}`} className="group relative block overflow-hidden rounded-3xl border border-border/60 shadow-soft">
-                <figure className="m-0">
-                  <div className="relative aspect-[16/10] overflow-hidden">
-                    <img loading="lazy" decoding="async" src={m.src} alt={m.alt} style={{ objectPosition: m.position }} className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                    <figcaption className="absolute inset-x-0 bottom-0 p-5">
-                      <p className="text-[10px] uppercase tracking-[0.28em] text-white/70 mb-1.5">{m.landmark}</p>
-                      <p className="font-display text-2xl md:text-3xl text-white leading-tight mb-1.5">{m.city}</p>
-                      <p className="text-sm text-white/80 leading-snug max-w-md">{m.blurb}</p>
-                      <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-white/90">
-                        {m.city} guide <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                      </p>
-                    </figcaption>
-                  </div>
-                </figure>
-              </Link>
-            ))}
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-3 mb-8">
-            {cities.map((c) => (
-              <div key={c.city} className="flex gap-4 items-start p-5 rounded-2xl bg-card border border-border/60">
-                <MapPin className="w-5 h-5 text-primary mt-0.5 shrink-0" strokeWidth={1.75} />
-                <div>
-                  <p className="font-display text-lg text-foreground">{c.city}</p>
-                  <p className="text-sm text-foreground/70 leading-relaxed">
-                    {c.parks.map((p, i) => (
-                      <span key={p.label}>
-                        {i > 0 && <span className="text-foreground/40"> · </span>}
-                        {p.cemetery ? (
-                          <Link to={cemeteryPath(p.cemetery)} className="text-foreground/80 hover:text-primary underline-offset-4 hover:underline transition-colors">
-                            {p.label}
-                          </Link>
-                        ) : (
-                          p.label
-                        )}
-                      </span>
-                    ))}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="text-foreground/80 leading-relaxed">
-            City guides: <Link to="/cemetery-plots-for-sale-dallas" className="text-primary underline-offset-4 hover:underline font-medium">Dallas–Fort Worth</Link>,{" "}
-            <Link to="/cemetery-plots-for-sale-houston" className="text-primary underline-offset-4 hover:underline font-medium">Houston</Link>,{" "}
-            <Link to="/cemetery-plots-for-sale-austin" className="text-primary underline-offset-4 hover:underline font-medium">Austin</Link> and{" "}
-            <Link to="/cemetery-plots-for-sale-san-antonio" className="text-primary underline-offset-4 hover:underline font-medium">San Antonio</Link>.
-          </p>
-        </section>
-
-        <GuideCemeteryGallery
-          eyebrow="Chapter 07b · Where we place buyers"
-          title={<>Cemeteries families ask us for <span className="italic text-primary">most often</span></>}
-          intro="If you are considering one of these memorial parks, we almost certainly have owners with spaces there. Each cemetery page explains the sections and gardens, the cemetery's own transfer fee and paperwork, and what buyers there can realistically expect."
-          footer={
-            <>
-              You can also <Link to="/cemeteries" className="text-primary underline-offset-4 hover:underline font-medium">browse every Texas cemetery we serve</Link>, or{" "}
-              <Link to="/buy" className="text-primary underline-offset-4 hover:underline font-medium">tell us what you are looking for</Link> and we will send verified options.
-            </>
-          }
-        />
+        <PartHeading index={4} />
 
         {/* Inline buyer form */}
         <section id="enquire" className="scroll-mt-24 mt-20">
@@ -797,7 +748,7 @@ const GuidePreneedCemeteryPlots = () => {
 
         {/* FAQ */}
         <section id="faq" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 08 · Questions</Eyebrow>
+          <Eyebrow>Chapter 13 · Questions</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-8 leading-tight">Frequently <span className="italic text-primary">asked</span></h2>
           <div className="space-y-3">
             {faqs.map((f, i) => (
@@ -814,7 +765,7 @@ const GuidePreneedCemeteryPlots = () => {
 
         {/* Resources */}
         <section id="resources" className="scroll-mt-24 mt-20">
-          <Eyebrow>Chapter 09 · Resources</Eyebrow>
+          <Eyebrow>Chapter 14 · Resources</Eyebrow>
           <h2 className="font-display text-3xl md:text-4xl text-foreground mb-5 leading-tight">Official Texas <span className="italic text-primary">resources</span></h2>
           <p className="text-foreground/80 leading-relaxed mb-8 text-lg">
             The authoritative sources behind everything on this page — useful if you want to verify anything yourself.
