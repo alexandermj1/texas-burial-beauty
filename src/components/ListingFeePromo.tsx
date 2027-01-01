@@ -64,8 +64,8 @@ export const tiers: Tier[] = [
   },
 ];
 
-// Midnight after December 31 in America/Chicago (CST).
-export const LISTING_OFFER_END = Date.parse("2027-01-01T00:00:00-06:00");
+// New Year offer: midnight after February 28, 2027 in America/Chicago (CST).
+export const LISTING_OFFER_END = Date.parse("2027-03-01T00:00:00-06:00");
 export function offerCountdown(now: number) {
   const seconds = Math.max(0, Math.floor((LISTING_OFFER_END - now) / 1000));
   return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
@@ -126,8 +126,8 @@ const ListingFeePromo = ({ compact = false }: Props) => {
             </p>
             {offerActive && (
               <div className="mt-7 flex flex-col items-center gap-4">
-                <p className="text-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 text-center"><Clock className="h-4 w-4 shrink-0" /> Year-end offer · Save $200 on every package</p>
-                <div role="timer" aria-label="Time remaining in year-end offer" className="flex justify-center gap-3 sm:gap-5 tabular-nums">
+                <p className="text-primary font-semibold text-sm sm:text-base flex items-center justify-center gap-2 text-center"><Clock className="h-4 w-4 shrink-0" /> New Year offer · Save $200 on every package</p>
+                <div role="timer" aria-label="Time remaining in New Year offer" className="flex justify-center gap-3 sm:gap-5 tabular-nums">
                   {offerCountdown(now).map((value, index) => (
                     <div key={index} className="min-w-14 sm:min-w-16 text-center">
                       <span suppressHydrationWarning className="block rounded-lg border border-primary/20 bg-primary/5 py-3 text-2xl sm:text-3xl font-semibold text-primary">{String(value).padStart(2, "0")}</span>
@@ -135,7 +135,7 @@ const ListingFeePromo = ({ compact = false }: Props) => {
                     </div>
                   ))}
                 </div>
-                <p className="text-sm text-muted-foreground">Ends December 31, 2026 at 11:59 p.m. Texas time.</p>
+                <p className="text-sm text-muted-foreground">Ends February 28, 2027 at 11:59 p.m. Texas time.</p>
               </div>
             )}
           </motion.div>
