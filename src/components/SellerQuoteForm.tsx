@@ -7,6 +7,8 @@ import { useHydrated } from "@tanstack/react-router";
 import { sellerFormOrder, sellerFormTest, trackSellerForm, type SellerFormTest, type SellerScreen } from "@/components/seller/formTest";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import CemeteryPicker from "@/components/CemeteryPicker";
+import PropertyPicker from "@/components/buyer/PropertyPicker";
+import { properties, describeChoice, type Choice } from "@/components/buyer/properties";
 import PhoneUploadQR from "@/components/PhoneUploadQR";
 
 import { useNavigate, useSearchParams } from "@/lib/router-compat";
@@ -36,6 +38,9 @@ const propertyTypeOptions = [
   { value: "Family Estate", label: "Family Estate", desc: "Larger multi-space property", image: familyEstateImg },
   { value: "Other", label: "Other", desc: "Tell us what you have", image: null as string | null },
 ];
+
+/** How the 3D chooser's types are saved: the form's own categories where one fits, otherwise "Other" with the type's name. */
+const SELLER_TYPE: Record<string, string> = { plot: "Burial Plot(s)", niche: "Niche(s)", crypt: "Crypt / Mausoleum", estate: "Family Estate" };
 
 const guarantees = [
   "100% free, no obligation",
@@ -76,6 +81,10 @@ const SellerQuoteForm = ({
     [hydrated, searchParams],
   );
   const order = sellerFormOrder[test.version];
+  // C and D share the four grouped screens; D opens on the 3D chooser.
+  const grouped = test.version === "C" || test.version === "D";
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const [plainTypes, setPlainTypes] = useState(false);
   useEffect(() => { if (editorial) trackSellerForm(test, "shown"); }, [editorial, test]);
 
   useEffect(() => {
@@ -215,7 +224,8 @@ const SellerQuoteForm = ({
       property_type: form.propertyType === "Other" && form.propertyTypeOther.trim() ? form.propertyTypeOther.trim() : form.propertyType,
       spaces: form.spaces || null,
       section: composedSection() || null,
-      details: form.details.trim() || null,
+      // The 3D chooser's extra specifics (depth, arrangement) ride along with the seller's own note.
+      details: [choice && describeChoice(choice) && `Chosen in the 3D view: ${properties[choice.index]!.name} · ${describeChoice(choice)}`, form.details.trim()].filter(Boolean).join("\n") || null,
       deed_owner_names: form.deedOwnerNames.trim() || null,
       deed_owners_status: form.deedOwnersStatus || null,
       relationship_to_owner: form.relationshipToOwner.trim() || null,
@@ -411,9 +421,9 @@ const SellerQuoteForm = ({
     );
     const detailsInput = (
       <div>
-        <label htmlFor="seller-details" className={tag}>Anything else we should know {test.version === "C" && optional}</label>
+        <label htmlFor="seller-details" className={tag}>Anything else we should know {grouped && optional}</label>
         <textarea id="seller-details" value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })}
-          placeholder="Reason for selling, preferred timeline, questions…" rows={test.version === "C" ? 2 : 3} maxLength={1000}
+          placeholder="Reason for selling, preferred timeline, questions…" rows={grouped ? 2 : 3} maxLength={1000}
           className="w-full bg-transparent border-b border-foreground/25 focus:border-primary focus:ring-0 focus:outline-hidden text-base text-foreground placeholder:text-foreground/40 italic resize-none py-2" />
       </div>
     );
@@ -508,7 +518,20 @@ const SellerQuoteForm = ({
         helper: "Pick the closest match. Your valuation is free, and nothing is listed until you say so.",
         validate: needType, body: <div className="space-y-7">{typeCards}</div>,
       },
-      place: test.version === "C"
+      model: plainTypes
+        ? { chapter: "The property", title: <>What {accent("kind")} of property are you selling?</>, helper: "Pick the closest match, or choose Other and tell us what you have.", validate: needType, body: <div className="space-y-7">{typeCards}</div> }
+        : { chapter: "The property", title: <>What {accent("kind")} of property are you selling?</>, helper: "Turn the model to look around it, browse the other types, and set how many spaces you own.", validate: needType,
+            body: (
+              <PropertyPicker seller saved={choice} onChoose={(next) => {
+                if (!next) { setPlainTypes(true); return; }
+                const picked = properties[next.index]!;
+                const known = SELLER_TYPE[picked.type];
+                setChoice(next);
+                setForm({ ...form, propertyType: known ?? "Other", propertyTypeOther: known ? "" : picked.name, spaces: String(next.count) });
+                advance();
+              }} />
+            ) },
+      place: grouped
         ? { chapter: "The property", title: <>Where is {accent("it?")}</>, helper: "The cemetery and the section or garden name are all we need here. Add the rest if you have it.",
             validate: () => needCemetery() ?? needSection(), body: <div className="space-y-7">{cemeteryInput(false)}{placeInputs}</div> }
         : { chapter: "The property", title: <>Which {accent("section")} or garden is it in?</>, helper: "The section or garden name is on your deed. The number of spaces and the lot number help if you have them.",
@@ -546,15 +569,19 @@ const SellerQuoteForm = ({
     const current = sections[step] ?? sections[0];
     const isLastEd = step === totalEd - 1;
 
-    const goNext = () => {
-      const err = current!.validate?.();
-      if (err) { toast({ title: err, variant: "destructive" }); return; }
+    const onModel = order[step] === "model" && !plainTypes;
+    const advance = () => {
       if (step < totalEd - 1) {
         window.__lovableEvents?.track?.("project.seller_form_step_reached", { step: step + 2, layout: "editorial" });
         if (step === 0) trackSellerForm(test, "started");
         trackSellerForm(test, "screen", { screen: order[step + 1]! });
       }
       setStep((s) => Math.min(s + 1, totalEd - 1));
+    };
+    const goNext = () => {
+      const err = current!.validate?.();
+      if (err) { toast({ title: err, variant: "destructive" }); return; }
+      advance();
     };
     const goBack = () => setStep((s) => Math.max(s - 1, 0));
 
@@ -563,7 +590,7 @@ const SellerQuoteForm = ({
       if (e.key === "Enter" && !e.shiftKey && !(e.target instanceof HTMLTextAreaElement)) {
         e.preventDefault();
         e.stopPropagation();
-        if (!isLastEd) goNext();
+        if (!isLastEd && !onModel) goNext();
         // On the last step, do nothing — user must explicitly click Send.
       }
     };
@@ -620,13 +647,13 @@ const SellerQuoteForm = ({
               {loading ? "Submitting…" : "Send my valuation request"}
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </button>
-          ) : (
+          ) : onModel ? null : (
             <button type="button" onClick={goNext}
               className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-primary text-primary-foreground font-medium text-sm tracking-wide hover:opacity-90 transition-all shadow-md shadow-primary/20">
               OK <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </button>
           )}
-          {!isLastEd && (
+          {!isLastEd && !onModel && (
             <span className="text-xs text-foreground/55">
               press <kbd className="font-mono font-bold text-foreground/80">Enter</kbd> ↵
             </span>

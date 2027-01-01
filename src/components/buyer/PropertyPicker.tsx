@@ -97,10 +97,14 @@ function Model({ choice }: { choice: Choice }) {
 export default function PropertyPicker({
   saved,
   onChoose,
+  seller = false,
 }: {
   saved: Choice | null;
   onChoose: (choice: Choice | null) => void;
+  /** The seller form: no buyer savings, and wording for someone who already owns the property. */
+  seller?: boolean;
 }) {
+  const savings = (type: string) => (seller ? undefined : averageSavings[type]);
   const [choice, set] = useState<Choice>(saved ?? initialChoice);
   const [quantity, setQuantity] = useState(String(choice.count));
   const { index, variant, count, layout } = choice;
@@ -168,9 +172,9 @@ export default function PropertyPicker({
                         className="h-28 w-full object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:h-40"
                       />
                       {item.name}
-                      {averageSavings[item.type] && (
+                      {savings(item.type) && (
                         <span className="mt-1 font-sans text-xs text-primary">
-                          Approx. savings {averageSavings[item.type]}
+                          Approx. savings {savings(item.type)}
                         </span>
                       )}
                       {i === index && (
@@ -219,11 +223,11 @@ export default function PropertyPicker({
           <p className="mt-2 text-base leading-relaxed text-foreground/80">
             {property!.description}
           </p>
-          {averageSavings[property!.type] && (
+          {savings(property!.type) && (
             <p className="mt-3 inline-flex items-baseline gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary">
               <span>Approx. savings</span>
               <strong className="font-semibold tabular-nums">
-                {averageSavings[property!.type]}
+                {savings(property!.type)}
               </strong>
             </p>
           )}
@@ -303,14 +307,14 @@ export default function PropertyPicker({
             disabled={!Number(quantity)}
             onClick={() => onChoose(choice)}
           >
-            Choose this type <ArrowRight />
+            {seller ? "This is what I own" : "Choose this type"} <ArrowRight />
           </Button>
           <Button
             variant="link"
             className="mx-auto px-2"
             onClick={() => onChoose(null)}
           >
-            I’m not sure
+            {seller ? "Mine isn’t shown" : "I’m not sure"}
           </Button>
         </div>
       </div>

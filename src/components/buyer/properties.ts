@@ -24,15 +24,6 @@ export const properties: {
   options: Record<string, string>;
 }[] = [
   {
-    type: "private",
-    name: "Private mausoleum",
-    plural: "buildings",
-    image: family,
-    description:
-      "A freestanding building with burial chambers for one family. Count the whole building as one property.",
-    options: standard,
-  },
-  {
     type: "plot",
     name: "Burial plot",
     plural: "plots",
@@ -40,6 +31,15 @@ export const properties: {
     description:
       "An in-ground space for a casket. Double depth allows two burials in the same plot, one above the other.",
     options: depth,
+  },
+  {
+    type: "private",
+    name: "Private mausoleum",
+    plural: "buildings",
+    image: family,
+    description:
+      "A freestanding building with burial chambers for one family. Count the whole building as one property.",
+    options: standard,
   },
   {
     type: "lawn",
@@ -111,7 +111,7 @@ export type Choice = {
   count: number;
 };
 export const initialChoice: Choice = {
-  index: 1,
+  index: 0,
   variant: "single",
   count: 1,
   layout: "together",

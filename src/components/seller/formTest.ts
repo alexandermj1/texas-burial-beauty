@@ -1,26 +1,27 @@
-// Three orders and groupings of the seller valuation form, split evenly and remembered
+// Four orders and groupings of the seller valuation form, split evenly and remembered
 // per browser. Every version collects the same answers into the same record fields.
-export type SellerFormVersion = "A" | "B" | "C";
+export type SellerFormVersion = "A" | "B" | "C" | "D";
 export type SellerFormTest = { version: SellerFormVersion; measured: boolean };
 /** One screen of the form. The same key means the same question group whatever its position. */
-export type SellerScreen = "name" | "contact" | "cemetery" | "kind" | "type" | "place" | "ownership" | "deed" | "finish";
+export type SellerScreen = "name" | "contact" | "cemetery" | "kind" | "type" | "model" | "place" | "ownership" | "deed" | "finish";
 const key = "tcb:seller-form:v1";
 let fallback: SellerFormVersion | undefined;
 
-const valid = (v: string | null): v is SellerFormVersion => v === "A" || v === "B" || v === "C";
+const valid = (v: string | null): v is SellerFormVersion => v === "A" || v === "B" || v === "C" || v === "D";
 
-/** A: who you are first (the original). B: the property first, one question a screen. C: the property first, in four screens. */
+/** A: who you are first (the original). B: the property first, one question a screen. C: the property first, in four screens. D: C opening on the 3D property chooser. */
 export const sellerFormOrder: Record<SellerFormVersion, SellerScreen[]> = {
   A: ["name", "contact", "cemetery", "kind", "ownership", "deed"],
   B: ["type", "cemetery", "place", "ownership", "name", "contact", "deed"],
   C: ["type", "place", "ownership", "finish"],
+  D: ["model", "place", "ownership", "finish"],
 };
 
-// ?sellform=A, B or C previews a version without counting the visit.
+// ?sellform=A, B, C or D previews a version without counting the visit.
 export function sellerFormTest(preview: string | null): SellerFormTest {
   if (valid(preview)) return { version: preview, measured: false };
   if (typeof window === "undefined") return { version: "A", measured: false };
-  const draw = (): SellerFormVersion => (["A", "B", "C"] as const)[Math.floor(Math.random() * 3)]!;
+  const draw = (): SellerFormVersion => (["A", "B", "C", "D"] as const)[Math.floor(Math.random() * 4)]!;
   let version: SellerFormVersion;
   try {
     const saved = localStorage.getItem(key);
