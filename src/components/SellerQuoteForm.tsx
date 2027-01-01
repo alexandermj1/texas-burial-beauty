@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ArrowLeft, Check, Upload, Lock, X, FileText, User, MapPin, FileSignature, Paperclip } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
+import { trackSellerHeadlineSaved } from "@/components/seller/headlineTest";
 import { sellerFormOrder, sellerFormTest, trackSellerForm, type SellerFormTest, type SellerScreen } from "@/components/seller/formTest";
 import { formPage, useFormTimer } from "@/lib/formTimer";
 import CemeteryPicker from "@/components/CemeteryPicker";
@@ -255,6 +256,7 @@ const SellerQuoteForm = ({
     reportLeadConversion("seller", intakeId);
     window.__lovableEvents?.track?.("project.seller_form_sent", { layout: editorial ? "editorial" : "standard" });
     if (editorial) trackSellerForm(test, "saved", { deed: files.length > 0 });
+    trackSellerHeadlineSaved();
     navigate("/thank-you");
   };
 

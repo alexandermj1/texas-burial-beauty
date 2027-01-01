@@ -1,5 +1,8 @@
 import { sellerFilmsEnabled } from "@/config/classifiedContent";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
+import { useSearchParams } from "@/lib/router-compat";
+import { forgetSellerHeadline, sellerHeadlines, sellerHeadlineTest, trackSellerHeadlineShown, type SellerHeadlineTest } from "@/components/seller/headlineTest";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, ArrowRight, Plus } from "lucide-react";
@@ -52,6 +55,19 @@ const faqs = [
 
 const SellProperty = () => {
   const isMobile = useIsMobile();
+  // The headline wording is drawn per browser; the server and first paint hold the original, faded in once the draw is known.
+  const hydrated = useHydrated();
+  const [searchParams] = useSearchParams();
+  const headlineTest = useMemo<SellerHeadlineTest>(
+    () => (hydrated ? sellerHeadlineTest(searchParams.get("headline")) : { version: "A", measured: false }),
+    [hydrated, searchParams],
+  );
+  const headline = sellerHeadlines[headlineTest.version];
+  useEffect(() => {
+    if (!hydrated) return;
+    trackSellerHeadlineShown(headlineTest);
+    return forgetSellerHeadline;
+  }, [hydrated, headlineTest]);
   return (
     <div className="min-h-screen bg-[hsl(var(--sand-light))] flex flex-col [&>footer]:mt-auto">
       <Seo
@@ -134,10 +150,10 @@ const SellProperty = () => {
             {/* Centered headline — "right" sits visually between the two columns below */}
             <div className="col-span-12 text-left lg:text-center">
               <p className="text-[10px] tracking-[0.3em] uppercase font-bold text-accent mb-5"><span className="md:hidden">Texas Cemetery Brokers</span><span className="hidden md:inline">A guide for Texas families</span></p>
-              <h1 className="font-display text-foreground leading-[1.02] md:leading-[0.92] text-4xl min-[375px]:text-5xl md:text-[clamp(3rem,9vw,8.5rem)]">
-                <span className="block">Sell your plot{" "}</span>
+              <h1 className={`font-display text-foreground leading-[1.02] md:leading-[0.92] text-4xl min-[375px]:text-5xl md:text-[clamp(3rem,9vw,8.5rem)] transition-opacity duration-300 ${hydrated ? "opacity-100" : "opacity-0"}`}>
+                <span className="block">{headline.first}{" "}</span>
                 <span className="block">
-                  the <span className="italic font-medium text-primary">right</span> way.
+                  {headline.before}<span className="italic font-medium text-primary">{headline.accent}</span>{headline.after}
                 </span>
               </h1>
               <p data-simon-review className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-foreground/80 md:text-lg">
